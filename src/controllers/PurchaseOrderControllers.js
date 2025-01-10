@@ -1,0 +1,120 @@
+import express from "express";
+import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
+
+const PurchaseOrderControllers = express.Router();
+
+// create
+PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
+  try {
+    const data = await req.body;
+
+    const model = new HandlePurchaseOrder(data);
+
+    const create = await model.upsert();
+
+    if (!create.success) {
+      return res.status(500).json({
+        success: false,
+        message: create.message,
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "berhasil",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// read
+PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const find = new HandlePurchaseOrder({
+      unique_code: uid,
+    });
+
+    var result;
+
+    if (uid) {
+      result = await find.read_by_unique_code();
+
+      if (!result.success) {
+        return res.status(404).json({
+          success: false,
+          message: result.message,
+        });
+      }
+
+      result = result.message;
+    } else {
+      result = (await find.read()).message;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// update
+PurchaseOrderControllers.put(`/purchase-order-update/:uid`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const data = await req.body;
+
+    const update = await model.update({
+      where: {
+        id: uid,
+      },
+      data: data,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil update",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// delete
+PurchaseOrderControllers.delete(`/purchase-order-delete/:uid`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+
+    const hapus = await model.delete({
+      where: {
+        id: uid,
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil update",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+export default PurchaseOrderControllers;

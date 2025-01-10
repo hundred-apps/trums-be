@@ -1,0 +1,123 @@
+import express from "express";
+import { CatalogueExample } from "../services/Catalogues";
+
+const CataloguesControllers = express.Router();
+
+// create
+CataloguesControllers.post(`/catalogues-create`, async (req, res) => {
+  try {
+    var data = await req.body;
+
+    const catalogue = new CatalogueExample(data);
+
+    const upsert = await catalogue.upsert();
+
+    if (!upsert.success) {
+      return res.status(500).json({
+        success: false,
+        message: upsert.message,
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "berhasil",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// read
+CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    let result;
+    const catalogue = new CatalogueExample({ unique_code: uid });
+
+    if (uid) {
+      result = await catalogue.getter();
+
+      if (result === null) {
+        return res.status(404).json({
+          success: false,
+          message: "data tidak ditemukan",
+        });
+      }
+
+      catalogue.price = 1000;
+
+      catalogue.berat = 100;
+
+      catalogue.save();
+
+      console.log(catalogue);
+    } else {
+      result = await catalogue.getAll();
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// update
+CataloguesControllers.put(`/catalogues-update/:uid`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const data = await req.body;
+
+    const update = await model.update({
+      where: {
+        id: uid,
+      },
+      data: data,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil update",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// delete
+CataloguesControllers.delete(`/catalogues-delete/:uid`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+
+    const hapus = await model.delete({
+      where: {
+        id: uid,
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil update",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+export default CataloguesControllers;

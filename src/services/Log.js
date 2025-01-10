@@ -1,0 +1,66 @@
+import { GenerateDate } from "../libs/HandleGenerate";
+import { convertToKeyValueArray } from "../libs/HandleObject";
+import LogModel from "../models/LogModel";
+
+const model = LogModel;
+
+export class HandleLog {
+  dataLog = "";
+  reference = "";
+  reference_id = "";
+  key = "0";
+  value = "";
+  action = "";
+  user_id = "";
+  version = 0;
+
+  constructor(data) {
+    if (data !== null) {
+      this.#set(data);
+    }
+  }
+
+  #set(data) {
+    Object.keys(this).forEach((key) => {
+      if (!(key in data)) {
+        delete this[key]; // Hapus properti yang tidak ada di data
+      }
+    });
+
+    Object.assign(this, data); // Salin properti dari data ke instance
+  }
+
+  async create() {
+    try {
+      const timestamp = await GenerateDate();
+      const dataForLog = convertToKeyValueArray(this.dataLog);
+
+      for (const e of dataForLog) {
+        if (e.key === "id" || e.key === "unique_code") continue;
+
+        const create = await model.create({
+          data: {
+            reference: this.reference,
+            reference_id: this.reference_id.toString(),
+            key: e.key.toString(),
+            value: e.value.toString(),
+            action: this.action,
+            timestamp: timestamp,
+            user_id: this.user_id,
+            version: +this.version,
+          },
+        });
+      }
+
+      return {
+        success: true,
+        message: "log berhasil dibuat",
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message || "An error occurred",
+      };
+    }
+  }
+}
