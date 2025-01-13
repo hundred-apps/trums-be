@@ -1,0 +1,44 @@
+import jwt from "jsonwebtoken";
+import LoadEnv from "./LoadEnv";
+import PeopleModel from "../models/PeopleModel";
+
+LoadEnv();
+
+const model = PeopleModel;
+
+export const SignJwt = (payload) => {
+  return jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "7d" });
+};
+
+export const VerifyToken = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader) {
+      return res.status(403).json({ success: false, message: "Token not provided" });
+    }
+
+    let token = await authHeader.split(" ")[1];
+
+    jwt.verify(token, process.env.SECRET_KEY, async (err, decoded) => {
+      if (err) {
+        return res.status(401).json({ success: false, message: "Failed to authenticate token", error: err });
+      }
+
+      const cekUserDevice = await model.findUnique({
+        where: {
+          unique_id: decoded.user.unique_id,
+        },
+      });
+
+      if (!cekUserDevice) {
+        return res.status(404).json({ success: false, message: "user berbeda" });
+      }
+
+      req.result_token = cekUserDevice;
+      next();
+    });
+  } catch (error) {
+    return false;
+  }
+};

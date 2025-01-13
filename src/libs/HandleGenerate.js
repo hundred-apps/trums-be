@@ -1,3 +1,8 @@
+import md5 from "md5";
+import bcryptjs from "bcryptjs";
+
+const salt = bcryptjs.genSaltSync(10);
+
 export const GenerateDate = async () => {
   const date = Math.floor(Date.now() / 1000);
   return date;
@@ -15,4 +20,16 @@ export const getSecondLargestAndAbove = (arr) => {
 
   // Filter angka yang lebih besar atau sama dengan angka kedua paling besar
   return uniqueVersions.filter((num) => num >= secondLargest);
+};
+
+export const GenerateMd5 = (data) => {
+  return md5(data);
+};
+
+export const HashPassword = (pass) => {
+  return bcryptjs.hashSync(pass, salt);
+};
+
+export const ComparePassword = (pass, dbPass) => {
+  return bcryptjs.compareSync(pass, dbPass);
 };

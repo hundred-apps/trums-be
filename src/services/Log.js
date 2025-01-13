@@ -1,4 +1,4 @@
-import { GenerateDate } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../libs/HandleObject";
 import LogModel from "../models/LogModel";
 
@@ -38,8 +38,13 @@ export class HandleLog {
       for (const e of dataForLog) {
         if (e.key === "id" || e.key === "unique_code") continue;
 
+        const generateId = await GenerateMd5(
+          `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}`
+        );
+
         const create = await model.create({
           data: {
+            unique_id: generateId,
             reference: this.reference,
             reference_id: this.reference_id.toString(),
             key: e.key.toString(),
@@ -48,6 +53,9 @@ export class HandleLog {
             timestamp: timestamp,
             user_id: this.user_id,
             version: +this.version,
+            created_at: timestamp,
+            updated_at: timestamp,
+            created_by: this.user_id,
           },
         });
       }

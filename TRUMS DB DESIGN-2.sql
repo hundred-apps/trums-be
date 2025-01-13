@@ -1,16 +1,3 @@
-CREATE SCHEMA `inventory_management`;
-
-CREATE SCHEMA `sales`;
-
-CREATE SCHEMA `Maintenance`;
-
-CREATE SCHEMA `Contact_Management`;
-
-CREATE SCHEMA `Human_capital`;
-
-CREATE SCHEMA `supply_chain_management`;
-
-CREATE SCHEMA `finance_management`;
 
 CREATE TABLE `logs` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
@@ -52,11 +39,11 @@ CREATE TABLE `offers` (
   `sourcing_number` varchar(255) DEFAULT null,
   `sourcing_document` varchar(255) DEFAULT null,
   `warranty` double DEFAULT null,
-  `warranty_unit` enum(hari,minggu,bulan,tahun) DEFAULT 'hari',
+  `warranty_unit` enum('hari', 'minggu', 'bulan', 'tahun') DEFAULT 'hari',
   `discount` double DEFAULT 0,
-  `discount_unit` enum(price,percent) DEFAULT 'price',
+  `discount_unit` enum('price', 'percent') DEFAULT 'price',
   `delivery_time` int DEFAULT 0,
-  `delivery_unit_time` enum(hari,minggu,bulan,tahun) DEFAULT 'hari',
+  `delivery_unit_time` enum('hari', 'minggu', 'bulan', 'tahun') DEFAULT 'hari',
   `delivery_cost` double DEFAULT null,
   `order_deadline` int DEFAULT 0,
   `version` int DEFAULT 1,
@@ -64,6 +51,7 @@ CREATE TABLE `offers` (
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
+
 
 CREATE TABLE `tax_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
@@ -94,9 +82,9 @@ CREATE TABLE `offers_item_vendor` (
   `quantity` double DEFAULT 1,
   `price` double DEFAULT 0,
   `warranty` double DEFAULT 0,
-  `warranty_unit` enum(hari,minggu,bulan,tahun) DEFAULT null,
+  `warranty_unit` enum('hari','minggu','bulan','tahun') DEFAULT null,
   `discount` double DEFAULT 0,
-  `discount_unit` enum(price,percent) DEFAULT null,
+  `discount_unit` enum('price','percent') DEFAULT null,
   `version` int DEFAULT 1,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
@@ -157,7 +145,7 @@ CREATE TABLE `offers_item_vendor_tax` (
   `tax_item` int NOT NULL,
   `tax_value` double DEFAULT 0,
   `tax_amount` double DEFAULT 0,
-  `include` boolean DEFAULT 'false',
+  `include` boolean DEFAULT false,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
@@ -271,19 +259,19 @@ CREATE TABLE `payment_terms` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `value` double NOT NULL,
-  `unit` enum(hari,minggu,bulan) DEFAULT 'hari',
+  `unit` enum('hari','minggu','bulan') DEFAULT 'hari',
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `inventory_management`.`inventories` (
+CREATE TABLE `inventories` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
   `catalogue_id` int NOT NULL,
   `location_id` int NOT NULL,
-  `is_traceable` boolean DEFAULT 'false',
+  `is_traceable` boolean DEFAULT false,
   `sn` varchar(255) DEFAULT null,
   `unit_id` int DEFAULT null,
   `unit_name` varchar(255) NOT NULL,
@@ -294,27 +282,27 @@ CREATE TABLE `inventory_management`.`inventories` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `inventory_management`.`inquiries` (
+CREATE TABLE `inquiries` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
   `date` int NOT NULL,
-  `reference` enum(internal,repair,sales) NOT NULL,
+  `reference` enum('internal','repair','sales') NOT NULL,
   `reference_id` int NOT NULL,
-  `status` enum(draft,pending,cancel,done) DEFAULT 'draft',
-  `priority` enum(hight,medium,low) DEFAULT 'low',
+  `status` enum('draft','pending','cancel','done') DEFAULT 'draft',
+  `priority` enum('hight','medium','low') DEFAULT 'low',
   `description` TEXT,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `inventory_management`.`inventory_movement` (
+CREATE TABLE `inventory_movement` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
-  `type` enum(out,in) DEFAULT 'out',
-  `reference` enum(inquiry,receives) DEFAULT null,
+  `type` enum('out','in') DEFAULT 'out',
+  `reference` enum('inquiry','receives') DEFAULT null,
   `reference_id` int DEFAULT null,
   `from` int DEFAULT null,
   `from_name` varchar(255) NOT NULL,
@@ -322,7 +310,7 @@ CREATE TABLE `inventory_management`.`inventory_movement` (
   `to` int DEFAULT null,
   `to_name` varchar(255) NOT NULL,
   `to_version` int DEFAULT 1,
-  `status` enum(draf,waiting,ready,delivery,done) DEFAULT 'draft',
+  `status` enum('draft','waiting','ready','delivery','done') DEFAULT 'draft',
   `address_id` int DEFAULT null,
   `address_version` int DEFAULT 1,
   `delivery_id` int DEFAULT null,
@@ -333,7 +321,7 @@ CREATE TABLE `inventory_management`.`inventory_movement` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `inventory_management`.`inventory_movement_item` (
+CREATE TABLE `inventory_movement_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `movement_id` int NOT NULL,
@@ -344,7 +332,7 @@ CREATE TABLE `inventory_management`.`inventory_movement_item` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`pricelists` (
+CREATE TABLE `pricelists` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `inventory_id` int NOT NULL,
@@ -355,7 +343,7 @@ CREATE TABLE `sales`.`pricelists` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`pricelist_varian_type` (
+CREATE TABLE `pricelist_varian_type` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `varian_name` varchar(255) NOT NULL,
@@ -365,7 +353,7 @@ CREATE TABLE `sales`.`pricelist_varian_type` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`pricelist_variant` (
+CREATE TABLE `pricelist_variant` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `pricelist_varian_id` int NOT NULL,
@@ -379,7 +367,7 @@ CREATE TABLE `sales`.`pricelist_variant` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`orders` (
+CREATE TABLE `orders` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
@@ -391,19 +379,19 @@ CREATE TABLE `sales`.`orders` (
   `delivery_address_version` int NOT NULL,
   `bulling_address_version` int DEFAULT 1,
   `billing_address_id` int NOT NULL,
-  `payment_method` enum(cash,bank) DEFAULT 'cash',
-  `is_tempo` boolean DEFAULT 'false',
+  `payment_method` enum('cash','bank') DEFAULT 'cash',
+  `is_tempo` boolean DEFAULT false,
   `payment_term_id` int DEFAULT null,
   `payment_term_value` varchar(255) DEFAULT null,
   `payment_term_unit` varchar(255) DEFAULT null,
   `total_amount` double DEFAULT 0,
-  `status` enum(draft,pending,processed,shipped,cancelled) DEFAULT 'draft',
+  `status` enum('draft','pending','processed','shipped','cancelled') DEFAULT 'draft',
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`order_item` (
+CREATE TABLE `order_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `order_id` int NOT NULL,
@@ -421,20 +409,20 @@ CREATE TABLE `sales`.`order_item` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`order_item_tax` (
+CREATE TABLE `order_item_tax` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `tax_id` int DEFAULT null,
   `tax_name` varchar(255) NOT NULL,
   `tax_value` double DEFAULT 0,
   `tax_amount` double DEFAULT 0,
-  `inclue` boolean DEFAULT 'false',
+  `inclue` boolean DEFAULT false,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`projects` (
+CREATE TABLE `projects` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `project_name` varchar(255) NOT NULL,
@@ -447,7 +435,7 @@ CREATE TABLE `sales`.`projects` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `sales`.`contracts` (
+CREATE TABLE `contracts` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
@@ -457,27 +445,27 @@ CREATE TABLE `sales`.`contracts` (
   `client_version` int DEFAULT 1,
   `start_date` int NOT NULL,
   `end_date` int NOT NULL,
-  `status` enum(draf,active,completed,exipred) DEFAULT 'draft',
+  `status` enum('draft','active','completed','exipred') DEFAULT 'draft',
   `document_path` varchar(255) DEFAULT null,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Maintenance`.`inspections` (
+CREATE TABLE `inspections` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
   `inspection_name` varchar(255) NOT NULL,
   `inspection_date` int NOT NULL,
   `condition` varchar(255) NOT NULL,
-  `status` enum(draft,progress,repair,cancel,done) NOT NULL DEFAULT 'draft',
+  `status` enum('draft','progress','repair','cancel','done') NOT NULL DEFAULT 'draft',
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Maintenance`.`inspection_item` (
+CREATE TABLE `inspection_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `inspection_id` int NOT NULL,
@@ -489,7 +477,7 @@ CREATE TABLE `Maintenance`.`inspection_item` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Maintenance`.`maintenance_team` (
+CREATE TABLE `maintenance_team` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `note` text,
@@ -498,7 +486,7 @@ CREATE TABLE `Maintenance`.`maintenance_team` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Maintenance`.`maintenance_team_member` (
+CREATE TABLE `maintenance_team_member` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `team_id` int,
@@ -508,7 +496,7 @@ CREATE TABLE `Maintenance`.`maintenance_team_member` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Maintenance`.`maintenances` (
+CREATE TABLE `maintenances` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
@@ -519,18 +507,18 @@ CREATE TABLE `Maintenance`.`maintenances` (
   `duration` varchar(255) DEFAULT null,
   `start_date` int DEFAULT null,
   `end_date` int DEFAULT null,
-  `is_repeate` boolean DEFAULT 'false',
-  `repeate_unit` enum(hari,minggu,bulan,tahun) DEFAULT null,
+  `is_repeate` boolean DEFAULT false,
+  `repeate_unit` enum('hari','minggu','bulan','tahun') DEFAULT null,
   `repeate_value` int DEFAULT 0,
-  `priority` enum(hight,medium,low) DEFAULT 'low',
-  `status` enum(draft,pending,progress,done) DEFAULT 'draft',
-  `type` enum(preventive,corrective) DEFAULT 'preventive',
+  `priority` enum('hight','medium','low') DEFAULT 'low',
+  `status` enum('draft','pending','progress','done') DEFAULT 'draft',
+  `type` enum('preventive','corrective') DEFAULT 'preventive',
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Contact_Management`.`contacts` (
+CREATE TABLE `contacts` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
@@ -549,7 +537,7 @@ CREATE TABLE `Contact_Management`.`contacts` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Human_capital`.`people` (
+CREATE TABLE `people` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
@@ -558,7 +546,7 @@ CREATE TABLE `Human_capital`.`people` (
   `phone` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
   `join_date` int NOT NULL,
-  `gender` enum(pria,wanita) NOT NULL,
+  `gender` enum('pria','wanita') NOT NULL,
   `departement_id` int DEFAULT null,
   `position_id` int DEFAULT null,
   `created_at` int NOT NULL,
@@ -566,7 +554,7 @@ CREATE TABLE `Human_capital`.`people` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Human_capital`.`departements` (
+CREATE TABLE `departements` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
@@ -576,7 +564,7 @@ CREATE TABLE `Human_capital`.`departements` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Human_capital`.`positions` (
+CREATE TABLE `positions` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
@@ -586,7 +574,7 @@ CREATE TABLE `Human_capital`.`positions` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `Human_capital`.`recruitments` (
+CREATE TABLE `recruitments` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
@@ -595,13 +583,13 @@ CREATE TABLE `Human_capital`.`recruitments` (
   `phone` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `resume` varchar(255) DEFAULT null,
-  `status` enum(submitted,reviewed,interviewed,hired,rejected) DEFAULT 'submitted',
+  `status` enum('submitted','reviewed','interviewed','hired','rejected') DEFAULT 'submitted',
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`deliveries` (
+CREATE TABLE `deliveries` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
@@ -610,7 +598,7 @@ CREATE TABLE `supply_chain_management`.`deliveries` (
   `to_version` int DEFAULT 1,
   `address_id` int NOT NULL,
   `address_version` int DEFAULT 1,
-  `status` enum(draft,waiting,progress,done) DEFAULT 'draft',
+  `status` enum('draft','waiting','progress','done') DEFAULT 'draft',
   `scheduled_date` int,
   `source_document` varchar(255),
   `created_at` int NOT NULL,
@@ -618,7 +606,7 @@ CREATE TABLE `supply_chain_management`.`deliveries` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`delivery_items` (
+CREATE TABLE `delivery_items` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `delivery_id` int NOT NULL,
@@ -629,16 +617,16 @@ CREATE TABLE `supply_chain_management`.`delivery_items` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`receives` (
+CREATE TABLE `receives` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
-  `reference` enum(po) DEFAULT null,
+  `reference` enum('po') DEFAULT null,
   `reference_id` int DEFAULT null,
   `from` int,
   `from_name` varchar(255) NOT NULL,
   `from_version` int DEFAULT 1,
-  `status` enum(check,done) DEFAULT 'check',
+  `status` enum('check','done') DEFAULT 'check',
   `date` int NOT NULL,
   `source_document` varchar(255) DEFAULT null,
   `created_at` int NOT NULL,
@@ -646,24 +634,24 @@ CREATE TABLE `supply_chain_management`.`receives` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`receive_item` (
+CREATE TABLE `receive_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `receive_id` int NOT NULL,
   `name` text NOT NULL,
   `description` text,
   `quantity` double DEFAULT null,
-  `status` enum(check,done,cancelled) DEFAULT 'check',
+  `status` enum('check','done','cancelled') DEFAULT 'check',
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`purchase_request` (
+CREATE TABLE `purchase_request` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `order_deadline` int DEFAULT null,
-  `priority` enum(hight,medium,low) DEFAULT 'low',
+  `priority` enum('hight','medium','low') DEFAULT 'low',
   `source_document` varchar(255) DEFAULT null,
   `description` TEXT,
   `version` int DEFAULT 1,
@@ -672,20 +660,20 @@ CREATE TABLE `supply_chain_management`.`purchase_request` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`canvassing` (
+CREATE TABLE `canvassing` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
   `source_document` varchar(255) DEFAULT null,
   `description` text,
-  `status` enum(draft,pending_approval,cancel) DEFAULT 'draft',
+  `status` enum('draft','pending_approval','cancel') DEFAULT 'draft',
   `version` int DEFAULT 1,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`canvassing_item` (
+CREATE TABLE `canvassing_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `canvassing_id` int NOT NULL,
@@ -695,7 +683,7 @@ CREATE TABLE `supply_chain_management`.`canvassing_item` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`canvassing_vendor` (
+CREATE TABLE `canvassing_vendor` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `canvassing_item_id` int NOT NULL,
@@ -708,11 +696,11 @@ CREATE TABLE `supply_chain_management`.`canvassing_vendor` (
   `total_price` double DEFAULT 0,
   `is_warranty` boolean NOT NULL,
   `warranty` double DEFAULT 0,
-  `warranty_unit` enum(hari,minggu,bulan,tahun) DEFAULT null,
+  `warranty_unit` enum('hari','minggu','bulan','tahun') DEFAULT null,
   `discount` double DEFAULT 0,
-  `discount_unit` enum(price,percent) DEFAULT null,
+  `discount_unit` enum('price','percent') DEFAULT null,
   `delivery_time` int DEFAULT 0,
-  `delivery_unit_time` enum(hari,minggu,bulan,tahun) DEFAULT null,
+  `delivery_unit_time` enum('hari','minggu','bulan','tahun') DEFAULT null,
   `delivery_cost` double DEFAULT 0,
   `sourcing_document` varchar(255) DEFAULT null,
   `additinal_information` text,
@@ -721,7 +709,7 @@ CREATE TABLE `supply_chain_management`.`canvassing_vendor` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`canvassing_vendor_tax` (
+CREATE TABLE `canvassing_vendor_tax` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `canvassing_vendor_id` int NOT NULL,
@@ -735,7 +723,7 @@ CREATE TABLE `supply_chain_management`.`canvassing_vendor_tax` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`purchase_order` (
+CREATE TABLE `purchase_order` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
@@ -748,19 +736,19 @@ CREATE TABLE `supply_chain_management`.`purchase_order` (
   `delivery_address_version` int DEFAULT 1,
   `expected_arrival` int DEFAULT null,
   `date` int DEFAULT null,
-  `is_discount` boolean DEFAULT 'false',
+  `is_discount` boolean DEFAULT false,
   `discount` double DEFAULT 0,
-  `discount_unit` enum(price,percent) DEFAULT null,
+  `discount_unit` enum('price','percent') DEFAULT null,
   `delivery_cost` double DEFAULT 0,
   `additinal_information` text,
-  `status` enum(draft,waiting,approve,done,cancelled) DEFAULT 'draft',
+  `status` enum('draft','waiting','approve','done','cancelled') DEFAULT 'draft',
   `version` int DEFAULT 1,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`purchase_order_item` (
+CREATE TABLE `purchase_order_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `order_id` int NOT NULL,
@@ -773,14 +761,14 @@ CREATE TABLE `supply_chain_management`.`purchase_order_item` (
   `quantity` double DEFAULT 0,
   `unit_price` double DEFAULT 0,
   `total_price` double DEFAULT 0,
-  `is_warranty` boolean DEFAULT 'false',
+  `is_warranty` boolean DEFAULT false,
   `warranty` double DEFAULT 0,
-  `warranty_unit` enum(hari,minggu,bulan,tahun) DEFAULT null,
-  `is_discount` boolean DEFAULT 'false',
+  `warranty_unit` enum('hari','minggu','bulan','tahun') DEFAULT null,
+  `is_discount` boolean DEFAULT false,
   `discount` double DEFAULT null,
-  `discount_unit` enum(price,percent) DEFAULT null,
+  `discount_unit` enum('price','percent') DEFAULT null,
   `delivery_time` int DEFAULT null,
-  `delivery_unit_time` enum(hari,minggu,bulan,tahun) DEFAULT null,
+  `delivery_unit_time` enum('hari','minggu','bulan','tahun') DEFAULT null,
   `delivery_cost` double DEFAULT 0,
   `sourcing_document` varchar(255) DEFAULT null,
   `additinal_information` text,
@@ -790,7 +778,7 @@ CREATE TABLE `supply_chain_management`.`purchase_order_item` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `supply_chain_management`.`purchase_order_item_tax` (
+CREATE TABLE `purchase_order_item_tax` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `purchase_order_item_id` int,
@@ -804,7 +792,7 @@ CREATE TABLE `supply_chain_management`.`purchase_order_item_tax` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `finance_management`.`bills` (
+CREATE TABLE `bills` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) DEFAULT 'DRAFT',
@@ -828,14 +816,14 @@ CREATE TABLE `finance_management`.`bills` (
   `payment_term_id` int,
   `payment_term_vaue` double DEFAULT null,
   `payment_term_unit` varchar(255) DEFAULT null,
-  `payment_method` enum(cash,bank) NOT NULL,
-  `status` enum(draft,unpaid,paid) DEFAULT null,
+  `payment_method` enum('cash','bank') NOT NULL,
+  `status` enum('draft','unpaid','paid') DEFAULT null,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `finance_management`.`bill_item` (
+CREATE TABLE `bill_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
@@ -852,7 +840,7 @@ CREATE TABLE `finance_management`.`bill_item` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `finance_management`.`invoices` (
+CREATE TABLE `invoices` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `order_id` int DEFAULT null,
@@ -865,21 +853,21 @@ CREATE TABLE `finance_management`.`invoices` (
   `billing_address_version` int DEFAULT 1,
   `invoice_date` int DEFAULT null,
   `due_date` int NOT NULL,
-  `is_tempo` boolean DEFAULT 'false',
+  `is_tempo` boolean DEFAULT false,
   `payment_term_id` int DEFAULT null,
   `payment_term_value` int DEFAULT null,
   `payment_term_unit` varchar(255) DEFAULT null,
-  `payment_method` enum(cash,bank) DEFAULT 'cash',
+  `payment_method` enum('cash','bank') DEFAULT 'cash',
   `recipient_bank` int NOT NULL,
   `accont_bank_name` varchar(255) DEFAULT null,
   `account_bank_number` varchar(255) DEFAULT null,
-  `status` enum(draft,unpaid,paid) DEFAULT 'draft',
+  `status` enum('draft','unpaid','paid') DEFAULT 'draft',
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `finance_management`.`invoice_item` (
+CREATE TABLE `invoice_item` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
@@ -899,7 +887,7 @@ CREATE TABLE `finance_management`.`invoice_item` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `finance_management`.`invoice_tax` (
+CREATE TABLE `invoice_tax` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `inovoice_item_id` int NOT NULL,
@@ -907,19 +895,19 @@ CREATE TABLE `finance_management`.`invoice_tax` (
   `tax_name` varchar(255) NOT NULL,
   `tax_value` double DEFAULT 0,
   `tax_amount` double DEFAULT 0,
-  `include` boolean DEFAULT 'false',
+  `include` boolean DEFAULT false,
   `created_at` int NOT NULL,
   `created_by` int NOT NULL,
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `finance_management`.`payment` (
+CREATE TABLE `payment` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255),
-  `reference` enum(bill,invoice) DEFAULT 'bill',
+  `reference` enum('bill','invoice') DEFAULT 'bill',
   `reference_id` int NOT NULL,
-  `payment_method` enum(cash,bank) DEFAULT 'cash',
+  `payment_method` enum('cash','bank') DEFAULT 'cash',
   `recipient_bank` int DEFAULT null,
   `accont_bank_name` varchar(255) DEFAULT null,
   `account_bank_number` varchar(255) DEFAULT null,
@@ -931,12 +919,12 @@ CREATE TABLE `finance_management`.`payment` (
   `updated_at` int NOT NULL
 );
 
-CREATE TABLE `finance_management`.`budgets` (
+CREATE TABLE `budgets` (
   `id` int PRIMARY KEY AUTO_INCREMENT,
   `unique_id` varchar(255) NOT NULL,
   `unique_code` varchar(255) NOT NULL,
   `budget_name` varchar(255) NOT NULL,
-  `periode` enum(monthly,overall) DEFAULT 'monthly',
+  `periode` enum('monthly','overall') DEFAULT 'monthly',
   `budget` double DEFAULT 0,
   `description` TEXT,
   `created_at` int NOT NULL,
@@ -944,308 +932,306 @@ CREATE TABLE `finance_management`.`budgets` (
   `updated_at` int NOT NULL
 );
 
-ALTER TABLE `logs` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `logs` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `catalogues` ADD FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`);
 
-ALTER TABLE `catalogues` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `catalogues` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `offers` ADD FOREIGN KEY (`vendor_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `offers` ADD FOREIGN KEY (`vendor_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `offers` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `offers` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `tax_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
 ALTER TABLE `tax_item` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
 
-ALTER TABLE `tax_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `tax_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `taxs` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `taxs` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `offers_item_vendor` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
 ALTER TABLE `offers_item_vendor` ADD FOREIGN KEY (`offer_id`) REFERENCES `offers` (`id`);
 
-ALTER TABLE `offers_item_vendor` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `offers_item_vendor` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `companies` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `companies` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `banks` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `banks` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `bank_accounts` ADD FOREIGN KEY (`bank_id`) REFERENCES `banks` (`id`);
 
-ALTER TABLE `bank_accounts` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `bank_accounts` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `company_address` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
 
 ALTER TABLE `company_address` ADD FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`);
 
-ALTER TABLE `company_address` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `company_address` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `offers_item_vendor_tax` ADD FOREIGN KEY (`offers_item_vendor_id`) REFERENCES `offers_item_vendor` (`id`);
 
 ALTER TABLE `offers_item_vendor_tax` ADD FOREIGN KEY (`tax_item`) REFERENCES `tax_item` (`id`);
 
-ALTER TABLE `offers_item_vendor_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `offers_item_vendor_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `brands` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `brands` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `coordinates` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `coordinates` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `coordinates` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `inventory_management`.`inventories` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
+ALTER TABLE `inventories` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
-ALTER TABLE `inventory_management`.`inventories` ADD FOREIGN KEY (`location_id`) REFERENCES `catalogues` (`id`);
+ALTER TABLE `inventories` ADD FOREIGN KEY (`location_id`) REFERENCES `catalogues` (`id`);
 
-ALTER TABLE `inventory_management`.`inventories` ADD FOREIGN KEY (`unit_id`) REFERENCES `units` (`id`);
+ALTER TABLE `inventories` ADD FOREIGN KEY (`unit_id`) REFERENCES `units` (`id`);
 
-ALTER TABLE `inventory_management`.`inventories` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `inventories` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `units` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `units` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`pricelists` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventory_management`.`inventories` (`id`);
+ALTER TABLE `pricelists` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventories` (`id`);
 
-ALTER TABLE `sales`.`pricelists` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `pricelists` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`pricelist_varian_type` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `pricelist_varian_type` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`pricelist_variant` ADD FOREIGN KEY (`pricelist_varian_id`) REFERENCES `sales`.`pricelist_varian_type` (`id`);
+ALTER TABLE `pricelist_variant` ADD FOREIGN KEY (`pricelist_varian_id`) REFERENCES `pricelist_varian_type` (`id`);
 
-ALTER TABLE `sales`.`pricelist_variant` ADD FOREIGN KEY (`pricelist_id`) REFERENCES `sales`.`pricelists` (`id`);
+ALTER TABLE `pricelist_variant` ADD FOREIGN KEY (`pricelist_id`) REFERENCES `pricelists` (`id`);
 
-ALTER TABLE `sales`.`pricelist_variant` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `pricelist_variant` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`inspections` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `inspections` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`inspection_item` ADD FOREIGN KEY (`inspection_id`) REFERENCES `Maintenance`.`inspections` (`id`);
+ALTER TABLE `inspection_item` ADD FOREIGN KEY (`inspection_id`) REFERENCES `inspections` (`id`);
 
-ALTER TABLE `Maintenance`.`inspection_item` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventory_management`.`inventories` (`id`);
+ALTER TABLE `inspection_item` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventories` (`id`);
 
-ALTER TABLE `Maintenance`.`inspection_item` ADD FOREIGN KEY (`pic`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `inspection_item` ADD FOREIGN KEY (`pic`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`inspection_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `inspection_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Contact_Management`.`contacts` ADD FOREIGN KEY (`internal_id`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `contacts` ADD FOREIGN KEY (`internal_id`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Contact_Management`.`contacts` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `contacts` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `address` ADD FOREIGN KEY (`contact_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `address` ADD FOREIGN KEY (`contact_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `address` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `address` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Human_capital`.`people` ADD FOREIGN KEY (`departement_id`) REFERENCES `Human_capital`.`departements` (`id`);
+ALTER TABLE `people` ADD FOREIGN KEY (`departement_id`) REFERENCES `departements` (`id`);
 
-ALTER TABLE `Human_capital`.`people` ADD FOREIGN KEY (`position_id`) REFERENCES `Human_capital`.`positions` (`id`);
+ALTER TABLE `people` ADD FOREIGN KEY (`position_id`) REFERENCES `positions` (`id`);
 
-ALTER TABLE `Human_capital`.`people` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `people` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `menus` ADD FOREIGN KEY (`parent_id`) REFERENCES `menus` (`id`);
 
-ALTER TABLE `menus` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `menus` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `permissions` ADD FOREIGN KEY (`menu_id`) REFERENCES `menus` (`id`);
 
-ALTER TABLE `permissions` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `permissions` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `positionPermission` ADD FOREIGN KEY (`position_id`) REFERENCES `Human_capital`.`positions` (`id`);
+ALTER TABLE `positionPermission` ADD FOREIGN KEY (`position_id`) REFERENCES `positions` (`id`);
 
 ALTER TABLE `positionPermission` ADD FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`);
 
-ALTER TABLE `positionPermission` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `positionPermission` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `userPermissions` ADD FOREIGN KEY (`people_id`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `userPermissions` ADD FOREIGN KEY (`people_id`) REFERENCES `people` (`id`);
 
 ALTER TABLE `userPermissions` ADD FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`);
 
-ALTER TABLE `Human_capital`.`departements` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `departements` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Human_capital`.`positions` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `positions` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenance_team` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `maintenance_team` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenance_team_member` ADD FOREIGN KEY (`team_id`) REFERENCES `Maintenance`.`maintenance_team` (`id`);
+ALTER TABLE `maintenance_team_member` ADD FOREIGN KEY (`team_id`) REFERENCES `maintenance_team` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenance_team_member` ADD FOREIGN KEY (`pic_id`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `maintenance_team_member` ADD FOREIGN KEY (`pic_id`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenance_team_member` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `maintenance_team_member` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenances` ADD FOREIGN KEY (`inspection_item_id`) REFERENCES `Maintenance`.`inspection_item` (`id`);
+ALTER TABLE `maintenances` ADD FOREIGN KEY (`inspection_item_id`) REFERENCES `inspection_item` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenances` ADD FOREIGN KEY (`team_id`) REFERENCES `Maintenance`.`maintenance_team` (`id`);
+ALTER TABLE `maintenances` ADD FOREIGN KEY (`team_id`) REFERENCES `maintenance_team` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenances` ADD FOREIGN KEY (`responsible_id`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `maintenances` ADD FOREIGN KEY (`responsible_id`) REFERENCES `people` (`id`);
 
-ALTER TABLE `Maintenance`.`maintenances` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `maintenances` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `inventory_management`.`inquiries` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `inquiries` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
 ALTER TABLE `item_request` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
-ALTER TABLE `item_request` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventory_management`.`inventories` (`id`);
+ALTER TABLE `item_request` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventories` (`id`);
 
-ALTER TABLE `item_request` ADD FOREIGN KEY (`inquiry_id`) REFERENCES `inventory_management`.`inquiries` (`id`);
+ALTER TABLE `item_request` ADD FOREIGN KEY (`inquiry_id`) REFERENCES `inquiries` (`id`);
 
-ALTER TABLE `item_request` ADD FOREIGN KEY (`purchase_request_id`) REFERENCES `supply_chain_management`.`purchase_request` (`id`);
+ALTER TABLE `item_request` ADD FOREIGN KEY (`purchase_request_id`) REFERENCES `purchase_request` (`id`);
 
-ALTER TABLE `item_request` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `item_request` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `inventory_management`.`inventory_movement` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `inventory_movement` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `inventory_management`.`inventory_movement` ADD FOREIGN KEY (`delivery_id`) REFERENCES `supply_chain_management`.`deliveries` (`id`);
+ALTER TABLE `inventory_movement` ADD FOREIGN KEY (`delivery_id`) REFERENCES `deliveries` (`id`);
 
-ALTER TABLE `inventory_management`.`inventory_movement` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `inventory_movement` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`deliveries` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `deliveries` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `supply_chain_management`.`deliveries` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `deliveries` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`delivery_items` ADD FOREIGN KEY (`delivery_id`) REFERENCES `supply_chain_management`.`deliveries` (`id`);
+ALTER TABLE `delivery_items` ADD FOREIGN KEY (`delivery_id`) REFERENCES `deliveries` (`id`);
 
-ALTER TABLE `supply_chain_management`.`delivery_items` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `delivery_items` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`receives` ADD FOREIGN KEY (`from`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `receives` ADD FOREIGN KEY (`from`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `supply_chain_management`.`receives` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `receives` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`receive_item` ADD FOREIGN KEY (`receive_id`) REFERENCES `supply_chain_management`.`receives` (`id`);
+ALTER TABLE `receive_item` ADD FOREIGN KEY (`receive_id`) REFERENCES `receives` (`id`);
 
-ALTER TABLE `supply_chain_management`.`receive_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `receive_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `inventory_management`.`inventory_movement_item` ADD FOREIGN KEY (`movement_id`) REFERENCES `inventory_management`.`inventory_movement` (`id`);
+ALTER TABLE `inventory_movement_item` ADD FOREIGN KEY (`movement_id`) REFERENCES `inventory_movement` (`id`);
 
-ALTER TABLE `inventory_management`.`inventory_movement_item` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventory_management`.`inventories` (`id`);
+ALTER TABLE `inventory_movement_item` ADD FOREIGN KEY (`inventory_id`) REFERENCES `inventories` (`id`);
 
-ALTER TABLE `inventory_management`.`inventory_movement_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `inventory_movement_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `payment_terms` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `payment_terms` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_request` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `purchase_request` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `canvassing` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_item` ADD FOREIGN KEY (`canvassing_id`) REFERENCES `supply_chain_management`.`canvassing` (`id`);
+ALTER TABLE `canvassing_item` ADD FOREIGN KEY (`canvassing_id`) REFERENCES `canvassing` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_item` ADD FOREIGN KEY (`item_request_id`) REFERENCES `item_request` (`id`);
+ALTER TABLE `canvassing_item` ADD FOREIGN KEY (`item_request_id`) REFERENCES `item_request` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `canvassing_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_vendor` ADD FOREIGN KEY (`canvassing_item_id`) REFERENCES `supply_chain_management`.`canvassing_item` (`id`);
+ALTER TABLE `canvassing_vendor` ADD FOREIGN KEY (`canvassing_item_id`) REFERENCES `canvassing_item` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_vendor` ADD FOREIGN KEY (`offer_item_id`) REFERENCES `offers_item_vendor` (`id`);
+ALTER TABLE `canvassing_vendor` ADD FOREIGN KEY (`offer_item_id`) REFERENCES `offers_item_vendor` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_vendor` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `canvassing_vendor` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_vendor_tax` ADD FOREIGN KEY (`canvassing_vendor_id`) REFERENCES `supply_chain_management`.`canvassing_vendor` (`id`);
+ALTER TABLE `canvassing_vendor_tax` ADD FOREIGN KEY (`canvassing_vendor_id`) REFERENCES `canvassing_vendor` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_vendor_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
+ALTER TABLE `canvassing_vendor_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
 
-ALTER TABLE `supply_chain_management`.`canvassing_vendor_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `canvassing_vendor_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order` ADD FOREIGN KEY (`vendor_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `purchase_order` ADD FOREIGN KEY (`vendor_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order` ADD FOREIGN KEY (`delivery_address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `purchase_order` ADD FOREIGN KEY (`delivery_address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `purchase_order` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item` ADD FOREIGN KEY (`order_id`) REFERENCES `supply_chain_management`.`purchase_order` (`id`);
+ALTER TABLE `purchase_order_item` ADD FOREIGN KEY (`order_id`) REFERENCES `purchase_order` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item` ADD FOREIGN KEY (`vendor_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `purchase_order_item` ADD FOREIGN KEY (`vendor_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item` ADD FOREIGN KEY (`canvassing_vendor_id`) REFERENCES `supply_chain_management`.`canvassing_vendor` (`id`);
+ALTER TABLE `purchase_order_item` ADD FOREIGN KEY (`canvassing_vendor_id`) REFERENCES `canvassing_vendor` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
+ALTER TABLE `purchase_order_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `purchase_order_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item_tax` ADD FOREIGN KEY (`purchase_order_item_id`) REFERENCES `supply_chain_management`.`purchase_order_item` (`id`);
+ALTER TABLE `purchase_order_item_tax` ADD FOREIGN KEY (`purchase_order_item_id`) REFERENCES `purchase_order_item` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
+ALTER TABLE `purchase_order_item_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
 
-ALTER TABLE `supply_chain_management`.`purchase_order_item_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `purchase_order_item_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`bills` ADD FOREIGN KEY (`vendor_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `bills` ADD FOREIGN KEY (`vendor_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `finance_management`.`bills` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `bills` ADD FOREIGN KEY (`address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `finance_management`.`bills` ADD FOREIGN KEY (`to`) REFERENCES `companies` (`id`);
+ALTER TABLE `bills` ADD FOREIGN KEY (`to`) REFERENCES `companies` (`id`);
 
-ALTER TABLE `finance_management`.`bills` ADD FOREIGN KEY (`to_address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `bills` ADD FOREIGN KEY (`to_address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `finance_management`.`bills` ADD FOREIGN KEY (`recipient_bank`) REFERENCES `bank_accounts` (`id`);
+ALTER TABLE `bills` ADD FOREIGN KEY (`recipient_bank`) REFERENCES `bank_accounts` (`id`);
 
-ALTER TABLE `finance_management`.`bills` ADD FOREIGN KEY (`payment_term_id`) REFERENCES `payment_terms` (`id`);
+ALTER TABLE `bills` ADD FOREIGN KEY (`payment_term_id`) REFERENCES `payment_terms` (`id`);
 
-ALTER TABLE `finance_management`.`bills` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `bills` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`bill_item` ADD FOREIGN KEY (`bill_id`) REFERENCES `finance_management`.`bills` (`id`);
+ALTER TABLE `bill_item` ADD FOREIGN KEY (`bill_id`) REFERENCES `bills` (`id`);
 
-ALTER TABLE `finance_management`.`bill_item` ADD FOREIGN KEY (`po_item_id`) REFERENCES `supply_chain_management`.`purchase_order_item` (`id`);
+ALTER TABLE `bill_item` ADD FOREIGN KEY (`po_item_id`) REFERENCES `purchase_order_item` (`id`);
 
-ALTER TABLE `finance_management`.`bill_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
+ALTER TABLE `bill_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
-ALTER TABLE `finance_management`.`bill_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `bill_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`orders` ADD FOREIGN KEY (`customer_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `orders` ADD FOREIGN KEY (`customer_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `sales`.`orders` ADD FOREIGN KEY (`delivery_address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `orders` ADD FOREIGN KEY (`delivery_address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `sales`.`orders` ADD FOREIGN KEY (`billing_address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `orders` ADD FOREIGN KEY (`billing_address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `sales`.`orders` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `orders` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`order_item` ADD FOREIGN KEY (`order_id`) REFERENCES `sales`.`orders` (`id`);
+ALTER TABLE `order_item` ADD FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
-ALTER TABLE `sales`.`order_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
+ALTER TABLE `order_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
-ALTER TABLE `sales`.`order_item` ADD FOREIGN KEY (`pricelist_id`) REFERENCES `sales`.`pricelists` (`id`);
+ALTER TABLE `order_item` ADD FOREIGN KEY (`pricelist_id`) REFERENCES `pricelists` (`id`);
 
-ALTER TABLE `sales`.`order_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `order_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`order_item_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
+ALTER TABLE `order_item_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
 
-ALTER TABLE `sales`.`order_item_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `order_item_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`invoices` ADD FOREIGN KEY (`order_id`) REFERENCES `sales`.`orders` (`id`);
+ALTER TABLE `invoices` ADD FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`);
 
-ALTER TABLE `finance_management`.`invoices` ADD FOREIGN KEY (`customer_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
+ALTER TABLE `invoices` ADD FOREIGN KEY (`customer_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `finance_management`.`invoices` ADD FOREIGN KEY (`billing_address_id`) REFERENCES `address` (`id`);
+ALTER TABLE `invoices` ADD FOREIGN KEY (`billing_address_id`) REFERENCES `address` (`id`);
 
-ALTER TABLE `finance_management`.`invoices` ADD FOREIGN KEY (`payment_term_id`) REFERENCES `payment_terms` (`id`);
+ALTER TABLE `invoices` ADD FOREIGN KEY (`payment_term_id`) REFERENCES `payment_terms` (`id`);
 
-ALTER TABLE `finance_management`.`invoices` ADD FOREIGN KEY (`recipient_bank`) REFERENCES `bank_accounts` (`id`);
+ALTER TABLE `invoices` ADD FOREIGN KEY (`recipient_bank`) REFERENCES `bank_accounts` (`id`);
 
-ALTER TABLE `finance_management`.`invoices` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `invoices` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`invoice_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
+ALTER TABLE `invoice_item` ADD FOREIGN KEY (`catalogue_id`) REFERENCES `catalogues` (`id`);
 
-ALTER TABLE `finance_management`.`invoice_item` ADD FOREIGN KEY (`pricelist_id`) REFERENCES `sales`.`pricelists` (`id`);
+ALTER TABLE `invoice_item` ADD FOREIGN KEY (`pricelist_id`) REFERENCES `pricelists` (`id`);
 
-ALTER TABLE `finance_management`.`invoice_item` ADD FOREIGN KEY (`pricelist_varian_id`) REFERENCES `sales`.`pricelist_variant` (`id`);
+ALTER TABLE `invoice_item` ADD FOREIGN KEY (`pricelist_varian_id`) REFERENCES `pricelist_variant` (`id`);
 
-ALTER TABLE `finance_management`.`invoice_item` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `invoice_item` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`invoice_tax` ADD FOREIGN KEY (`inovoice_item_id`) REFERENCES `finance_management`.`invoice_item` (`id`);
+ALTER TABLE `invoice_tax` ADD FOREIGN KEY (`invoice_item_id`) REFERENCES `invoice_item` (`id`);
+ALTER TABLE `invoice_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxes` (`id`);
+ALTER TABLE `invoice_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`invoice_tax` ADD FOREIGN KEY (`tax_id`) REFERENCES `taxs` (`id`);
+ALTER TABLE `payment` ADD FOREIGN KEY (`recipient_bank`) REFERENCES `bank_accounts` (`id`);
 
-ALTER TABLE `finance_management`.`invoice_tax` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `payment` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`payment` ADD FOREIGN KEY (`recipient_bank`) REFERENCES `bank_accounts` (`id`);
+ALTER TABLE `budgets` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`payment` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `projects` ADD FOREIGN KEY (`person_responsible`) REFERENCES `people` (`id`);
 
-ALTER TABLE `finance_management`.`budgets` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `projects` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`projects` ADD FOREIGN KEY (`person_responsible`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `contracts` ADD FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`);
 
-ALTER TABLE `sales`.`projects` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `contracts` ADD FOREIGN KEY (`client_id`) REFERENCES `contacts` (`id`);
 
-ALTER TABLE `sales`.`contracts` ADD FOREIGN KEY (`project_id`) REFERENCES `sales`.`projects` (`id`);
+ALTER TABLE `contracts` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);
 
-ALTER TABLE `sales`.`contracts` ADD FOREIGN KEY (`client_id`) REFERENCES `Contact_Management`.`contacts` (`id`);
-
-ALTER TABLE `sales`.`contracts` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
-
-ALTER TABLE `Human_capital`.`recruitments` ADD FOREIGN KEY (`created_by`) REFERENCES `Human_capital`.`people` (`id`);
+ALTER TABLE `recruitments` ADD FOREIGN KEY (`created_by`) REFERENCES `people` (`id`);

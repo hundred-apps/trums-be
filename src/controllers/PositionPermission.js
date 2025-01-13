@@ -1,0 +1,123 @@
+import express from "express";
+import PositionPermissionModel from "../models/PositinPermissionModel";
+import { ServicePositionPermissions } from "../services/PositionPermission";
+import { GenerateMd5 } from "../libs/HandleGenerate";
+
+const PositionPermissionControllers = express.Router();
+
+const model = PositionPermissionModel;
+
+// create
+PositionPermissionControllers.post(`/position-permission-create`, async (req, res) => {
+  try {
+    var data = await req.body;
+    const generateId = await GenerateMd5(`${data.permission_id}-${data.position_id}`);
+
+    data = { ...data, unique_id: generateId };
+
+    const position_permission = new ServicePositionPermissions(data);
+
+    await position_permission.upsert();
+
+    res.status(201).json({
+      success: true,
+      message: "berhasil",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// read
+PositionPermissionControllers.get(`/position-permission-read/:uid?`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    var result;
+    const position_permission = new ServicePositionPermissions({ unique_code: uid });
+
+    if (uid) {
+      const find = await position_permission.get();
+
+      if (find === null) {
+        res.status(200).json({
+          success: false,
+          message: "data tidak ditemukan",
+        });
+        return;
+      }
+
+      result = find;
+    } else {
+      const find = await position_permission.getAll();
+      result = find;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// update
+PositionPermissionControllers.put(`/position-permission-update/:uid`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const data = await req.body;
+
+    const update = await model.update({
+      where: {
+        unique_id: uid,
+      },
+      data: data,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil update",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// delete
+PositionPermissionControllers.delete(`/position-permission-delete/:uid`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const position_permission = new ServicePositionPermissions({ unique_id: uid });
+
+    const find = await position_permission.detele();
+
+    if (!find.success) {
+      res.status(200).json({
+        success: false,
+        message: find.message,
+      });
+      return;
+    }
+    res.status(200).json({
+      success: true,
+      message: "berhasil delete",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+export default PositionPermissionControllers;

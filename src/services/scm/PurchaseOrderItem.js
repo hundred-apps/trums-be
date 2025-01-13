@@ -1,3 +1,4 @@
+import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../../libs/HandleObject";
 import PurchaseOrderItemModel from "../../models/PurchaseOrderItemModel";
 import { HandleLog } from "../Log";
@@ -6,9 +7,27 @@ const model = PurchaseOrderItemModel;
 
 export class HandlePurchaseOrderItem {
   order_id = 0;
+  vendor_id = 0;
+  vendor_version = 0;
+  canvassing_vendor_id = 0;
   catalogue_id = 0;
+  catalogue_name = "";
   catalogue_version = 0;
-  unique_code = 0;
+  quantity = "";
+  unit_price = "";
+  total_price = "";
+  is_warranty = false;
+  warranty = "";
+  warranty_unit = "hari";
+  is_discount = false;
+  discount = "";
+  discount_unit = "percent";
+  delivery_time = 0;
+  delivery_unit_time = "hari";
+  delivery_cost = "";
+  sourcing_document = "";
+  additional_information = "";
+  user_id = 0;
 
   constructor(data) {
     if (data !== null) {
@@ -41,6 +60,8 @@ export class HandlePurchaseOrderItem {
 
   async upsert() {
     try {
+      const unique_id_po_item = await GenerateMd5(`${this.order_id}-${this.catalogue_id}-${this}`);
+      const timestamp = await GenerateDate();
       // Mencari data berdasarkan where clause
       const read = await this.get();
       const newVersion = await this.#newVersion();
@@ -48,10 +69,16 @@ export class HandlePurchaseOrderItem {
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)
       const result = await model.upsert({
         where: {
-          id: this.catalogue_id,
+          unique_id: unique_id_po_item,
         },
-        update: { ...this, version: newVersion },
-        create: { ...this, version: newVersion },
+        update: { ...this, version: newVersion, updated_at: timestamp },
+        create: {
+          ...this,
+          unique_id: unique_id_po_item,
+          version: newVersion,
+          created_at: timestamp,
+          updated_at: timestamp,
+        },
       });
 
       const dataChange = {

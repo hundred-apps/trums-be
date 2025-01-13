@@ -1,16 +1,31 @@
+import { PrismaClient } from "@prisma/client";
+import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../../libs/HandleObject";
 import LogModel from "../../models/LogModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { HandleLog } from "../Log";
 import { HandlePurchaseOrderItem } from "./PurchaseOrderItem";
 
+const prismaTransaction = new PrismaClient();
 const model = PurchaseOrder;
 const modelLog = LogModel;
 
 export class HandlePurchaseOrder {
   unique_code = "";
   vendor_id = 0;
+  vendor_name = "";
   vendor_version = 0;
+  sourcing_document = "";
+  total_price = 0;
+  delivery_address_id = 0;
+  delivery_address_version = 0;
+  expected_arrival = 0;
+  is_discount = false;
+  discount = 0;
+  discount_unit = "percent";
+  delivery_cost = 0;
+  additional_information = "";
+  status = "draft";
   item = [];
 
   constructor(data) {
@@ -46,28 +61,88 @@ export class HandlePurchaseOrder {
     try {
       const newVersion = await this.#newVersion();
       const { item, ...dataWithoutItem } = this;
+      const timestamp = await GenerateDate();
+      const unique_id = await GenerateMd5(`${this.unique_code}-${this.vendor_id}-${timestamp}`);
 
       let upsert;
 
-      // cek pakai id atau unique_code
-      const whereClause = this.id ? { id: this.id } : { unique_code: this.unique_code };
-
       const existingData = await this.get();
 
-      if (!existingData) {
-        upsert = await model.upsert({
-          where: {
-            unique_code: this.unique_code,
-          },
-          update: { ...dataWithoutItem, version: newVersion },
-          create: { ...dataWithoutItem, version: newVersion },
-        });
-      } else {
-        upsert = await model.update({
-          where: whereClause,
-          data: { ...dataWithoutItem, version: newVersion },
-        });
-      }
+      console.log(dataWithoutItem);
+
+      // await prismaTransaction.$transaction(async (tx) => {
+      //   // Upsert PO
+      //   upsert = await tx.purchase_order.upsert({
+      //     where: {
+      //       unique_id: unique_id,
+      //     },
+      //     update: { ...dataWithoutItem, version: newVersion, updated_at: timestamp },
+      //     create: {
+      //       ...dataWithoutItem,
+      //       version: newVersion,
+      //       created_at: timestamp,
+      //       updated_at: timestamp,
+      //       unique_id: unique_id,
+      //     },
+      //   });
+
+      //   // Upsert PO Items
+      //   if (item) {
+      //     for (const e of this.item) {
+      //       const dataForitem = {
+      //         order_id: upsert.id,
+      //         catalogue_id: e.item_id,
+      //         catalogue_version: e.item_version,
+      //         total_price: e.total_price,
+      //         unit_price: e.unit_price,
+      //         quantity: e.quantity,
+      //         created_by: 3,
+      //       };
+      //       const unique_id_po_item = await GenerateMd5(`${upsert.id}-${e.item_id}-${e.total_price}`);
+
+      //       const result = await model.upsert({
+      //         where: {
+      //           unique_id: unique_id_po_item,
+      //         },
+      //         update: { ...this, version: newVersion, updated_at: timestamp },
+      //         create: {
+      //           ...this,
+      //           unique_id: unique_id_po_item,
+      //           version: newVersion,
+      //           created_at: timestamp,
+      //           updated_at: timestamp,
+      //         },
+      //       });
+      //     }
+      //     delete this.item;
+      //   }
+
+      //   // Create Log
+      //   await tx.log.create({
+      //     data: { ...logData, poId: po.id },
+      //   });
+      // });
+
+      // if (!existingData) {
+      upsert = await model.upsert({
+        where: {
+          unique_id: unique_id,
+        },
+        update: { ...dataWithoutItem, version: newVersion, updated_at: timestamp },
+        create: {
+          ...dataWithoutItem,
+          version: newVersion,
+          created_at: timestamp,
+          updated_at: timestamp,
+          unique_id: unique_id,
+        },
+      });
+      // } else {
+      //   upsert = await model.update({
+      //     where: whereClause,
+      //     data: { ...dataWithoutItem, version: newVersion },
+      //   });
+      // }
 
       if (item) {
         for (const e of this.item) {
@@ -78,6 +153,7 @@ export class HandlePurchaseOrder {
             total_price: e.total_price,
             unit_price: e.unit_price,
             quantity: e.quantity,
+            created_by: 3,
           };
 
           const modelPoItem = new HandlePurchaseOrderItem(dataForitem);

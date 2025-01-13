@@ -6,8 +6,9 @@ const PurchaseOrderControllers = express.Router();
 // create
 PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
 
+    data = { ...data, created_by: 3 };
     const model = new HandlePurchaseOrder(data);
 
     const create = await model.upsert();

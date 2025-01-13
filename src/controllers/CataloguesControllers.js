@@ -1,12 +1,23 @@
 import express from "express";
 import { CatalogueExample } from "../services/Catalogues";
+import UploadFile from "../libs/HandleUpload";
+import { GenerateDate } from "../libs/HandleGenerate";
 
 const CataloguesControllers = express.Router();
 
 // create
-CataloguesControllers.post(`/catalogues-create`, async (req, res) => {
+CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
+    var files = await req.files;
+
+    data.brand_id = +data.brand_id;
+    data.volume = +data.volume;
+    data.berat = +data.berat;
+
+    if (files) {
+      data = { ...data, files: files };
+    }
 
     const catalogue = new CatalogueExample(data);
 
@@ -48,13 +59,13 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
         });
       }
 
-      catalogue.price = 1000;
+      // catalogue.price = 1000;
 
-      catalogue.berat = 100;
+      // catalogue.berat = 100;
 
-      catalogue.save();
+      // catalogue.save();
 
-      console.log(catalogue);
+      // console.log(catalogue);
     } else {
       result = await catalogue.getAll();
     }
@@ -102,15 +113,19 @@ CataloguesControllers.delete(`/catalogues-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
 
-    const hapus = await model.delete({
-      where: {
-        id: uid,
-      },
-    });
+    const catalogue = new CatalogueExample({ unique_code: uid });
 
+    const hapus = await catalogue.detele();
+
+    if (!hapus.success) {
+      return res.status(404).json({
+        success: false,
+        message: hapus.message,
+      });
+    }
     res.status(200).json({
       success: true,
-      message: "berhasil update",
+      message: "berhasil delete",
     });
   } catch (error) {
     res.status(500).json({

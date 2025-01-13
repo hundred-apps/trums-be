@@ -1,7 +1,10 @@
+import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
+import FileCatalogueModel from "../models/FileCatalogueModel";
 import { HandleLog } from "./Log";
 
 const model = CataloguesModel;
+const modelFileCatalogue = CataloguesModel;
 
 export class CatalogueExample {
   // id = undefined;
@@ -15,6 +18,8 @@ export class CatalogueExample {
   volume = 0;
   version = 0;
   price = 0;
+  files = [];
+  is_asset = false;
 
   constructor(data) {
     if (data !== null) {
@@ -40,13 +45,22 @@ export class CatalogueExample {
   }
 
   async get() {
-    const existingData = await model.findUnique({ where: { unique_code: this.unique_code } });
+    const existingData = await model.findUnique({
+      where: { unique_code: this.unique_code },
+      include: {
+        file_catalogues: true,
+      },
+    });
 
     return existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: {
+        file_catalogues: true,
+      },
+    });
 
     return get;
   }
@@ -54,14 +68,50 @@ export class CatalogueExample {
   async upsert() {
     const newVersion = await this.#newVersion();
     const cekData = await this.get();
-
+    const generateDate = await GenerateDate();
+    const generateId = await GenerateMd5(`${this.unique_code}-${this.name}-${generateDate}`);
+    const { files, ...dataWithoutFiles } = this;
+    var fileCatalogue = [];
+    // upsert catalog
     const result = await model.upsert({
       where: {
         unique_code: this.unique_code,
       },
-      update: { ...this, version: newVersion },
-      create: { ...this, version: newVersion },
+      update: {
+        ...dataWithoutFiles,
+        unique_id: generateId,
+        version: newVersion,
+        updated_at: generateDate,
+      },
+      create: {
+        ...dataWithoutFiles,
+        unique_id: generateId,
+        version: newVersion,
+        created_at: generateDate,
+        updated_at: generateDate,
+        created_by: 2,
+      },
     });
+
+    if (files) {
+      for (const e of files) {
+        const timestamp = await GenerateDate();
+        const generateName = await GenerateMd5(`${e.originalname.split(".")[0]}-${timestamp}`);
+        const data = {
+          catalogue_id: result.unique_id,
+          filename: `${generateName}.${e.originalname.split(".")[1]}`,
+          mime_type: e.mimetype,
+          image_path: "files",
+          created_at: timestamp,
+        };
+
+        fileCatalogue.push(data);
+      }
+
+      const insert = await FileCatalogueModel.createMany({
+        data: fileCatalogue,
+      });
+    }
 
     const dataLog = {
       reference: "catalogue",
@@ -74,7 +124,7 @@ export class CatalogueExample {
 
     const Loghandle = new HandleLog(dataLog);
 
-    await Loghandle.create();
+    const insertLog = await Loghandle.create();
 
     return {
       success: true,
@@ -89,6 +139,28 @@ export class CatalogueExample {
     });
 
     this.#set(result);
+  }
+
+  async detele() {
+    const find = await this.get();
+
+    if (!find) {
+      return {
+        success: false,
+        message: "data tidak ditemukan",
+      };
+    }
+
+    const hapus = await model.delete({
+      where: {
+        unique_code: this.unique_code,
+      },
+    });
+
+    return {
+      success: true,
+      message: "berhasil hapus",
+    };
   }
 
   async #newVersion() {
