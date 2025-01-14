@@ -1,6 +1,6 @@
 import express from "express";
 import PeopleModel from "../models/PeopleModel";
-import { ServicesPeople } from "../services/People";
+import { ServicesPeople } from "../services/human_capital/People";
 
 const PeopleControllers = express.Router();
 

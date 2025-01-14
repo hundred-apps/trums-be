@@ -72,6 +72,7 @@ export class CatalogueExample {
     const generateId = await GenerateMd5(`${this.unique_code}-${this.name}-${generateDate}`);
     const { files, ...dataWithoutFiles } = this;
     var fileCatalogue = [];
+
     // upsert catalog
     const result = await model.upsert({
       where: {
@@ -108,7 +109,7 @@ export class CatalogueExample {
         fileCatalogue.push(data);
       }
 
-      const insert = await FileCatalogueModel.createMany({
+      const insertFileCatalogue = await FileCatalogueModel.createMany({
         data: fileCatalogue,
       });
     }

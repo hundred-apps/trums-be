@@ -1,12 +1,11 @@
-import { PrismaClient } from "@prisma/client";
 import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../../libs/HandleObject";
 import LogModel from "../../models/LogModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { HandleLog } from "../Log";
 import { HandlePurchaseOrderItem } from "./PurchaseOrderItem";
+import ps from "../../models/PrismaModel";
 
-const prismaTransaction = new PrismaClient();
 const model = PurchaseOrder;
 const modelLog = LogModel;
 
@@ -27,6 +26,7 @@ export class HandlePurchaseOrder {
   additional_information = "";
   status = "draft";
   item = [];
+  created_by = 0;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -62,122 +62,18 @@ export class HandlePurchaseOrder {
       const newVersion = await this.#newVersion();
       const { item, ...dataWithoutItem } = this;
       const timestamp = await GenerateDate();
-      const unique_id = await GenerateMd5(`${this.unique_code}-${this.vendor_id}-${timestamp}`);
-
-      let upsert;
-
+      const unique_id = await GenerateMd5(`${this.unique_code}`);
       const existingData = await this.get();
 
-      console.log(dataWithoutItem);
+      const upsert = await ps.$transaction(async (tx) => {
+        const upsertResult = await this.#upsertMainData(tx, unique_id, dataWithoutItem, newVersion, timestamp);
+        if (item) await this.#upsertItems(tx, upsertResult.id, newVersion, timestamp);
 
-      // await prismaTransaction.$transaction(async (tx) => {
-      //   // Upsert PO
-      //   upsert = await tx.purchase_order.upsert({
-      //     where: {
-      //       unique_id: unique_id,
-      //     },
-      //     update: { ...dataWithoutItem, version: newVersion, updated_at: timestamp },
-      //     create: {
-      //       ...dataWithoutItem,
-      //       version: newVersion,
-      //       created_at: timestamp,
-      //       updated_at: timestamp,
-      //       unique_id: unique_id,
-      //     },
-      //   });
-
-      //   // Upsert PO Items
-      //   if (item) {
-      //     for (const e of this.item) {
-      //       const dataForitem = {
-      //         order_id: upsert.id,
-      //         catalogue_id: e.item_id,
-      //         catalogue_version: e.item_version,
-      //         total_price: e.total_price,
-      //         unit_price: e.unit_price,
-      //         quantity: e.quantity,
-      //         created_by: 3,
-      //       };
-      //       const unique_id_po_item = await GenerateMd5(`${upsert.id}-${e.item_id}-${e.total_price}`);
-
-      //       const result = await model.upsert({
-      //         where: {
-      //           unique_id: unique_id_po_item,
-      //         },
-      //         update: { ...this, version: newVersion, updated_at: timestamp },
-      //         create: {
-      //           ...this,
-      //           unique_id: unique_id_po_item,
-      //           version: newVersion,
-      //           created_at: timestamp,
-      //           updated_at: timestamp,
-      //         },
-      //       });
-      //     }
-      //     delete this.item;
-      //   }
-
-      //   // Create Log
-      //   await tx.log.create({
-      //     data: { ...logData, poId: po.id },
-      //   });
-      // });
-
-      // if (!existingData) {
-      upsert = await model.upsert({
-        where: {
-          unique_id: unique_id,
-        },
-        update: { ...dataWithoutItem, version: newVersion, updated_at: timestamp },
-        create: {
-          ...dataWithoutItem,
-          version: newVersion,
-          created_at: timestamp,
-          updated_at: timestamp,
-          unique_id: unique_id,
-        },
+        // insert log
+        existingData ? delete dataWithoutItem.created_by : null;
+        await this.#createLog(tx, upsertResult.id, dataWithoutItem, existingData, newVersion, timestamp);
+        return upsertResult;
       });
-      // } else {
-      //   upsert = await model.update({
-      //     where: whereClause,
-      //     data: { ...dataWithoutItem, version: newVersion },
-      //   });
-      // }
-
-      if (item) {
-        for (const e of this.item) {
-          const dataForitem = {
-            order_id: upsert.id,
-            catalogue_id: e.item_id,
-            catalogue_version: e.item_version,
-            total_price: e.total_price,
-            unit_price: e.unit_price,
-            quantity: e.quantity,
-            created_by: 3,
-          };
-
-          const modelPoItem = new HandlePurchaseOrderItem(dataForitem);
-
-          const add_purchase_order_item = await modelPoItem.upsert();
-          if (!add_purchase_order_item.success) {
-            return { success: false, message: add_purchase_order_item.message };
-          }
-        }
-        delete this.item;
-      }
-
-      const dataLog = {
-        reference: "purchase_order",
-        reference_id: upsert.id,
-        dataLog: dataWithoutItem,
-        action: existingData ? "update" : "add",
-        version: newVersion,
-        user_id: 1,
-      };
-
-      const Loghandle = new HandleLog(dataLog);
-
-      await Loghandle.create();
 
       return {
         success: true,
@@ -188,6 +84,83 @@ export class HandlePurchaseOrder {
         success: false,
         message: error.message || "An error occurred",
       };
+    }
+  }
+
+  async #upsertMainData(tx, unique_id, data, version, timestamp) {
+    return tx.purchase_order.upsert({
+      where: { unique_id },
+      update: { ...data, version, updated_at: timestamp },
+      create: { ...data, version, created_at: timestamp, updated_at: timestamp, unique_id },
+    });
+  }
+
+  async #upsertItems(tx, orderId, newVersion, timestamp) {
+    for (const e of this.item) {
+      const unique_id = await GenerateMd5(`${orderId}-${e.item_id}-${e.item_version}`);
+      const po_item = new HandlePurchaseOrderItem({ catalogue_id: e.item_id });
+      const version = await po_item.newVersion();
+
+      const dataForItem = {
+        unique_id,
+        order_id: orderId,
+        catalogue_id: e.item_id,
+        catalogue_version: e.item_version,
+        total_price: e.total_price,
+        unit_price: e.unit_price,
+        quantity: e.quantity,
+        created_by: this.created_by,
+        version,
+      };
+
+      const addPurchaseOrderItem = await tx.purchase_order_item.upsert({
+        where: { unique_id },
+        update: { ...dataForItem, updated_at: timestamp },
+        create: { ...dataForItem, created_at: timestamp, updated_at: timestamp },
+      });
+
+      if (!addPurchaseOrderItem) {
+        throw new Error(`Failed to upsert purchase order item with item_id ${e.item_id}`);
+      }
+
+      await this.#createLog(
+        tx,
+        addPurchaseOrderItem.id,
+        dataForItem,
+        null,
+        newVersion,
+        timestamp,
+        "purchase_order_item"
+      );
+    }
+    delete this.item;
+  }
+
+  async #createLog(tx, referenceId, data, existingData, version, timestamp, reference = "purchase_order") {
+    const dataForLog = convertToKeyValueArray(data);
+    for (const e of dataForLog) {
+      if (e.key === "id" || e.key === "unique_code") continue;
+
+      const generateId = await GenerateMd5(
+        `${reference}-${referenceId}-${e.key.toString()}-${e.value.toString()}-${timestamp}`
+      );
+
+      await tx.logs.create({
+        data: {
+          unique_id: generateId,
+          reference,
+          reference_id: referenceId.toString(),
+          key: e.key.toString(),
+          value: e.value.toString(),
+          action: existingData ? "update" : "add",
+          timestamp,
+          user_id: this.created_by,
+          version: +version,
+          created_at: timestamp,
+          updated_at: timestamp,
+          created_by: this.created_by,
+        },
+      });
     }
   }
 

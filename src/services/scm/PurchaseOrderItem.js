@@ -51,7 +51,7 @@ export class HandlePurchaseOrderItem {
     return existingData;
   }
 
-  async #newVersion() {
+  async newVersion() {
     const existingData = await this.get();
 
     const newVersion = existingData ? existingData.version + 1 : 1;
@@ -64,7 +64,7 @@ export class HandlePurchaseOrderItem {
       const timestamp = await GenerateDate();
       // Mencari data berdasarkan where clause
       const read = await this.get();
-      const newVersion = await this.#newVersion();
+      const newVersion = await this.newVersion();
 
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)
       const result = await model.upsert({

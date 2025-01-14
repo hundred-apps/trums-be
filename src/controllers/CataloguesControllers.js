@@ -1,7 +1,6 @@
 import express from "express";
 import { CatalogueExample } from "../services/Catalogues";
 import UploadFile from "../libs/HandleUpload";
-import { GenerateDate } from "../libs/HandleGenerate";
 
 const CataloguesControllers = express.Router();
 
@@ -11,11 +10,11 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     var data = await req.body;
     var files = await req.files;
 
-    data.brand_id = +data.brand_id;
-    data.volume = +data.volume;
-    data.berat = +data.berat;
+    data.brand_id ? (data.brand_id = +data.brand_id) : delete data.brand_id;
+    data.volume ? (data.volume = +data.volume) : delete data.volume;
+    data.berat ? (data.berat = +data.berat) : delete data.berat;
 
-    if (files) {
+    if (files.length >= 1) {
       data = { ...data, files: files };
     }
 

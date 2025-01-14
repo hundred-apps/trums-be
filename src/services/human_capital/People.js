@@ -1,6 +1,6 @@
-import { ComparePassword, GenerateDate, GenerateMd5, HashPassword } from "../libs/HandleGenerate";
-import { SignJwt } from "../libs/jwt";
-import PeopleModel from "../models/PeopleModel";
+import { ComparePassword, GenerateDate, GenerateMd5, HashPassword } from "../../libs/HandleGenerate";
+import { SignJwt } from "../../libs/jwt";
+import PeopleModel from "../../models/PeopleModel";
 
 const model = PeopleModel;
 
