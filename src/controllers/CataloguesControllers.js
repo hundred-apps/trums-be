@@ -14,6 +14,8 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     const files = await req.files;
     const { result_token } = await req;
 
+    console.log(data);
+
     // Menambahkan created_by ke dalam data
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
@@ -27,13 +29,13 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     if (data.berat) data.berat = +data.berat;
     else delete data.berat;
 
-    if (data.is_asset) {
-      if (data.is_asset === "0") {
-        data.is_asset = false;
-      } else {
-        data.is_asset = true;
-      }
-    } else delete data.is_asset;
+    // if (data.is_asset) {
+    //   if (data.is_asset === "0") {
+    //     data.is_asset = false;
+    //   } else {
+    //     data.is_asset = true;
+    //   }
+    // } else delete data.is_asset;
 
     // Jika request datang dari browser, generate unique_id
     if (CekUserAgent(req)) {

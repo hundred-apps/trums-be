@@ -80,16 +80,20 @@ export class ServicesPeople {
 
   async upsert() {
     const generateDate = await GenerateDate();
-
+    let unique_id = this.unique_id;
     if (this.password) {
       const hash = await HashPassword(this.password);
       this.password = hash;
     }
-    const generateId = await GenerateMd5(`${this.unique_code}-${this.name}-${this.email}`);
+
+    if (!this.unique_id) {
+      const generateId = await GenerateMd5(`${this.unique_code}-${this.name}-${this.email}`);
+      unique_id = generateId;
+    }
 
     const result = await model.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: unique_id,
       },
       update: {
         ...this,
@@ -97,7 +101,7 @@ export class ServicesPeople {
       },
       create: {
         ...this,
-        unique_id: generateId,
+        unique_id: unique_id,
         created_at: generateDate,
         updated_at: generateDate,
         join_date: generateDate,

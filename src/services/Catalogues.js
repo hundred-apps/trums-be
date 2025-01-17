@@ -72,8 +72,6 @@ export class CatalogueExample {
     const generateDate = await GenerateDate();
     const { files, ...dataWithoutFiles } = this;
 
-    console.log(dataWithoutFiles);
-
     try {
       // Menggunakan prisma.$transaction untuk memastikan atomicity
       const result = await ps.$transaction(async (prisma) => {
