@@ -1,0 +1,406 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model catalogues {
+  id                  Int                   @id @default(autoincrement())
+  unique_id           String                @unique @db.VarChar(255)
+  unique_code         String?               @unique @db.VarChar(255)
+  name                String?               @db.VarChar(255)
+  brand_id            Int?
+  year                String?               @db.Char(5)
+  sn                  String?
+  description         String?               @db.Text
+  berat               Float?                @db.Double
+  volume              Float?                @db.Double
+  is_asset            Boolean?
+  version             Int
+  created_at          Int
+  created_by          String? //relasi ke people
+  updated_at          Int
+  purchase_order_item purchase_order_item[]
+  file_catalogues     file_catalogues[]
+
+  people      people?       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories inventories[]
+}
+
+model file_catalogues {
+  id           Int    @id @default(autoincrement())
+  catalogue_id String
+  filename     String
+  mime_type    String
+  image_path   String
+  created_at   Int
+
+  //relasi
+  user catalogues @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+}
+
+model logs {
+  id           Int    @id @default(autoincrement())
+  unique_id    String @unique @db.VarChar(255)
+  timestamp    Int
+  reference    String
+  reference_id String
+  action       String
+  key          String
+  value        String
+  version      Int
+  created_at   Int
+  created_by   String //relasi ke people
+  updated_at   Int
+
+  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+// HUMAN CAPITAL 
+model people {
+  id               Int                @id @default(autoincrement())
+  unique_id        String             @unique
+  unique_code      String             @unique
+  name             String?            @db.VarChar(255)
+  email            String?            @db.VarChar(255)
+  phone            String?
+  password         String?            @db.VarChar(255)
+  join_date        Int?
+  gender           gender?
+  departement_id   Int? //relasi ke departement
+  position_id      Int? //relasi ke position
+  created_at       Int
+  created_by       String?
+  updated_at       Int
+  user_permissions user_permissions[]
+  menus            menus[]
+
+  parent_people           people?                   @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people                  people[]                  @relation("parent_menu")
+  catalogues              catalogues[]
+  logs                    logs[]
+  permissions             permissions[]
+  position_permissions    position_permissions[]
+  purchase_order          purchase_order[]
+  purchase_order_item     purchase_order_item[]
+  departements            departements[]
+  positions               positions[]
+  recruitments            recruitments[]
+  inventories             inventories[]
+  inquiries               inquiries[]
+  inventory_movement      inventory_movement[]
+  inventory_movement_item inventory_movement_item[]
+}
+
+model departements {
+  id          Int     @id @default(autoincrement())
+  unique_id   String  @unique
+  unique_code String  @unique
+  name        String? @db.VarChar(255)
+  created_at  Int
+  created_by  String?
+  updated_at  Int
+
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+model positions {
+  id          Int     @id @default(autoincrement())
+  unique_id   String  @unique
+  unique_code String  @unique
+  name        String? @db.VarChar(255)
+  created_at  Int
+  created_by  String?
+  updated_at  Int
+
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+model recruitments {
+  id               Int                  @id @default(autoincrement())
+  unique_id        String?              @unique
+  unique_code      String?              @unique
+  application_date Int?
+  fullname         String?
+  phone            String?
+  email            String?
+  resume           String?
+  status           status_recruitments? @default(submitted)
+  created_at       Int
+  created_by       String?
+  updated_at       Int
+
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+// HUMAN CAPITAL END
+
+model menus {
+  id          Int           @id @default(autoincrement())
+  unique_id   String        @unique
+  name        String?
+  parent_id   String?
+  route       String?
+  icon        String?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+  permissions permissions[]
+
+  people people  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  parent menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id], onDelete: Cascade)
+  menus  menus[] @relation("parent_menu")
+}
+
+model permissions {
+  id              Int     @id @default(autoincrement())
+  unique_id       String  @unique
+  menu_id         String?
+  permission_name String
+  slug            String
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  menu                 menus?                 @relation(fields: [menu_id], references: [unique_id], onDelete: Cascade)
+  people               people                 @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  user_permissions     user_permissions[]
+  position_permissions position_permissions[]
+}
+
+model position_permissions {
+  id            Int    @id @default(autoincrement())
+  unique_id     String @unique
+  position_id   Int?
+  permission_id String
+  created_at    Int
+  created_by    String
+  updated_at    Int
+
+  permission permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
+  people     people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+model user_permissions {
+  id            Int    @id @default(autoincrement())
+  unique_code   String @unique
+  people_id     String
+  permission_id String
+
+  people     people      @relation(fields: [people_id], references: [unique_id], onDelete: Cascade)
+  permission permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
+}
+
+model purchase_order {
+  id                       Int                   @id @default(autoincrement())
+  unique_id                String                @unique @db.VarChar(255)
+  unique_code              String                @unique @db.VarChar(255)
+  vendor_id                Int?
+  vendor_name              Int?
+  vendor_version           Int?
+  sourcing_document        Int?
+  total_price              Float?
+  delivery_address_id      Int?
+  delivery_address_version Int?
+  expected_arrival         Int?
+  date                     Int?
+  is_discount              Boolean?
+  discount                 Float?
+  discount_unit            discount_unit?
+  delivery_cost            Float?
+  additional_information   String?
+  status                   status                @default(draft)
+  version                  Int?
+  created_at               Int
+  created_by               String
+  updated_at               Int
+  purchase_order_item      purchase_order_item[]
+
+  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+model purchase_order_item {
+  id                     Int                 @id @default(autoincrement())
+  unique_id              String              @unique @db.VarChar(255)
+  order_id               Int
+  vendor_id              Int?
+  vendor_version         Int?
+  canvassing_vendor_id   Int?
+  catalogue_id           Int
+  catalogue_name         String?
+  catalogue_version      Int
+  quantity               Float?
+  unit_price             Float?
+  total_price            Float?
+  is_warranty            Boolean?
+  warranty               Float?
+  warranty_unit          warranty_unit?
+  is_discount            Boolean?
+  discount               Float?
+  discount_unit          discount_unit?
+  delivery_time          Int?
+  delivery_unit_time     delivery_unit_time?
+  delivery_cost          Float?
+  sourcing_document      String?
+  additional_information String?
+  version                Int
+  created_at             Int
+  created_by             String
+  updated_at             Int
+
+  purchase_order purchase_order @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  catalogue      catalogues     @relation(fields: [catalogue_id], references: [id], onDelete: Cascade)
+  people         people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+// INVVENTORY MANAGEMENT
+model inventories {
+  id           Int      @id @default(autoincrement())
+  unique_id    String?  @unique @db.VarChar(255)
+  unique_code  String?  @unique @db.VarChar(255)
+  catalogue_id String?
+  location_id  Int?
+  is_traceable Boolean?
+  sn           String?
+  unit_id      Int?
+  unit_name    Int?
+  quantity     Float?
+  cost         Float?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+
+  people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue               catalogues?               @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  inventory_movement_item inventory_movement_item[]
+}
+
+model inquiries {
+  id           Int                @id @default(autoincrement())
+  unique_id    String?            @unique @db.VarChar(255)
+  unique_code  String?            @unique @db.VarChar(255)
+  date         Int?
+  reference    reference_inquiry?
+  reference_id String?
+  status       status?
+  priority     priority?
+  description  String?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+
+  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+model inventory_movement {
+  id              Int                           @id @default(autoincrement())
+  unique_id       String?                       @unique @db.VarChar(255)
+  unique_code     String?                       @unique @db.VarChar(255)
+  type            type_movement?
+  reference       reference_inventory_movement?
+  reference_id    Int?
+  from            Int?
+  from_name       String?
+  from_version    Int?
+  to              Int?
+  to_name         String?
+  to_version      Int?
+  status          status?
+  address_id      Int?
+  address_version Int?
+  delivery_id     Int?
+  schedule_date   Int?
+  source_document String?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+model inventory_movement_item {
+  id           Int     @id @default(autoincrement())
+  unique_id    String? @unique @db.VarChar(255)
+  movement_id  Int?
+  inventory_id String?
+  quantity     Float?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+
+  people    people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventory inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+}
+
+// INVVENTORY MANAGEMENT END
+
+enum gender {
+  pria
+  wanita
+}
+
+enum priority {
+  high
+  medium
+  low
+}
+
+enum status {
+  draft
+  waiting
+  approve
+  done
+  cancelled
+}
+
+enum status_recruitments {
+  submitted
+  reviewed
+  interviewed
+  hired
+  rejected
+}
+
+enum warranty_unit {
+  hari
+  minggu
+  bulan
+  tahun
+}
+
+enum discount_unit {
+  price
+  percent
+}
+
+enum delivery_unit_time {
+  hari
+  minggu
+  bulan
+  tahun
+}
+
+enum reference_inquiry {
+  internal
+  repair
+  sales
+}
+
+enum type_movement {
+  out
+  in
+}
+
+enum reference_inventory_movement {
+  inquiry
+  receives
+}

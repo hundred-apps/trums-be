@@ -27,8 +27,13 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     if (data.berat) data.berat = +data.berat;
     else delete data.berat;
 
-    if (data.is_asset) data.is_asset = JSON.parse(data.is_asset);
-    else delete data.is_asset;
+    if (data.is_asset) {
+      if (data.is_asset === "0") {
+        data.is_asset = false;
+      } else {
+        data.is_asset = true;
+      }
+    } else delete data.is_asset;
 
     // Jika request datang dari browser, generate unique_id
     if (CekUserAgent(req)) {
