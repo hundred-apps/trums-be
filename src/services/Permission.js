@@ -9,6 +9,7 @@ export class ServicePermissions {
   menu_id = "";
   permission_name = "";
   slug = "";
+  created_by = "";
 
   constructor(data) {
     if (data !== null) {
@@ -26,13 +27,6 @@ export class ServicePermissions {
     Object.assign(this, data); // Salin properti dari data ke instance
   }
 
-  async getter() {
-    const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
-    // this.#set(existingData);
-
-    return existingData;
-  }
-
   async get() {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
@@ -48,20 +42,14 @@ export class ServicePermissions {
   }
 
   async upsert() {
-    const newVersion = await this.#newVersion();
-    const cekData = await this.get();
     const generateDate = await GenerateDate();
 
-    console.log(this);
-
-    // upsert catalog
     const result = await model.upsert({
       where: {
         unique_id: this.unique_id,
       },
       update: {
         ...this,
-        unique_id: this.unique_id,
         updated_at: generateDate,
       },
       create: {
@@ -69,22 +57,9 @@ export class ServicePermissions {
         unique_id: this.unique_id,
         created_at: generateDate,
         updated_at: generateDate,
-        created_by: 2,
+        created_by: this.created_by,
       },
     });
-
-    // const dataLog = {
-    //   reference: "catalogue",
-    //   reference_id: result.id,
-    //   dataLog: this,
-    //   action: cekData ? "update" : "add",
-    //   version: newVersion,
-    //   user_id: 1,
-    // };
-
-    // const Loghandle = new HandleLog(dataLog);
-
-    // const insertLog = await Loghandle.create();
 
     return {
       success: true,

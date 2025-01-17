@@ -29,6 +29,17 @@ export const VerifyToken = async (req, res, next) => {
         where: {
           unique_id: decoded.user.unique_id,
         },
+        include: {
+          user_permissions: {
+            include: {
+              permission: {
+                include: {
+                  menu: true,
+                },
+              },
+            },
+          },
+        },
       });
 
       if (!cekUserDevice) {

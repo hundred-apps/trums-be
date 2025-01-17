@@ -11,9 +11,12 @@ const model = MenuModel;
 MenuControllers.post(`/menu-create`, async (req, res) => {
   try {
     var data = await req.body;
-    const generateId = await GenerateMd5(`${data.name}`);
+    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    data = { ...data, unique_id: generateId };
+    if (CekUserAgent(req)) {
+      const generateId = await GenerateMd5(`${data.unique_code}`);
+      data = { ...data, unique_id: generateId };
+    }
 
     const menu = new ServicesMenu(data);
 

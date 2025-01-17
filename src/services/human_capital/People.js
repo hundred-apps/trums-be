@@ -6,6 +6,7 @@ const model = PeopleModel;
 
 export class ServicesPeople {
   // id = undefined;
+  unique_id = "";
   unique_code = "";
   name = "";
   email = "";
@@ -32,20 +33,47 @@ export class ServicesPeople {
   }
 
   async getter() {
-    const existingData = await model.findUnique({ where: { unique_code: this.unique_code } });
+    const existingData = await model.findUnique({
+      where: { unique_id: this.unique_id },
+      include: {
+        menus: true,
+        user_permissions: true,
+        parent_people: true,
+        position_permissions: true,
+      },
+    });
     // this.#set(existingData);
 
     return existingData;
   }
 
   async get() {
-    const existingData = await model.findUnique({ where: { unique_code: this.unique_code } });
+    const existingData = await model.findUnique({
+      where: { unique_id: this.unique_id },
+      include: {
+        menus: true,
+        permissions: true,
+        user_permissions: true,
+        parent_people: true,
+        position_permissions: true,
+        positions: true,
+      },
+    });
 
     return existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: {
+        menus: true,
+        permissions: true,
+        user_permissions: true,
+        parent_people: true,
+        position_permissions: true,
+        positions: true,
+      },
+    });
 
     return get;
   }
@@ -61,7 +89,7 @@ export class ServicesPeople {
 
     const result = await model.upsert({
       where: {
-        unique_code: this.unique_code,
+        unique_id: this.unique_id,
       },
       update: {
         ...this,
@@ -90,7 +118,7 @@ export class ServicesPeople {
 
   async save() {
     const result = await model.update({
-      where: { unique_code: this.unique_code },
+      where: { unique_id: this.unique_id },
       data: { ...this },
     });
 
@@ -139,7 +167,7 @@ export class ServicesPeople {
 
     const hapus = await model.delete({
       where: {
-        unique_code: this.unique_code,
+        unique_id: this.unique_id,
       },
     });
 

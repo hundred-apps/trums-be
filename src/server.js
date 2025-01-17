@@ -9,6 +9,12 @@ import MenuControllers from "./controllers/MenuControllers";
 import PermissionControllers from "./controllers/PermissionControllers";
 import UserPermissionControllers from "./controllers/UserPermissionControllers";
 import PositionPermissionControllers from "./controllers/PositionPermission";
+import DepartementsControllers from "./controllers/DepartementsControllers";
+import PositionControllers from "./controllers/PositionControllers";
+import RecruitmentsControllers from "./controllers/RecruitmentsControllers";
+import InventoriesControllers from "./controllers/inventories_management/InventoriesControllers";
+import InquiriesControllers from "./controllers/inventories_management/InquiriesControllers";
+
 LoadEnv();
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -17,7 +23,7 @@ const PORT = process.env.PORT || 8000;
 app.use(cors());
 app.use(express.json({ limit: "100mb" }));
 app.use(express.urlencoded({ extended: false }));
-app.use(express.static(path.join(__dirname, "/public")));
+app.use(express.static(path.join(__dirname, "../public")));
 
 //ROUTES
 app.use("/api", CataloguesControllers);
@@ -27,6 +33,11 @@ app.use("/api", MenuControllers);
 app.use("/api", PermissionControllers);
 app.use("/api", PositionPermissionControllers);
 app.use("/api", UserPermissionControllers);
+app.use("/api", DepartementsControllers);
+app.use("/api", PositionControllers);
+app.use("/api", RecruitmentsControllers);
+app.use("/api", InventoriesControllers);
+app.use("/api", InquiriesControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {

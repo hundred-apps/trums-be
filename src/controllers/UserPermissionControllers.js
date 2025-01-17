@@ -1,6 +1,8 @@
 import express from "express";
 import UserPermissionModel from "../models/UserPermissionModel";
 import { ServiceUserPermissions } from "../services/UserPermission";
+import { GenerateMd5 } from "../libs/HandleGenerate";
+import CekUserAgent from "../libs/CekUserAgent";
 
 const UserPermissionControllers = express.Router();
 
@@ -9,7 +11,7 @@ const model = UserPermissionModel;
 // create
 UserPermissionControllers.post(`/user-permission-create`, async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
 
     const user_permission = new ServiceUserPermissions(data);
 

@@ -11,7 +11,7 @@ export class HandleLog {
   key = "0";
   value = "";
   action = "";
-  user_id = "";
+  created_by = "";
   version = 0;
 
   constructor(data) {
@@ -30,19 +30,22 @@ export class HandleLog {
     Object.assign(this, data); // Salin properti dari data ke instance
   }
 
-  async create() {
+  async create(prisma) {
     try {
       const timestamp = await GenerateDate();
+
       const dataForLog = convertToKeyValueArray(this.dataLog);
 
       for (const e of dataForLog) {
-        if (e.key === "id" || e.key === "unique_code") continue;
+        if (this.action === "update") {
+          if (e.key === "id" || e.key === "unique_code" || e.key === "unique_id" || e.key === "created_by") continue;
+        }
 
         const generateId = await GenerateMd5(
-          `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}`
+          `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${timestamp}`
         );
 
-        const create = await model.create({
+        const create = await prisma.create({
           data: {
             unique_id: generateId,
             reference: this.reference,
@@ -51,11 +54,10 @@ export class HandleLog {
             value: e.value.toString(),
             action: this.action,
             timestamp: timestamp,
-            user_id: this.user_id,
             version: +this.version,
             created_at: timestamp,
             updated_at: timestamp,
-            created_by: this.user_id,
+            created_by: this.created_by,
           },
         });
       }

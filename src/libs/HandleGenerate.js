@@ -22,7 +22,7 @@ export const getSecondLargestAndAbove = (arr) => {
   return uniqueVersions.filter((num) => num >= secondLargest);
 };
 
-export const GenerateMd5 = (data) => {
+export const GenerateMd5 = async (data) => {
   return md5(data);
 };
 

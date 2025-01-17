@@ -1,25 +1,48 @@
 import express from "express";
 import { CatalogueExample } from "../services/Catalogues";
 import UploadFile from "../libs/HandleUpload";
+import CekUserAgent from "../libs/CekUserAgent";
+import { GenerateMd5 } from "../libs/HandleGenerate";
+import { VerifyToken } from "../libs/jwt";
 
 const CataloguesControllers = express.Router();
 
 // create
 CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async (req, res) => {
   try {
-    var data = await req.body;
-    var files = await req.files;
+    let data = await req.body;
+    const files = await req.files;
+    const { result_token } = await req;
 
-    data.brand_id ? (data.brand_id = +data.brand_id) : delete data.brand_id;
-    data.volume ? (data.volume = +data.volume) : delete data.volume;
-    data.berat ? (data.berat = +data.berat) : delete data.berat;
+    // Menambahkan created_by ke dalam data
+    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
+    // Mengonversi beberapa field menjadi number jika ada
+    if (data.brand_id) data.brand_id = +data.brand_id;
+    else delete data.brand_id;
+
+    if (data.volume) data.volume = +data.volume;
+    else delete data.volume;
+
+    if (data.berat) data.berat = +data.berat;
+    else delete data.berat;
+
+    if (data.is_asset) data.is_asset = JSON.parse(data.is_asset);
+    else delete data.is_asset;
+
+    // Jika request datang dari browser, generate unique_id
+    if (CekUserAgent(req)) {
+      const generateId = await GenerateMd5(`${data.unique_code}`);
+      data = { ...data, unique_id: generateId };
+    }
+
+    // Jika ada file, tambahkan file ke dalam data
     if (files.length >= 1) {
       data = { ...data, files: files };
     }
 
+    // Membuat instance katalog dan melakukan upsert
     const catalogue = new CatalogueExample(data);
-
     const upsert = await catalogue.upsert();
 
     if (!upsert.success) {
@@ -46,10 +69,10 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
     let result;
-    const catalogue = new CatalogueExample({ unique_code: uid });
+    const catalogue = new CatalogueExample({ unique_id: uid });
 
     if (uid) {
-      result = await catalogue.getter();
+      result = await catalogue.get();
 
       if (result === null) {
         return res.status(404).json({

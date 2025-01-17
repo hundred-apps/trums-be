@@ -11,9 +11,11 @@ const model = PositionPermissionModel;
 PositionPermissionControllers.post(`/position-permission-create`, async (req, res) => {
   try {
     var data = await req.body;
-    const generateId = await GenerateMd5(`${data.permission_id}-${data.position_id}`);
-
-    data = { ...data, unique_id: generateId };
+    // Jika request datang dari browser, generate unique_id
+    if (CekUserAgent(req)) {
+      const generateId = await GenerateMd5(`${data.unique_code}`);
+      data = { ...data, unique_id: generateId };
+    }
 
     const position_permission = new ServicePositionPermissions(data);
 
@@ -36,12 +38,12 @@ PositionPermissionControllers.get(`/position-permission-read/:uid?`, async (req,
   try {
     const { uid } = await req.params;
     var result;
-    const position_permission = new ServicePositionPermissions({ unique_code: uid });
+    const position_permission = new ServicePositionPermissions({ unique_id: uid });
 
     if (uid) {
       const find = await position_permission.get();
 
-      if (find === null) {
+      if (!find) {
         res.status(200).json({
           success: false,
           message: "data tidak ditemukan",

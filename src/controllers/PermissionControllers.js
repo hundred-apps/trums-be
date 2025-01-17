@@ -2,6 +2,7 @@ import express from "express";
 import PermissionModel from "../models/PermissionModel";
 import { ServicePermissions } from "../services/Permission";
 import { GenerateMd5 } from "../libs/HandleGenerate";
+import CekUserAgent from "../libs/CekUserAgent";
 
 const PermissionControllers = express.Router();
 
@@ -11,10 +12,17 @@ const model = PermissionModel;
 PermissionControllers.post(`/permission-create`, async (req, res) => {
   try {
     var data = await req.body;
-    const slug = data.permission_name.toLowerCase().replace(/ /g, "_");
-    const generateId = await GenerateMd5(`${slug}-${data.menu_id}`);
+    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    data = { ...data, unique_id: generateId, slug: slug };
+    if (CekUserAgent(req)) {
+      const generateId = await GenerateMd5(`${data.permission_name}-${data.menu_id}`);
+      data = { ...data, unique_id: generateId };
+    }
+
+    if (data.permission_name) {
+      const slug = data.permission_name.toLowerCase().replace(/ /g, "_");
+      data = { ...data, slug: slug };
+    }
 
     const permission = new ServicePermissions(data);
 
@@ -112,7 +120,7 @@ PermissionControllers.delete(`/permission-delete/:uid`, async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "berhasil update",
+      message: "berhasil delete",
     });
   } catch (error) {
     res.status(500).json({

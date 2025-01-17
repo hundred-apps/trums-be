@@ -1,12 +1,12 @@
-import { GenerateDate } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import UserPermissionModel from "../models/UserPermissionModel";
 
 const model = UserPermissionModel;
 
 export class ServiceUserPermissions {
   unique_code = "";
-  people_id = 0;
-  permission_id = 0;
+  people_id = "";
+  permissions = [];
 
   constructor(data) {
     if (data !== null) {
@@ -48,19 +48,37 @@ export class ServiceUserPermissions {
   async upsert() {
     const generateDate = await GenerateDate();
 
-    // upsert catalog
-    const result = await model.upsert({
-      where: {
-        unique_code: this.unique_code,
-      },
-      update: {
-        ...this,
-      },
-      create: {
-        ...this,
-        unique_code: this.unique_code,
-      },
+    var data = [];
+    for (const element of this.permissions) {
+      const ucode = await GenerateMd5(`${element}-${this.people_id}`);
+
+      let obj = {
+        unique_code: ucode,
+        people_id: this.people_id,
+        permission_id: element,
+      };
+
+      data.push(obj);
+    }
+
+    const result = await model.createMany({
+      data: data,
+      skipDuplicates: true, // Optional: Skips records with duplicate unique keys
     });
+
+    // upsert catalog
+    // const result = await model.upsert({
+    //   where: {
+    //     unique_code: this.unique_code,
+    //   },
+    //   update: {
+    //     ...this,
+    //   },
+    //   create: {
+    //     ...this,
+    //     unique_code: this.unique_code,
+    //   },
+    // });
 
     // const dataLog = {
     //   reference: "catalogue",

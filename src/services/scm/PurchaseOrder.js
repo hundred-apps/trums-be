@@ -66,7 +66,10 @@ export class HandlePurchaseOrder {
       const existingData = await this.get();
 
       const upsert = await ps.$transaction(async (tx) => {
+        // insert po
         const upsertResult = await this.#upsertMainData(tx, unique_id, dataWithoutItem, newVersion, timestamp);
+
+        // jika ada item insert po item
         if (item) await this.#upsertItems(tx, upsertResult.id, newVersion, timestamp);
 
         // insert log

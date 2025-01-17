@@ -1,6 +1,8 @@
 import express from "express";
 import PeopleModel from "../models/PeopleModel";
 import { ServicesPeople } from "../services/human_capital/People";
+import CekUserAgent from "../libs/CekUserAgent";
+import { VerifyToken } from "../libs/jwt";
 
 const PeopleControllers = express.Router();
 
@@ -11,7 +13,7 @@ PeopleControllers.post(`/people-create`, async (req, res) => {
   try {
     var data = await req.body;
 
-    data = { ...data, created_by: 3 };
+    data = { ...data };
 
     const people = new ServicesPeople(data);
 
@@ -62,8 +64,14 @@ PeopleControllers.post(`/people-login`, async (req, res) => {
 // read
 PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
   try {
+    if (CekUserAgent(req)) {
+      console.log("Request dari browser terdeteksi");
+    } else {
+      console.log("Request dari aplikasi terdeteksi");
+    }
+
     const { uid } = await req.params;
-    const people = new ServicesPeople({ unique_code: uid });
+    const people = new ServicesPeople({ unique_id: uid });
 
     var result;
 
@@ -86,6 +94,27 @@ PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
       success: true,
       message: "berhasil",
       data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+//test permission
+PeopleControllers.get(`/test-permission/:uid`, VerifyToken, async (req, res) => {
+  try {
+    const { result_token } = await req;
+
+    for (const e of result_token.user_permissions) {
+      console.log(e.permission.menu);
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil update",
     });
   } catch (error) {
     res.status(500).json({

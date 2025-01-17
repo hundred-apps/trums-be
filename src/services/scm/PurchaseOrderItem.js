@@ -87,7 +87,7 @@ export class HandlePurchaseOrderItem {
         dataLog: this,
         action: read ? "update" : "add",
         version: newVersion,
-        user_id: 1,
+        user_id: this.user_id,
       };
 
       const Loghandle = new HandleLog(dataChange);

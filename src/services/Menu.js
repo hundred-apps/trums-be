@@ -1,5 +1,6 @@
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import MenuModel from "../models/MenuModel";
+import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = MenuModel;
@@ -11,6 +12,7 @@ export class ServicesMenu {
   parent_id = 0;
   route = "";
   icon = "";
+  created_by = "";
 
   constructor(data) {
     if (data !== null) {
@@ -50,45 +52,53 @@ export class ServicesMenu {
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({ include: { permissions: true, parent: true } });
 
     return get;
   }
 
   async upsert() {
     const newVersion = await this.#newVersion();
-    const cekData = await this.get();
     const generateDate = await GenerateDate();
 
-    const result = await model.upsert({
-      where: {
-        unique_id: this.unique_id,
-      },
-      update: {
-        ...this,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        unique_id: this.unique_id,
-        created_at: generateDate,
-        updated_at: generateDate,
-        created_by: 2,
-      },
+    const result = await ps.$transaction(async (prisma) => {
+      const cekData = await this.get();
+
+      // Upsert data
+      const result = await ps.menus.upsert({
+        where: {
+          unique_id: this.unique_id,
+        },
+        update: {
+          ...this,
+          updated_at: generateDate,
+        },
+        create: {
+          ...this,
+          unique_id: this.unique_id,
+          created_at: generateDate,
+          updated_at: generateDate,
+          created_by: this.created_by,
+        },
+      });
+
+      // Prepare data for logging
+      const dataLog = {
+        reference: "menu",
+        reference_id: result.id,
+        dataLog: this,
+        action: cekData ? "update" : "add",
+        version: newVersion,
+        user_id: this.created_by,
+      };
+
+      const Loghandle = new HandleLog(dataLog);
+
+      // Insert log
+      await Loghandle.create();
+
+      return result;
     });
-
-    // const dataLog = {
-    //   reference: "menu",
-    //   reference_id: result.id,
-    //   dataLog: this,
-    //   action: cekData ? "update" : "add",
-    //   version: newVersion,
-    //   user_id: 1,
-    // };
-
-    // const Loghandle = new HandleLog(dataLog);
-
-    // const insertLog = await Loghandle.create();
 
     return {
       success: true,
