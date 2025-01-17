@@ -41,10 +41,10 @@ export class CatalogueExample {
   }
 
   async get() {
-    const whereClause = this.unique_id ? { unique_id: this.unique_id } : { unique_code: this.unique_code };
-
     const existingData = await model.findUnique({
-      where: whereClause,
+      where: {
+        unique_id: this.unique_id,
+      },
       include: {
         file_catalogues: true,
       },
@@ -174,7 +174,7 @@ export class CatalogueExample {
 
   async save() {
     const result = await model.update({
-      where: { unique_code: this.unique_code },
+      where: { unique_id: this.unique_id },
       data: { ...this },
     });
 
@@ -193,13 +193,16 @@ export class CatalogueExample {
 
     const hapus = await model.delete({
       where: {
-        unique_code: this.unique_code,
+        unique_id: this.unique_id,
+      },
+      include: {
+        file_catalogues: true,
       },
     });
 
     return {
       success: true,
-      message: "berhasil hapus",
+      message: hapus,
     };
   }
 

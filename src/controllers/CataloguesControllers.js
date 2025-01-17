@@ -4,6 +4,7 @@ import UploadFile from "../libs/HandleUpload";
 import CekUserAgent from "../libs/CekUserAgent";
 import { GenerateMd5 } from "../libs/HandleGenerate";
 import { VerifyToken } from "../libs/jwt";
+import { DeleteFiles } from "../libs/DeleteFiles";
 
 const CataloguesControllers = express.Router();
 
@@ -81,7 +82,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
     if (uid) {
       result = await catalogue.get();
 
-      if (result === null) {
+      if (!result) {
         return res.status(404).json({
           success: false,
           message: "data tidak ditemukan",
@@ -142,7 +143,7 @@ CataloguesControllers.delete(`/catalogues-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
 
-    const catalogue = new CatalogueExample({ unique_code: uid });
+    const catalogue = new CatalogueExample({ unique_id: uid });
 
     const hapus = await catalogue.detele();
 
@@ -152,6 +153,13 @@ CataloguesControllers.delete(`/catalogues-delete/:uid`, async (req, res) => {
         message: hapus.message,
       });
     }
+
+    if (hapus.message.file_catalogues.length >= 1) {
+      for (const e of hapus.message.file_catalogues) {
+        const deleteImages = await DeleteFiles(e.filename);
+      }
+    }
+
     res.status(200).json({
       success: true,
       message: "berhasil delete",
