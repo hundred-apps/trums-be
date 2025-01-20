@@ -36,8 +36,22 @@ model catalogues {
   inventories inventories[]
 }
 
+model files {
+  id         Int    @id @default(autoincrement())
+  unique_id  String @unique
+  filename   String
+  mime_type  String
+  image_path String
+  created_at Int
+
+  //relasi
+  people       people[]
+  recruitments recruitments[]
+}
+
 model file_catalogues {
-  id           Int    @id @default(autoincrement())
+  id           Int     @id @default(autoincrement())
+  unique_id    String?
   catalogue_id String
   filename     String
   mime_type    String
@@ -69,7 +83,7 @@ model logs {
 model people {
   id               Int                @id @default(autoincrement())
   unique_id        String             @unique
-  unique_code      String             @unique
+  unique_code      String?            @unique
   gid              Int?               @unique
   name             String?            @db.VarChar(255)
   email            String?            @db.VarChar(255)
@@ -84,7 +98,9 @@ model people {
   updated_at       Int
   user_permissions user_permissions[]
   menus            menus[]
+  file_id          String?
 
+  photo                   files?                    @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
   parent_people           people?                   @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people                  people[]                  @relation("parent_menu")
   catalogues              catalogues[]
@@ -137,11 +153,13 @@ model recruitments {
   email            String?
   resume           String?
   status           status_recruitments? @default(submitted)
+  file_id          String?
   created_at       Int
   created_by       String?
   updated_at       Int
 
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  file   files?  @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
 }
 
 // HUMAN CAPITAL END
@@ -313,7 +331,7 @@ model inventory_movement {
   unique_code     String?                       @unique @db.VarChar(255)
   type            type_movement?
   reference       reference_inventory_movement?
-  reference_id    Int?
+  reference_id    String?
   from            Int?
   from_name       String?
   from_version    Int?
@@ -321,33 +339,35 @@ model inventory_movement {
   to_name         String?
   to_version      Int?
   status          status?
-  address_id      Int?
+  address_id      String?
   address_version Int?
-  delivery_id     Int?
+  delivery_id     String?
   schedule_date   Int?
   source_document String?
   created_at      Int
   created_by      String
   updated_at      Int
 
-  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventory_movement_item inventory_movement_item[]
 }
 
 model inventory_movement_item {
   id           Int     @id @default(autoincrement())
   unique_id    String? @unique @db.VarChar(255)
-  movement_id  Int?
+  movement_id  String?
   inventory_id String?
   quantity     Float?
   created_at   Int
   created_by   String
   updated_at   Int
 
-  people    people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventory inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  inventory_movement inventory_movement? @relation(fields: [movement_id], references: [unique_id], onDelete: Cascade)
 }
 
-// INVVENTORY MANAGEMENT END
+// INVENTORY MANAGEMENT END
 
 enum gender {
   pria

@@ -50,7 +50,6 @@ export class ServiceUserPermissions {
   async upsert() {
     const generateDate = await GenerateDate();
     // const cekData = await this.get();
-    var data = [];
 
     const transaction = await ps.$transaction(async (tx) => {
       for (const element of this.permissions) {

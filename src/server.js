@@ -14,6 +14,8 @@ import PositionControllers from "./controllers/PositionControllers";
 import RecruitmentsControllers from "./controllers/RecruitmentsControllers";
 import InventoriesControllers from "./controllers/inventories_management/InventoriesControllers";
 import InquiriesControllers from "./controllers/inventories_management/InquiriesControllers";
+import InventoryMovementControllers from "./controllers/inventories_management/InventoryMovementControllers";
+import InventoryMovementItemControllers from "./controllers/inventories_management/InventoryMovementItemControllers";
 
 LoadEnv();
 const app = express();
@@ -38,6 +40,8 @@ app.use("/api", PositionControllers);
 app.use("/api", RecruitmentsControllers);
 app.use("/api", InventoriesControllers);
 app.use("/api", InquiriesControllers);
+app.use("/api", InventoryMovementControllers);
+app.use("/api", InventoryMovementItemControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {

@@ -3,21 +3,44 @@ import PeopleModel from "../models/PeopleModel";
 import { ServicesPeople } from "../services/human_capital/People";
 import CekUserAgent from "../libs/CekUserAgent";
 import { VerifyToken } from "../libs/jwt";
+import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import UploadFile from "../libs/HandleUpload";
 
 const PeopleControllers = express.Router();
 
 const model = PeopleModel;
 
 // create
-PeopleControllers.post(`/people-create`, async (req, res) => {
+PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req, res) => {
   try {
     var data = await req.body;
+    const file = await req.file;
     const { result_token } = await req;
 
     if (result_token) {
       data = { ...data, created_by: result_token.created_by };
     } else {
       data = { ...data, created_by: null };
+    }
+
+    if (!data.unique_id) {
+      const generateId = await GenerateMd5(`${data.unique_code}`);
+      unique_id = generateId;
+    }
+
+    if (file) {
+      const generateDate = await GenerateDate();
+
+      const dataPhoto = {
+        unique_id: file.filename.split(".")[0],
+        // reference_id: "",
+        filename: file.filename,
+        mime_type: file.mimetype,
+        image_path: "/files",
+        created_at: generateDate,
+      };
+
+      data = { ...data, photo: dataPhoto };
     }
 
     const people = new ServicesPeople(data);

@@ -12,7 +12,7 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
 
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }

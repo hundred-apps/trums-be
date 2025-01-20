@@ -1,7 +1,9 @@
-import { ComparePassword, GenerateDate, GenerateMd5, HashPassword } from "../../libs/HandleGenerate";
+import { DeleteFiles } from "../../libs/DeleteFiles";
+import { ComparePassword, GenerateDate, HashPassword } from "../../libs/HandleGenerate";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
 import ps from "../../models/PrismaModel";
+import { FileHandler } from "../File";
 import { HandleLog } from "../Log";
 
 const model = PeopleModel;
@@ -18,6 +20,7 @@ export class ServicesPeople {
   departement_id = 0;
   postion_id = 0;
   gid = 0;
+  photo = {};
 
   constructor(data) {
     if (data !== null) {
@@ -43,6 +46,7 @@ export class ServicesPeople {
         user_permissions: true,
         parent_people: true,
         position_permissions: true,
+        photo: true,
       },
     });
     // this.#set(existingData);
@@ -60,6 +64,7 @@ export class ServicesPeople {
         parent_people: true,
         position_permissions: true,
         positions: true,
+        photo: true,
       },
     });
 
@@ -75,6 +80,7 @@ export class ServicesPeople {
         parent_people: true,
         position_permissions: true,
         positions: true,
+        photo: true,
       },
     });
 
@@ -84,39 +90,42 @@ export class ServicesPeople {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    let unique_id = this.unique_id;
+    let { photo, ...dataWithoutPhoto } = this;
 
     if (this.password) {
-      const hash = await HashPassword(this.password);
-      this.password = hash;
-    }
-
-    if (!this.unique_id) {
-      const generateId = await GenerateMd5(`${this.unique_code}-${this.name}-${this.email}`);
-      unique_id = generateId;
+      this.password = await HashPassword(this.password);
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert people
+      // Handle file operations
+      if (photo) {
+        const previousData = await this.get();
+
+        const fileHandler = new FileHandler({ file: photo, createdBy: this.created_by });
+
+        // Upload new file
+        const newFile = await fileHandler.upload(tx);
+
+        // Delete previous file
+        await fileHandler.deletePreviousFile(tx, previousData);
+
+        dataWithoutPhoto.file_id = newFile.unique_id;
+      }
+
+      // Upsert people
       const result = await tx.people.upsert({
-        where: {
-          unique_id: unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
+        where: { unique_id: this.unique_id },
+        update: { ...dataWithoutPhoto, updated_at: generateDate },
         create: {
-          ...this,
-          unique_id: unique_id,
+          ...dataWithoutPhoto,
           created_at: generateDate,
           updated_at: generateDate,
           join_date: generateDate,
         },
       });
 
-      // insert log
-      const dataLog = {
+      // Log for upsert
+      const peopleLog = {
         dataLog: this,
         reference: "people",
         reference_id: result.unique_id,
@@ -125,26 +134,18 @@ export class ServicesPeople {
         version: 0,
       };
 
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
+      const logResult = await new HandleLog(peopleLog).create(tx.logs);
+      if (!logResult.success) throw new Error(logResult.message);
 
       return result;
     });
 
-    const token = await SignJwt({
-      app: "trums",
-      user: upsert,
-    });
+    const token = await SignJwt({ app: "trums", user: upsert });
 
     return {
       success: true,
       message: upsert,
-      token: token,
+      token,
     };
   }
 

@@ -15,7 +15,7 @@ PositionControllers.post(`/position-create`, async (req, res) => {
     var data = await req.body;
 
     // Jika request datang dari browser, generate unique_id
-    if (CekUserAgent(req)) {
+    if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }

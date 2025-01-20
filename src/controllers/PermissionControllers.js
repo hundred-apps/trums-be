@@ -14,7 +14,7 @@ PermissionControllers.post(`/permission-create`, async (req, res) => {
     var data = await req.body;
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    if (CekUserAgent(req)) {
+    if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.permission_name}-${data.menu_id}`);
       data = { ...data, unique_id: generateId };
     }
