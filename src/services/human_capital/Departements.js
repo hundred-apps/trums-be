@@ -1,5 +1,7 @@
 import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
 import DepartementsModel from "../../models/DepartementsModel";
+import ps from "../../models/PrismaModel";
+import { HandleLog } from "../Log";
 
 const model = DepartementsModel;
 
@@ -7,6 +9,7 @@ export class ServicesDepartements {
   unique_id = "";
   unique_code = "";
   name = "";
+  created_by = "";
 
   constructor(data) {
     if (data !== null) {
@@ -40,6 +43,7 @@ export class ServicesDepartements {
 
   async upsert() {
     const generateDate = await GenerateDate();
+    const existingData = await this.get();
     let unique_id;
 
     if (this.unique_id) {
@@ -49,20 +53,47 @@ export class ServicesDepartements {
       unique_id = generateId;
     }
 
-    const result = await model.upsert({
-      where: {
-        unique_id: unique_id,
-      },
-      update: {
-        ...this,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        unique_id: unique_id,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
+    const upsert = await ps.$transaction(async (tx) => {
+      // insert departemets
+      const result = await tx.departements.upsert({
+        where: {
+          unique_id: unique_id,
+        },
+        update: {
+          ...this,
+          updated_at: generateDate,
+        },
+        create: {
+          ...this,
+          unique_id: unique_id,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert departements item  ${result}`);
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: this,
+        reference: "departements",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: this.created_by,
+        version: 0,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      return result;
     });
 
     return {

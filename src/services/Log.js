@@ -8,7 +8,7 @@ export class HandleLog {
   dataLog = "";
   reference = "";
   reference_id = "";
-  key = "0";
+  key = "";
   value = "";
   action = "";
   created_by = "";
@@ -33,8 +33,9 @@ export class HandleLog {
   async create(prisma) {
     try {
       const timestamp = await GenerateDate();
-
       const dataForLog = convertToKeyValueArray(this.dataLog);
+
+      console.log(this);
 
       for (const e of dataForLog) {
         if (this.action === "update") {
