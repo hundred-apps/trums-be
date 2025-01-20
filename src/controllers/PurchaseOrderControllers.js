@@ -1,5 +1,6 @@
 import express from "express";
 import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
+import { GenerateMd5 } from "../libs/HandleGenerate";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -7,8 +8,15 @@ const PurchaseOrderControllers = express.Router();
 PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
   try {
     var data = await req.body;
+    const { result_token } = await req;
 
-    data = { ...data, created_by: 3 };
+    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+
+    if (!this.unique_id) {
+      const generateId = await GenerateMd5(`${data.unique_code}`);
+      data = { ...data, unique_id: generateId };
+    }
+
     const model = new HandlePurchaseOrder(data);
 
     const create = await model.upsert();

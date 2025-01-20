@@ -3,15 +3,18 @@ import RecruitmentsModel from "../models/RecruitmentsModel";
 import { ServiceRecuirtments } from "../services/human_capital/Recruitments";
 import CekUserAgent from "../libs/CekUserAgent";
 import { GenerateMd5 } from "../libs/HandleGenerate";
+import UploadFile from "../libs/HandleUpload";
 
 const RecruitmentsControllers = express.Router();
 
 const model = RecruitmentsModel;
 
 // create
-RecruitmentsControllers.post(`/recuirtment-create`, async (req, res) => {
+RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.any("resume"), async (req, res) => {
   try {
     var data = await req.body;
+    const { result_token } = await req;
+
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (CekUserAgent(req)) {

@@ -12,8 +12,13 @@ const model = PeopleModel;
 PeopleControllers.post(`/people-create`, async (req, res) => {
   try {
     var data = await req.body;
+    const { result_token } = await req;
 
-    data = { ...data };
+    if (result_token) {
+      data = { ...data, created_by: result_token.created_by };
+    } else {
+      data = { ...data, created_by: null };
+    }
 
     const people = new ServicesPeople(data);
 

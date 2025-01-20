@@ -1,5 +1,7 @@
 import { GenerateDate } from "../libs/HandleGenerate";
 import PermissionModel from "../models/PermissionModel";
+import ps from "../models/PrismaModel";
+import { HandleLog } from "./Log";
 
 const model = PermissionModel;
 
@@ -43,27 +45,54 @@ export class ServicePermissions {
 
   async upsert() {
     const generateDate = await GenerateDate();
+    const existingData = await this.get();
 
-    const result = await model.upsert({
-      where: {
-        unique_id: this.unique_id,
-      },
-      update: {
-        ...this,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        unique_id: this.unique_id,
-        created_at: generateDate,
-        updated_at: generateDate,
+    const upsert = await ps.$transaction(async (tx) => {
+      // insert permission
+      const result = await model.upsert({
+        where: {
+          unique_id: this.unique_id,
+        },
+        update: {
+          ...this,
+          updated_at: generateDate,
+        },
+        create: {
+          ...this,
+          unique_id: this.unique_id,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert departements item  ${result}`);
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: this,
+        reference: "permission",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
         created_by: this.created_by,
-      },
+        version: 0,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      return result;
     });
 
     return {
       success: true,
-      message: result,
+      message: upsert,
     };
   }
 

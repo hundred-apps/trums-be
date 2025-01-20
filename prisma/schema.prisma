@@ -49,8 +49,8 @@ model file_catalogues {
 }
 
 model logs {
-  id           Int    @id @default(autoincrement())
-  unique_id    String @unique @db.VarChar(255)
+  id           Int     @id @default(autoincrement())
+  unique_id    String  @unique @db.VarChar(255)
   timestamp    Int
   reference    String
   reference_id String
@@ -59,10 +59,10 @@ model logs {
   value        String
   version      Int
   created_at   Int
-  created_by   String //relasi ke people
+  created_by   String? //relasi ke people
   updated_at   Int
 
-  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
 }
 
 // HUMAN CAPITAL 
@@ -122,7 +122,8 @@ model positions {
   created_by  String?
   updated_at  Int
 
-  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people               people?                @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  position_permissions position_permissions[]
 }
 
 model recruitments {
@@ -161,6 +162,7 @@ model menus {
   menus  menus[] @relation("parent_menu")
 }
 
+// permission
 model permissions {
   id              Int     @id @default(autoincrement())
   unique_id       String  @unique
@@ -180,7 +182,7 @@ model permissions {
 model position_permissions {
   id            Int    @id @default(autoincrement())
   unique_id     String @unique
-  position_id   Int?
+  position_id   String
   permission_id String
   created_at    Int
   created_by    String
@@ -188,6 +190,7 @@ model position_permissions {
 
   permission permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
   people     people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  position   positions   @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)
 }
 
 model user_permissions {
@@ -199,6 +202,8 @@ model user_permissions {
   people     people      @relation(fields: [people_id], references: [unique_id], onDelete: Cascade)
   permission permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
 }
+
+// permission end
 
 model purchase_order {
   id                       Int                   @id @default(autoincrement())

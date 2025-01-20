@@ -1,6 +1,8 @@
 import { ComparePassword, GenerateDate, GenerateMd5, HashPassword } from "../../libs/HandleGenerate";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
+import ps from "../../models/PrismaModel";
+import { HandleLog } from "../Log";
 
 const model = PeopleModel;
 
@@ -80,7 +82,9 @@ export class ServicesPeople {
 
   async upsert() {
     const generateDate = await GenerateDate();
+    const existingData = await this.get();
     let unique_id = this.unique_id;
+
     if (this.password) {
       const hash = await HashPassword(this.password);
       this.password = hash;
@@ -91,31 +95,56 @@ export class ServicesPeople {
       unique_id = generateId;
     }
 
-    const result = await model.upsert({
-      where: {
-        unique_id: unique_id,
-      },
-      update: {
-        ...this,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        unique_id: unique_id,
-        created_at: generateDate,
-        updated_at: generateDate,
-        join_date: generateDate,
-      },
+    console.log(this);
+
+    const upsert = await ps.$transaction(async (tx) => {
+      // insert people
+      const result = await tx.people.upsert({
+        where: {
+          unique_id: unique_id,
+        },
+        update: {
+          ...this,
+          updated_at: generateDate,
+        },
+        create: {
+          ...this,
+          unique_id: unique_id,
+          created_at: generateDate,
+          updated_at: generateDate,
+          join_date: generateDate,
+        },
+      });
+
+      // insert log
+      const dataLog = {
+        dataLog: this,
+        reference: "people",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: this.created_by,
+        version: 0,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      return result;
     });
 
     const token = await SignJwt({
       app: "trums",
-      user: result,
+      user: upsert,
     });
 
     return {
       success: true,
-      message: result,
+      message: upsert,
       token: token,
     };
   }

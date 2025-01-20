@@ -15,8 +15,6 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     const files = await req.files;
     const { result_token } = await req;
 
-    console.log(data);
-
     // Menambahkan created_by ke dalam data
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 

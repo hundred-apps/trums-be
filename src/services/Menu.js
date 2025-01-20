@@ -6,7 +6,6 @@ import { HandleLog } from "./Log";
 const model = MenuModel;
 
 export class ServicesMenu {
-  // id = undefined;
   unique_id = "";
   name = "";
   parent_id = 0;
@@ -65,7 +64,7 @@ export class ServicesMenu {
       const cekData = await this.get();
 
       // Upsert data
-      const result = await ps.menus.upsert({
+      const result = await prisma.menus.upsert({
         where: {
           unique_id: this.unique_id,
         },
@@ -95,7 +94,7 @@ export class ServicesMenu {
       const Loghandle = new HandleLog(dataLog);
 
       // Insert log
-      await Loghandle.create();
+      await Loghandle.create(prisma.logs);
 
       return result;
     });

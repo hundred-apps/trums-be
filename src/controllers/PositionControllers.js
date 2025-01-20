@@ -1,9 +1,9 @@
 import express from "express";
 import { ServicesDepartements } from "../services/human_capital/Departements";
 import { GenerateMd5 } from "../libs/HandleGenerate";
-import CekUserAgent from "../libs/CekUserAgent";
 import PositionModel from "../models/PositionModel";
 import { ServicesPosition } from "../services/human_capital/Position";
+import CekUserAgent from "../libs/CekUserAgent";
 
 const PositionControllers = express.Router();
 

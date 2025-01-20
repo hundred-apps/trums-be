@@ -1,12 +1,15 @@
 import { GenerateDate } from "../libs/HandleGenerate";
 import PermissionModel from "../models/PermissionModel";
 import PositionPermissionModel from "../models/PositinPermissionModel";
+import ps from "../models/PrismaModel";
+import { HandleLog } from "./Log";
 
 const model = PositionPermissionModel;
 
 export class ServicePositionPermissions {
-  position_id = 0;
-  permission_id = 0;
+  position_id = "";
+  permission_id = "";
+  created_by = "";
 
   constructor(data) {
     if (data !== null) {
@@ -47,42 +50,49 @@ export class ServicePositionPermissions {
 
   async upsert() {
     const generateDate = await GenerateDate();
+    const existingData = await this.get();
 
-    // upsert catalog
-    const result = await model.upsert({
-      where: {
-        unique_id: this.unique_id,
-      },
-      update: {
-        ...this,
-        unique_id: this.unique_id,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        unique_id: this.unique_id,
-        created_at: generateDate,
-        updated_at: generateDate,
-        created_by: 2,
-      },
+    const upsert = await ps.$transaction(async (tx) => {
+      // upsert catalog
+      const result = await tx.position_permissions.upsert({
+        where: {
+          unique_id: this.unique_id,
+        },
+        update: {
+          ...this,
+          updated_at: generateDate,
+        },
+        create: {
+          ...this,
+          permission_id: this.permission_id,
+          position_id: this.position_id,
+          created_at: generateDate,
+          updated_at: generateDate,
+          created_by: this.created_by,
+        },
+      });
+
+      const dataLog = {
+        reference: "position_permission",
+        reference_id: result.unique_id,
+        dataLog: this,
+        action: existingData ? "update" : "add",
+        created_by: this.created_by,
+        version: 0,
+      };
+
+      const Loghandle = new HandleLog(dataLog);
+
+      const insertLog = await Loghandle.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
     });
-
-    // const dataLog = {
-    //   reference: "catalogue",
-    //   reference_id: result.id,
-    //   dataLog: this,
-    //   action: cekData ? "update" : "add",
-    //   version: newVersion,
-    //   user_id: 1,
-    // };
-
-    // const Loghandle = new HandleLog(dataLog);
-
-    // const insertLog = await Loghandle.create();
 
     return {
       success: true,
-      message: result,
+      message: upsert,
     };
   }
 

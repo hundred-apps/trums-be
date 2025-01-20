@@ -26,11 +26,12 @@ PermissionControllers.post(`/permission-create`, async (req, res) => {
 
     const permission = new ServicePermissions(data);
 
-    await permission.upsert();
+    const insert = await permission.upsert();
 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: insert.message,
     });
   } catch (error) {
     res.status(500).json({

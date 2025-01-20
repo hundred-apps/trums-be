@@ -35,7 +35,7 @@ export class HandleLog {
       const timestamp = await GenerateDate();
       const dataForLog = convertToKeyValueArray(this.dataLog);
 
-      console.log(this);
+      console.log(dataForLog);
 
       for (const e of dataForLog) {
         if (this.action === "update") {
