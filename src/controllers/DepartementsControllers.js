@@ -13,7 +13,7 @@ DepartementsControllers.post(`/departement-create`, async (req, res) => {
   try {
     var data = await req.body;
     // Jika request datang dari browser, generate unique_id
-    if (CekUserAgent(req)) {
+    if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
@@ -30,7 +30,7 @@ DepartementsControllers.post(`/departement-create`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -67,7 +67,7 @@ DepartementsControllers.get(`/departement-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -92,7 +92,7 @@ DepartementsControllers.put(`/departement-update/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -120,7 +120,7 @@ DepartementsControllers.delete(`/departement-delete/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

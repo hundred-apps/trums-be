@@ -13,7 +13,7 @@ MenuControllers.post(`/menu-create`, async (req, res) => {
     var data = await req.body;
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    if (CekUserAgent(req)) {
+    if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
@@ -30,7 +30,7 @@ MenuControllers.post(`/menu-create`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -67,7 +67,7 @@ MenuControllers.get(`/menu-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -92,7 +92,7 @@ MenuControllers.put(`/menu-update/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -119,7 +119,7 @@ MenuControllers.delete(`/menu-delete/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

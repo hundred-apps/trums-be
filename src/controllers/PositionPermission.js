@@ -32,7 +32,7 @@ PositionPermissionControllers.post(`/position-permission-create`, async (req, re
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -69,7 +69,7 @@ PositionPermissionControllers.get(`/position-permission-read/:uid?`, async (req,
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -94,7 +94,7 @@ PositionPermissionControllers.put(`/position-permission-update/:uid`, async (req
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -121,7 +121,7 @@ PositionPermissionControllers.delete(`/position-permission-delete/:uid`, async (
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

@@ -100,22 +100,29 @@ model people {
   menus            menus[]
   file_id          String?
 
-  photo                   files?                    @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
-  parent_people           people?                   @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people                  people[]                  @relation("parent_menu")
-  catalogues              catalogues[]
-  logs                    logs[]
-  permissions             permissions[]
-  position_permissions    position_permissions[]
-  purchase_order          purchase_order[]
-  purchase_order_item     purchase_order_item[]
-  departements            departements[]
-  positions               positions[]
-  recruitments            recruitments[]
-  inventories             inventories[]
-  inquiries               inquiries[]
-  inventory_movement      inventory_movement[]
-  inventory_movement_item inventory_movement_item[]
+  photo                       files?                    @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
+  parent_people               people?                   @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people                      people[]                  @relation("parent_menu")
+  catalogues                  catalogues[]
+  logs                        logs[]
+  permissions                 permissions[]
+  position_permissions        position_permissions[]
+  purchase_order              purchase_order[]
+  purchase_order_item         purchase_order_item[]
+  departements                departements[]
+  positions                   positions[]
+  recruitments                recruitments[]
+  inventories                 inventories[]
+  inquiries                   inquiries[]
+  inventory_movement          inventory_movement[]
+  inventory_movement_item     inventory_movement_item[]
+  inspections                 inspections[]
+  inspection_item             inspection_item[]         @relation("people")
+  // inspection_item_pic     inspection_item[]         @relation("people_pic")
+  maintenances                maintenances[]
+  maintenance_team            maintenance_team[]
+  maintenance_team_member     maintenance_team_member[] @relation("people")
+  maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
 }
 
 model departements {
@@ -368,6 +375,96 @@ model inventory_movement_item {
 }
 
 // INVENTORY MANAGEMENT END
+
+// MAINTENANCE
+model inspections {
+  id              Int     @id @default(autoincrement())
+  unique_id       String? @unique @db.VarChar(255)
+  unique_code     String? @unique @db.VarChar(255)
+  inspection_name String?
+  inspection_date Int?
+  condition       String?
+  status          status?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+model inspection_item {
+  id             Int     @id @default(autoincrement())
+  unique_id      String? @unique @db.VarChar(255)
+  inspection_id  String?
+  inventory_id   String?
+  pic            String?
+  condition_item String?
+  created_at     Int
+  created_by     String
+  updated_at     Int
+
+  people       people         @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  // people_pic people? @relation("people_pic", fields: [pic], references: [unique_id], onDelete: Cascade)
+  maintenances maintenances[]
+}
+
+model maintenances {
+  id                 Int                @id @default(autoincrement())
+  unique_id          String?            @unique @db.VarChar(255)
+  unique_code        String?            @unique @db.VarChar(255)
+  inspection_item_id String?
+  maintenance_date   Int?
+  team_id            Int?
+  responsible_id     Int
+  duration           String
+  start_date         Int?
+  end_date           Int?
+  is_repeate         Boolean?
+  repeate_unit       warranty_unit?
+  repeate_value      Int?
+  priority           priority?
+  status             status?
+  type               type_maintenances?
+  created_at         Int
+  created_by         String
+  updated_at         Int
+
+  people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inspection_item inspection_item? @relation(fields: [inspection_item_id], references: [unique_id], onDelete: Cascade)
+}
+
+model maintenance_team {
+  id         Int     @id @default(autoincrement())
+  unique_id  String? @unique @db.VarChar(255)
+  note       String?
+  created_at Int
+  created_by String
+  updated_at Int
+
+  people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  maintenance_team_member maintenance_team_member[]
+}
+
+model maintenance_team_member {
+  id         Int     @id @default(autoincrement())
+  unique_id  String? @unique @db.VarChar(255)
+  team_id    String
+  pic_id     String
+  created_at Int
+  created_by String
+  updated_at Int
+
+  people           people           @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people_pic       people           @relation("people_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
+  maintenance_team maintenance_team @relation(fields: [team_id], references: [unique_id], onDelete: Cascade)
+}
+
+// MAINTENANCE END 
+
+enum type_maintenances {
+  preventive
+  corrective
+}
 
 enum gender {
   pria

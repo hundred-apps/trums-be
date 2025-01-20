@@ -36,7 +36,7 @@ PermissionControllers.post(`/permission-create`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -73,7 +73,7 @@ PermissionControllers.get(`/permission-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -98,7 +98,7 @@ PermissionControllers.put(`/permission-update/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -126,7 +126,7 @@ PermissionControllers.delete(`/permission-delete/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

@@ -32,7 +32,7 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     else delete data.is_asset;
 
     // Jika request datang dari browser, generate unique_id
-    if (CekUserAgent(req)) {
+    if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
@@ -60,7 +60,7 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -101,7 +101,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -126,7 +126,7 @@ CataloguesControllers.put(`/catalogues-update/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -160,7 +160,7 @@ CataloguesControllers.delete(`/catalogues-delete/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

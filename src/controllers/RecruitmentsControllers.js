@@ -1,7 +1,6 @@
 import express from "express";
 import RecruitmentsModel from "../models/RecruitmentsModel";
 import { ServiceRecuirtments } from "../services/human_capital/Recruitments";
-import CekUserAgent from "../libs/CekUserAgent";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 
@@ -49,7 +48,7 @@ RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), a
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -88,7 +87,7 @@ RecruitmentsControllers.get(`/recuirtment-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -113,7 +112,7 @@ RecruitmentsControllers.put(`/recuirtment-update/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -140,7 +139,7 @@ RecruitmentsControllers.delete(`/recuirtment-delete/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

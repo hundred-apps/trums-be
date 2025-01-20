@@ -14,7 +14,7 @@ InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
     // Jika request datang dari browser, generate unique_id
-    if (CekUserAgent(req)) {
+    if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
@@ -30,7 +30,7 @@ InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -67,7 +67,7 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -92,7 +92,7 @@ InquiriesControllers.put(`/inquiries-update/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -120,7 +120,7 @@ InquiriesControllers.delete(`/inquiries-delete/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

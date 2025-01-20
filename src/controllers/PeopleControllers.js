@@ -55,7 +55,7 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -84,7 +84,7 @@ PeopleControllers.post(`/people-login`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -126,7 +126,7 @@ PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -147,7 +147,7 @@ PeopleControllers.get(`/test-permission/:uid`, VerifyToken, async (req, res) => 
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -172,7 +172,7 @@ PeopleControllers.put(`/people-update/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -200,7 +200,7 @@ PeopleControllers.delete(`/people-delete/:uid`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

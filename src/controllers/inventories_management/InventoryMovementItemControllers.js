@@ -27,7 +27,7 @@ InventoryMovementItemControllers.post(`/inventory-movement-item-create`, async (
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -64,7 +64,7 @@ InventoryMovementItemControllers.get(`/inventory-movement-item-read/:uid?`, asyn
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -89,7 +89,7 @@ InventoryMovementItemControllers.put(`/inventory-movement-item-update/:uid`, asy
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -117,7 +117,7 @@ InventoryMovementItemControllers.delete(`/inventory-movement-item-delete/:uid`, 
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });

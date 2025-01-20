@@ -22,7 +22,7 @@ export const VerifyToken = async (req, res, next) => {
 
     jwt.verify(token, process.env.SECRET_KEY, async (err, decoded) => {
       if (err) {
-        return res.status(401).json({ success: false, message: "Failed to authenticate token", error: err });
+        return res.status(401).json({ success: false, message: "Failed to authenticate token", message: err });
       }
 
       const cekUser = await model.findUnique({

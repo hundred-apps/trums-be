@@ -35,7 +35,7 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -73,7 +73,7 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -98,7 +98,7 @@ PurchaseOrderControllers.put(`/purchase-order-update/:uid`, async (req, res) => 
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
@@ -121,7 +121,7 @@ PurchaseOrderControllers.delete(`/purchase-order-delete/:uid`, async (req, res) 
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message,
+      message: error.message,
     });
   }
 });
