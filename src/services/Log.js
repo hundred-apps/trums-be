@@ -35,8 +35,6 @@ export class HandleLog {
       const timestamp = await GenerateDate();
       const dataForLog = convertToKeyValueArray(this.dataLog);
 
-      console.log(dataForLog);
-
       for (const e of dataForLog) {
         if (this.action === "update") {
           if (e.key === "id" || e.key === "unique_code" || e.key === "unique_id" || e.key === "created_by") continue;

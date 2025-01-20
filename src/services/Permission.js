@@ -49,7 +49,7 @@ export class ServicePermissions {
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert permission
-      const result = await model.upsert({
+      const result = await tx.permissions.upsert({
         where: {
           unique_id: this.unique_id,
         },

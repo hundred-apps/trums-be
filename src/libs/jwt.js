@@ -25,7 +25,7 @@ export const VerifyToken = async (req, res, next) => {
         return res.status(401).json({ success: false, message: "Failed to authenticate token", error: err });
       }
 
-      const cekUserDevice = await model.findUnique({
+      const cekUser = await model.findUnique({
         where: {
           unique_id: decoded.user.unique_id,
         },
@@ -42,11 +42,11 @@ export const VerifyToken = async (req, res, next) => {
         },
       });
 
-      if (!cekUserDevice) {
+      if (!cekUser) {
         return res.status(404).json({ success: false, message: "user berbeda" });
       }
 
-      req.result_token = cekUserDevice;
+      req.result_token = cekUser;
       next();
     });
   } catch (error) {

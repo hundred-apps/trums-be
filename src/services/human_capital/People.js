@@ -17,6 +17,7 @@ export class ServicesPeople {
   gender = "";
   departement_id = 0;
   postion_id = 0;
+  gid = 0;
 
   constructor(data) {
     if (data !== null) {
@@ -94,8 +95,6 @@ export class ServicesPeople {
       const generateId = await GenerateMd5(`${this.unique_code}-${this.name}-${this.email}`);
       unique_id = generateId;
     }
-
-    console.log(this);
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert people

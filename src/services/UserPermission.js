@@ -1,12 +1,14 @@
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import ps from "../models/PrismaModel";
 import UserPermissionModel from "../models/UserPermissionModel";
+import { HandleLog } from "./Log";
 
 const model = UserPermissionModel;
 
 export class ServiceUserPermissions {
-  unique_code = "";
   people_id = "";
   permissions = [];
+  created_by = "";
 
   constructor(data) {
     if (data !== null) {
@@ -47,55 +49,49 @@ export class ServiceUserPermissions {
 
   async upsert() {
     const generateDate = await GenerateDate();
-
+    // const cekData = await this.get();
     var data = [];
-    for (const element of this.permissions) {
-      const ucode = await GenerateMd5(`${element}-${this.people_id}`);
 
-      let obj = {
-        unique_code: ucode,
-        people_id: this.people_id,
-        permission_id: element,
-      };
+    const transaction = await ps.$transaction(async (tx) => {
+      for (const element of this.permissions) {
+        const ucode = await GenerateMd5(`${this.people_id}-${element}`);
 
-      data.push(obj);
-    }
+        let obj = {
+          unique_code: ucode,
+          people_id: this.people_id,
+          permission_id: element,
+        };
 
-    const result = await model.createMany({
-      data: data,
-      skipDuplicates: true, // Optional: Skips records with duplicate unique keys
+        const result = await tx.user_permissions.create({
+          data: obj,
+        });
+
+        if (!result) {
+          throw new Error(`Failed to upsert  ${result}`);
+        }
+
+        const dataLog = {
+          reference: "user_permission",
+          reference_id: result.unique_code,
+          dataLog: obj,
+          action: "add",
+          version: 0,
+          user_id: this.created_by,
+        };
+
+        const Loghandle = new HandleLog(dataLog);
+
+        const insertLog = await Loghandle.create(tx.logs);
+
+        if (!insertLog) {
+          throw new Error(`Failed to logs  ${insertLog}`);
+        }
+      }
     });
-
-    // upsert catalog
-    // const result = await model.upsert({
-    //   where: {
-    //     unique_code: this.unique_code,
-    //   },
-    //   update: {
-    //     ...this,
-    //   },
-    //   create: {
-    //     ...this,
-    //     unique_code: this.unique_code,
-    //   },
-    // });
-
-    // const dataLog = {
-    //   reference: "catalogue",
-    //   reference_id: result.id,
-    //   dataLog: this,
-    //   action: cekData ? "update" : "add",
-    //   version: newVersion,
-    //   user_id: 1,
-    // };
-
-    // const Loghandle = new HandleLog(dataLog);
-
-    // const insertLog = await Loghandle.create();
 
     return {
       success: true,
-      message: result,
+      message: transaction,
     };
   }
 

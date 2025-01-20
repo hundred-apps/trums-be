@@ -70,6 +70,7 @@ model people {
   id               Int                @id @default(autoincrement())
   unique_id        String             @unique
   unique_code      String             @unique
+  gid              Int?               @unique
   name             String?            @db.VarChar(255)
   email            String?            @db.VarChar(255)
   phone            String?
