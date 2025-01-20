@@ -25,7 +25,7 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 
     if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
-      unique_id = generateId;
+      data = { ...data, unique_id: generateId };
     }
 
     if (file) {
@@ -92,7 +92,7 @@ PeopleControllers.post(`/people-login`, async (req, res) => {
 // read
 PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
   try {
-    if (CekUserAgent(req)) {
+    if (!data.unique_id) {
       console.log("Request dari browser terdeteksi");
     } else {
       console.log("Request dari aplikasi terdeteksi");
