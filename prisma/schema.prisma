@@ -130,8 +130,8 @@ model people {
   position_permissions        position_permissions[]
   purchase_order              purchase_order[]
   purchase_order_item         purchase_order_item[]
-  departements                departements[]
-  positions                   positions[]
+  departements                departements?
+  positions                   positions?
   recruitments                recruitments[]
   inventories                 inventories[]
   inquiries                   inquiries[]
@@ -153,7 +153,7 @@ model departements {
   unique_code String  @unique
   name        String? @db.VarChar(255)
   created_at  Int
-  created_by  String?
+  created_by  String? @unique
   updated_at  Int
 
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
@@ -165,7 +165,7 @@ model positions {
   unique_code String  @unique
   name        String? @db.VarChar(255)
   created_at  Int
-  created_by  String?
+  created_by  String? @unique
   updated_at  Int
 
   people               people?                @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)

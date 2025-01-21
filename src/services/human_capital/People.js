@@ -134,6 +134,16 @@ export class ServicesPeople {
           parent_people: true,
           position_permissions: true,
           contacts: true,
+          departements: {
+            select: {
+              name: true,
+            },
+          },
+          positions: {
+            select: {
+              name: true,
+            },
+          },
         },
       });
 
@@ -149,6 +159,12 @@ export class ServicesPeople {
 
       const logResult = await new HandleLog(peopleLog).create(tx.logs);
       if (!logResult.success) throw new Error(logResult.message);
+
+      result.departement_name = result.departements ? result.departements.name : null;
+      delete result.departements;
+
+      result.position_name = result.positions ? result.positions.name : null;
+      delete result.positions;
 
       return result;
     });
