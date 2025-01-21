@@ -93,12 +93,6 @@ PeopleControllers.post(`/people-login`, async (req, res) => {
 // read
 PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
   try {
-    if (!data.unique_id) {
-      console.log("Request dari browser terdeteksi");
-    } else {
-      console.log("Request dari aplikasi terdeteksi");
-    }
-
     const { uid } = await req.params;
     const people = new ServicesPeople({ unique_id: uid });
 
@@ -112,6 +106,12 @@ PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
           message: "data tidak ditemukan",
         });
       }
+
+      find.departement_name = find.departements ? find.departements.name : null;
+      delete find.departements;
+
+      find.position_name = find.positions ? find.positions.name : null;
+      delete find.positions;
 
       result = find;
     } else {
