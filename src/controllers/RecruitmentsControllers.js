@@ -39,11 +39,12 @@ RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), a
 
     const recuirtment = await new ServiceRecuirtments(data);
 
-    await recuirtment.upsert();
+    const upsert = await recuirtment.upsert();
 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

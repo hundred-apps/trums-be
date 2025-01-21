@@ -19,6 +19,9 @@ import InventoryMovementItemControllers from "./controllers/inventories_manageme
 import InspectionControllers from "./controllers/maintenance_management/InspectionControllers";
 import InspectionItemControllers from "./controllers/maintenance_management/InspectionItemControllers";
 import MaintenancesControllers from "./controllers/maintenance_management/MaintenancesControllers";
+import MaintenancesTeamControllers from "./controllers/maintenance_management/MaintenancesTeamControllers";
+import MaintenancesTeamMemberControllers from "./controllers/maintenance_management/MaintenancesTeamMemberControllers";
+import ContactControllers from "./controllers/ContactControllers";
 
 LoadEnv();
 const app = express();
@@ -48,6 +51,9 @@ app.use("/api", InventoryMovementItemControllers);
 app.use("/api", InspectionControllers);
 app.use("/api", InspectionItemControllers);
 app.use("/api", MaintenancesControllers);
+app.use("/api", MaintenancesTeamControllers);
+app.use("/api", MaintenancesTeamMemberControllers);
+app.use("/api", ContactControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {

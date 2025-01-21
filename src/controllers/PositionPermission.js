@@ -20,11 +20,12 @@ PositionPermissionControllers.post(`/position-permission-create`, async (req, re
 
     const position_permission = new ServicePositionPermissions(data);
 
-    await position_permission.upsert();
+    const upsert = await position_permission.upsert();
 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

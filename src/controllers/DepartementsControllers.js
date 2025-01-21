@@ -26,6 +26,7 @@ DepartementsControllers.post(`/departement-create`, async (req, res) => {
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

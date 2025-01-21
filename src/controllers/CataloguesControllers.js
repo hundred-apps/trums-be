@@ -56,6 +56,7 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

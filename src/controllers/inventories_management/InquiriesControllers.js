@@ -21,11 +21,12 @@ InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
 
     const position_permission = new ServicesInquiries(data);
 
-    await position_permission.upsert();
+    const upsert = await position_permission.upsert();
 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

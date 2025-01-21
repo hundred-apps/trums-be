@@ -19,9 +19,9 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
 
     const model = new HandlePurchaseOrder(data);
 
-    const create = await model.upsert();
+    const upsert = await model.upsert();
 
-    if (!create.success) {
+    if (!upsert.success) {
       return res.status(500).json({
         success: false,
         message: create.message,
@@ -31,6 +31,7 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

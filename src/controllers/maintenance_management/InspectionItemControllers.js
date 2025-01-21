@@ -19,11 +19,12 @@ InspectionItemControllers.post(`/inspection-item-create`, async (req, res) => {
 
     const inpection = new ServicesInspectionItem(data);
 
-    await inpection.upsert();
+    const upsert = await inpection.upsert();
 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

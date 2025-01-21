@@ -37,7 +37,7 @@ export class HandleLog {
 
       for (const e of dataForLog) {
         if (this.action === "update") {
-          if (e.key === "id" || e.key === "unique_code" || e.key === "unique_id" || e.key === "created_by") continue;
+          if (e.key === "id" || e.key === "gid" || e.key === "unique_id" || e.key === "created_by") continue;
         }
 
         const generateId = await GenerateMd5(

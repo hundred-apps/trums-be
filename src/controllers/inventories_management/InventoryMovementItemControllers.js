@@ -18,11 +18,12 @@ InventoryMovementItemControllers.post(`/inventory-movement-item-create`, async (
 
     const inventory_movement = new ServicesInventoryMovementItem(data);
 
-    await inventory_movement.upsert();
+    const upsert = await inventory_movement.upsert();
 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

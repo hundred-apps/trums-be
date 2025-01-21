@@ -1,6 +1,5 @@
 import express from "express";
 import { GenerateMd5 } from "../../libs/HandleGenerate";
-import { ServicesInspectionItem } from "../../services/maintenances_management/InspectionItem";
 import { ServicesMaintenances } from "../../services/maintenances_management/Maintenances";
 
 const MaintenancesControllers = express.Router();
@@ -19,11 +18,12 @@ MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
 
     const maintenances = new ServicesMaintenances(data);
 
-    await maintenances.upsert();
+    const upsert = await maintenances.upsert();
 
     res.status(201).json({
       success: true,
       message: "berhasil",
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({
@@ -37,7 +37,7 @@ MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
 MaintenancesControllers.get(`/maintenances-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const inspection = new ServicesInspectionItem({ unique_id: uid });
+    const inspection = new ServicesMaintenances({ unique_id: uid });
     var result;
 
     if (uid) {
@@ -99,7 +99,7 @@ MaintenancesControllers.put(`/maintenances-update/:uid`, async (req, res) => {
 MaintenancesControllers.delete(`/maintenances-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const inspection = new ServicesInspectionItem({ unique_id: uid });
+    const inspection = new ServicesMaintenances({ unique_id: uid });
 
     const hapus = await inspection.detele();
 

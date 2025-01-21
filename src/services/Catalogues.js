@@ -69,7 +69,7 @@ export class CatalogueExample {
     const { files, ...dataWithoutFiles } = this;
 
     if (!cekData) {
-      if (this.unique_code) {
+      if (!this.unique_code) {
         const UCode = await GenerateMd5(`${this.name}-${generateDate}`);
         this.unique_code = UCode;
       }
