@@ -132,6 +132,48 @@ PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
   }
 });
 
+// menu
+PeopleControllers.get(`/people-menu/:uid?`, async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const people = new ServicesPeople({ unique_id: uid });
+
+    const find = await people.get();
+
+    if (!find) {
+      return res.status(404).json({
+        success: false,
+        message: "data tidak ditemukan",
+      });
+    }
+
+    find.departement_name = find.departements ? find.departements.name : null;
+    delete find.departements;
+
+    find.position_name = find.positions ? find.positions.name : null;
+    delete find.positions;
+
+    var menuUser = [];
+    find.user_permissions.forEach((e) => {
+      menuUser.push(e.permission.menu);
+    });
+
+    console.log(menuUser);
+    find.menus = menuUser;
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: find,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 // update
 PeopleControllers.put(`/people-update/:uid`, async (req, res) => {
   try {
