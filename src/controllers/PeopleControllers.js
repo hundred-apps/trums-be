@@ -14,7 +14,6 @@ const model = PeopleModel;
 PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req, res) => {
   try {
     var data = await req.body;
-    var date = await GenerateDate();
     const file = await req.file;
     const { result_token } = await req;
 
@@ -25,13 +24,9 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
     }
 
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.name}-${date}`);
+      const generateId = await GenerateMd5(`${data.gid}`);
       data = { ...data, unique_id: generateId };
     }
-
-    const uCode = await GenerateMd5(`${data.unique_id}-${date}`);
-
-    data = { ...data, unique_code: uCode };
 
     if (file) {
       const generateDate = await GenerateDate();

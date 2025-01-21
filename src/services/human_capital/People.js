@@ -1,5 +1,5 @@
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { ComparePassword, GenerateDate, HashPassword } from "../../libs/HandleGenerate";
+import { ComparePassword, GenerateDate, GenerateMd5, HashPassword } from "../../libs/HandleGenerate";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
 import ps from "../../models/PrismaModel";
@@ -103,9 +103,36 @@ export class ServicesPeople {
     return get;
   }
 
+  async getGid() {
+    const existingData = await model.findUnique({
+      where: { gid: +this.gid },
+
+      include: {
+        user_permissions: {
+          include: {
+            permission: {
+              include: {
+                menu: {
+                  include: {
+                    parent: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        parent_people: true,
+        positions: true,
+        photo: true,
+      },
+    });
+
+    return existingData;
+  }
+
   async upsert() {
     const generateDate = await GenerateDate();
-    const existingData = await this.get();
+    const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
     if (this.password) {
@@ -115,6 +142,11 @@ export class ServicesPeople {
     // ubah gid jadi int
     if (dataWithoutPhoto.gid) {
       dataWithoutPhoto.gid = +dataWithoutPhoto.gid;
+    }
+
+    if (!existingData) {
+      const uCode = await GenerateMd5(`${this.unique_id}-${generateDate}`);
+      dataWithoutPhoto.unique_code = uCode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
@@ -135,7 +167,7 @@ export class ServicesPeople {
 
       // Upsert people
       const result = await tx.people.upsert({
-        where: { unique_id: this.unique_id },
+        where: { gid: dataWithoutPhoto.gid },
         update: { ...dataWithoutPhoto, updated_at: generateDate },
         create: {
           ...dataWithoutPhoto,
