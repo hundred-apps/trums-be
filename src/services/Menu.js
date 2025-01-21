@@ -60,6 +60,13 @@ export class ServicesMenu {
     const newVersion = await this.#newVersion();
     const generateDate = await GenerateDate();
 
+    const date = await GenerateDate();
+
+    if (!this.unique_id) {
+      const generateId = await GenerateMd5(`${this.name}-${date}`);
+      this.unique_id = generateId;
+    }
+
     const result = await ps.$transaction(async (prisma) => {
       const cekData = await this.get();
 
