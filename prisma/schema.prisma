@@ -162,7 +162,7 @@ model departements {
 model positions {
   id          Int     @id @default(autoincrement())
   unique_id   String  @unique
-  unique_code String  @unique
+  unique_code String? @unique
   name        String? @db.VarChar(255)
   created_at  Int
   created_by  String? @unique
@@ -201,13 +201,13 @@ model menus {
   route       String?
   icon        String?
   created_at  Int
-  created_by  String
   updated_at  Int
   permissions permissions[]
 
-  people people  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  parent menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id], onDelete: Cascade)
-  menus  menus[] @relation("parent_menu")
+  parent   menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id], onDelete: Cascade)
+  menus    menus[] @relation("parent_menu")
+  people   people? @relation(fields: [peopleId], references: [id])
+  peopleId Int?
 }
 
 // permission
@@ -218,13 +218,13 @@ model permissions {
   permission_name String
   slug            String
   created_at      Int
-  created_by      String
   updated_at      Int
 
   menu                 menus?                 @relation(fields: [menu_id], references: [unique_id], onDelete: Cascade)
-  people               people                 @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   user_permissions     user_permissions[]
   position_permissions position_permissions[]
+  people               people?                @relation(fields: [peopleId], references: [id])
+  peopleId             Int?
 }
 
 model position_permissions {
@@ -233,12 +233,12 @@ model position_permissions {
   position_id   String
   permission_id String
   created_at    Int
-  created_by    String
   updated_at    Int
 
   permission permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
-  people     people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   position   positions   @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)
+  people     people?     @relation(fields: [peopleId], references: [id])
+  peopleId   Int?
 }
 
 model user_permissions {
@@ -441,8 +441,8 @@ model maintenances {
   inspection_item_id String?
   maintenance_date   Int?
   team_id            Int?
-  responsible_id     Int
-  duration           String
+  responsible_id     Int?
+  duration           String?
   start_date         Int?
   end_date           Int?
   is_repeate         Boolean?
