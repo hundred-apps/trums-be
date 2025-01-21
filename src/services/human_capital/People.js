@@ -81,6 +81,16 @@ export class ServicesPeople {
         position_permissions: true,
         positions: true,
         photo: true,
+        departements: {
+          select: {
+            name: true,
+          },
+        },
+        positions: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
 
