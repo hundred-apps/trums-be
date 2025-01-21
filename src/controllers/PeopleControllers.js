@@ -132,27 +132,6 @@ PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
   }
 });
 
-//test permission
-PeopleControllers.get(`/test-permission/:uid`, VerifyToken, async (req, res) => {
-  try {
-    const { result_token } = await req;
-
-    for (const e of result_token.user_permissions) {
-      console.log(e.permission.menu);
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // update
 PeopleControllers.put(`/people-update/:uid`, async (req, res) => {
   try {

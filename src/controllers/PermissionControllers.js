@@ -2,7 +2,7 @@ import express from "express";
 import PermissionModel from "../models/PermissionModel";
 import { ServicePermissions } from "../services/Permission";
 import { GenerateMd5 } from "../libs/HandleGenerate";
-import CekUserAgent from "../libs/CekUserAgent";
+import { VerifyToken } from "../libs/jwt";
 
 const PermissionControllers = express.Router();
 
@@ -12,7 +12,6 @@ const model = PermissionModel;
 PermissionControllers.post(`/permission-create`, async (req, res) => {
   try {
     var data = await req.body;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.permission_name}-${data.menu_id}`);
@@ -69,6 +68,32 @@ PermissionControllers.get(`/permission-read/:uid?`, async (req, res) => {
       success: true,
       message: "berhasil",
       data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+//test permission
+PermissionControllers.get(`/test-permission/:uid`, VerifyToken, async (req, res) => {
+  try {
+    const { result_token } = await req;
+    var valid = false;
+
+    for (const e of result_token.user_permissions) {
+      if (e.name === "sales") {
+        valid = true;
+      }
+    }
+
+    console.log(valid);
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
     });
   } catch (error) {
     res.status(500).json({

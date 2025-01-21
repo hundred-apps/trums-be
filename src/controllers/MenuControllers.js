@@ -1,7 +1,6 @@
 import express from "express";
 import MenuModel from "../models/MenuModel";
 import { ServicesMenu } from "../services/Menu";
-import { GenerateMd5 } from "../libs/HandleGenerate";
 
 const MenuControllers = express.Router();
 
@@ -11,12 +10,6 @@ const model = MenuModel;
 MenuControllers.post(`/menu-create`, async (req, res) => {
   try {
     var data = await req.body;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
-
-    if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.unique_code}`);
-      data = { ...data, unique_id: generateId };
-    }
 
     const menu = new ServicesMenu(data);
 

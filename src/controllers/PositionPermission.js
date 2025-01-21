@@ -11,9 +11,6 @@ const model = PositionPermissionModel;
 PositionPermissionControllers.post(`/position-permission-create`, async (req, res) => {
   try {
     var data = await req.body;
-    const { result_token } = await req;
-
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {

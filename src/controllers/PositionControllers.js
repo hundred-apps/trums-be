@@ -1,6 +1,6 @@
 import express from "express";
 import { ServicesDepartements } from "../services/human_capital/Departements";
-import { GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import PositionModel from "../models/PositionModel";
 import { ServicesPosition } from "../services/human_capital/Position";
 import CekUserAgent from "../libs/CekUserAgent";
@@ -13,14 +13,14 @@ const model = PositionModel;
 PositionControllers.post(`/position-create`, async (req, res) => {
   try {
     var data = await req.body;
+    const date = await GenerateDate();
 
-    // Jika request datang dari browser, generate unique_id
+    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.unique_code}`);
-      data = { ...data, unique_id: generateId };
+      const generateId = await GenerateMd5(`${data.name}-${date}`);
+      data.unique_id = generateId;
     }
-
-    data = { ...data, created_by: "3333" };
 
     const departement = new ServicesPosition(data);
     const upsert = await departement.upsert();

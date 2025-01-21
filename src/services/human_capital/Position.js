@@ -43,20 +43,20 @@ export class ServicesPosition {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    let unique_id;
 
-    if (this.unique_id) {
-      unique_id = this.unique_id;
-    } else {
-      const generateId = await GenerateMd5(`${this.unique_code}`);
-      unique_id = generateId;
+    console.log(existingData);
+
+    if (!existingData) {
+      const generateUniqueCode = await GenerateMd5(`${this.name}-${GenerateDate}`);
+
+      this.unique_code = generateUniqueCode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert position
       const result = await model.upsert({
         where: {
-          unique_id: unique_id,
+          unique_id: this.unique_id,
         },
         update: {
           ...this,
@@ -64,7 +64,6 @@ export class ServicesPosition {
         },
         create: {
           ...this,
-          unique_id: unique_id,
           created_at: generateDate,
           updated_at: generateDate,
         },
