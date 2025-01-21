@@ -10,7 +10,7 @@ export const SignJwt = (payload) => {
   return jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "7d" });
 };
 
-export const VerifyToken = async (req, res, next) => {
+export const VerifyToken = (requiredPermission) => async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -44,6 +44,12 @@ export const VerifyToken = async (req, res, next) => {
 
       if (!cekUser) {
         return res.status(404).json({ success: false, message: "user berbeda" });
+      }
+
+      const valid = cekUser.user_permissions.some((e) => e.permission.menu.name === requiredPermission);
+
+      if (!valid) {
+        return res.status(404).json({ success: false, message: "not authorized" });
       }
 
       req.result_token = cekUser;

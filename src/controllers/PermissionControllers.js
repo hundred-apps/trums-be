@@ -78,22 +78,14 @@ PermissionControllers.get(`/permission-read/:uid?`, async (req, res) => {
 });
 
 //test permission
-PermissionControllers.get(`/test-permission/:uid`, VerifyToken, async (req, res) => {
+PermissionControllers.get(`/test-permission/:uid`, VerifyToken("sales"), async (req, res) => {
   try {
     const { result_token } = await req;
-    var valid = false;
-
-    for (const e of result_token.user_permissions) {
-      if (e.name === "sales") {
-        valid = true;
-      }
-    }
-
-    console.log(valid);
 
     res.status(200).json({
       success: true,
       message: "berhasil",
+      data: result_token,
     });
   } catch (error) {
     res.status(500).json({

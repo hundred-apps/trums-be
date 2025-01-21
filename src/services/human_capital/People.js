@@ -58,11 +58,8 @@ export class ServicesPeople {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
-        menus: true,
-        permissions: true,
         user_permissions: true,
         parent_people: true,
-        position_permissions: true,
         positions: true,
         photo: true,
       },
@@ -74,11 +71,8 @@ export class ServicesPeople {
   async getAll() {
     const get = await model.findMany({
       include: {
-        menus: true,
-        permissions: true,
         user_permissions: true,
         parent_people: true,
-        position_permissions: true,
         photo: true,
         departements: {
           select: {
