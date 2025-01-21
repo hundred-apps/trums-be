@@ -133,8 +133,6 @@ export class ServicesPeople {
         dataWithoutPhoto.file_id = newFile.unique_id;
       }
 
-      console.log(dataWithoutPhoto);
-
       // Upsert people
       const result = await tx.people.upsert({
         where: { unique_id: this.unique_id },
@@ -174,8 +172,6 @@ export class ServicesPeople {
 
       const logResult = await new HandleLog(peopleLog).create(tx.logs);
       if (!logResult.success) throw new Error(logResult.message);
-
-      console.log(result);
 
       result.departement_name = result.departement ? result.departement.name : null;
       delete result.departement;
