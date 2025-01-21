@@ -127,6 +127,14 @@ export class ServicesPeople {
           updated_at: generateDate,
           join_date: generateDate,
         },
+        include: {
+          photo: true,
+          menus: true,
+          user_permissions: true,
+          parent_people: true,
+          position_permissions: true,
+          contacts: true,
+        },
       });
 
       // Log for upsert

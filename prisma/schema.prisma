@@ -79,6 +79,27 @@ model logs {
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
 }
 
+model contacts {
+  id          Int      @id @default(autoincrement())
+  unique_id   String   @unique @db.VarChar(255)
+  unique_code String?  @unique @db.VarChar(255)
+  is_personal Boolean?
+  is_company  Boolean?
+  internal_id Int?
+  name        String?
+  email       String?
+  phone       String?
+  tax_id      String?
+  website     String?
+  title       String?
+  tags        String?
+  created_at  Int
+  created_by  String? //relasi ke people
+  updated_at  Int
+
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
 // HUMAN CAPITAL 
 model people {
   id               Int                @id @default(autoincrement())
@@ -118,11 +139,12 @@ model people {
   inventory_movement_item     inventory_movement_item[]
   inspections                 inspections[]
   inspection_item             inspection_item[]         @relation("people")
-  // inspection_item_pic     inspection_item[]         @relation("people_pic")
+  inspection_item_pic         inspection_item[]         @relation("people_pic")
   maintenances                maintenances[]
   maintenance_team            maintenance_team[]
   maintenance_team_member     maintenance_team_member[] @relation("people")
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
+  contacts                    contacts[]
 }
 
 model departements {
@@ -313,6 +335,7 @@ model inventories {
   people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue               catalogues?               @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
   inventory_movement_item inventory_movement_item[]
+  inspection_item         inspection_item[]
 }
 
 model inquiries {
@@ -389,7 +412,8 @@ model inspections {
   created_by      String
   updated_at      Int
 
-  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people          people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inspection_item inspection_item[]
 }
 
 model inspection_item {
@@ -404,7 +428,9 @@ model inspection_item {
   updated_at     Int
 
   people       people         @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  // people_pic people? @relation("people_pic", fields: [pic], references: [unique_id], onDelete: Cascade)
+  inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id], onDelete: Cascade)
+  people_pic   people?        @relation("people_pic", fields: [pic], references: [unique_id], onDelete: Cascade)
+  inventories  inventories?   @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
   maintenances maintenances[]
 }
 

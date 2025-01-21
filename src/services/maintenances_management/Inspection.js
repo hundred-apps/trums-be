@@ -2,6 +2,7 @@ import { GenerateDate } from "../../libs/HandleGenerate";
 import InspectionModel from "../../models/maintenances/InspectionModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesInspectionItem } from "./InspectionItem";
 
 const model = InspectionModel;
 
@@ -12,6 +13,8 @@ export class ServicesInspection {
   inspection_date = 0;
   condition = "";
   status = "";
+  inspection_item = {};
+  created_by = "";
 
   constructor(data) {
     if (data !== null) {
@@ -46,26 +49,27 @@ export class ServicesInspection {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    var { inspection_item, ...dataWithOutInspectionItem } = this;
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
+      // insert inspections
       const result = await tx.inspections.upsert({
         where: {
           unique_id: this.unique_id,
         },
         update: {
-          ...this,
+          ...dataWithOutInspectionItem,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...dataWithOutInspectionItem,
           created_at: generateDate,
           updated_at: generateDate,
         },
       });
 
       if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+        throw new Error(`Failed to upsert ${result}`);
       }
 
       // insert log
@@ -79,7 +83,6 @@ export class ServicesInspection {
       };
 
       const log = await new HandleLog(dataLog);
-
       const insertLog = await log.create(tx.logs);
 
       if (!insertLog.success) {
@@ -89,10 +92,44 @@ export class ServicesInspection {
       return result;
     });
 
+    // Panggil addItem jika ada inspection_item
+    if (inspection_item) {
+      const addItemResult = await this.addItem(inspection_item);
+      if (!addItemResult.success) {
+        throw new Error(`Failed to add inspection item: ${addItemResult.message}`);
+      }
+    }
+
     return {
       success: true,
       message: upsert,
     };
+  }
+
+  async addItem(inspectionItem) {
+    try {
+      const itemData = {
+        ...inspectionItem,
+        created_by: this.created_by,
+      };
+
+      const itemService = new ServicesInspectionItem(itemData);
+      const insert = await itemService.upsert();
+
+      if (!insert) {
+        throw new Error(`Failed to upsert inspection item`);
+      }
+
+      return {
+        success: true,
+        message: "Inspection item added/updated successfully",
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message,
+      };
+    }
   }
 
   async save() {

@@ -1,6 +1,5 @@
 import express from "express";
 import { GenerateMd5 } from "../../libs/HandleGenerate";
-import { ServicesInquiries } from "../../services/inventory_management/Inquiries";
 import { ServicesInspection } from "../../services/maintenances_management/Inspection";
 
 const InspectionControllers = express.Router();
