@@ -197,6 +197,7 @@ model menus {
   parent_id   String?
   route       String?
   icon        String?
+  order       Int?
   created_at  Int
   updated_at  Int
   permissions permissions[]
