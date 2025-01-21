@@ -321,7 +321,7 @@ model inventories {
   is_traceable Boolean?
   sn           String?
   unit_id      Int?
-  unit_name    Int?
+  unit_name    String?
   quantity     Float?
   cost         Float?
   created_at   Int

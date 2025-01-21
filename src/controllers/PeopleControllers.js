@@ -1,7 +1,6 @@
 import express from "express";
 import PeopleModel from "../models/PeopleModel";
 import { ServicesPeople } from "../services/human_capital/People";
-import CekUserAgent from "../libs/CekUserAgent";
 import { VerifyToken } from "../libs/jwt";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";

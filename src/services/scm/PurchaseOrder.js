@@ -10,6 +10,7 @@ const model = PurchaseOrder;
 const modelLog = LogModel;
 
 export class HandlePurchaseOrder {
+  unique_id = "";
   unique_code = "";
   vendor_id = 0;
   vendor_name = "";
@@ -64,6 +65,13 @@ export class HandlePurchaseOrder {
       const timestamp = await GenerateDate();
       const unique_id = await GenerateMd5(`${this.unique_code}`);
       const existingData = await this.get();
+
+      if (!existingData) {
+        if (this.unique_code) {
+          const UCode = await GenerateMd5(`${this.vendor_id}-${timestamp}`);
+          this.unique_code = UCode;
+        }
+      }
 
       const upsert = await ps.$transaction(async (tx) => {
         // insert po

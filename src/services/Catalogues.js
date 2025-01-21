@@ -1,14 +1,10 @@
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
-import FileCatalogueModel from "../models/FileCatalogueModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = CataloguesModel;
-const modelFileCatalogue = CataloguesModel;
-
 export class CatalogueExample {
-  // id = undefined;
   unique_id = "";
   unique_code = "";
   name = "";
@@ -71,6 +67,13 @@ export class CatalogueExample {
     const cekData = await this.get();
     const generateDate = await GenerateDate();
     const { files, ...dataWithoutFiles } = this;
+
+    if (!cekData) {
+      if (this.unique_code) {
+        const UCode = await GenerateMd5(`${this.name}-${generateDate}`);
+        this.unique_code = UCode;
+      }
+    }
 
     try {
       // Menggunakan prisma.$transaction untuk memastikan atomicity

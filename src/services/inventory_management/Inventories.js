@@ -13,7 +13,7 @@ export class ServicesInventories {
   is_traceable = false;
   sn = "";
   unit_id = 0;
-  unit_name = 0;
+  unit_name = "";
   quantity = 0;
   cost = 0;
 
@@ -50,6 +50,13 @@ export class ServicesInventories {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+
+    if (!existingData) {
+      if (!this.unique_code) {
+        const Ucode = await GenerateMd5(`${this.catalogue_id}-${generateDate}`);
+        this.unique_code = Ucode;
+      }
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert invetories

@@ -51,6 +51,13 @@ export class ServicesInspection {
     const existingData = await this.get();
     var { inspection_item, ...dataWithOutInspectionItem } = this;
 
+    if (!existingData) {
+      if (!dataWithOutInspectionItem.unique_code) {
+        const Ucode = await GenerateMd5(`${dataWithOutInspectionItem.inspection_name}-${generateDate}`);
+        dataWithOutInspectionItem.unique_code = Ucode;
+      }
+    }
+
     const upsert = await ps.$transaction(async (tx) => {
       // insert inspections
       const result = await tx.inspections.upsert({

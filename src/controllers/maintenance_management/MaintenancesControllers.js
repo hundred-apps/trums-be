@@ -12,15 +12,14 @@ MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
     const { result_token } = await req;
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.inspection_id}-${inventory_id}-${pic}`);
+      const generateId = await GenerateMd5(`${data.inspection_item_id}-${data.maintenance_date}`);
       data = { ...data, unique_id: generateId };
     }
 
-    const inpection = new ServicesMaintenances(data);
+    const maintenances = new ServicesMaintenances(data);
 
-    await inpection.upsert();
+    await maintenances.upsert();
 
     res.status(201).json({
       success: true,

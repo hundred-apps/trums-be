@@ -6,6 +6,7 @@ import { HandleLog } from "../Log";
 const model = PurchaseOrderItemModel;
 
 export class HandlePurchaseOrderItem {
+  unique_id = "";
   order_id = 0;
   vendor_id = 0;
   vendor_version = 0;
