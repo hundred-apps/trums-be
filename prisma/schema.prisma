@@ -144,7 +144,6 @@ model people {
   maintenance_team_member     maintenance_team_member[] @relation("people")
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
   contacts                    contacts[]
-  positionsId                 Int?
 }
 
 model departements {
