@@ -46,21 +46,17 @@ export const VerifyToken = (requiredPermission, action) => async (req, res, next
         return res.status(404).json({ success: false, message: "user berbeda" });
       }
 
-      cekUser.user_permissions.forEach((e) => {
-        console.log(e.permission);
-      });
-
       if (requiredPermission) {
         const valid = cekUser.user_permissions.some((e) => e.permission.menu.name === requiredPermission);
 
         if (!valid) {
-          return res.status(403).json({ success: false, message: "not authorized" });
+          return res.status(403).json({ success: false, message: "access not permitted" });
         }
 
-        const cekAction = cekUser.user_permissions.some((e) => e.permission.permission_name.split(" ")[0] === action);
+        const cekAction = cekUser.user_permissions.some((e) => e.permission.slug === action);
 
         if (!cekAction) {
-          return res.status(403).json({ success: false, message: "not authorized action" });
+          return res.status(403).json({ success: false, message: "action not permitted" });
         }
       }
 
