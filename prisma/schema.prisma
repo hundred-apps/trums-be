@@ -112,8 +112,8 @@ model people {
   password         String?            @db.VarChar(255)
   join_date        Int?
   gender           gender?
-  departement_id   Int? //relasi ke departement
-  position_id      Int? //relasi ke position
+  departement_id   String? //relasi ke departement
+  position_id      String? //relasi ke position
   created_at       Int
   created_by       String?
   updated_at       Int
@@ -121,6 +121,8 @@ model people {
   file_id          String?
 
   photo                       files?                    @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
+  position                    positions?                @relation("position_people", fields: [position_id], references: [unique_id], onDelete: Cascade)
+  departement                 departements?             @relation("departement_people", fields: [departement_id], references: [unique_id], onDelete: Cascade)
   parent_people               people?                   @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people                      people[]                  @relation("parent_menu")
   catalogues                  catalogues[]
@@ -142,6 +144,7 @@ model people {
   maintenance_team_member     maintenance_team_member[] @relation("people")
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
   contacts                    contacts[]
+  positionsId                 Int?
 }
 
 model departements {
@@ -153,7 +156,8 @@ model departements {
   created_by  String? @unique
   updated_at  Int
 
-  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  created people?  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people  people[] @relation("departement_people")
 }
 
 model positions {
@@ -165,8 +169,9 @@ model positions {
   created_by  String? @unique
   updated_at  Int
 
-  people               people?                @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  created              people?                @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   position_permissions position_permissions[]
+  people               people[]               @relation("position_people")
 }
 
 model recruitments {

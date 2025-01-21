@@ -63,7 +63,11 @@ export class ServicesPeople {
           include: {
             permission: {
               include: {
-                menu: true,
+                menu: {
+                  include: {
+                    parent: true,
+                  },
+                },
               },
             },
           },
@@ -129,6 +133,8 @@ export class ServicesPeople {
         dataWithoutPhoto.file_id = newFile.unique_id;
       }
 
+      console.log(dataWithoutPhoto);
+
       // Upsert people
       const result = await tx.people.upsert({
         where: { unique_id: this.unique_id },
@@ -143,12 +149,12 @@ export class ServicesPeople {
           photo: true,
           parent_people: true,
           contacts: true,
-          departements: {
+          departement: {
             select: {
               name: true,
             },
           },
-          positions: {
+          position: {
             select: {
               name: true,
             },
@@ -169,11 +175,13 @@ export class ServicesPeople {
       const logResult = await new HandleLog(peopleLog).create(tx.logs);
       if (!logResult.success) throw new Error(logResult.message);
 
-      result.departement_name = result.departements ? result.departements.name : null;
-      delete result.departements;
+      console.log(result);
 
-      result.position_name = result.positions ? result.positions.name : null;
-      delete result.positions;
+      result.departement_name = result.departement ? result.departement.name : null;
+      delete result.departement;
+
+      result.position_name = result.position ? result.position.name : null;
+      delete result.position;
 
       return result;
     });
