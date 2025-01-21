@@ -78,7 +78,7 @@ PermissionControllers.get(`/permission-read/:uid?`, async (req, res) => {
 });
 
 //test permission
-PermissionControllers.get(`/test-permission/:uid`, VerifyToken("sales"), async (req, res) => {
+PermissionControllers.get(`/test-permission/:uid`, VerifyToken(), async (req, res) => {
   try {
     const { result_token } = await req;
 

@@ -15,7 +15,7 @@ export const VerifyToken = (requiredPermission) => async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
-      return res.status(403).json({ success: false, message: "Token not provided" });
+      return res.status(401).json({ success: false, message: "Token not provided" });
     }
 
     let token = await authHeader.split(" ")[1];
@@ -46,10 +46,12 @@ export const VerifyToken = (requiredPermission) => async (req, res, next) => {
         return res.status(404).json({ success: false, message: "user berbeda" });
       }
 
-      const valid = cekUser.user_permissions.some((e) => e.permission.menu.name === requiredPermission);
+      if (requiredPermission) {
+        const valid = cekUser.user_permissions.some((e) => e.permission.menu.name === requiredPermission);
 
-      if (!valid) {
-        return res.status(404).json({ success: false, message: "not authorized" });
+        if (!valid) {
+          return res.status(403).json({ success: false, message: "not authorized" });
+        }
       }
 
       req.result_token = cekUser;

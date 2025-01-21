@@ -130,6 +130,30 @@ export class ServicesPeople {
     return existingData;
   }
 
+  // people menu
+  async getMenu() {
+    const existingData = await model.findUnique({
+      where: { unique_id: this.unique_id },
+      select: {
+        user_permissions: {
+          include: {
+            permission: {
+              include: {
+                menu: {
+                  include: {
+                    parent: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return existingData;
+  }
+
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.getGid();

@@ -133,37 +133,78 @@ PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
 });
 
 // menu
-PeopleControllers.get(`/people-menu/:uid?`, async (req, res) => {
+PeopleControllers.get(`/people-menu`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const people = new ServicesPeople({ unique_id: uid });
+    // Mengambil parameter UID dari request
+    const { result_token } = req;
 
-    const find = await people.get();
+    // Membuat instance dari ServicesPeople dengan UID
+    const people = new ServicesPeople({ unique_id: result_token.unique_id });
+
+    // Mencari menu berdasarkan UID
+    const find = await people.getMenu();
 
     if (!find) {
       return res.status(404).json({
         success: false,
-        message: "data tidak ditemukan",
+        message: "Data tidak ditemukan",
       });
     }
 
-    find.departement_name = find.departements ? find.departements.name : null;
-    delete find.departements;
+    // Ekstraksi menu dari user permissions
+    const menuUser = find.user_permissions.map((e) => e.permission.menu);
 
-    find.position_name = find.positions ? find.positions.name : null;
-    delete find.positions;
+    // Mengelompokkan menu menjadi parent dan child
+    const groupedMenus = {};
 
-    var menuUser = [];
-    find.user_permissions.forEach((e) => {
-      menuUser.push(e.permission.menu);
+    // Memproses menu berdasarkan parent_id
+    menuUser.forEach((menu) => {
+      if (menu.parent_id === null) {
+        // Menu root (tidak memiliki parent_id)
+        groupedMenus[menu.id] = {
+          name: menu.name,
+          order: menu.order,
+          route: menu.route,
+          icon: menu.icon,
+          children: [],
+        };
+      } else {
+        // Menu dengan parent
+        const parentId = menu.parent.id;
+        if (!groupedMenus[parentId]) {
+          groupedMenus[parentId] = {
+            name: menu.parent.name,
+            order: menu.parent.order,
+            route: menu.parent.route,
+            icon: menu.parent.icon,
+            children: [],
+          };
+        }
+        groupedMenus[parentId].children.push({
+          name: menu.name,
+          order: menu.order,
+          route: menu.route,
+          icon: menu.icon,
+        });
+      }
     });
 
-    console.log(menuUser);
-    find.menus = menuUser;
+    // Mengurutkan child berdasarkan urutan (order)
+    Object.values(groupedMenus).forEach((group) => {
+      group.children.sort((a, b) => (a.order || 0) - (b.order || 0)); // Null order dianggap 0
+    });
+
+    // Mengonversi groupedMenus ke array dan mengurutkan berdasarkan order
+    const newMenu = Object.values(groupedMenus).sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    // Menambahkan menu baru ke hasil pencarian
+    find.menus = newMenu;
+
+    delete find.user_permissions;
 
     res.status(200).json({
       success: true,
-      message: "berhasil",
+      message: "Berhasil",
       data: find,
     });
   } catch (error) {
