@@ -118,7 +118,6 @@ model people {
   created_by       String?
   updated_at       Int
   user_permissions user_permissions[]
-  menus            menus[]
   file_id          String?
 
   photo                       files?                    @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
@@ -126,8 +125,6 @@ model people {
   people                      people[]                  @relation("parent_menu")
   catalogues                  catalogues[]
   logs                        logs[]
-  permissions                 permissions[]
-  position_permissions        position_permissions[]
   purchase_order              purchase_order[]
   purchase_order_item         purchase_order_item[]
   departements                departements?
@@ -204,10 +201,8 @@ model menus {
   updated_at  Int
   permissions permissions[]
 
-  parent   menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id], onDelete: Cascade)
-  menus    menus[] @relation("parent_menu")
-  people   people? @relation(fields: [peopleId], references: [id])
-  peopleId Int?
+  parent menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id], onDelete: Cascade)
+  menus  menus[] @relation("parent_menu")
 }
 
 // permission
@@ -223,8 +218,6 @@ model permissions {
   menu                 menus?                 @relation(fields: [menu_id], references: [unique_id], onDelete: Cascade)
   user_permissions     user_permissions[]
   position_permissions position_permissions[]
-  people               people?                @relation(fields: [peopleId], references: [id])
-  peopleId             Int?
 }
 
 model position_permissions {
@@ -237,8 +230,6 @@ model position_permissions {
 
   permission permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
   position   positions   @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)
-  people     people?     @relation(fields: [peopleId], references: [id])
-  peopleId   Int?
 }
 
 model user_permissions {
