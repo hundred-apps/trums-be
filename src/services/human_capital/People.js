@@ -96,6 +96,11 @@ export class ServicesPeople {
       this.password = await HashPassword(this.password);
     }
 
+    // ubah gid jadi int
+    if (dataWithoutPhoto.gid) {
+      dataWithoutPhoto.gid = +dataWithoutPhoto.gid;
+    }
+
     const upsert = await ps.$transaction(async (tx) => {
       // Handle file operations
       if (photo) {
