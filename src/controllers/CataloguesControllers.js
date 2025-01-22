@@ -21,7 +21,7 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
 
     const find = await CataloguesModel.findMany();
 
-    const cekName = find.some((e) => e?.name.toLowerCase() === data.name?.trim().toLowerCase());
+    const cekName = find.some((e) => e.name?.toLowerCase() === data.name?.trim().toLowerCase());
 
     if (cekName) {
       if (data.sn) {
