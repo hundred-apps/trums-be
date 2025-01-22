@@ -74,7 +74,7 @@ export class ServicesPeople {
       },
     });
 
-    return processData(existingData);
+    return this.processData(existingData);
   }
 
   async getAll() {
@@ -99,7 +99,7 @@ export class ServicesPeople {
 
   async getGid() {
     const existingData = await model.findUnique({
-      where: { gid: this.gid },
+      where: { gid: +this.gid },
       include: {
         user_permissions: {
           include: {
@@ -152,6 +152,11 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
+    if (!existingData) {
+      const uCode = await GenerateMd5(`${data.name}-${date}`);
+      data = { ...data, unique_code: uCode };
+    }
+
     if (this.password) {
       this.password = await HashPassword(this.password);
     }
@@ -159,11 +164,6 @@ export class ServicesPeople {
     // ubah gid jadi int
     if (dataWithoutPhoto.gid) {
       dataWithoutPhoto.gid = +dataWithoutPhoto.gid;
-    }
-
-    if (!existingData) {
-      const uCode = await GenerateMd5(`${this.unique_id}-${generateDate}`);
-      dataWithoutPhoto.unique_code = uCode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
@@ -184,6 +184,8 @@ export class ServicesPeople {
 
         delete this.photo;
       }
+
+      console.log(dataWithoutPhoto);
 
       // Upsert people
       const result = await tx.people.upsert({
