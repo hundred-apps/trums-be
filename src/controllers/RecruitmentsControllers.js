@@ -41,6 +41,8 @@ RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), a
 
     const upsert = await recuirtment.upsert();
 
+    console.log(upsert);
+
     res.status(201).json({
       success: true,
       message: "berhasil",

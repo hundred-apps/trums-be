@@ -104,6 +104,8 @@ export class ServiceRecuirtments {
       if (!insertLog.success) {
         throw new Error(insertLog.message);
       }
+
+      return result;
     });
 
     return {

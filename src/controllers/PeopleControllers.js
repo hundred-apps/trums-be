@@ -4,6 +4,7 @@ import { ServicesPeople } from "../services/human_capital/People";
 import { VerifyToken } from "../libs/jwt";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
+import { DeleteFiles } from "../libs/DeleteFiles";
 
 const PeopleControllers = express.Router();
 
@@ -11,15 +12,16 @@ const model = PeopleModel;
 
 // create
 PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req, res) => {
+  const file = await req.file;
+
   try {
     var data = await req.body;
-    const file = await req.file;
     const { result_token } = await req;
 
     if (result_token) {
       data = { ...data, created_by: result_token.created_by };
     } else {
-      data = { ...data, created_by: null };
+      // data = { ...data, created_by: null };
     }
 
     if (!data.unique_id) {
@@ -53,6 +55,9 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
       token: create.token,
     });
   } catch (error) {
+    if (file) {
+      await DeleteFiles(file.filename);
+    }
     res.status(500).json({
       success: false,
       message: error.message,

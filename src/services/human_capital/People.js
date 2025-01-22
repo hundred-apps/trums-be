@@ -9,7 +9,6 @@ import { HandleLog } from "../Log";
 const model = PeopleModel;
 
 export class ServicesPeople {
-  // id = undefined;
   unique_id = "";
   unique_code = "";
   name = "";
@@ -36,22 +35,6 @@ export class ServicesPeople {
     });
 
     Object.assign(this, data); // Salin properti dari data ke instance
-  }
-
-  async getter() {
-    const existingData = await model.findUnique({
-      where: { unique_id: this.unique_id },
-      include: {
-        menus: true,
-        user_permissions: true,
-        parent_people: true,
-        position_permissions: true,
-        photo: true,
-      },
-    });
-    // this.#set(existingData);
-
-    return existingData;
   }
 
   async get() {
@@ -187,7 +170,12 @@ export class ServicesPeople {
         await fileHandler.deletePreviousFile(tx, previousData);
 
         dataWithoutPhoto.file_id = newFile.unique_id;
+        this.file_id = newFile.unique_id;
+
+        delete this.photo;
       }
+
+      console.log(dataWithoutPhoto);
 
       // Upsert people
       const result = await tx.people.upsert({
