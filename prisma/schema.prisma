@@ -25,6 +25,7 @@ model catalogues {
   berat               Float?                @db.Double
   volume              Float?                @db.Double
   is_asset            Boolean?
+  type                type_catalogue?
   version             Int
   created_at          Int
   created_by          String? //relasi ke people
@@ -114,11 +115,11 @@ model people {
   gender           gender?
   departement_id   String? //relasi ke departement
   position_id      String? //relasi ke position
+  file_id          String?            @unique
   created_at       Int
   created_by       String?
   updated_at       Int
   user_permissions user_permissions[]
-  file_id          String?            @unique
 
   photo                       files?                    @relation(fields: [file_id], references: [unique_id])
   position                    positions?                @relation("position_people", fields: [position_id], references: [unique_id])
@@ -482,6 +483,11 @@ model maintenance_team_member {
 }
 
 // MAINTENANCE END 
+
+enum type_catalogue {
+  place
+  item
+}
 
 enum type_maintenances {
   preventive

@@ -152,9 +152,9 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
-    if (!existingData) {
-      const uCode = await GenerateMd5(`${data.name}-${date}`);
-      data = { ...data, unique_code: uCode };
+    if (!existingData || !existingData.unique_code) {
+      const uCode = await GenerateMd5(`${this.name}-${generateDate}`);
+      dataWithoutPhoto.unique_code = uCode;
     }
 
     if (this.password) {
@@ -185,7 +185,7 @@ export class ServicesPeople {
         delete this.photo;
       }
 
-      console.log(dataWithoutPhoto);
+      // console.log(dataWithoutPhoto);
 
       // Upsert people
       const result = await tx.people.upsert({
