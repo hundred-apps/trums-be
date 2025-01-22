@@ -1,5 +1,5 @@
 import express from "express";
-import { GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
 import { ServicesInventoryMovement } from "../../services/inventory_management/Inventories_movement";
 
 const InventoryMovementControllers = express.Router();
@@ -8,10 +8,14 @@ const InventoryMovementControllers = express.Router();
 InventoryMovementControllers.post(`/inventory-movement-create`, async (req, res) => {
   try {
     var data = await req.body;
+    var date = await GenerateDate();
     const { result_token } = await req;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
+      const Ucode = await GenerateMd5(`${data.reference}-${data.reference_id}-${date}`);
+      data = { ...data, unique_code: Ucode };
+
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }

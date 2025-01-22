@@ -67,11 +67,23 @@ export class CatalogueExample {
     const cekData = await this.get();
     const generateDate = await GenerateDate();
     const { files, ...dataWithoutFiles } = this;
+    // Mengonversi beberapa field menjadi number jika ada
+    if (dataWithoutFiles.brand_id) dataWithoutFiles.brand_id = +dataWithoutFiles.brand_id;
+    else delete dataWithoutFiles.brand_id;
+
+    if (dataWithoutFiles.volume) dataWithoutFiles.volume = +dataWithoutFiles.volume;
+    else delete dataWithoutFiles.volume;
+
+    if (dataWithoutFiles.berat) dataWithoutFiles.berat = +dataWithoutFiles.berat;
+    else delete dataWithoutFiles.berat;
+
+    if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
+    else delete dataWithoutFiles.is_asset;
 
     if (!cekData) {
-      if (!this.unique_code) {
-        const UCode = await GenerateMd5(`${this.name}-${generateDate}`);
-        this.unique_code = UCode;
+      if (!dataWithoutFiles.unique_code) {
+        const UCode = await GenerateMd5(`${dataWithoutFiles.name}-${generateDate}`);
+        dataWithoutFiles.unique_code = UCode;
       }
     }
 

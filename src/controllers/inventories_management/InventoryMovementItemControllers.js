@@ -9,10 +9,10 @@ InventoryMovementItemControllers.post(`/inventory-movement-item-create`, async (
   try {
     var data = await req.body;
     const { result_token } = await req;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.movement_id}-${inventory_id}`);
+      const generateId = await GenerateMd5(`${data.movement_id}-${data.inventory_id}`);
       data = { ...data, unique_id: generateId };
     }
 

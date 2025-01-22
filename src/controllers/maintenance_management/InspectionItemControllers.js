@@ -9,11 +9,11 @@ InspectionItemControllers.post(`/inspection-item-create`, async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.inspection_id}-${inventory_id}-${pic}`);
+      const generateId = await GenerateMd5(`${data.inspection_id}-${data.inventory_id}-${data.pic}`);
       data = { ...data, unique_id: generateId };
     }
 

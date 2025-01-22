@@ -1,8 +1,8 @@
 import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
 import { GenerateMd5 } from "../../libs/HandleGenerate";
-import { ServicesInventories } from "../../services/inventory_management/Inventories";
 import { ServicesInquiries } from "../../services/inventory_management/Inquiries";
+import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 
 const InquiriesControllers = express.Router();
 
@@ -11,10 +11,19 @@ InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
+      const find = await InquiriesModel.findMany();
+
+      // Hitung kode baru berdasarkan jumlah yang ditemukan + 1
+      const nextCodeNumber = find.length + 1;
+
+      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
+      const uCode = `INQUIRY ${nextCodeNumber.toString().padStart(4, "0")}`;
+
+      data = { ...data, unique_code: uCode };
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }

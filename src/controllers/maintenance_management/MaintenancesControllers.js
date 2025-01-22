@@ -1,6 +1,7 @@
 import express from "express";
 import { GenerateMd5 } from "../../libs/HandleGenerate";
 import { ServicesMaintenances } from "../../services/maintenances_management/Maintenances";
+import MaintenancesModel from "../../models/maintenances/Maintenances";
 
 const MaintenancesControllers = express.Router();
 
@@ -9,10 +10,20 @@ MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.inspection_item_id}-${data.maintenance_date}`);
+      const find = await MaintenancesModel.findMany();
+
+      // Hitung kode baru berdasarkan jumlah yang ditemukan + 1
+      const nextCodeNumber = find.length + 1;
+
+      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
+      const uCode = `MAINTENANCE ${nextCodeNumber.toString().padStart(4, "0")}`;
+
+      data = { ...data, unique_code: uCode };
+
+      const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
 

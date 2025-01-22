@@ -15,7 +15,7 @@ PositionControllers.post(`/position-create`, async (req, res) => {
     var data = await req.body;
     const date = await GenerateDate();
 
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.name}-${date}`);

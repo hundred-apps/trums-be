@@ -2,9 +2,10 @@ import express from "express";
 import { CatalogueExample } from "../services/Catalogues";
 import UploadFile from "../libs/HandleUpload";
 import CekUserAgent from "../libs/CekUserAgent";
-import { GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import { VerifyToken } from "../libs/jwt";
 import { DeleteFiles } from "../libs/DeleteFiles";
+import CataloguesModel from "../models/CataloguesModel";
 
 const CataloguesControllers = express.Router();
 
@@ -16,31 +17,38 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     const { result_token } = await req;
 
     // Menambahkan created_by ke dalam data
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    // Mengonversi beberapa field menjadi number jika ada
-    if (data.brand_id) data.brand_id = +data.brand_id;
-    else delete data.brand_id;
+    const find = await CataloguesModel.findMany();
 
-    if (data.volume) data.volume = +data.volume;
-    else delete data.volume;
+    const cekName = find.some((e) => e?.name.toLowerCase() === data.name?.trim().toLowerCase());
 
-    if (data.berat) data.berat = +data.berat;
-    else delete data.berat;
+    if (cekName) {
+      if (data.sn) {
+        const cekSn = find.find((e) => e?.sn === data.sn?.trim());
 
-    if (data.is_asset) data.is_asset = JSON.parse(data.is_asset);
-    else delete data.is_asset;
+        if (!cekSn) {
+          const generateId = await GenerateString();
+          data = { ...data, unique_id: generateId };
+        } else {
+          return res.status(200).json({
+            success: true,
+            message: "berhasil",
+            data: cekSn,
+          });
+        }
+      }
+    }
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.unique_code}`);
-      const Ucode = await GenerateMd5(`${data.name}`);
-      data = { ...data, unique_code: Ucode };
+      const generateId = await GenerateString();
+
       data = { ...data, unique_id: generateId };
     }
 
     // Jika ada file, tambahkan file ke dalam data
-    if (files.length >= 1) {
+    if (!files || files.length >= 1) {
       data = { ...data, files: files };
     }
 

@@ -1,5 +1,6 @@
 import md5 from "md5";
 import bcryptjs from "bcryptjs";
+import crypto from "crypto";
 
 const salt = bcryptjs.genSaltSync(10);
 
@@ -24,6 +25,11 @@ export const getSecondLargestAndAbove = (arr) => {
 
 export const GenerateMd5 = async (data) => {
   return md5(data);
+};
+
+export const GenerateString = () => {
+  const randomString = crypto.randomBytes(16).toString("hex"); // String acak
+  return crypto.createHash("md5").update(randomString).digest("hex"); // Hash MD5
 };
 
 export const HashPassword = (pass) => {

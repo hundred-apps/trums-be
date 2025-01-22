@@ -202,73 +202,75 @@ export class HandlePurchaseOrder {
   }
 
   async readSync() {
-    try {
-      const read = await model.findMany({
-        include: {
-          purchase_order_item: {
-            include: {
-              catalogue: true,
-            },
+    const read = await model.findMany({
+      include: {
+        purchase_order_item: {
+          include: {
+            catalogue: true,
           },
         },
-      });
+      },
+    });
 
-      var resultItem = [];
-
-      for (const e of read) {
-        const po_item = e.purchase_order_item;
-
-        for (const item of po_item) {
-          const changeItem = item.catalogue;
-
-          const log = await modelLog.findMany({
-            where: {
-              reference_id: item.catalogue_id.toString(),
-              reference: "catalogue",
-              version: {
-                lte: item.catalogue_version,
-              },
-            },
-            select: {
-              key: true,
-              value: true,
-              version: true,
-              reference: true,
-              reference_id: true,
-            },
-          });
-
-          for (const v of log) {
-            if (typeof changeItem[v.key] === "number") {
-              // Cek apakah value memiliki desimal (berarti float)
-              changeItem[v.key] = v.value.includes(".") ? parseFloat(v.value) : parseInt(v.value);
-            } else {
-              changeItem[v.key] = v.value;
-            }
-          }
-
-          resultItem.push({
-            po_id: e.unique_id,
-            item_id: item.catalogue_id,
-            item_version: item.catalogue_version,
-            ...item.catalogue,
-            quantity: item.quantity,
-            total_price: item.total_price,
-            unit_price: item.unit_price,
-          });
-        }
-      }
-
+    if (!read) {
       return {
         success: true,
-        message: resultItem,
-      };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || "An error occurred",
+        message: "No data found",
       };
     }
+
+    // console.log(read);
+
+    var resultItem = [];
+
+    for (const e of read) {
+      const po_item = e.purchase_order_item;
+
+      for (const item of po_item) {
+        const changeItem = item.catalogue;
+
+        const log = await modelLog.findMany({
+          where: {
+            reference_id: item.catalogue_id.toString(),
+            reference: "catalogue",
+            version: {
+              lte: item.catalogue_version,
+            },
+          },
+          select: {
+            key: true,
+            value: true,
+            version: true,
+            reference: true,
+            reference_id: true,
+          },
+        });
+
+        for (const v of log) {
+          if (typeof changeItem[v.key] === "number") {
+            // Cek apakah value memiliki desimal (berarti float)
+            changeItem[v.key] = v.value.includes(".") ? parseFloat(v.value) : parseInt(v.value);
+          } else {
+            changeItem[v.key] = v.value;
+          }
+        }
+
+        resultItem.push({
+          po_id: e.unique_id,
+          item_id: item.catalogue_id,
+          item_version: item.catalogue_version,
+          ...item.catalogue,
+          quantity: item.quantity,
+          total_price: item.total_price,
+          unit_price: item.unit_price,
+        });
+      }
+    }
+
+    return {
+      success: true,
+      message: resultItem,
+    };
   }
 
   async read_by_unique_id() {

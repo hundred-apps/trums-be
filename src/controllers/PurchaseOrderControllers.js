@@ -10,7 +10,7 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
     var data = await req.body;
     const { result_token } = await req;
 
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
       const find = await new HandlePurchaseOrder().getAll();
@@ -26,8 +26,6 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
-
-    console.log(data);
 
     const model = new HandlePurchaseOrder(data);
 
@@ -91,14 +89,17 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
   }
 });
 
+// read sync
 PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, async (req, res) => {
   try {
-    const result = await find.readSync().message;
+    const find = new HandlePurchaseOrder();
+
+    const result = await find.readSync();
 
     res.status(200).json({
       success: true,
       message: "berhasil",
-      data: result,
+      data: result.message,
     });
   } catch (error) {
     res.status(500).json({

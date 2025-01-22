@@ -2,6 +2,7 @@ import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
 import { GenerateMd5 } from "../../libs/HandleGenerate";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
+import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 
 const InventoriesControllers = express.Router();
 
@@ -10,17 +11,26 @@ InventoriesControllers.post(`/inventories-create`, async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
+      const find = await InventoriesModel.findMany();
+
+      // Hitung kode baru berdasarkan jumlah yang ditemukan + 1
+      const nextCodeNumber = find.length + 1;
+
+      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
+      const uCode = `INVENTORY ${nextCodeNumber.toString().padStart(4, "0")}`;
+
+      data = { ...data, unique_code: uCode };
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
 
-    const position_permission = new ServicesInventories(data);
+    const inventory = new ServicesInventories(data);
 
-    const upsert = await position_permission.upsert();
+    const upsert = await inventory.upsert();
 
     res.status(201).json({
       success: true,

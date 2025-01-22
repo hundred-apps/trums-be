@@ -18,7 +18,7 @@ DepartementsControllers.post(`/departement-create`, async (req, res) => {
       data = { ...data, unique_id: generateId };
     }
 
-    data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     const departement = new ServicesDepartements(data);
     const upsert = await departement.upsert();

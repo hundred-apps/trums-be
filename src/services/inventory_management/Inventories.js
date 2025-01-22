@@ -1,6 +1,8 @@
 import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
+import CataloguesModel from "../../models/CataloguesModel";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 import ps from "../../models/PrismaModel";
+import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
 
 const model = InventoriesModel;
@@ -9,10 +11,12 @@ export class ServicesInventories {
   unique_id = "";
   unique_code = "";
   catalogue_id = "";
-  location_id = 0;
+  catalogue_name = "";
+  location_id = "";
+  location_name = "";
   is_traceable = false;
   sn = "";
-  unit_id = 0;
+  unit_id = "";
   unit_name = "";
   quantity = 0;
   cost = 0;
@@ -51,14 +55,25 @@ export class ServicesInventories {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData) {
-      if (!this.unique_code) {
-        const Ucode = await GenerateMd5(`${this.catalogue_id}-${generateDate}`);
-        this.unique_code = Ucode;
-      }
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      // insert catalogue
+      const find = await CataloguesModel.findMany();
+
+      const cek = find.some((e) => e.name.toLowerCase() === this.catalogue_name.trim().toLowerCase());
+
+      console.log(cek);
+
+      var dataCatalogue = {
+        name: this.catalogue_name,
+      };
+
+      if (cek) {
+        dataCatalogue.unique_id = cek.unique_id;
+      }
+
+      const catalogue = new CatalogueExample(dataCatalogue);
+      await catalogue.upsert();
+
       // insert invetories
       const result = await tx.inventories.upsert({
         where: {
