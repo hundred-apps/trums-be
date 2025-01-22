@@ -16,6 +16,7 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 
   try {
     var data = await req.body;
+    var date = await GenerateDate();
     const { result_token } = await req;
 
     if (result_token) {
