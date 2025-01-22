@@ -13,9 +13,21 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
     data = { ...data, created_by: "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
+      const find = await new HandlePurchaseOrder().getAll();
+
+      // Hitung kode baru berdasarkan jumlah yang ditemukan + 1
+      const nextCodeNumber = find.length + 1;
+
+      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
+      const uCode = `PO ${nextCodeNumber.toString().padStart(4, "0")}`;
+
+      data = { ...data, unique_code: uCode };
+
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
+
+    console.log(data);
 
     const model = new HandlePurchaseOrder(data);
 
@@ -24,7 +36,7 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
     if (!upsert.success) {
       return res.status(500).json({
         success: false,
-        message: create.message,
+        message: upsert.message,
       });
     }
 
@@ -46,13 +58,13 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const find = new HandlePurchaseOrder({
-      unique_code: uid,
+      unique_id: uid,
     });
 
     var result;
 
     if (uid) {
-      result = await find.read_by_unique_code();
+      result = await find.read_by_unique_id();
 
       if (!result.success) {
         return res.status(404).json({
@@ -63,8 +75,25 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
 
       result = result.message;
     } else {
-      result = (await find.read()).message;
+      result = await find.getAll();
     }
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, async (req, res) => {
+  try {
+    const result = await find.readSync().message;
 
     res.status(200).json({
       success: true,
@@ -109,15 +138,20 @@ PurchaseOrderControllers.delete(`/purchase-order-delete/:uid`, async (req, res) 
   try {
     const { uid } = await req.params;
 
-    const hapus = await model.delete({
-      where: {
-        id: uid,
-      },
-    });
+    const po = await new HandlePurchaseOrder({ unique_id: uid });
+
+    const hapus = await po.delete();
+
+    if (!hapus.success) {
+      return res.status(200).json({
+        success: hapus.success,
+        message: hapus.message,
+      });
+    }
 
     res.status(200).json({
       success: true,
-      message: "berhasil update",
+      message: "berhasil delete",
     });
   } catch (error) {
     res.status(500).json({

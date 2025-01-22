@@ -5,6 +5,7 @@ import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { HandleLog } from "../Log";
 import { HandlePurchaseOrderItem } from "./PurchaseOrderItem";
 import ps from "../../models/PrismaModel";
+import { ServicesNotification } from "../../libs/handleNotification";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -46,9 +47,15 @@ export class HandlePurchaseOrder {
   }
 
   async get() {
-    const existingData = await model.findUnique({ where: { unique_code: this.unique_code } });
+    const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
 
     return existingData;
+  }
+
+  async getAll() {
+    const get = await model.findMany();
+
+    return get;
   }
 
   async #newVersion() {
@@ -63,28 +70,51 @@ export class HandlePurchaseOrder {
       const newVersion = await this.#newVersion();
       const { item, ...dataWithoutItem } = this;
       const timestamp = await GenerateDate();
-      const unique_id = await GenerateMd5(`${this.unique_code}`);
       const existingData = await this.get();
-
-      if (!existingData) {
-        if (this.unique_code) {
-          const UCode = await GenerateMd5(`${this.vendor_id}-${timestamp}`);
-          this.unique_code = UCode;
-        }
-      }
 
       const upsert = await ps.$transaction(async (tx) => {
         // insert po
-        const upsertResult = await this.#upsertMainData(tx, unique_id, dataWithoutItem, newVersion, timestamp);
+        const upsertResult = await this.#upsertMainData(tx, this.unique_id, dataWithoutItem, newVersion, timestamp);
 
         // jika ada item insert po item
-        if (item) await this.#upsertItems(tx, upsertResult.id, newVersion, timestamp);
+        if (item) await this.#upsertItems(tx, upsertResult.unique_id, newVersion, timestamp);
 
         // insert log
         existingData ? delete dataWithoutItem.created_by : null;
-        await this.#createLog(tx, upsertResult.id, dataWithoutItem, existingData, newVersion, timestamp);
+        const dataLog = {
+          dataLog: dataWithoutItem,
+          reference: "purchase_order",
+          reference_id: this.unique_id,
+          action: existingData ? "update" : "add",
+          created_by: this.created_by,
+          version: +newVersion,
+        };
+
+        const log = await this.#createLog(tx, dataLog);
+
         return upsertResult;
       });
+
+      const dataNotif = {
+        title: {
+          id: "Purchase Order",
+          en: "Purchase Order",
+        },
+        body: {
+          id: !existingData ? "Pesanan berhasil dibuat" : "Pesanan berhasil diubah",
+          en: !existingData ? "Order successfully created" : "Order successfully edited",
+        },
+        payload: upsert,
+        member: [
+          {
+            lang: "id",
+            fcm_token:
+              "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBfbmFtZSI6Imdvb2Rqb2JfbGl0ZSIsInVzZXJfaWQiOjI0NCwicGxhdGZvcm0iOiJhbmRyb2lkIiwiZmNtX3Rva2VuIjoiZGlZM0psWktTZU9yamtOWGlOQVQ1ejpBUEE5MWJIUTFfeUQxTFBQX3pHVGRrbEJ3eDlzaUVDeDZVaE1oM01JOTBqb3ZiUThvbzJFYVpER2RyUVN0X05NSWF3aDFzMHl3TURmenZKdG5FYURwLUc1N0Q3dUM3Ny1QYTU1c0lubWhZNUtYYWpNNFAzR0tsdElsWHZ6emFvNmlZSHlfSVZRU0RQNiIsImlkZW50aWZpZXIiOiJPU00xLjE4MDIwMS4wMDciLCJpYXQiOjE3MjczMjg5MTUsImV4cCI6MTcyNzkzMzcxNX0.bvN4YrWCs-78z6Pjj1pPn2ab9fVfJ-csaEr_nBqwOC8",
+          },
+        ],
+      };
+
+      const notif = await this.#sendNotif(dataNotif);
 
       return {
         success: true,
@@ -109,7 +139,7 @@ export class HandlePurchaseOrder {
   async #upsertItems(tx, orderId, newVersion, timestamp) {
     for (const e of this.item) {
       const unique_id = await GenerateMd5(`${orderId}-${e.item_id}-${e.item_version}`);
-      const po_item = new HandlePurchaseOrderItem({ catalogue_id: e.item_id });
+      const po_item = new HandlePurchaseOrderItem({ unique_id: unique_id });
       const version = await po_item.newVersion();
 
       const dataForItem = {
@@ -134,48 +164,44 @@ export class HandlePurchaseOrder {
         throw new Error(`Failed to upsert purchase order item with item_id ${e.item_id}`);
       }
 
-      await this.#createLog(
-        tx,
-        addPurchaseOrderItem.id,
-        dataForItem,
-        null,
-        newVersion,
-        timestamp,
-        "purchase_order_item"
-      );
+      // insert log
+      const dataLog = {
+        dataLog: dataForItem,
+        reference: "purchase_order_item",
+        reference_id: this.unique_id,
+        action: "add",
+        created_by: this.created_by,
+        version: +newVersion,
+      };
+
+      const log = await this.#createLog(tx, dataLog);
+
+      // await this.#createLog(
+      //   tx,
+      //   addPurchaseOrderItem.id,
+      //   dataForItem,
+      //   null,
+      //   newVersion,
+      //   timestamp,
+      //   "purchase_order_item"
+      // );
     }
     delete this.item;
   }
 
-  async #createLog(tx, referenceId, data, existingData, version, timestamp, reference = "purchase_order") {
-    const dataForLog = convertToKeyValueArray(data);
-    for (const e of dataForLog) {
-      if (e.key === "id" || e.key === "unique_code") continue;
+  async #createLog(tx, data) {
+    const log = await new HandleLog(data);
 
-      const generateId = await GenerateMd5(
-        `${reference}-${referenceId}-${e.key.toString()}-${e.value.toString()}-${timestamp}`
-      );
+    const insertLog = await log.create(tx.logs);
 
-      await tx.logs.create({
-        data: {
-          unique_id: generateId,
-          reference,
-          reference_id: referenceId.toString(),
-          key: e.key.toString(),
-          value: e.value.toString(),
-          action: existingData ? "update" : "add",
-          timestamp,
-          user_id: this.created_by,
-          version: +version,
-          created_at: timestamp,
-          updated_at: timestamp,
-          created_by: this.created_by,
-        },
-      });
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
     }
+
+    return insertLog.message;
   }
 
-  async read() {
+  async readSync() {
     try {
       const read = await model.findMany({
         include: {
@@ -222,7 +248,7 @@ export class HandlePurchaseOrder {
           }
 
           resultItem.push({
-            po_id: e.unique_code,
+            po_id: e.unique_id,
             item_id: item.catalogue_id,
             item_version: item.catalogue_version,
             ...item.catalogue,
@@ -245,10 +271,10 @@ export class HandlePurchaseOrder {
     }
   }
 
-  async read_by_unique_code() {
+  async read_by_unique_id() {
     const read = await model.findUnique({
       where: {
-        unique_code: this.unique_code,
+        unique_id: this.unique_id,
       },
       include: {
         purchase_order_item: {
@@ -270,5 +296,34 @@ export class HandlePurchaseOrder {
       success: true,
       message: read,
     };
+  }
+
+  async delete() {
+    const cek = await this.get();
+
+    if (!cek) {
+      return {
+        success: false,
+        message: "data tidak ditemukan",
+      };
+    }
+
+    const hapus = await model.delete({
+      where: {
+        unique_id: this.unique_id,
+      },
+    });
+
+    return {
+      success: true,
+      message: cek,
+    };
+  }
+
+  async #sendNotif(data) {
+    const notif = await new ServicesNotification(data);
+    const result = await notif.SendNotification();
+
+    return result;
   }
 }

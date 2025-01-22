@@ -47,7 +47,7 @@ export class HandlePurchaseOrderItem {
   }
 
   async get() {
-    const existingData = await model.findUnique({ where: { id: this.catalogue_id } });
+    const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
 
     return existingData;
   }
@@ -61,7 +61,7 @@ export class HandlePurchaseOrderItem {
 
   async upsert() {
     try {
-      const unique_id_po_item = await GenerateMd5(`${this.order_id}-${this.catalogue_id}-${this}`);
+      const unique_id_po_item = await GenerateMd5(`${this.order_id}-${this.unique_id}-${this}`);
       const timestamp = await GenerateDate();
       // Mencari data berdasarkan where clause
       const read = await this.get();

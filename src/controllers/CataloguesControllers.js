@@ -34,6 +34,8 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
       const generateId = await GenerateMd5(`${data.unique_code}`);
+      const Ucode = await GenerateMd5(`${data.name}`);
+      data = { ...data, unique_code: Ucode };
       data = { ...data, unique_id: generateId };
     }
 

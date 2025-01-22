@@ -53,8 +53,6 @@ export class ServiceContact {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    console.log(this);
-
     if (!existingData) {
       if (!this.unique_code) {
         const UCode = await GenerateMd5(`${this.name}-${generateDate}`);

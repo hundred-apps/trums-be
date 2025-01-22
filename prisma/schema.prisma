@@ -252,7 +252,7 @@ model user_permissions {
 model purchase_order {
   id                       Int                   @id @default(autoincrement())
   unique_id                String                @unique @db.VarChar(255)
-  unique_code              String                @unique @db.VarChar(255)
+  unique_code              String?               @unique @db.VarChar(255)
   vendor_id                Int?
   vendor_name              Int?
   vendor_version           Int?
@@ -280,11 +280,11 @@ model purchase_order {
 model purchase_order_item {
   id                     Int                 @id @default(autoincrement())
   unique_id              String              @unique @db.VarChar(255)
-  order_id               Int
+  order_id               String?
   vendor_id              Int?
   vendor_version         Int?
   canvassing_vendor_id   Int?
-  catalogue_id           Int
+  catalogue_id           String?
   catalogue_name         String?
   catalogue_version      Int
   quantity               Float?
@@ -306,9 +306,9 @@ model purchase_order_item {
   created_by             String
   updated_at             Int
 
-  purchase_order purchase_order @relation(fields: [order_id], references: [id])
-  catalogue      catalogues     @relation(fields: [catalogue_id], references: [id])
-  people         people         @relation(fields: [created_by], references: [unique_id])
+  purchase_order purchase_order? @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
+  catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
+  people         people          @relation(fields: [created_by], references: [unique_id])
 }
 
 // INVVENTORY MANAGEMENT
