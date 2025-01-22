@@ -187,7 +187,7 @@ export class ServicesPeople {
 
       // Upsert people
       const result = await tx.people.upsert({
-        where: { gid: dataWithoutPhoto.gid },
+        where: { gid: +dataWithoutPhoto.gid },
         update: { ...dataWithoutPhoto, updated_at: generateDate },
         create: {
           ...dataWithoutPhoto,
