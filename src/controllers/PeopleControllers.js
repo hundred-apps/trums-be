@@ -65,57 +65,22 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
   }
 });
 
-// login
-PeopleControllers.post(`/people-login`, async (req, res) => {
-  try {
-    var data = await req.body;
-
-    const people = new ServicesPeople(data);
-
-    const create = await people.login();
-
-    if (!create.success) {
-      return res.status(404).json({
-        success: false,
-        message: create.message,
-      });
-    }
-
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      token: create.token,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // read
-PeopleControllers.get(`/people-read/:uid?`, async (req, res) => {
+PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const people = new ServicesPeople({ unique_id: uid });
+    const { gid } = await req.params;
+    const people = new ServicesPeople({ gid: +gid });
 
     var result;
 
-    if (uid) {
-      const find = await people.get();
+    if (gid) {
+      const find = await people.getGid();
       if (!find) {
         return res.status(404).json({
           success: false,
           message: "data tidak ditemukan",
         });
       }
-
-      find.departement_name = find.departements ? find.departements.name : null;
-      delete find.departements;
-
-      find.position_name = find.positions ? find.positions.name : null;
-      delete find.positions;
 
       result = find;
     } else {

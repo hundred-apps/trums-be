@@ -37,10 +37,23 @@ export class ServicesPeople {
     Object.assign(this, data); // Salin properti dari data ke instance
   }
 
+  // Fungsi untuk mengolah data setelah ditemukan
+  async processData(data) {
+    if (data) {
+      data.departement_name = data.departements ? data.departements.name : null;
+      delete data.departements;
+
+      data.position_name = data.positions ? data.positions.name : null;
+      delete data.positions;
+
+      return data;
+    }
+    return false;
+  }
+
   async get() {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-
       include: {
         user_permissions: {
           include: {
@@ -61,11 +74,11 @@ export class ServicesPeople {
       },
     });
 
-    return existingData;
+    return processData(existingData);
   }
 
   async getAll() {
-    const get = await model.findMany({
+    return await model.findMany({
       include: {
         user_permissions: true,
         parent_people: true,
@@ -82,14 +95,11 @@ export class ServicesPeople {
         },
       },
     });
-
-    return get;
   }
 
   async getGid() {
     const existingData = await model.findUnique({
-      where: { gid: +this.gid },
-
+      where: { gid: this.gid },
       include: {
         user_permissions: {
           include: {
@@ -110,7 +120,7 @@ export class ServicesPeople {
       },
     });
 
-    return existingData;
+    return this.processData(existingData);
   }
 
   // people menu
@@ -174,8 +184,6 @@ export class ServicesPeople {
 
         delete this.photo;
       }
-
-      console.log(dataWithoutPhoto);
 
       // Upsert people
       const result = await tx.people.upsert({
