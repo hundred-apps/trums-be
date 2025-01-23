@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -143,6 +143,9 @@ export class CatalogueExample {
         updated_at: generateDate,
         created_by: this.created_by,
       },
+      include: {
+        file_catalogues: true,
+      },
     });
   }
 
@@ -150,8 +153,9 @@ export class CatalogueExample {
     const fileCatalogue = await Promise.all(
       files.map(async (file) => {
         const timestamp = await GenerateDate();
-        const generateName = await GenerateMd5(`${file.originalname.split(".")[0]}-${timestamp}`);
+        const generateName = await GenerateString();
         return {
+          unique_id: `${file.originalname.split(".")[0]}`,
           catalogue_id: catalogueId,
           filename: `${generateName}.${file.originalname.split(".")[1]}`,
           mime_type: file.mimetype,

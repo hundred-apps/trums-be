@@ -22,6 +22,7 @@ import MaintenancesControllers from "./controllers/maintenance_management/Mainte
 import MaintenancesTeamControllers from "./controllers/maintenance_management/MaintenancesTeamControllers";
 import MaintenancesTeamMemberControllers from "./controllers/maintenance_management/MaintenancesTeamMemberControllers";
 import ContactControllers from "./controllers/ContactControllers";
+import UnitsControllers from "./controllers/UnitsControllers";
 
 LoadEnv();
 const app = express();
@@ -54,6 +55,7 @@ app.use("/api", MaintenancesControllers);
 app.use("/api", MaintenancesTeamControllers);
 app.use("/api", MaintenancesTeamMemberControllers);
 app.use("/api", ContactControllers);
+app.use("/api", UnitsControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {

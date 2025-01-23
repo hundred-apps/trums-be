@@ -1,9 +1,11 @@
-import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import CataloguesModel from "../../models/CataloguesModel";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 import ps from "../../models/PrismaModel";
+import UnitsModel from "../../models/UnitsModel";
 import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
+import { ServicesUnits } from "../Units";
 
 const model = InventoriesModel;
 
@@ -20,6 +22,7 @@ export class ServicesInventories {
   unit_name = "";
   quantity = 0;
   cost = 0;
+  created_by = "";
 
   constructor(data) {
     if (data !== null) {
@@ -40,13 +43,26 @@ export class ServicesInventories {
   async get() {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: {
+        catalogue: true,
+        unit: true,
+        inspection_item: true,
+        inventory_movement_item: true,
+      },
     });
 
     return existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: {
+        catalogue: true,
+        unit: true,
+        inspection_item: true,
+        inventory_movement_item: true,
+      },
+    });
 
     return get;
   }
@@ -56,25 +72,24 @@ export class ServicesInventories {
     const existingData = await this.get();
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert catalogue
-      const find = await CataloguesModel.findMany();
-
-      const cek = find.some((e) => e.name.toLowerCase() === this.catalogue_name.trim().toLowerCase());
-
-      console.log(cek);
-
-      var dataCatalogue = {
-        name: this.catalogue_name,
-      };
-
-      if (cek) {
-        dataCatalogue.unique_id = cek.unique_id;
+      // Handle catalogue insertion
+      if (this.catalogue_name) {
+        this.catalogue_id = await this.handleCatalogue(this.catalogue_name, this.created_by);
+        delete this.catalogue_name; // Remove redundant field
       }
 
-      const catalogue = new CatalogueExample(dataCatalogue);
-      await catalogue.upsert();
+      // Handle unit insertion
+      if (this.unit_name) {
+        this.unit_id = await this.handleUnit(this.unit_name, this.created_by);
+      }
 
-      // insert invetories
+      // Handle location
+      if (this.location_name) {
+        this.location_id = await this.handleCatalogue(this.location_name, this.created_by, "place");
+        delete this.location_name; // Remove redundant field
+      }
+
+      // Insert or update inventories
       const result = await tx.inventories.upsert({
         where: {
           unique_id: this.unique_id,
@@ -88,29 +103,26 @@ export class ServicesInventories {
           created_at: generateDate,
           updated_at: generateDate,
         },
+        include: {
+          catalogue: true,
+          unit: true,
+          location: true,
+        },
       });
 
       if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+        throw new Error(`Failed to upsert ${result}`);
       }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
+      // Insert log
+      await this.insertLog({
+        data: this,
         reference: "inventories",
-        reference_id: result.unique_id,
+        referenceId: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: 0,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
+        createdBy: this.created_by,
+        transaction: tx.logs,
+      });
 
       return result;
     });
@@ -119,6 +131,70 @@ export class ServicesInventories {
       success: true,
       message: upsert,
     };
+  }
+
+  // handle catalogue
+  async handleCatalogue(catalogueName, createdBy, type = "item") {
+    const find = await CataloguesModel.findMany();
+    const existingCatalogue = find.find((e) => e.name?.trim().toLowerCase() === catalogueName?.trim().toLowerCase());
+
+    if (existingCatalogue) {
+      return existingCatalogue.unique_id;
+    } else {
+      const uid = await GenerateString();
+      const dataCatalogue = {
+        unique_id: uid,
+        name: catalogueName,
+        type: type,
+        created_by: createdBy,
+      };
+
+      const catalogue = new CatalogueExample(dataCatalogue);
+      await catalogue.upsert();
+
+      return uid;
+    }
+  }
+
+  // handle unit
+  async handleUnit(unitName, createdBy) {
+    const find = await UnitsModel.findMany();
+    const existingUnit = find.find((e) => e.name?.trim().toLowerCase() === unitName?.trim().toLowerCase());
+
+    if (existingUnit) {
+      return existingUnit.unique_id;
+    } else {
+      const uid = await GenerateString();
+      const dataUnit = {
+        unique_id: uid,
+        name: unitName,
+        created_by: createdBy,
+      };
+
+      const unit = new ServicesUnits(dataUnit);
+      await unit.upsert();
+
+      return uid;
+    }
+  }
+
+  //  insert log
+  async insertLog({ data, reference, referenceId, action, createdBy, transaction }) {
+    const dataLog = {
+      dataLog: data,
+      reference: reference,
+      reference_id: referenceId,
+      action: action,
+      created_by: createdBy,
+      version: 0,
+    };
+
+    const log = new HandleLog(dataLog);
+    const insertLog = await log.create(transaction);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
   }
 
   async save() {

@@ -1,6 +1,6 @@
 import multer from "multer";
 import path from "path";
-import { GenerateDate, GenerateMd5 } from "./HandleGenerate";
+import { GenerateString } from "./HandleGenerate";
 import fs from "fs";
 
 // Path ke folder public/files
@@ -16,8 +16,7 @@ const uploadStorage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: async (req, file, cb) => {
-    const timestamp = await GenerateDate();
-    const generateName = await GenerateMd5(`${file.originalname.split(".")[0]}-${timestamp}`);
+    const generateName = await GenerateString();
     cb(null, `${generateName}.${file.originalname.split(".")[1]}`);
   },
 });

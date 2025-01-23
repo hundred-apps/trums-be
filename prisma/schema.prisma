@@ -33,8 +33,9 @@ model catalogues {
   purchase_order_item purchase_order_item[]
   file_catalogues     file_catalogues[]
 
-  people      people?       @relation(fields: [created_by], references: [unique_id])
-  inventories inventories[]
+  people                people?       @relation(fields: [created_by], references: [unique_id])
+  inventories_catalogue inventories[] @relation("catalogue")
+  inventories_location  inventories[] @relation("location")
 }
 
 model files {
@@ -101,6 +102,18 @@ model contacts {
   people people? @relation(fields: [created_by], references: [unique_id])
 }
 
+model units {
+  id         Int     @id @default(autoincrement())
+  unique_id  String  @unique @db.VarChar(255)
+  name       String?
+  created_at Int
+  created_by String? //relasi ke people
+  updated_at Int
+
+  people      people?       @relation(fields: [created_by], references: [unique_id])
+  inventories inventories[]
+}
+
 // HUMAN CAPITAL 
 model people {
   id               Int                @id @default(autoincrement())
@@ -145,6 +158,7 @@ model people {
   maintenance_team_member     maintenance_team_member[] @relation("people")
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
   contacts                    contacts[]
+  units                       units[]
 }
 
 model departements {
@@ -318,10 +332,10 @@ model inventories {
   unique_id    String?  @unique @db.VarChar(255)
   unique_code  String?  @unique @db.VarChar(255)
   catalogue_id String?
-  location_id  Int?
+  location_id  String?
   is_traceable Boolean?
   sn           String?
-  unit_id      Int?
+  unit_id      String?
   unit_name    String?
   quantity     Float?
   cost         Float?
@@ -330,7 +344,9 @@ model inventories {
   updated_at   Int
 
   people                  people                    @relation(fields: [created_by], references: [unique_id])
-  catalogue               catalogues?               @relation(fields: [catalogue_id], references: [unique_id])
+  catalogue               catalogues?               @relation("catalogue", fields: [catalogue_id], references: [unique_id])
+  location                catalogues?               @relation("location", fields: [location_id], references: [unique_id])
+  unit                    units?                    @relation(fields: [unit_id], references: [unique_id])
   inventory_movement_item inventory_movement_item[]
   inspection_item         inspection_item[]
 }

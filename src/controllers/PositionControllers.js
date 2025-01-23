@@ -1,5 +1,4 @@
 import express from "express";
-import { ServicesDepartements } from "../services/human_capital/Departements";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import PositionModel from "../models/PositionModel";
 import { ServicesPosition } from "../services/human_capital/Position";
@@ -22,8 +21,8 @@ PositionControllers.post(`/position-create`, async (req, res) => {
       data.unique_id = generateId;
     }
 
-    const departement = new ServicesPosition(data);
-    const upsert = await departement.upsert();
+    const position = new ServicesPosition(data);
+    const upsert = await position.upsert();
 
     res.status(201).json({
       success: true,
