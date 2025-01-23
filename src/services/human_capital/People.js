@@ -199,7 +199,7 @@ export class ServicesPeople {
       }
 
       // Upsert people
-      const result = await tx.people.upsert({
+      var result = await tx.people.upsert({
         where: { gid: +dataWithoutPhoto.gid },
         update: { ...dataWithoutPhoto, updated_at: generateDate },
         create: {
@@ -212,7 +212,7 @@ export class ServicesPeople {
           photo: true,
           parent_people: true,
           contacts: true,
-          departement: {
+          departements: {
             select: {
               name: true,
             },
@@ -238,11 +238,7 @@ export class ServicesPeople {
       const logResult = await new HandleLog(peopleLog).create(tx.logs);
       if (!logResult.success) throw new Error(logResult.message);
 
-      result.departement_name = result.departement ? result.departement.name : null;
-      delete result.departement;
-
-      result.position_name = result.position ? result.position.name : null;
-      delete result.position;
+      result = await this.processData(result);
 
       return result;
     });
