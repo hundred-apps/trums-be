@@ -48,7 +48,7 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     }
 
     // Jika ada file, tambahkan file ke dalam data
-    if (!files || files.length >= 1) {
+    if (files.length >= 1) {
       data = { ...data, files: files };
     }
 

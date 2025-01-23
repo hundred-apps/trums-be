@@ -89,7 +89,7 @@ export class CatalogueExample {
 
     try {
       // Menggunakan prisma.$transaction untuk memastikan atomicity
-      const result = await ps.$transaction(async (prisma) => {
+      const upsert = await ps.$transaction(async (prisma) => {
         // Upsert catalog ke dalam database
         const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma.catalogues);
 
@@ -107,6 +107,8 @@ export class CatalogueExample {
 
         return upsertResult;
       });
+
+      const result = await this.get({ unique_id: upsert.unique_id });
 
       return { success: true, message: result };
     } catch (error) {
@@ -155,7 +157,7 @@ export class CatalogueExample {
         const timestamp = await GenerateDate();
         const generateName = await GenerateString();
         return {
-          unique_id: `${file.originalname.split(".")[0]}`,
+          unique_id: generateName,
           catalogue_id: catalogueId,
           filename: `${generateName}.${file.originalname.split(".")[1]}`,
           mime_type: file.mimetype,
