@@ -40,13 +40,6 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
       }
     }
 
-    // Jika request datang dari browser, generate unique_id
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-
-      data = { ...data, unique_id: generateId };
-    }
-
     // Jika ada file, tambahkan file ke dalam data
     if (files.length >= 1) {
       data = { ...data, files: files };

@@ -27,7 +27,7 @@ export const GenerateMd5 = async (data) => {
   return md5(data);
 };
 
-export const GenerateString = () => {
+export const GenerateString = async () => {
   const randomString = crypto.randomBytes(16).toString("hex"); // String acak
   return crypto.createHash("md5").update(randomString).digest("hex"); // Hash MD5
 };

@@ -119,14 +119,9 @@ export class CatalogueExample {
   async #upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma) {
     let unique_id = this.unique_id;
 
-    // Cek apakah katalog sudah ada di database
-    const getCatalog = await this.get();
-
     // Jika katalog belum ada dan unique_id belum di-generate, buat unique_id baru
-    if (!getCatalog && !this.unique_id) {
-      unique_id = await GenerateMd5(`${this.unique_code}`);
-    } else if (getCatalog) {
-      unique_id = getCatalog.unique_id;
+    if (!this.unique_id) {
+      unique_id = await GenerateString();
     }
 
     // Upsert data katalog ke database
