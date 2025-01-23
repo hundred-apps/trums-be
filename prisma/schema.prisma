@@ -114,6 +114,26 @@ model units {
   inventories inventories[]
 }
 
+model item_request {
+  id                  Int     @id @default(autoincrement())
+  unique_id           String  @unique @db.VarChar(255)
+  catalogue_id        String?
+  catalogue_name      String?
+  inventory_id        String?
+  catalogue_version   Int?
+  unit_id             String?
+  unit_name           String?
+  description         String?
+  inquiry_id          String?
+  purchase_request_id String?
+  quantity            Float?
+  created_at          Int
+  created_by          String? //relasi ke people
+  updated_at          Int
+
+  people people? @relation(fields: [created_by], references: [unique_id])
+}
+
 // HUMAN CAPITAL 
 model people {
   id               Int                @id @default(autoincrement())
@@ -159,6 +179,8 @@ model people {
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
   contacts                    contacts[]
   units                       units[]
+  purchase_request            purchase_request[]
+  item_request                item_request[]
 }
 
 model departements {
@@ -264,6 +286,7 @@ model user_permissions {
 
 // permission end
 
+// SCM 
 model purchase_order {
   id                       Int                   @id @default(autoincrement())
   unique_id                String                @unique @db.VarChar(255)
@@ -325,6 +348,23 @@ model purchase_order_item {
   catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
   people         people          @relation(fields: [created_by], references: [unique_id])
 }
+
+model purchase_request {
+  id              Int       @id @default(autoincrement())
+  unique_id       String    @unique @db.VarChar(255)
+  order_deadline  Int?
+  priority        priority?
+  source_document String?
+  description     String?   @db.Text
+  version         Int?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people people @relation(fields: [created_by], references: [unique_id])
+}
+
+// SCM END
 
 // INVVENTORY MANAGEMENT
 model inventories {
@@ -527,6 +567,7 @@ enum status {
   approve
   done
   cancelled
+  repair
 }
 
 enum status_recruitments {
