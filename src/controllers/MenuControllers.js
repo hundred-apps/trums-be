@@ -96,7 +96,7 @@ MenuControllers.delete(`/menu-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const menu = new ServicesMenu({ unique_id: uid });
 
-    const hapus = await menu.detele();
+    const hapus = await menu.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

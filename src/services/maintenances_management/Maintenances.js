@@ -41,13 +41,36 @@ export class ServicesMaintenances {
   async get() {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: {
+        inspection_item: {
+          include: {
+            inventories: {
+              include: {
+                catalogue: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     return existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: {
+        inspection_item: {
+          include: {
+            inventories: {
+              include: {
+                catalogue: true,
+              },
+            },
+          },
+        },
+      },
+    });
 
     return get;
   }
@@ -120,7 +143,7 @@ export class ServicesMaintenances {
     this.#set(result);
   }
 
-  async detele() {
+  async delete() {
     const find = await this.get();
 
     if (!find) {

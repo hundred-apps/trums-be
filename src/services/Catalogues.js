@@ -21,7 +21,7 @@ export class CatalogueExample {
   created_by = "";
 
   constructor(data) {
-    if (data !== null) {
+    if (data !== null && data !== undefined) {
       this.#set(data);
     }
   }
@@ -43,6 +43,10 @@ export class CatalogueExample {
       },
       include: {
         file_catalogues: true,
+        inventories_catalogue: true,
+        inventories_location: true,
+        purchase_order_item: true,
+        people: true,
       },
     });
 
@@ -53,13 +57,33 @@ export class CatalogueExample {
   }
 
   async getAll() {
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
+
+    // Dapatkan total data yang memenuhi filter
+    const totalData = await model.count({
+      where: filter,
+    });
+
     const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
       include: {
         file_catalogues: true,
+        inventories_catalogue: true,
+        inventories_location: true,
+        purchase_order_item: true,
+        people: true,
       },
     });
 
-    return get;
+    return {
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: get,
+    };
   }
 
   async upsert() {
@@ -197,7 +221,7 @@ export class CatalogueExample {
     this.#set(result);
   }
 
-  async detele() {
+  async delete() {
     const find = await this.get();
 
     if (!find) {

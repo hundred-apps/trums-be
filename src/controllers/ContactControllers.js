@@ -41,8 +41,18 @@ ContactControllers.post(`/contact-create`, async (req, res) => {
 ContactControllers.get(`/contact-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
     var result;
-    const contact = await new ServiceContact({ unique_id: uid });
+    const contact = await new ServiceContact(data);
 
     if (uid) {
       const find = await contact.get();
@@ -105,7 +115,7 @@ ContactControllers.delete(`/contact-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const contact = await new ServiceContact({ unique_id: uid });
 
-    const hapus = await contact.detele();
+    const hapus = await contact.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

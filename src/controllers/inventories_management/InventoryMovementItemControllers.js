@@ -101,7 +101,7 @@ InventoryMovementItemControllers.delete(`/inventory-movement-item-delete/:uid`, 
     const { uid } = await req.params;
     const inventoryMovement = new ServicesInventoryMovementItem({ unique_id: uid });
 
-    const hapus = await inventoryMovement.detele();
+    const hapus = await inventoryMovement.delete();
 
     if (!hapus.success) {
       res.status(404).json({

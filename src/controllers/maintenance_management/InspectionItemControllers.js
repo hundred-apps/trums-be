@@ -102,7 +102,7 @@ InspectionItemControllers.delete(`/inspection-item-delete/:uid`, async (req, res
     const { uid } = await req.params;
     const inspection = new ServicesInspectionItem({ unique_id: uid });
 
-    const hapus = await inspection.detele();
+    const hapus = await inspection.delete();
 
     if (!hapus.success) {
       res.status(404).json({

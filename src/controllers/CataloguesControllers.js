@@ -73,8 +73,18 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
 CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
     let result;
-    const catalogue = new CatalogueExample({ unique_id: uid });
+    const catalogue = new CatalogueExample(data);
 
     if (uid) {
       result = await catalogue.get();
@@ -85,14 +95,6 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
           message: "data tidak ditemukan",
         });
       }
-
-      // catalogue.price = 1000;
-
-      // catalogue.berat = 100;
-
-      // catalogue.save();
-
-      // console.log(catalogue);
     } else {
       result = await catalogue.getAll();
     }
@@ -142,7 +144,7 @@ CataloguesControllers.delete(`/catalogues-delete/:uid`, async (req, res) => {
 
     const catalogue = new CatalogueExample({ unique_id: uid });
 
-    const hapus = await catalogue.detele();
+    const hapus = await catalogue.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

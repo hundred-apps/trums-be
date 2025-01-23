@@ -107,7 +107,7 @@ export class ServicesUnits {
     this.#set(result);
   }
 
-  async detele() {
+  async delete() {
     const find = await this.get();
 
     if (!find) {

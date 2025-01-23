@@ -33,9 +33,10 @@ model catalogues {
   purchase_order_item purchase_order_item[]
   file_catalogues     file_catalogues[]
 
-  people                people?       @relation(fields: [created_by], references: [unique_id])
-  inventories_catalogue inventories[] @relation("catalogue")
-  inventories_location  inventories[] @relation("location")
+  people                people?        @relation(fields: [created_by], references: [unique_id])
+  inventories_catalogue inventories[]  @relation("catalogue")
+  inventories_location  inventories[]  @relation("location")
+  item_request          item_request[]
 }
 
 model files {
@@ -87,7 +88,7 @@ model contacts {
   unique_code String?  @unique @db.VarChar(255)
   is_personal Boolean?
   is_company  Boolean?
-  internal_id Int?
+  internal_id String?
   name        String?
   email       String?
   phone       String?
@@ -99,7 +100,8 @@ model contacts {
   created_by  String? //relasi ke people
   updated_at  Int
 
-  people people? @relation(fields: [created_by], references: [unique_id])
+  people          people? @relation(fields: [created_by], references: [unique_id])
+  people_internal people? @relation("internal", fields: [internal_id], references: [unique_id])
 }
 
 model units {
@@ -110,8 +112,9 @@ model units {
   created_by String? //relasi ke people
   updated_at Int
 
-  people      people?       @relation(fields: [created_by], references: [unique_id])
-  inventories inventories[]
+  people       people?        @relation(fields: [created_by], references: [unique_id])
+  inventories  inventories[]
+  item_request item_request[]
 }
 
 model item_request {
@@ -131,7 +134,12 @@ model item_request {
   created_by          String? //relasi ke people
   updated_at          Int
 
-  people people? @relation(fields: [created_by], references: [unique_id])
+  people           people?           @relation(fields: [created_by], references: [unique_id])
+  catalogue        catalogues?       @relation(fields: [catalogue_id], references: [unique_id])
+  inventory        inventories?      @relation(fields: [inventory_id], references: [unique_id])
+  unit             units?            @relation(fields: [unit_id], references: [unique_id])
+  inquiry          inquiries?        @relation(fields: [inquiry_id], references: [unique_id])
+  purchase_request purchase_request? @relation(fields: [purchase_request_id], references: [unique_id])
 }
 
 // HUMAN CAPITAL 
@@ -155,8 +163,8 @@ model people {
   user_permissions user_permissions[]
 
   photo                       files?                    @relation(fields: [file_id], references: [unique_id])
-  position                    positions?                @relation("position_people", fields: [position_id], references: [unique_id])
-  departement                 departements?             @relation("departement_people", fields: [departement_id], references: [unique_id])
+  position                    positions?                @relation(fields: [position_id], references: [unique_id])
+  departement_created         departements?             @relation("departement_people", fields: [departement_id], references: [unique_id])
   parent_people               people?                   @relation("parent_menu", fields: [created_by], references: [unique_id])
   people                      people[]                  @relation("parent_menu")
   catalogues                  catalogues[]
@@ -164,7 +172,7 @@ model people {
   purchase_order              purchase_order[]
   purchase_order_item         purchase_order_item[]
   departements                departements?
-  positions                   positions?
+  position_created            positions?                @relation("position_people")
   recruitments                recruitments[]
   inventories                 inventories[]
   inquiries                   inquiries[]
@@ -178,9 +186,11 @@ model people {
   maintenance_team_member     maintenance_team_member[] @relation("people")
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
   contacts                    contacts[]
-  units                       units[]
-  purchase_request            purchase_request[]
-  item_request                item_request[]
+  contacts_internal           contacts[]                @relation("internal")
+
+  units            units[]
+  purchase_request purchase_request[]
+  item_request     item_request[]
 }
 
 model departements {
@@ -205,9 +215,9 @@ model positions {
   created_by  String? @unique
   updated_at  Int
 
-  created              people?                @relation(fields: [created_by], references: [unique_id])
+  created              people?                @relation("position_people", fields: [created_by], references: [unique_id])
   position_permissions position_permissions[]
-  people               people[]               @relation("position_people")
+  people               people[]
 }
 
 model recruitments {
@@ -361,7 +371,8 @@ model purchase_request {
   created_by      String
   updated_at      Int
 
-  people people @relation(fields: [created_by], references: [unique_id])
+  people       people         @relation(fields: [created_by], references: [unique_id])
+  item_request item_request[]
 }
 
 // SCM END
@@ -389,6 +400,7 @@ model inventories {
   unit                    units?                    @relation(fields: [unit_id], references: [unique_id])
   inventory_movement_item inventory_movement_item[]
   inspection_item         inspection_item[]
+  item_request            item_request[]
 }
 
 model inquiries {
@@ -405,7 +417,8 @@ model inquiries {
   created_by   String
   updated_at   Int
 
-  people people @relation(fields: [created_by], references: [unique_id])
+  people       people         @relation(fields: [created_by], references: [unique_id])
+  item_request item_request[]
 }
 
 model inventory_movement {

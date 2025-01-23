@@ -126,7 +126,7 @@ RecruitmentsControllers.delete(`/recuirtment-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const recuirtment = await new ServiceRecuirtments({ unique_id: uid });
 
-    const hapus = await recuirtment.detele();
+    const hapus = await recuirtment.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

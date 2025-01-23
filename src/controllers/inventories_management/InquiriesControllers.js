@@ -113,7 +113,7 @@ InquiriesControllers.delete(`/inquiries-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const inventories = new ServicesInquiries({ unique_id: uid });
 
-    const hapus = await inventories.detele();
+    const hapus = await inventories.delete();
 
     if (!hapus.success) {
       res.status(404).json({

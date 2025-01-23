@@ -23,6 +23,8 @@ import MaintenancesTeamControllers from "./controllers/maintenance_management/Ma
 import MaintenancesTeamMemberControllers from "./controllers/maintenance_management/MaintenancesTeamMemberControllers";
 import ContactControllers from "./controllers/ContactControllers";
 import UnitsControllers from "./controllers/UnitsControllers";
+import PurchaseRequestControllers from "./controllers/scm/PurchaseRequestControllers";
+import ItemRequestControllers from "./controllers/ItemRequestControllers";
 
 LoadEnv();
 const app = express();
@@ -56,6 +58,8 @@ app.use("/api", MaintenancesTeamControllers);
 app.use("/api", MaintenancesTeamMemberControllers);
 app.use("/api", ContactControllers);
 app.use("/api", UnitsControllers);
+app.use("/api", PurchaseRequestControllers);
+app.use("/api", ItemRequestControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {

@@ -163,7 +163,7 @@ PermissionControllers.delete(`/permission-delete/:uid`, async (req, res) => {
 
     const permission = new ServicePermissions({ unique_id: uid });
 
-    const hapus = await permission.detele();
+    const hapus = await permission.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

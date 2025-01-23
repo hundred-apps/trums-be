@@ -101,7 +101,7 @@ MaintenancesTeamMemberControllers.delete(`/maintenances-team-member-delete/:uid`
     const { uid } = await req.params;
     const maintenances_team_member = new ServicesMaintenancesTeamMember({ unique_id: uid });
 
-    const hapus = await maintenances_team_member.detele();
+    const hapus = await maintenances_team_member.delete();
 
     if (!hapus.success) {
       res.status(404).json({

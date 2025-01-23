@@ -214,7 +214,7 @@ PeopleControllers.delete(`/people-delete/:uid`, async (req, res) => {
 
     const people = new ServicesPeople({ unique_code: uid });
 
-    const hapus = await people.detele();
+    const hapus = await people.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

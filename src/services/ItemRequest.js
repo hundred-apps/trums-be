@@ -1,0 +1,224 @@
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import CataloguesModel from "../models/CataloguesModel";
+import ItemRequestModel from "../models/ItemRequestModel";
+import ps from "../models/PrismaModel";
+import UnitsModel from "../models/UnitsModel";
+import { CatalogueExample } from "./Catalogues";
+import { HandleLog } from "./Log";
+import { ServicesUnits } from "./Units";
+
+const model = ItemRequestModel;
+
+export class ServicesItemRequest {
+  unique_id = "";
+  catalogue_id = "";
+  catalogue_name = "";
+  inventory_id = "";
+  catalogue_version = 0;
+  unit_id = "";
+  unit_name = "";
+  description = "";
+  inquiry_id = "";
+  purchase_request_id = "";
+  quantity = 0;
+  created_by = "";
+
+  constructor(data) {
+    if (data !== null && data !== undefined) {
+      this.#set(data);
+    }
+  }
+
+  #set(data) {
+    Object.keys(this).forEach((key) => {
+      if (!(key in data)) {
+        delete this[key]; // Hapus properti yang tidak ada di data
+      }
+    });
+
+    Object.assign(this, data); // Salin properti dari data ke instance
+  }
+
+  async get() {
+    const existingData = await model.findUnique({
+      where: { unique_id: this.unique_id },
+
+      include: {
+        people: {
+          include: {
+            position: true,
+          },
+        },
+      },
+    });
+
+    return existingData;
+  }
+
+  async getAll() {
+    const get = await model.findMany({
+      include: {
+        people: true,
+      },
+    });
+
+    return get;
+  }
+
+  async upsert() {
+    const generateDate = await GenerateDate();
+    const existingData = await this.get();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      // Handle catalogue insertion
+      if (!this.catalogue_id) {
+        if (this.catalogue_name) {
+          const create = await this.handleCatalogue(this.catalogue_name, this.created_by);
+          console.log(create);
+
+          this.catalogue_id = await create.unique_id;
+          this.catalogue_version = await create.version;
+        }
+      }
+
+      // Handle unit insertion
+      if (!this.unit_id) {
+        if (this.unit_name) {
+          this.unit_id = await this.handleUnit(this.unit_name, this.created_by);
+        }
+      }
+
+      // Insert or update inventories
+      const result = await tx.item_request.upsert({
+        where: {
+          unique_id: this.unique_id,
+        },
+        update: {
+          ...this,
+          updated_at: generateDate,
+        },
+        create: {
+          ...this,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert ${result}`);
+      }
+
+      // Insert log
+      await this.insertLog({
+        data: this,
+        reference: "item_request",
+        referenceId: result.unique_id,
+        action: existingData ? "update" : "add",
+        createdBy: this.created_by,
+        transaction: tx.logs,
+      });
+
+      return result;
+    });
+
+    return {
+      success: true,
+      message: upsert,
+    };
+  }
+
+  // handle catalogue
+  async handleCatalogue(catalogueName, createdBy, type = "item") {
+    const find = await CataloguesModel.findMany();
+    const existingCatalogue = find.find((e) => e.name?.trim().toLowerCase() === catalogueName?.trim().toLowerCase());
+
+    if (existingCatalogue) {
+      return existingCatalogue;
+    } else {
+      const uid = await GenerateString();
+      const dataCatalogue = {
+        unique_id: uid,
+        name: catalogueName,
+        type: type,
+        created_by: createdBy,
+      };
+
+      const catalogue = new CatalogueExample(dataCatalogue);
+      const upsert = await catalogue.upsert();
+
+      return upsert.message;
+    }
+  }
+
+  // handle unit
+  async handleUnit(unitName, createdBy) {
+    const find = await UnitsModel.findMany();
+    const existingUnit = find.find((e) => e.name?.trim().toLowerCase() === unitName?.trim().toLowerCase());
+
+    if (existingUnit) {
+      return existingUnit.unique_id;
+    } else {
+      const uid = await GenerateString();
+      const dataUnit = {
+        unique_id: uid,
+        name: unitName,
+        created_by: createdBy,
+      };
+
+      const unit = new ServicesUnits(dataUnit);
+      await unit.upsert();
+
+      return uid;
+    }
+  }
+
+  //  insert log
+  async insertLog({ data, reference, referenceId, action, createdBy, transaction }) {
+    const dataLog = {
+      dataLog: data,
+      reference: reference,
+      reference_id: referenceId,
+      action: action,
+      created_by: createdBy,
+      version: 0,
+    };
+
+    const log = new HandleLog(dataLog);
+    const insertLog = await log.create(transaction);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+  }
+
+  async save() {
+    const result = await model.update({
+      where: { unique_id: this.unique_id },
+      data: { ...this },
+    });
+
+    this.#set(result);
+  }
+
+  async delete() {
+    const find = await this.get();
+
+    if (!find) {
+      return {
+        success: false,
+        message: "data tidak ditemukan",
+      };
+    }
+
+    const hapus = await model.delete({
+      where: {
+        unique_id: this.unique_id,
+      },
+    });
+
+    return {
+      success: true,
+      message: "berhasil hapus",
+    };
+  }
+}

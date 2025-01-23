@@ -107,7 +107,7 @@ UnitsControllers.delete(`/unit-delete/:uid`, async (req, res) => {
 
     const units = new ServicesUnits({ unique_id: uid });
 
-    const hapus = await units.detele();
+    const hapus = await units.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

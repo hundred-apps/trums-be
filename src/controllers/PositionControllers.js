@@ -106,7 +106,7 @@ PositionControllers.delete(`/position-delete/:uid`, async (req, res) => {
 
     const position = new ServicesPosition({ unique_id: uid });
 
-    const hapus = await position.detele();
+    const hapus = await position.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

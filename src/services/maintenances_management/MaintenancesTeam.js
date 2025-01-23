@@ -102,7 +102,7 @@ export class ServicesMaintenancesTeam {
     this.#set(result);
   }
 
-  async detele() {
+  async delete() {
     const find = await this.get();
 
     if (!find) {

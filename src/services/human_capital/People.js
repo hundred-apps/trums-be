@@ -43,8 +43,8 @@ export class ServicesPeople {
       data.departement_name = data.departements ? data.departements.name : null;
       delete data.departements;
 
-      data.position_name = data.positions ? data.positions.name : null;
-      delete data.positions;
+      data.position_name = data.position ? data.position.name : null;
+      delete data.position;
 
       return data;
     }
@@ -55,6 +55,9 @@ export class ServicesPeople {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
+        parent_people: true,
+        position: true,
+        photo: true,
         user_permissions: {
           include: {
             permission: {
@@ -68,9 +71,6 @@ export class ServicesPeople {
             },
           },
         },
-        parent_people: true,
-        positions: true,
-        photo: true,
       },
     });
 
@@ -80,27 +80,9 @@ export class ServicesPeople {
   async getAll() {
     return await model.findMany({
       include: {
-        user_permissions: true,
         parent_people: true,
+        position: true,
         photo: true,
-        departements: {
-          select: {
-            name: true,
-          },
-        },
-        positions: {
-          select: {
-            name: true,
-          },
-        },
-      },
-    });
-  }
-
-  async getGid() {
-    const existingData = await model.findUnique({
-      where: { gid: +this.gid },
-      include: {
         user_permissions: {
           include: {
             permission: {
@@ -114,9 +96,40 @@ export class ServicesPeople {
             },
           },
         },
+        // catalogues: true,
+        // contacts: true,
+        // contacts_internal: true,
+        // departements: true,
+        // inventories: true,
+        // inquiries: true,
+        // inspections: true,
+        // inspection_item: true,
+        // inventory_movement: true,
+        // purchase_order: true,
+      },
+    });
+  }
+
+  async getGid() {
+    const existingData = await model.findUnique({
+      where: { gid: +this.gid },
+      include: {
         parent_people: true,
-        positions: true,
+        position: true,
         photo: true,
+        user_permissions: {
+          include: {
+            permission: {
+              include: {
+                menu: {
+                  include: {
+                    parent: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
 
@@ -284,7 +297,7 @@ export class ServicesPeople {
     };
   }
 
-  async detele() {
+  async delete() {
     const find = await this.get();
 
     if (!find) {

@@ -48,6 +48,8 @@ export class ServicesInventories {
         unit: true,
         inspection_item: true,
         inventory_movement_item: true,
+        location: true,
+        people: true,
       },
     });
 
@@ -55,16 +57,34 @@ export class ServicesInventories {
   }
 
   async getAll() {
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
+
+    // Dapatkan total data yang memenuhi filter
+    const totalData = await model.count({
+      where: filter,
+    });
+
     const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
       include: {
         catalogue: true,
         unit: true,
         inspection_item: true,
         inventory_movement_item: true,
+        location: true,
+        people: true,
       },
     });
 
-    return get;
+    return {
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: get,
+    };
   }
 
   async upsert() {
@@ -73,20 +93,25 @@ export class ServicesInventories {
 
     const upsert = await ps.$transaction(async (tx) => {
       // Handle catalogue insertion
-      if (this.catalogue_name) {
-        this.catalogue_id = await this.handleCatalogue(this.catalogue_name, this.created_by);
-        delete this.catalogue_name; // Remove redundant field
+      if (!this.catalogue_id) {
+        if (this.catalogue_name) {
+          this.catalogue_id = await this.handleCatalogue(this.catalogue_name, this.created_by);
+        }
       }
 
       // Handle unit insertion
-      if (this.unit_name) {
-        this.unit_id = await this.handleUnit(this.unit_name, this.created_by);
+      if (!this.unit_id) {
+        if (this.unit_name) {
+          this.unit_id = await this.handleUnit(this.unit_name, this.created_by);
+        }
       }
 
       // Handle location
-      if (this.location_name) {
-        this.location_id = await this.handleCatalogue(this.location_name, this.created_by, "place");
-        delete this.location_name; // Remove redundant field
+      if (!this.location_id) {
+        if (this.location_name) {
+          this.location_id = await this.handleCatalogue(this.location_name, this.created_by, "place");
+          delete this.location_name; // Remove redundant field
+        }
       }
 
       // Insert or update inventories
@@ -206,7 +231,7 @@ export class ServicesInventories {
     this.#set(result);
   }
 
-  async detele() {
+  async delete() {
     const find = await this.get();
 
     if (!find) {

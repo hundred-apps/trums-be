@@ -62,9 +62,17 @@ MaintenancesControllers.get(`/maintenances-read/:uid?`, async (req, res) => {
         return;
       }
 
+      find.catalogue = find.inspection_item?.inventories?.catalogue ?? null;
+      delete find.inspection_item;
       result = find;
     } else {
       const find = await inspection.getAll();
+
+      for (const e of find) {
+        e.catalogue = e.inspection_item?.inventories?.catalogue ?? null;
+        delete e.inspection_item;
+      }
+
       result = find;
     }
 
@@ -112,7 +120,7 @@ MaintenancesControllers.delete(`/maintenances-delete/:uid`, async (req, res) => 
     const { uid } = await req.params;
     const inspection = new ServicesMaintenances({ unique_id: uid });
 
-    const hapus = await inspection.detele();
+    const hapus = await inspection.delete();
 
     if (!hapus.success) {
       res.status(404).json({

@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -10,7 +10,7 @@ export class ServiceContact {
   unique_code = "";
   is_personal = false;
   is_company = false;
-  internal_id = 0;
+  internal_id = "";
   name = "";
   email = "";
   phone = "";
@@ -38,24 +38,70 @@ export class ServiceContact {
   async get() {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: {
+        people_internal: {
+          include: {
+            position: true,
+          },
+        },
+      },
     });
+
+    if (existingData) {
+      console.log(existingData);
+
+      existingData.position = existingData?.people_internal?.position?.name || null;
+      delete existingData?.people_internal;
+    }
 
     return existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
 
-    return get;
+    // Dapatkan total data yang memenuhi filter
+    const totalData = await model.count({
+      where: filter,
+    });
+
+    const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
+      include: {
+        people_internal: {
+          include: {
+            position: true,
+          },
+        },
+      },
+    });
+
+    if (get.length >= 1) {
+      for (const e of get) {
+        e.position = e.people_internal?.position?.name ?? null;
+        delete e?.people_internal;
+      }
+    }
+
+    return {
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: get,
+    };
   }
 
   async upsert() {
     const generateDate = await GenerateDate();
+
     const existingData = await this.get();
 
     if (!existingData) {
       if (!this.unique_code) {
-        const UCode = await GenerateMd5(`${this.name}-${generateDate}`);
+        const UCode = await GenerateString();
         this.unique_code = UCode;
       }
     }
@@ -117,7 +163,7 @@ export class ServiceContact {
     this.#set(result);
   }
 
-  async detele() {
+  async delete() {
     const find = await this.get();
 
     if (!find) {

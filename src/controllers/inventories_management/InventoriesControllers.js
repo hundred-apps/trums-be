@@ -49,7 +49,17 @@ InventoriesControllers.post(`/inventories-create`, async (req, res) => {
 InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const inventories = new ServicesInventories({ unique_id: uid });
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    const inventories = new ServicesInventories(data);
     var result;
 
     if (uid) {
@@ -113,7 +123,7 @@ InventoriesControllers.delete(`/inventories-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const inventories = new ServicesInventories({ unique_id: uid });
 
-    const hapus = await inventories.detele();
+    const hapus = await inventories.delete();
 
     if (!hapus.success) {
       res.status(404).json({

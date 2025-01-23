@@ -105,7 +105,7 @@ DepartementsControllers.delete(`/departement-delete/:uid`, async (req, res) => {
 
     const departement = new ServicesDepartements({ unique_id: uid });
 
-    const hapus = await departement.detele();
+    const hapus = await departement.delete();
 
     if (!hapus.success) {
       return res.status(404).json({
