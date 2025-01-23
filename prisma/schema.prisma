@@ -548,6 +548,7 @@ enum type_catalogue {
 enum type_maintenances {
   preventive
   corrective
+  progress
 }
 
 enum gender {
