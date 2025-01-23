@@ -50,7 +50,6 @@ export class ServicesNotification {
 
       return { status: response.status, result };
     } catch (error) {
-      console.error("Error:", error);
       return {
         success: false,
         message: error.message,

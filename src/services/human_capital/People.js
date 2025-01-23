@@ -198,8 +198,6 @@ export class ServicesPeople {
         delete this.photo;
       }
 
-      // console.log(dataWithoutPhoto);
-
       // Upsert people
       const result = await tx.people.upsert({
         where: { gid: +dataWithoutPhoto.gid },

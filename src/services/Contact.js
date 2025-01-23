@@ -48,8 +48,6 @@ export class ServiceContact {
     });
 
     if (existingData) {
-      console.log(existingData);
-
       existingData.position = existingData?.people_internal?.position?.name || null;
       delete existingData?.people_internal;
     }

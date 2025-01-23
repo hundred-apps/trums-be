@@ -13,8 +13,6 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
-      console.log(data);
-
       const find = await new HandlePurchaseOrder().getAll();
 
       // Hitung kode baru berdasarkan jumlah yang ditemukan + 1

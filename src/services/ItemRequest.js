@@ -74,7 +74,6 @@ export class ServicesItemRequest {
       if (!this.catalogue_id) {
         if (this.catalogue_name) {
           const create = await this.handleCatalogue(this.catalogue_name, this.created_by);
-          console.log(create);
 
           this.catalogue_id = await create.unique_id;
           this.catalogue_version = await create.version;

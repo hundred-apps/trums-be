@@ -44,8 +44,6 @@ export class ServicesPosition {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    console.log(existingData);
-
     if (!existingData) {
       const generateUniqueCode = await GenerateMd5(`${this.name}-${GenerateDate}`);
 

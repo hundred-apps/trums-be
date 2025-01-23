@@ -219,8 +219,6 @@ export class HandlePurchaseOrder {
       };
     }
 
-    // console.log(read);
-
     var resultItem = [];
 
     for (const e of read) {
