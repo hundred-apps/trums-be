@@ -42,7 +42,17 @@ UnitsControllers.post(`/unit-create`, async (req, res) => {
 UnitsControllers.get(`/unit-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const units = new ServicesUnits({ unique_id: uid });
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    const units = new ServicesUnits(data);
     var result;
 
     if (uid) {

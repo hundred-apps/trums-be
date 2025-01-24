@@ -48,11 +48,21 @@ MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
 MaintenancesControllers.get(`/maintenances-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const inspection = new ServicesMaintenances({ unique_id: uid });
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    const maintenances = new ServicesMaintenances(data);
     var result;
 
     if (uid) {
-      const find = await inspection.get();
+      const find = await maintenances.get();
 
       if (!find) {
         res.status(404).json({
@@ -66,9 +76,9 @@ MaintenancesControllers.get(`/maintenances-read/:uid?`, async (req, res) => {
       delete find.inspection_item;
       result = find;
     } else {
-      const find = await inspection.getAll();
+      const find = await maintenances.getAll();
 
-      for (const e of find) {
+      for (const e of find.query) {
         e.catalogue = e.inspection_item?.inventories?.catalogue ?? null;
         delete e.inspection_item;
       }

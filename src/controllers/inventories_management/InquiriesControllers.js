@@ -49,7 +49,17 @@ InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
 InquiriesControllers.get(`/inquiries-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const inventories = new ServicesInquiries({ unique_id: uid });
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    const inventories = new ServicesInquiries(data);
     var result;
 
     if (uid) {

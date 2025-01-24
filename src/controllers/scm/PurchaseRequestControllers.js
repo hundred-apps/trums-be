@@ -45,9 +45,17 @@ PurchaseRequestControllers.post(`/purchase-request-create`, async (req, res) => 
 PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const find = new ServicePurchaseRequest({
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
       unique_id: uid,
-    });
+      page,
+      limit,
+      filter,
+    };
+
+    const find = new ServicePurchaseRequest(data);
 
     var result;
 

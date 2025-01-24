@@ -43,7 +43,7 @@ export const VerifyToken = (requiredPermission, action) => async (req, res, next
       });
 
       if (!cekUser) {
-        return res.status(404).json({ success: false, message: "user berbeda" });
+        return res.status(404).json({ success: false, message: "user not found" });
       }
 
       if (requiredPermission) {

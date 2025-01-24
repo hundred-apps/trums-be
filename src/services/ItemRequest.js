@@ -56,13 +56,33 @@ export class ServicesItemRequest {
   }
 
   async getAll() {
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
+
+    // Dapatkan total data yang memenuhi filter
+    const totalData = await model.count({
+      where: filter,
+    });
+
     const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
       include: {
-        people: true,
+        catalogue: true,
+        inquiry: true,
+        inventory: true,
+        purchase_request: true,
+        unit: true,
       },
     });
 
-    return get;
+    return {
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: get,
+    };
   }
 
   async upsert() {

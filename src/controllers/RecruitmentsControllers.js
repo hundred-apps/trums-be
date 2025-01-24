@@ -1,7 +1,7 @@
 import express from "express";
 import RecruitmentsModel from "../models/RecruitmentsModel";
 import { ServiceRecuirtments } from "../services/human_capital/Recruitments";
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 
 const RecruitmentsControllers = express.Router();
@@ -18,6 +18,9 @@ RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), a
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
+      const Ucode = await GenerateString();
+      data = { ...data, unique_code: Ucode };
+
       const generateId = await GenerateMd5(`${data.unique_code}`);
       data = { ...data, unique_id: generateId };
     }
@@ -58,7 +61,17 @@ RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), a
 RecruitmentsControllers.get(`/recuirtment-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const recuirtment = await new ServiceRecuirtments({ unique_id: uid });
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    const recuirtment = await new ServiceRecuirtments(data);
 
     var result;
 

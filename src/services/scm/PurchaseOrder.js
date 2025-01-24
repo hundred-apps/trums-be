@@ -53,9 +53,29 @@ export class HandlePurchaseOrder {
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
 
-    return get;
+    // Dapatkan total data yang memenuhi filter
+    const totalData = await model.count({
+      where: filter,
+    });
+
+    const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
+      include: {
+        purchase_order_item: true,
+      },
+    });
+
+    return {
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: get,
+    };
   }
 
   async #newVersion() {
@@ -202,7 +222,18 @@ export class HandlePurchaseOrder {
   }
 
   async readSync() {
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
+
+    // Dapatkan total data yang memenuhi filter
+    const totalData = await model.count({
+      where: filter,
+    });
+
     const read = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
       include: {
         purchase_order_item: {
           include: {
@@ -266,8 +297,10 @@ export class HandlePurchaseOrder {
     }
 
     return {
-      success: true,
-      message: resultItem,
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: read,
     };
   }
 

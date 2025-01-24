@@ -25,7 +25,7 @@ export class ServicesInventories {
   created_by = "";
 
   constructor(data) {
-    if (data !== null) {
+    if (data !== null && data !== undefined) {
       this.#set(data);
     }
   }
@@ -50,6 +50,7 @@ export class ServicesInventories {
         inventory_movement_item: true,
         location: true,
         people: true,
+        item_request: true,
       },
     });
 
@@ -76,6 +77,7 @@ export class ServicesInventories {
         inventory_movement_item: true,
         location: true,
         people: true,
+        item_request: true,
       },
     });
 

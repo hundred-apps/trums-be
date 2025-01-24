@@ -12,7 +12,7 @@ export class ServicePositionPermissions {
   created_by = "";
 
   constructor(data) {
-    if (data !== null) {
+    if (data !== null && data !== undefined) {
       this.#set(data);
     }
   }

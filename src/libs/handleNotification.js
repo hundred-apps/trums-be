@@ -9,7 +9,7 @@ export class ServicesNotification {
   member = [];
 
   constructor(data) {
-    if (data !== null) {
+    if (data !== null && data !== undefined) {
       this.#set(data);
     }
   }

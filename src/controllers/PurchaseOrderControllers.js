@@ -55,9 +55,17 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
 PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const find = new HandlePurchaseOrder({
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
       unique_id: uid,
-    });
+      page,
+      limit,
+      filter,
+    };
+
+    const find = new HandlePurchaseOrder(data);
 
     var result;
 
@@ -92,14 +100,25 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
 // read sync
 PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, async (req, res) => {
   try {
-    const find = new HandlePurchaseOrder();
+    const { uid } = await req.params;
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    const find = new HandlePurchaseOrder(data);
 
     const result = await find.readSync();
 
     res.status(200).json({
       success: true,
       message: "berhasil",
-      data: result.message,
+      data: result,
     });
   } catch (error) {
     res.status(500).json({
