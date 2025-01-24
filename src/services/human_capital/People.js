@@ -165,15 +165,6 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
-    if (!this.unique_id) {
-      if (existingData) {
-        dataWithoutPhoto.unique_id = existingData.unique_id;
-      } else {
-        const generateId = await GenerateMd5(`${this.gid}`);
-        data = { ...data, unique_id: generateId };
-      }
-    }
-
     if (!existingData || !existingData.unique_code) {
       const uCode = await GenerateMd5(`${this.name}-${generateDate}`);
       dataWithoutPhoto.unique_code = uCode;
