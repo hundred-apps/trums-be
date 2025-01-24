@@ -25,6 +25,7 @@ import ContactControllers from "./controllers/ContactControllers";
 import UnitsControllers from "./controllers/UnitsControllers";
 import PurchaseRequestControllers from "./controllers/scm/PurchaseRequestControllers";
 import ItemRequestControllers from "./controllers/ItemRequestControllers";
+import FilesControllers from "./controllers/FilesControllers";
 
 LoadEnv();
 const app = express();
@@ -60,6 +61,7 @@ app.use("/api", ContactControllers);
 app.use("/api", UnitsControllers);
 app.use("/api", PurchaseRequestControllers);
 app.use("/api", ItemRequestControllers);
+app.use("/api", FilesControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {
@@ -67,3 +69,5 @@ app.listen(PORT, "0.0.0.0", () => {
     SERVER RUNNING TO PORT ${PORT}
     `);
 });
+
+export default app;

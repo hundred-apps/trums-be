@@ -141,16 +141,9 @@ export class CatalogueExample {
   }
 
   async #upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma) {
-    let unique_id = this.unique_id;
-
-    // Jika katalog belum ada dan unique_id belum di-generate, buat unique_id baru
-    if (!this.unique_id) {
-      unique_id = await GenerateString();
-    }
-
     // Upsert data katalog ke database
     return await prisma.upsert({
-      where: { unique_id },
+      where: { unique_id: this.unique_id },
       update: {
         ...dataWithoutFiles,
         version: newVersion,
@@ -158,7 +151,6 @@ export class CatalogueExample {
       },
       create: {
         ...dataWithoutFiles,
-        unique_id,
         version: newVersion,
         created_at: generateDate,
         updated_at: generateDate,

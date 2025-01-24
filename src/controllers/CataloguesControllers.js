@@ -45,6 +45,11 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
       data = { ...data, files: files };
     }
 
+    // Jika katalog belum ada dan unique_id belum di-generate, buat unique_id baru
+    if (!data.unique_id) {
+      data = { ...data, unique_id: await GenerateString() };
+    }
+
     // Membuat instance katalog dan melakukan upsert
     const catalogue = new CatalogueExample(data);
     const upsert = await catalogue.upsert();
