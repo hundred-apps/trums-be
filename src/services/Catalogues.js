@@ -166,11 +166,11 @@ export class CatalogueExample {
     const fileCatalogue = await Promise.all(
       files.map(async (file) => {
         const timestamp = await GenerateDate();
-        const generateName = await GenerateString();
+
         return {
-          unique_id: generateName,
+          unique_id: file.filename.split(".")[0],
           catalogue_id: catalogueId,
-          filename: `${generateName}.${file.originalname.split(".")[1]}`,
+          filename: file.filename,
           mime_type: file.mimetype,
           image_path: "files",
           created_at: timestamp,
