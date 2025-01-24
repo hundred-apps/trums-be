@@ -145,7 +145,7 @@ model item_request {
 // HUMAN CAPITAL 
 model people {
   id               Int                @id @default(autoincrement())
-  unique_id        String             @unique
+  unique_id        String?            @unique
   unique_code      String?            @unique
   gid              Int?               @unique
   name             String?            @db.VarChar(255)

@@ -49,8 +49,10 @@ InventoriesControllers.post(`/inventories-create`, async (req, res) => {
 InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const { page = 1, limit = 10 } = req.query;
-    const filter = req.body;
+    const { page = 1, limit = 10 } = await req.query;
+    const filter = await req.body;
+
+    console.log(filter);
 
     const data = {
       unique_id: uid,
@@ -83,6 +85,68 @@ InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
       success: true,
       message: "berhasil",
       data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// read
+InventoriesControllers.get(`/search`, async (req, res) => {
+  try {
+    const { keyword, column, sort, limit, offset } = req.body;
+
+    // Default nilai untuk pagination
+    const pageSize = parseInt(limit, 10) || 10;
+    const skip = (parseInt(offset, 10) - 1) * pageSize || 0;
+
+    // Filter Dinamis berdasarkan `keyword`
+    const filters = {};
+    if (keyword) {
+      filters.OR = column.map((col) => ({
+        [col.priority[0].name]: {
+          contains: keyword,
+          mode: "insensitive",
+        },
+      }));
+    }
+
+    // Sorting
+    const sortField = sort || "createdAt";
+    const sortOrder = column[0]?.priority[0]?.name === "hight" ? "desc" : "asc";
+
+    console.log(filters);
+    console.log(filters.OR);
+
+    // console.log({
+    //   where: filters,
+    //   orderBy: { [sortField]: sortOrder },
+    //   skip,
+    //   take: pageSize,
+    // });
+
+    // Query ke Prisma
+    // const results = await prisma.product.findMany({
+    //   where: filters,
+    //   orderBy: { [sortField]: sortOrder },
+    //   skip,
+    //   take: pageSize,
+    // });
+
+    // // Hitung total data
+    // const total = await prisma.product.count({ where: filters });
+
+    res.json({
+      data: results,
+      pagination: {
+        total,
+        limit: pageSize,
+        offset: skip + 1,
+        totalPages: Math.ceil(total / pageSize),
+      },
     });
   } catch (error) {
     res.status(500).json({

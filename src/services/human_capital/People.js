@@ -51,32 +51,6 @@ export class ServicesPeople {
     return false;
   }
 
-  async get() {
-    const existingData = await model.findUnique({
-      where: { unique_id: this.unique_id },
-      include: {
-        parent_people: true,
-        position: true,
-        photo: true,
-        user_permissions: {
-          include: {
-            permission: {
-              include: {
-                menu: {
-                  include: {
-                    parent: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
-
-    return this.processData(existingData);
-  }
-
   async getAll() {
     return await model.findMany({
       include: {
@@ -165,6 +139,13 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
+    if (!existingData || !existingData.unique_id) {
+      const generateId = await GenerateMd5(`${this.gid}`);
+      dataWithoutPhoto.unique_id = generateId;
+    } else {
+      dataWithoutPhoto.unique_id = existingData.unique_id;
+    }
+
     if (!existingData || !existingData.unique_code) {
       const uCode = await GenerateMd5(`${this.name}-${generateDate}`);
       dataWithoutPhoto.unique_code = uCode;
@@ -182,7 +163,7 @@ export class ServicesPeople {
     const upsert = await ps.$transaction(async (tx) => {
       // Handle file operations
       if (photo) {
-        const previousData = await this.get();
+        const previousData = await this.getGid();
 
         const fileHandler = new FileHandler({ file: photo, createdBy: this.created_by });
 
@@ -262,7 +243,7 @@ export class ServicesPeople {
   }
 
   async login() {
-    const existingData = await this.get();
+    const existingData = await this.getGid();
 
     if (!existingData) {
       return {
@@ -292,7 +273,7 @@ export class ServicesPeople {
   }
 
   async delete() {
-    const find = await this.get();
+    const find = await this.getGid();
 
     if (!find) {
       return {
@@ -303,7 +284,7 @@ export class ServicesPeople {
 
     const hapus = await model.delete({
       where: {
-        unique_id: this.unique_id,
+        gid: find.gid,
       },
     });
 
