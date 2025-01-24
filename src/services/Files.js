@@ -1,5 +1,6 @@
 import { DeleteFiles } from "../libs/DeleteFiles";
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate } from "../libs/HandleGenerate";
+import FilesCatalogueModel from "../models/FilesCatalogueModel";
 import FilesModel from "../models/FilesModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -129,6 +130,34 @@ export class ServicesFiles {
     }
 
     const hapus = await model.delete({
+      where: {
+        unique_id: this.unique_id,
+      },
+    });
+
+    const deleteImage = await DeleteFiles(find.filename);
+
+    return {
+      success: true,
+      message: "berhasil hapus",
+    };
+  }
+
+  async deleteFileCatalogue() {
+    const find = await FilesCatalogueModel.findUnique({
+      where: {
+        unique_id: this.unique_id,
+      },
+    });
+
+    if (!find) {
+      return {
+        success: false,
+        message: "data tidak ditemukan",
+      };
+    }
+
+    const hapus = await FilesCatalogueModel.delete({
       where: {
         unique_id: this.unique_id,
       },

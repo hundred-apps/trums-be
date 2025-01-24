@@ -54,7 +54,7 @@ model files {
 
 model file_catalogues {
   id           Int     @id @default(autoincrement())
-  unique_id    String?
+  unique_id    String? @unique
   catalogue_id String
   filename     String
   mime_type    String
