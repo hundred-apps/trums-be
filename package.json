@@ -9,7 +9,7 @@
     "push:dev": "dotenv -e .env.development -- npx prisma db push",
     "push:prod": "dotenv -e .env.production -- npx prisma db push",
     "test": "jest",
-    "dev": "NODE_ENV=development nodemon --exec babel-node src/server.js --watch",
+    "dev": "cross-env NODE_ENV=development nodemon --exec babel-node src/server.js --watch",
     "clean": "rm -rf dist",
     "build": "npm run clean && babel src -d dist --copy-files",
     "start": "NODE_ENV=production node dist/server.js"
@@ -36,6 +36,7 @@
     "@babel/core": "^7.26.0",
     "@babel/node": "^7.26.0",
     "@babel/preset-env": "^7.26.0",
+    "cross-env": "^7.0.3",
     "jest": "^29.7.0",
     "supertest": "^7.0.0"
   }

@@ -106,6 +106,15 @@ export class ServicesInventories {
         if (this.unit_name) {
           this.unit_id = await this.handleUnit(this.unit_name, this.created_by);
         }
+      } else {
+        const unit = new ServicesUnits({ unique_id: this.unit_id });
+        const find = await unit.get();
+
+        if (!find) {
+          throw new Error(`unit not found`);
+        }
+
+        this.unit_name = find.name;
       }
 
       // Handle location

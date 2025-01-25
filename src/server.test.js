@@ -11,42 +11,38 @@ describe("Catalogues API", () => {
   //     catalogueId = res.body.id;
   //   });
 
-  describe("Catalogues API", () => {
-    it("should create a catalogue with FormData", async () => {
-      // Path file untuk pengujian
-      //   const filePath = path.join(__dirname, "test-image.jpg");
+  it("should create a catalogue with FormData", async () => {
+    // Path file untuk pengujian
+    //   const filePath = path.join(__dirname, "test-image.jpg");
 
-      // Kirim permintaan POST dengan FormData
-      const response = await request(app)
-        .post("/api/catalogues-create")
-        .set("Content-Type", "multipart/form-data")
-        .field("unique_id", catalogueId)
-        .field("name", "Catalogue 1");
+    // Kirim permintaan POST dengan FormData
+    const response = await request(app)
+      .post("/api/catalogues-create")
+      .set("Content-Type", "multipart/form-data")
+      .field("unique_id", catalogueId)
+      .field("name", "Catalogue 1");
 
-      // Assert bahwa respons sesuai ekspektasi
-      expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
-      expect(response.body).toHaveProperty("message", "berhasil");
-      expect(response.body).toHaveProperty("data");
-    });
+    // Assert bahwa respons sesuai ekspektasi
+    expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
+    expect(response.body).toHaveProperty("message", "berhasil");
+    expect(response.body).toHaveProperty("data");
   });
 
-  describe("Catalogues API", () => {
-    it("should create a catalogue with FormData", async () => {
-      // Path file untuk pengujian
-      //   const filePath = path.join(__dirname, "test-image.jpg");
+  it("should create a catalogue with FormData", async () => {
+    // Path file untuk pengujian
+    //   const filePath = path.join(__dirname, "test-image.jpg");
 
-      // Kirim permintaan POST dengan FormData
-      const response = await request(app)
-        .post("/api/catalogues-create")
-        .set("Content-Type", "multipart/form-data")
-        .field("unique_id", catalogueId)
-        .field("name", "Catalogue 2");
+    // Kirim permintaan POST dengan FormData
+    const response = await request(app)
+      .post("/api/catalogues-create")
+      .set("Content-Type", "multipart/form-data")
+      .field("unique_id", catalogueId)
+      .field("name", "Catalogue 2");
 
-      // Assert bahwa respons sesuai ekspektasi
-      expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
-      expect(response.body).toHaveProperty("message", "berhasil");
-      expect(response.body).toHaveProperty("data");
-    });
+    // Assert bahwa respons sesuai ekspektasi
+    expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
+    expect(response.body).toHaveProperty("message", "berhasil");
+    expect(response.body).toHaveProperty("data");
   });
 
   it("should fetch all catalogues", async () => {
@@ -124,7 +120,6 @@ describe("People API", () => {
     const res = await request(app).get(`/api/people-read/${gid}`);
 
     expect(res.statusCode).toBe(200);
-    console.log(res.body);
 
     expect(res.body.data).toHaveProperty("name", "People 2");
   });

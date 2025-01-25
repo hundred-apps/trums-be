@@ -13,6 +13,132 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model brands {
+  id          Int     @id @default(autoincrement())
+  unique_id   String  @unique
+  parent_id   String?
+  name        String? @db.VarChar(255)
+  description String?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+
+  people       people   @relation(fields: [created_by], references: [unique_id])
+  parent_brand brands?  @relation("parent_brand", fields: [parent_id], references: [unique_id])
+  brand        brands[] @relation("parent_brand")
+}
+
+model address {
+  id           Int     @id @default(autoincrement())
+  unique_id    String  @unique
+  contact_id   String?
+  contact_name String?
+  address_name String?
+  street       String? @db.Text()
+  village_id   String?
+  village      String?
+  city         String?
+  regency      String?
+  province     String?
+  country      String?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+
+  people  people    @relation(fields: [created_by], references: [unique_id])
+  contact contacts? @relation(fields: [contact_id], references: [unique_id])
+}
+
+model taxs {
+  id         Int     @id @default(autoincrement())
+  unique_id  String  @unique
+  tax_name   String?
+  tax_value  String?
+  created_at Int
+  created_by String
+  updated_at Int
+
+  people   people     @relation(fields: [created_by], references: [unique_id])
+  tax_item tax_item[]
+}
+
+model tax_item {
+  id           Int     @id @default(autoincrement())
+  unique_id    String  @unique
+  catalogue_id String?
+  tax_id       String?
+  tax_value    String?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+
+  people    people      @relation(fields: [created_by], references: [unique_id])
+  tax       taxs?       @relation(fields: [tax_id], references: [unique_id])
+  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id])
+}
+
+model companies {
+  id          Int     @id @default(autoincrement())
+  unique_id   String  @unique
+  unique_code String?
+  logo        String?
+  name        String?
+  phone       String?
+  email       String?
+  tax_id      String?
+  description String? @db.Text
+  version     Int?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+
+  people people @relation(fields: [created_by], references: [unique_id])
+}
+
+model offers {
+  id                 Int            @id @default(autoincrement())
+  unique_id          String         @unique
+  vendor_id          String?
+  sourcing_number    String?
+  sourcing_document  String?
+  warranty           Float?
+  warranty_unit      warranty_unit?
+  discount           Float?
+  discount_unit      discount_unit?
+  delivery_time      Int?
+  delivery_unit_time warranty_unit?
+  delivery_cost      Float?
+  order_deadline     Int?
+  version            Int?
+  created_at         Int
+  created_by         String
+  updated_at         Int
+
+  people            people              @relation(fields: [created_by], references: [unique_id])
+  offer_item_vendor offer_item_vendor[]
+}
+
+model offer_item_vendor {
+  id            Int            @id @default(autoincrement())
+  unique_id     String         @unique
+  catalogue_id  String?
+  offer_id      String?
+  quantity      Float?
+  price         Float?
+  warranty      Float?
+  warranty_unit warranty_unit?
+  discount      Float?
+  discount_unit discount_unit?
+  version       Int?
+  created_at    Int
+  created_by    String
+  updated_at    Int
+
+  people    people      @relation(fields: [created_by], references: [unique_id])
+  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id])
+  offer     offers?     @relation(fields: [offer_id], references: [unique_id])
+}
+
 model catalogues {
   id                  Int                   @id @default(autoincrement())
   unique_id           String                @unique @db.VarChar(255)
@@ -33,10 +159,12 @@ model catalogues {
   purchase_order_item purchase_order_item[]
   file_catalogues     file_catalogues[]
 
-  people                people?        @relation(fields: [created_by], references: [unique_id])
-  inventories_catalogue inventories[]  @relation("catalogue")
-  inventories_location  inventories[]  @relation("location")
+  people                people?             @relation(fields: [created_by], references: [unique_id])
+  inventories_catalogue inventories[]       @relation("catalogue")
+  inventories_location  inventories[]       @relation("location")
   item_request          item_request[]
+  tax_item              tax_item[]
+  offer_item_vendor     offer_item_vendor[]
 }
 
 model files {
@@ -100,8 +228,9 @@ model contacts {
   created_by  String? //relasi ke people
   updated_at  Int
 
-  people          people? @relation(fields: [created_by], references: [unique_id])
-  people_internal people? @relation("internal", fields: [internal_id], references: [unique_id])
+  people          people?   @relation(fields: [created_by], references: [unique_id])
+  people_internal people?   @relation("internal", fields: [internal_id], references: [unique_id])
+  address         address[]
 }
 
 model units {
@@ -188,9 +317,16 @@ model people {
   contacts                    contacts[]
   contacts_internal           contacts[]                @relation("internal")
 
-  units            units[]
-  purchase_request purchase_request[]
-  item_request     item_request[]
+  units             units[]
+  purchase_request  purchase_request[]
+  item_request      item_request[]
+  brand             brands[]
+  address           address[]
+  companies         companies[]
+  taxs              taxs[]
+  tax_item          tax_item[]
+  offers            offers[]
+  offer_item_vendor offer_item_vendor[]
 }
 
 model departements {

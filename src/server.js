@@ -26,6 +26,13 @@ import UnitsControllers from "./controllers/UnitsControllers";
 import PurchaseRequestControllers from "./controllers/scm/PurchaseRequestControllers";
 import ItemRequestControllers from "./controllers/ItemRequestControllers";
 import FilesControllers from "./controllers/FilesControllers";
+import BrandControllers from "./controllers/BrandsControllers";
+import AddressControllers from "./controllers/AddressControllers";
+import TaxsControllers from "./controllers/TaxsControllers";
+import TaxItemControllers from "./controllers/TaxItemControllers";
+import CompaniesControllers from "./controllers/CompaniesControllers";
+import OffersControllers from "./controllers/OffersControllers";
+import OfferItemVendorControllers from "./controllers/OfferItemVendorControllers";
 
 LoadEnv();
 const app = express();
@@ -62,6 +69,13 @@ app.use("/api", UnitsControllers);
 app.use("/api", PurchaseRequestControllers);
 app.use("/api", ItemRequestControllers);
 app.use("/api", FilesControllers);
+app.use("/api", BrandControllers);
+app.use("/api", AddressControllers);
+app.use("/api", TaxsControllers);
+app.use("/api", TaxItemControllers);
+app.use("/api", CompaniesControllers);
+app.use("/api", OffersControllers);
+app.use("/api", OfferItemVendorControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {
