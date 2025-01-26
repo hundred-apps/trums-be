@@ -271,6 +271,45 @@ model item_request {
   purchase_request purchase_request? @relation(fields: [purchase_request_id], references: [unique_id])
 }
 
+model banks {
+  id         Int     @id @default(autoincrement())
+  unique_id  String? @unique @db.VarChar(255)
+  bank_name  String?
+  created_at Int
+  created_by String? //relasi ke people
+  updated_at Int
+
+  people        people?         @relation(fields: [created_by], references: [unique_id])
+  bank_accounts bank_accounts[]
+}
+
+model bank_accounts {
+  id             Int     @id @default(autoincrement())
+  unique_id      String? @unique @db.VarChar(255)
+  bank_id        String?
+  bank_name      String?
+  account_name   String?
+  account_number String?
+  created_at     Int
+  created_by     String? //relasi ke people
+  updated_at     Int
+
+  people people? @relation(fields: [created_by], references: [unique_id])
+  banks  banks?  @relation(fields: [bank_id], references: [unique_id])
+}
+
+model payment_terms {
+  id         Int     @id @default(autoincrement())
+  unique_id  String  @unique @db.VarChar(255)
+  value      Float?
+  unit       unit?
+  created_at Int
+  created_by String? //relasi ke people
+  updated_at Int
+
+  people people? @relation(fields: [created_by], references: [unique_id])
+}
+
 // HUMAN CAPITAL 
 model people {
   id               Int                @id @default(autoincrement())
@@ -317,16 +356,23 @@ model people {
   contacts                    contacts[]
   contacts_internal           contacts[]                @relation("internal")
 
-  units             units[]
-  purchase_request  purchase_request[]
-  item_request      item_request[]
-  brand             brands[]
-  address           address[]
-  companies         companies[]
-  taxs              taxs[]
-  tax_item          tax_item[]
-  offers            offers[]
-  offer_item_vendor offer_item_vendor[]
+  units                  units[]
+  purchase_request       purchase_request[]
+  item_request           item_request[]
+  brand                  brands[]
+  address                address[]
+  companies              companies[]
+  taxs                   taxs[]
+  tax_item               tax_item[]
+  offers                 offers[]
+  offer_item_vendor      offer_item_vendor[]
+  pricelist              pricelist[]
+  pricelist_variant      pricelist_variant[]
+  pricelist_variant_type pricelist_variant_type[]
+  orders                 orders[]
+  banks                  banks[]
+  bank_accounts          bank_accounts[]
+  payment_terms          payment_terms[]
 }
 
 model departements {
@@ -537,6 +583,7 @@ model inventories {
   inventory_movement_item inventory_movement_item[]
   inspection_item         inspection_item[]
   item_request            item_request[]
+  pricelist               pricelist?
 }
 
 model inquiries {
@@ -687,7 +734,91 @@ model maintenance_team_member {
   maintenance_team maintenance_team? @relation(fields: [team_id], references: [unique_id])
 }
 
-// MAINTENANCE END 
+// MAINTENANCE END
+
+// finance_management
+//  buat model bank account & payment_term dulu
+// finance_management end
+
+// SALES
+model pricelist {
+  id            Int     @id @default(autoincrement())
+  unique_id     String? @unique @db.VarChar(255)
+  inventory_id  String? @unique
+  selling_price Float?  @default(1)
+  stock         Float?  @default(0)
+  created_at    Int
+  created_by    String
+  updated_at    Int
+
+  people            people              @relation(fields: [created_by], references: [unique_id])
+  inventories       inventories?        @relation(fields: [inventory_id], references: [unique_id])
+  pricelist_variant pricelist_variant[]
+}
+
+model pricelist_variant {
+  id                     Int     @id @default(autoincrement())
+  unique_id              String? @unique @db.VarChar(255)
+  pricelist_variant_id   String?
+  pricelist_id           String?
+  pricelist_variant_name String?
+  variant_value          String?
+  selling_price          String?
+  stock                  Int?
+  created_at             Int
+  created_by             String
+  updated_at             Int
+
+  people            people                  @relation(fields: [created_by], references: [unique_id])
+  pricelist         pricelist?              @relation(fields: [pricelist_id], references: [unique_id])
+  pricelist_variant pricelist_variant_type? @relation(fields: [pricelist_variant_id], references: [unique_id])
+}
+
+model pricelist_variant_type {
+  id           Int     @id @default(autoincrement())
+  unique_id    String? @unique @db.VarChar(255)
+  variant_name String?
+  description  String?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+
+  people            people              @relation(fields: [created_by], references: [unique_id])
+  pricelist_variant pricelist_variant[]
+}
+
+model orders {
+  id                       Int             @id @default(autoincrement())
+  unique_id                String?         @unique @db.VarChar(255)
+  unique_code              String?         @unique @db.VarChar(255)
+  order_date               Int?
+  customer_id              Int?
+  customer_name            String?
+  customer_version         Int?
+  delivery_address_id      String?
+  delivery_address_version Int?
+  billing_address_id       String?
+  billing_address_version  Int?
+  payment_method           payment_method?
+  is_tempo                 Boolean         @default(false)
+  payment_term_id          String?
+  payment_term_value       String?
+  payment_term_unit        String?
+  total_amount             Float?          @default(0)
+  status                   status?
+  created_at               Int
+  created_by               String
+  updated_at               Int
+
+  people people @relation(fields: [created_by], references: [unique_id])
+}
+
+// SALES END
+
+enum payment_method {
+  cash
+  bank
+}
 
 enum type_catalogue {
   place
@@ -733,6 +864,12 @@ enum warranty_unit {
   minggu
   bulan
   tahun
+}
+
+enum unit {
+  hari
+  minggu
+  bulan
 }
 
 enum discount_unit {

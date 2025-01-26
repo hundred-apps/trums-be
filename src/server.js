@@ -33,6 +33,9 @@ import TaxItemControllers from "./controllers/TaxItemControllers";
 import CompaniesControllers from "./controllers/CompaniesControllers";
 import OffersControllers from "./controllers/OffersControllers";
 import OfferItemVendorControllers from "./controllers/OfferItemVendorControllers";
+import BanksControllers from "./controllers/BanksControllers";
+import BanksAccountsControllers from "./controllers/BankAccountsControllers";
+import PaymentTermsControllers from "./controllers/PaymentTermsControllers";
 
 LoadEnv();
 const app = express();
@@ -76,6 +79,9 @@ app.use("/api", TaxItemControllers);
 app.use("/api", CompaniesControllers);
 app.use("/api", OffersControllers);
 app.use("/api", OfferItemVendorControllers);
+app.use("/api", BanksControllers);
+app.use("/api", BanksAccountsControllers);
+app.use("/api", PaymentTermsControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {
