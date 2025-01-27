@@ -47,6 +47,7 @@ model address {
 
   people  people    @relation(fields: [created_by], references: [unique_id])
   contact contacts? @relation(fields: [contact_id], references: [unique_id])
+  Bills   bills[]
 }
 
 model taxs {
@@ -58,8 +59,9 @@ model taxs {
   created_by String
   updated_at Int
 
-  people   people     @relation(fields: [created_by], references: [unique_id])
-  tax_item tax_item[]
+  people      people        @relation(fields: [created_by], references: [unique_id])
+  tax_item    tax_item[]
+  invoice_tax invoice_tax[]
 }
 
 model tax_item {
@@ -165,6 +167,8 @@ model catalogues {
   item_request          item_request[]
   tax_item              tax_item[]
   offer_item_vendor     offer_item_vendor[]
+  bill_item             bill_item[]
+  invoice_item          invoice_item[]
 }
 
 model files {
@@ -307,7 +311,9 @@ model payment_terms {
   created_by String? //relasi ke people
   updated_at Int
 
-  people people? @relation(fields: [created_by], references: [unique_id])
+  people   people?    @relation(fields: [created_by], references: [unique_id])
+  Bills    bills[]
+  invoices invoices[]
 }
 
 // HUMAN CAPITAL 
@@ -373,6 +379,13 @@ model people {
   banks                  banks[]
   bank_accounts          bank_accounts[]
   payment_terms          payment_terms[]
+  Bills                  bills[]
+  bill_item              bill_item[]
+  invoices               invoices[]
+  invoice_item           invoice_item[]
+  invoice_tax            invoice_tax[]
+  payment                payment[]
+  budgets                budgets[]
 }
 
 model departements {
@@ -539,6 +552,7 @@ model purchase_order_item {
   purchase_order purchase_order? @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
   catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
   people         people          @relation(fields: [created_by], references: [unique_id])
+  bill_item      bill_item[]
 }
 
 model purchase_request {
@@ -737,7 +751,174 @@ model maintenance_team_member {
 // MAINTENANCE END
 
 // finance_management
-//  buat model bank account & payment_term dulu
+model bills {
+  id                  Int             @id @default(autoincrement())
+  unique_id           String?         @unique
+  unique_code         String?         @unique
+  vendor_id           String?
+  vendor_name         String?
+  address_id          String?
+  address_version     Int?
+  bill_date           Int?
+  posted_date         Int?
+  to                  String?
+  to_name             String?
+  to_version          Int?
+  to_address_id       Int?
+  to_address_version  Int?
+  order_reference     String?
+  recipient_bank      Int?
+  account_bank_name   String?
+  account_bank_number String?
+  due_date            Int?
+  tempo               Boolean?
+  payment_term_id     String?
+  payment_term_value  Float?
+  payment_term_unit   String?
+  payment_method      payment_method?
+  status              status?
+  created_at          Int
+  created_by          String
+  updated_at          Int
+
+  people       people         @relation(fields: [created_by], references: [unique_id])
+  payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
+  address      address?       @relation(fields: [address_id], references: [unique_id])
+  bill_item    bill_item[]
+}
+
+model bill_item {
+  id                Int     @id @default(autoincrement())
+  unique_id         String? @unique
+  unique_code       String? @unique
+  bill_id           String?
+  po_item_id        String?
+  catalogue_id      String?
+  catalogue_name    String?
+  catalogue_version Int?
+  quantity          Float?
+  unit_price        Float?
+  amount            Float?
+  created_at        Int
+  created_by        String
+  updated_at        Int
+
+  people              people               @relation(fields: [created_by], references: [unique_id])
+  catalogue           catalogues?          @relation(fields: [catalogue_id], references: [unique_id])
+  purchase_order_item purchase_order_item? @relation(fields: [po_item_id], references: [unique_id])
+  bills               bills?               @relation(fields: [bill_id], references: [unique_id])
+}
+
+model invoices {
+  id                      Int             @id @default(autoincrement())
+  unique_id               String?         @unique
+  order_id                String?
+  source_document         String?
+  unique_code             String?
+  customer_id             Int?
+  customer_name           String?
+  customer_version        Int?
+  billing_address_id      Int?
+  billing_address_version Int?
+  invoice_date            Int?
+  due_date                Int?
+  is_tempo                Boolean?
+  payment_term_id         String?
+  payment_term_value      Float?
+  payment_term_unit       String?
+  payment_method          payment_method?
+  recipient_bank          Int?
+  account_bank_name       String?
+  account_bank_number     String?
+  status                  status?
+  created_at              Int
+  created_by              String
+  updated_at              Int
+
+  people       people         @relation(fields: [created_by], references: [unique_id])
+  payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
+  order        orders?        @relation(fields: [order_id], references: [unique_id])
+}
+
+model invoice_item {
+  id                     Int     @id @default(autoincrement())
+  unique_id              String? @unique
+  unique_code            String? @unique
+  catalogue_id           String?
+  catalogue_version      Int?
+  catalogue_name         String?
+  pricelist_id           String?
+  pricelist_varian_name  String?
+  pricelist_varian_value String?
+  pricelist_varian_id    String?
+  uom                    String?
+  quantity               Float?
+  price                  Float?
+  total_amount           Float?
+  created_at             Int
+  created_by             String
+  updated_at             Int
+
+  people            people             @relation(fields: [created_by], references: [unique_id])
+  catalogue         catalogues?        @relation(fields: [catalogue_id], references: [unique_id])
+  pricelist         pricelist?         @relation(fields: [pricelist_id], references: [unique_id])
+  pricelist_variant pricelist_variant? @relation(fields: [pricelist_varian_id], references: [unique_id])
+  invoice_tax       invoice_tax[]
+}
+
+model invoice_tax {
+  id              Int      @id @default(autoincrement())
+  unique_id       String?  @unique
+  invoice_item_id String?
+  tax_id          String?
+  tax_name        String?
+  tax_value       Float?
+  tax_amount      Float?
+  include         Boolean?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people       people        @relation(fields: [created_by], references: [unique_id])
+  invoice_item invoice_item? @relation(fields: [invoice_item_id], references: [unique_id])
+  tax          taxs?         @relation(fields: [tax_id], references: [unique_id])
+}
+
+model payment {
+  id                  Int                @id @default(autoincrement())
+  unique_id           String?            @unique
+  unique_code         String?            @unique
+  reference           reference_payment?
+  reference_id        Int?
+  payment_method      payment_method?
+  recipient_bank      Int?
+  account_bank_name   String?
+  account_bank_number String?
+  amount              Float?
+  payment_date        Int?
+  memo                String?
+  created_at          Int
+  created_by          String
+  updated_at          Int?
+
+  people people @relation(fields: [created_by], references: [unique_id])
+}
+
+model budgets {
+  id          Int      @id @default(autoincrement())
+  unique_id   String?  @unique
+  unique_code String?  @unique
+  budget_name String?
+  periode     periode?
+  budget      Float?
+  description String?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+
+  people people @relation(fields: [created_by], references: [unique_id])
+}
+
 // finance_management end
 
 // SALES
@@ -754,6 +935,7 @@ model pricelist {
   people            people              @relation(fields: [created_by], references: [unique_id])
   inventories       inventories?        @relation(fields: [inventory_id], references: [unique_id])
   pricelist_variant pricelist_variant[]
+  invoice_item      invoice_item[]
 }
 
 model pricelist_variant {
@@ -772,6 +954,7 @@ model pricelist_variant {
   people            people                  @relation(fields: [created_by], references: [unique_id])
   pricelist         pricelist?              @relation(fields: [pricelist_id], references: [unique_id])
   pricelist_variant pricelist_variant_type? @relation(fields: [pricelist_variant_id], references: [unique_id])
+  invoice_item      invoice_item[]
 }
 
 model pricelist_variant_type {
@@ -810,7 +993,8 @@ model orders {
   created_by               String
   updated_at               Int
 
-  people people @relation(fields: [created_by], references: [unique_id])
+  people   people     @relation(fields: [created_by], references: [unique_id])
+  invoices invoices[]
 }
 
 // SALES END
@@ -818,6 +1002,16 @@ model orders {
 enum payment_method {
   cash
   bank
+}
+
+enum periode {
+  monthly
+  overall
+}
+
+enum reference_payment {
+  bill
+  invoice
 }
 
 enum type_catalogue {

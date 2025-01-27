@@ -36,6 +36,13 @@ import OfferItemVendorControllers from "./controllers/OfferItemVendorControllers
 import BanksControllers from "./controllers/BanksControllers";
 import BanksAccountsControllers from "./controllers/BankAccountsControllers";
 import PaymentTermsControllers from "./controllers/PaymentTermsControllers";
+import BillsControllers from "./controllers/finance_management/BillsControllers";
+import BillItemControllers from "./controllers/finance_management/BillItemControllers";
+import InvoiceControllers from "./controllers/finance_management/InvoiceControllers";
+import InvoiceItemControllers from "./controllers/finance_management/InvoiceItemControllers";
+import InvoiceTaxControllers from "./controllers/finance_management/InvoiceTaxControllers";
+import PaymentControllers from "./controllers/finance_management/PaymentControllers";
+import BudgetControllers from "./controllers/finance_management/BudgetsControllers";
 
 LoadEnv();
 const app = express();
@@ -82,6 +89,13 @@ app.use("/api", OfferItemVendorControllers);
 app.use("/api", BanksControllers);
 app.use("/api", BanksAccountsControllers);
 app.use("/api", PaymentTermsControllers);
+app.use("/api", BillsControllers);
+app.use("/api", BillItemControllers);
+app.use("/api", InvoiceControllers);
+app.use("/api", InvoiceItemControllers);
+app.use("/api", InvoiceTaxControllers);
+app.use("/api", PaymentControllers);
+app.use("/api", BudgetControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {
