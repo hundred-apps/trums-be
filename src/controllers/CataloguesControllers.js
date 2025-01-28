@@ -158,8 +158,6 @@ CataloguesControllers.get(`/catalogues-search`, async (req, res) => {
         }),
       };
 
-      console.log(JSON.stringify(dataColumn));
-
       searchConditions = { ...searchConditions, ...dataColumn };
     }
 
