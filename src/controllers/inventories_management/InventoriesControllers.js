@@ -98,55 +98,67 @@ InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
 InventoriesControllers.get(`/search`, async (req, res) => {
   try {
     const { keyword, column, sort, limit, offset } = req.body;
+    const skip = (offset - 1) * limit;
+    var order;
 
-    // Default nilai untuk pagination
-    const pageSize = parseInt(limit, 10) || 10;
-    const skip = (parseInt(offset, 10) - 1) * pageSize || 0;
-
-    // Filter Dinamis berdasarkan `keyword`
-    const filters = {};
-    if (keyword) {
-      filters.OR = column.map((col) => ({
-        [col.priority[0].name]: {
-          contains: keyword,
-          mode: "insensitive",
-        },
-      }));
+    if (sort) {
+      order = {
+        [sort.column]: sort.order?.toLowerCase() ?? "desc",
+      };
     }
 
-    // Sorting
-    const sortField = sort || "createdAt";
-    const sortOrder = column[0]?.priority[0]?.name === "hight" ? "desc" : "asc";
+    var searchConditions = {
+      OR: [
+        { unique_code: { contains: keyword } },
+        { unit_name: { contains: keyword } },
+        { unit: { name: { contains: keyword } } },
+        { catalogue: { name: { contains: keyword } } },
+        { location: { name: { contains: keyword } } },
+      ],
+    };
 
-    console.log(filters);
-    console.log(filters.OR);
+    if (column) {
+      const dataColumn = {
+        AND: column.map((item) => {
+          const key = Object.keys(item)[0]; // Mendapatkan key secara manual
+          return {
+            [key]: {
+              OR: item[key].map((subItem) => ({
+                name: subItem.name,
+              })),
+            },
+          };
+        }),
+      };
 
-    // console.log({
-    //   where: filters,
-    //   orderBy: { [sortField]: sortOrder },
-    //   skip,
-    //   take: pageSize,
-    // });
+      console.log(JSON.stringify(dataColumn));
 
-    // Query ke Prisma
-    // const results = await prisma.product.findMany({
-    //   where: filters,
-    //   orderBy: { [sortField]: sortOrder },
-    //   skip,
-    //   take: pageSize,
-    // });
+      searchConditions = { ...searchConditions, ...dataColumn };
+    }
 
-    // // Hitung total data
-    // const total = await prisma.product.count({ where: filters });
-
-    res.json({
-      data: results,
-      pagination: {
-        total,
-        limit: pageSize,
-        offset: skip + 1,
-        totalPages: Math.ceil(total / pageSize),
+    const results = await InventoriesModel.findMany({
+      where: searchConditions,
+      orderBy: order,
+      include: {
+        catalogue: true,
+        unit: true,
+        location: true,
       },
+
+      skip: +skip,
+      take: +limit,
+    });
+
+    const total = await InventoriesModel.count({
+      where: searchConditions,
+    });
+
+    res.status(200).json({
+      success: true,
+      currentPage: parseInt(offset),
+      total_page: Math.ceil(total / limit),
+      total_data: total,
+      data: results,
     });
   } catch (error) {
     res.status(500).json({

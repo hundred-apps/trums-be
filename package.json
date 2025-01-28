@@ -8,7 +8,7 @@
     "pull:prod": "dotenv -e .env.production -- npx prisma db pull",
     "push:dev": "dotenv -e .env.development -- npx prisma db push",
     "push:prod": "dotenv -e .env.production -- npx prisma db push",
-    "test": "jest",
+    "test": "jest --forceExit",
     "dev": "cross-env NODE_ENV=development nodemon --exec babel-node src/server.js --watch",
     "clean": "rm -rf dist",
     "build": "npm run clean && babel src -d dist --copy-files",

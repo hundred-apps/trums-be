@@ -4,13 +4,6 @@ import app from "./server";
 describe("Catalogues API", () => {
   let catalogueId = 1;
 
-  //   it("should create a new catalogue", async () => {
-  //     const res = await request(app).post("/api/catalogues-create").send({ name: "Catalogue 1" });
-  //     expect(res.statusCode).toBe(201);
-  //     expect(res.body).toHaveProperty("name", "Catalogue 1");
-  //     catalogueId = res.body.id;
-  //   });
-
   it("should create a catalogue with FormData", async () => {
     // Path file untuk pengujian
     //   const filePath = path.join(__dirname, "test-image.jpg");
@@ -66,13 +59,7 @@ describe("Catalogues API", () => {
 
 describe("People API", () => {
   let gid = 110391210;
-
-  //   it("should create a new catalogue", async () => {
-  //     const res = await request(app).post("/api/catalogues-create").send({ name: "Catalogue 1" });
-  //     expect(res.statusCode).toBe(201);
-  //     expect(res.body).toHaveProperty("name", "Catalogue 1");
-  //     gid = res.body.id;
-  //   });
+  let name = "People 2";
 
   it("should create a catalogue with FormData", async () => {
     // Path file untuk pengujian
@@ -100,7 +87,7 @@ describe("People API", () => {
       .post("/api/people-create")
       .set("Content-Type", "multipart/form-data")
       .field("gid", gid)
-      .field("name", "People 2");
+      .field("name", name);
 
     // Assert bahwa respons sesuai ekspektasi
     expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
@@ -121,7 +108,7 @@ describe("People API", () => {
 
     expect(res.statusCode).toBe(200);
 
-    expect(res.body.data).toHaveProperty("name", "People 2");
+    expect(res.body.data).toHaveProperty("name", name);
   });
 
   it("should delete a People", async () => {

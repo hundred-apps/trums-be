@@ -117,6 +117,91 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
   }
 });
 
+// SEARCH
+CataloguesControllers.get(`/catalogues-search`, async (req, res) => {
+  try {
+    const { keyword, column, sort, limit, offset } = req.body;
+    const skip = (offset - 1) * limit;
+    var order;
+
+    if (sort) {
+      order = {
+        [sort.column]: sort.order?.toLowerCase() ?? "desc",
+      };
+    }
+
+    var searchConditions = {
+      OR: [
+        { name: { contains: keyword } },
+        { unique_code: { contains: keyword } },
+        {
+          brand: {
+            name: {
+              contains: keyword,
+            },
+          },
+        },
+      ],
+    };
+
+    if (column) {
+      const dataColumn = {
+        AND: column.map((item) => {
+          const key = Object.keys(item)[0]; // Mendapatkan key secara manual
+          return {
+            [key]: {
+              OR: item[key].map((subItem) => ({
+                name: subItem.name,
+              })),
+            },
+          };
+        }),
+      };
+
+      console.log(JSON.stringify(dataColumn));
+
+      searchConditions = { ...searchConditions, ...dataColumn };
+    }
+
+    const results = await CataloguesModel.findMany({
+      where: searchConditions,
+      orderBy: order,
+      include: {
+        brand: true,
+        bill_item: true,
+        order_item: true,
+        purchase_order_item: true,
+        tax_item: true,
+        inventories_catalogue: true,
+        inventories_location: true,
+        invoice_item: true,
+        item_request: true,
+        offer_item_vendor: true,
+        file_catalogues: true,
+      },
+      skip: +skip,
+      take: +limit,
+    });
+
+    const total = await CataloguesModel.count({
+      where: searchConditions,
+    });
+
+    res.status(200).json({
+      success: true,
+      currentPage: parseInt(offset),
+      total_page: Math.ceil(total / limit),
+      total_data: total,
+      data: results,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 // update
 CataloguesControllers.put(`/catalogues-update/:uid`, async (req, res) => {
   try {
