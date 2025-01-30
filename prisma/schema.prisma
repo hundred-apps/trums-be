@@ -46,9 +46,10 @@ model address {
   created_by   String
   updated_at   Int
 
-  people  people    @relation(fields: [created_by], references: [unique_id])
-  contact contacts? @relation(fields: [contact_id], references: [unique_id])
-  Bills   bills[]
+  people     people       @relation(fields: [created_by], references: [unique_id])
+  contact    contacts?    @relation(fields: [contact_id], references: [unique_id])
+  Bills      bills[]
+  deliveries deliveries[]
 }
 
 model taxs {
@@ -60,10 +61,12 @@ model taxs {
   created_by String
   updated_at Int
 
-  people         people           @relation(fields: [created_by], references: [unique_id])
-  tax_item       tax_item[]
-  invoice_tax    invoice_tax[]
-  order_item_tax order_item_tax[]
+  people                  people                    @relation(fields: [created_by], references: [unique_id])
+  tax_item                tax_item[]
+  invoice_tax             invoice_tax[]
+  order_item_tax          order_item_tax[]
+  canvassing_vendor_tax   canvassing_vendor_tax[]
+  purchase_order_item_tax purchase_order_item_tax[]
 }
 
 model tax_item {
@@ -277,6 +280,7 @@ model item_request {
   unit             units?            @relation(fields: [unit_id], references: [unique_id])
   inquiry          inquiries?        @relation(fields: [inquiry_id], references: [unique_id])
   purchase_request purchase_request? @relation(fields: [purchase_request_id], references: [unique_id])
+  canvassing_item  canvassing_item[]
 }
 
 model banks {
@@ -367,36 +371,47 @@ model people {
   contacts                    contacts[]
   contacts_internal           contacts[]                @relation("internal")
 
-  units                  units[]
-  purchase_request       purchase_request[]
-  item_request           item_request[]
-  brand                  brands[]
-  address                address[]
-  companies              companies[]
-  taxs                   taxs[]
-  tax_item               tax_item[]
-  offers                 offers[]
-  offer_item_vendor      offer_item_vendor[]
-  pricelist              pricelist[]
-  pricelist_variant      pricelist_variant[]
-  pricelist_variant_type pricelist_variant_type[]
-  orders                 orders[]
-  banks                  banks[]
-  bank_accounts          bank_accounts[]
-  payment_terms          payment_terms[]
-  Bills                  bills[]
-  bill_item              bill_item[]
-  invoices               invoices[]
-  invoice_item           invoice_item[]
-  invoice_tax            invoice_tax[]
-  payment                payment[]
-  budgets                budgets[]
-  order_item             order_item[]
-  order_item_tax         order_item_tax[]
-  projects_pic           projects[]               @relation("pic")
-  projects_created       projects[]               @relation("created")
-  contracts_created      contracts[]              @relation("created")
-  contracts_client       contracts[]              @relation("client")
+  units                   units[]
+  purchase_request        purchase_request[]
+  item_request            item_request[]
+  brand                   brands[]
+  address                 address[]
+  companies               companies[]
+  taxs                    taxs[]
+  tax_item                tax_item[]
+  offers                  offers[]
+  offer_item_vendor       offer_item_vendor[]
+  pricelist               pricelist[]
+  pricelist_variant       pricelist_variant[]
+  pricelist_variant_type  pricelist_variant_type[]
+  orders                  orders[]
+  banks                   banks[]
+  bank_accounts           bank_accounts[]
+  payment_terms           payment_terms[]
+  Bills                   bills[]
+  bill_item               bill_item[]
+  invoices                invoices[]
+  invoice_item            invoice_item[]
+  invoice_tax             invoice_tax[]
+  payment                 payment[]
+  budgets                 budgets[]
+  order_item              order_item[]
+  order_item_tax          order_item_tax[]
+  projects_pic            projects[]                @relation("pic")
+  projects_created        projects[]                @relation("created")
+  contracts_created       contracts[]               @relation("created")
+  contracts_client        contracts[]               @relation("client")
+  deliveries              deliveries[]              @relation("created")
+  deliveries_to           deliveries[]              @relation("people_to")
+  delivery_item           delivery_items[]
+  receives                receives[]                @relation("created")
+  receives_from           receives[]                @relation("people_from")
+  receive_item            receive_item[]
+  canvassing              canvassing[]
+  canvassing_item         canvassing_item[]
+  canvassing_vendor       canvassing_vendor[]
+  canvassing_vendor_tax   canvassing_vendor_tax[]
+  purchase_order_item_tax purchase_order_item_tax[]
 }
 
 model departements {
@@ -503,6 +518,171 @@ model user_permissions {
 // permission end
 
 // SCM 
+model deliveries {
+  id              Int     @id @default(autoincrement())
+  unique_id       String  @unique @db.VarChar(255)
+  unique_code     String? @unique @db.VarChar(255)
+  to              String?
+  to_name         String?
+  to_version      String?
+  address_id      String?
+  address_version String?
+  status          status?
+  scheduled_date  Int?
+  source_document String?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people        people           @relation("created", fields: [created_by], references: [unique_id])
+  people_to     people?          @relation("people_to", fields: [to], references: [unique_id])
+  address       address?         @relation(fields: [address_id], references: [unique_id])
+  delivery_item delivery_items[]
+}
+
+model delivery_items {
+  id          Int     @id @default(autoincrement())
+  unique_id   String  @unique @db.VarChar(255)
+  delivery_id String?
+  description String?
+  quantity    Float?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+
+  people     people      @relation(fields: [created_by], references: [unique_id])
+  deliveries deliveries? @relation(fields: [delivery_id], references: [unique_id])
+}
+
+model receives {
+  id              Int                 @id @default(autoincrement())
+  unique_id       String              @unique @db.VarChar(255)
+  unique_code     String              @unique @db.VarChar(255)
+  reference       reference_receives?
+  reference_id    String?
+  from            String?
+  from_name       String?
+  from_version    String?
+  status          status_receives?
+  date            Int?
+  source_document String?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people      people  @relation("created", fields: [created_by], references: [unique_id])
+  people_from people? @relation("people_from", fields: [from], references: [unique_id])
+}
+
+model receive_item {
+  id          Int              @id @default(autoincrement())
+  unique_id   String           @unique @db.VarChar(255)
+  receive_id  String?
+  name        String?          @db.Text
+  description String?          @db.Text
+  quantity    Float?
+  status      status_receives?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+
+  people people @relation(fields: [created_by], references: [unique_id])
+}
+
+model purchase_request {
+  id              Int       @id @default(autoincrement())
+  unique_id       String    @unique @db.VarChar(255)
+  order_deadline  Int?
+  priority        priority?
+  source_document String?
+  description     String?   @db.Text
+  version         Int?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people       people         @relation(fields: [created_by], references: [unique_id])
+  item_request item_request[]
+}
+
+model canvassing {
+  id              Int                @id @default(autoincrement())
+  unique_id       String             @unique @db.VarChar(255)
+  unique_code     String?            @unique @db.VarChar(255)
+  source_document String?
+  description     String?            @db.Text
+  status          status_canvassing?
+  version         Int?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people          people            @relation(fields: [created_by], references: [unique_id])
+  canvassing_item canvassing_item[]
+}
+
+model canvassing_item {
+  id              Int     @id @default(autoincrement())
+  unique_id       String  @unique @db.VarChar(255)
+  canvassing_id   String?
+  item_request_id String?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people            people              @relation(fields: [created_by], references: [unique_id])
+  canvassing        canvassing?         @relation(fields: [canvassing_id], references: [unique_id])
+  item_request      item_request?       @relation(fields: [item_request_id], references: [unique_id])
+  canvassing_vendor canvassing_vendor[]
+}
+
+model canvassing_vendor {
+  id                    Int                 @id @default(autoincrement())
+  unique_id             String              @unique @db.VarChar(255)
+  canvassing_item_id    String?
+  offer_item_id         String?
+  offer_item_name       String?
+  offer_item_version    Int?
+  offer_vendor_name     String?
+  quantity              Float?
+  unit_price            Float?
+  total_price           Float?
+  is_warranty           Boolean?
+  warranty_unit         warranty_unit?
+  discount              Float?
+  discount_unit         discount_unit?
+  delivery_time         Int?
+  delivery_unit_time    delivery_unit_time?
+  delivery_cost         Float?
+  sourcing_document     String?
+  addtional_information String?             @db.Text
+  created_at            Int
+  created_by            String
+  updated_at            Int
+
+  people                people                  @relation(fields: [created_by], references: [unique_id])
+  canvassing_item       canvassing_item?        @relation(fields: [canvassing_item_id], references: [unique_id])
+  canvassing_vendor_tax canvassing_vendor_tax[]
+}
+
+model canvassing_vendor_tax {
+  id                   Int      @id @default(autoincrement())
+  unique_id            String   @unique @db.VarChar(255)
+  canvassing_vendor_id String?
+  tax_id               String?
+  tax_name             String?
+  tax_value            String?
+  tax_amount           Float?
+  include              Boolean?
+  created_at           Int
+  created_by           String
+  updated_at           Int
+
+  people            people             @relation(fields: [created_by], references: [unique_id])
+  canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id])
+  taxs              taxs?              @relation(fields: [tax_id], references: [unique_id])
+}
+
 model purchase_order {
   id                       Int                   @id @default(autoincrement())
   unique_id                String                @unique @db.VarChar(255)
@@ -560,26 +740,29 @@ model purchase_order_item {
   created_by             String
   updated_at             Int
 
-  purchase_order purchase_order? @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
-  catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
-  people         people          @relation(fields: [created_by], references: [unique_id])
-  bill_item      bill_item[]
+  purchase_order          purchase_order?           @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
+  catalogue               catalogues?               @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
+  people                  people                    @relation(fields: [created_by], references: [unique_id])
+  bill_item               bill_item[]
+  purchase_order_item_tax purchase_order_item_tax[]
 }
 
-model purchase_request {
-  id              Int       @id @default(autoincrement())
-  unique_id       String    @unique @db.VarChar(255)
-  order_deadline  Int?
-  priority        priority?
-  source_document String?
-  description     String?   @db.Text
-  version         Int?
-  created_at      Int
-  created_by      String
-  updated_at      Int
+model purchase_order_item_tax {
+  id                     Int      @id @default(autoincrement())
+  unique_id              String   @unique @db.VarChar(255)
+  purchase_order_item_id String?
+  tax_id                 String?
+  tax_name               String?
+  tax_value              String?
+  tax_amount             Float?
+  include                Boolean?
+  created_at             Int
+  created_by             String
+  updated_at             Int
 
-  people       people         @relation(fields: [created_by], references: [unique_id])
-  item_request item_request[]
+  people              people               @relation(fields: [created_by], references: [unique_id])
+  purchase_order_item purchase_order_item? @relation(fields: [purchase_order_item_id], references: [unique_id])
+  taxs                taxs?                @relation(fields: [tax_id], references: [unique_id])
 }
 
 // SCM END
@@ -1089,6 +1272,16 @@ model contracts {
 
 // SALES END
 
+enum reference_receives {
+  po
+}
+
+enum status_receives {
+  check
+  done
+  cancelled
+}
+
 enum status_contracts {
   draft
   active
@@ -1131,6 +1324,12 @@ enum priority {
   high
   medium
   low
+}
+
+enum status_canvassing {
+  draft
+  pending_approval
+  cancel
 }
 
 enum status {

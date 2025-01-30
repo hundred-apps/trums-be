@@ -1,5 +1,5 @@
 import express from "express";
-import { GenerateString } from "../../libs/HandleGenerate";
+import { GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import { ServiceInvoices } from "../../services/finance_management/Invoices";
 
@@ -17,7 +17,9 @@ InvoiceControllers.post(`/invoice-create`, async (req, res) => {
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
+      const Ucode = await GenerateUniqueCode("INVOICE");
+
+      data = { ...data, unique_id: generateId, unique_code: Ucode };
     }
 
     const invoice = await new ServiceInvoices(data);

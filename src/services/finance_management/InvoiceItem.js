@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -85,7 +85,7 @@ export class ServiceInvoiceItem {
     const existingData = await this.get();
 
     if (!existingData) {
-      const Ucode = await GenerateString();
+      const Ucode = await GenerateUniqueCode("INVOICE ITEM");
 
       this.unique_code = await Ucode;
     }

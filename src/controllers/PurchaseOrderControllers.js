@@ -1,6 +1,6 @@
 import express from "express";
 import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
-import { GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -13,18 +13,11 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
-      const find = await new HandlePurchaseOrder().getAll();
-
-      // Hitung kode baru berdasarkan jumlah yang ditemukan + 1
-      const nextCodeNumber = find.length + 1;
-
       // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
-      const uCode = `PO ${nextCodeNumber.toString().padStart(4, "0")}`;
+      const uCode = await GenerateUniqueCode("PO");
+      const generateId = await GenerateString();
 
-      data = { ...data, unique_code: uCode };
-
-      const generateId = await GenerateMd5(`${data.unique_code}`);
-      data = { ...data, unique_id: generateId };
+      data = { ...data, unique_id: generateId, unique_code: uCode };
     }
 
     const model = new HandlePurchaseOrder(data);

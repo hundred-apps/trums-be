@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import OrdersModel from "../../models/sales/OrdersModel";
 import { HandleLog } from "../Log";
@@ -89,7 +89,7 @@ export class ServicesOrders {
     const existingData = await this.get();
 
     if (!existingData) {
-      const uCode = await GenerateString();
+      const uCode = await GenerateUniqueCode("ORDER");
 
       this.unique_code = uCode;
     }

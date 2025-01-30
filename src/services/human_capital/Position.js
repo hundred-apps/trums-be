@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import PositionModel from "../../models/PositionModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -45,8 +45,7 @@ export class ServicesPosition {
     const existingData = await this.get();
 
     if (!existingData) {
-      const generateUniqueCode = await GenerateMd5(`${this.name}-${GenerateDate}`);
-
+      const generateUniqueCode = await GenerateUniqueCode("POSITION");
       this.unique_code = generateUniqueCode;
     }
 

@@ -1,4 +1,4 @@
-import { GenerateDate } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InspectionModel from "../../models/maintenances/InspectionModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -70,13 +70,6 @@ export class ServicesInspection {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     var { inspection_item, ...dataWithOutInspectionItem } = this;
-
-    if (!existingData) {
-      if (!dataWithOutInspectionItem.unique_code) {
-        const Ucode = await GenerateMd5(`${dataWithOutInspectionItem.inspection_name}-${generateDate}`);
-        dataWithOutInspectionItem.unique_code = Ucode;
-      }
-    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inspections

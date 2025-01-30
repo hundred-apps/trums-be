@@ -1,4 +1,4 @@
-import { GenerateDate } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -58,13 +58,6 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-
-    if (!existingData) {
-      if (!this.unique_code) {
-        const Ucode = await GenerateMd5(`${this.reference}-${generateDate}`);
-        this.unique_code = Ucode;
-      }
-    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert invetories

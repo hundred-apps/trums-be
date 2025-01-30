@@ -1,6 +1,6 @@
 import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
-import { GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateMd5, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 
@@ -15,17 +15,10 @@ InventoriesControllers.post(`/inventories-create`, async (req, res) => {
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
-      const find = await InventoriesModel.findMany();
-
-      // Hitung kode baru berdasarkan jumlah yang ditemukan + 1
-      const nextCodeNumber = find.length + 1;
-
-      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
-      const uCode = `INVENTORY ${nextCodeNumber.toString().padStart(4, "0")}`;
-
-      data = { ...data, unique_code: uCode };
+      const uCode = await GenerateUniqueCode("INVENTORY");
       const generateId = await GenerateMd5(`${data.unique_code}`);
-      data = { ...data, unique_id: generateId };
+
+      data = { ...data, unique_id: generateId, unique_code: uCode };
     }
 
     const inventory = new ServicesInventories(data);
@@ -51,8 +44,6 @@ InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = await req.query;
     const filter = await req.body;
-
-    console.log(filter);
 
     const data = {
       unique_id: uid,
@@ -94,7 +85,7 @@ InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
   }
 });
 
-// read
+// search
 InventoriesControllers.get(`/inventories-search`, async (req, res) => {
   try {
     const { keyword, column, sort, limit, offset } = req.body;

@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -99,7 +99,7 @@ export class ServiceContact {
 
     if (!existingData) {
       if (!this.unique_code) {
-        const UCode = await GenerateString();
+        const UCode = await GenerateUniqueCode("CONTACT");
         this.unique_code = UCode;
       }
     }

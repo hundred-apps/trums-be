@@ -1,8 +1,7 @@
 import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
-import { GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { ServicesInquiries } from "../../services/inventory_management/Inquiries";
-import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 
 const InquiriesControllers = express.Router();
 
@@ -13,24 +12,16 @@ InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
-      const find = await InquiriesModel.findMany();
+      const uCode = await GenerateUniqueCode("INQUIRY");
+      const generateId = await GenerateString();
 
-      // Hitung kode baru berdasarkan jumlah yang ditemukan + 1
-      const nextCodeNumber = find.length + 1;
-
-      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
-      const uCode = `INQUIRY ${nextCodeNumber.toString().padStart(4, "0")}`;
-
-      data = { ...data, unique_code: uCode };
-      const generateId = await GenerateMd5(`${data.unique_code}`);
-      data = { ...data, unique_id: generateId };
+      data = { ...data, unique_id: generateId, unique_code: uCode };
     }
 
-    const position_permission = new ServicesInquiries(data);
+    const inquiries = new ServicesInquiries(data);
 
-    const upsert = await position_permission.upsert();
+    const upsert = await inquiries.upsert();
 
     res.status(201).json({
       success: true,
@@ -59,11 +50,11 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, async (req, res) => {
       filter,
     };
 
-    const inventories = new ServicesInquiries(data);
+    const inquiries = new ServicesInquiries(data);
     var result;
 
     if (uid) {
-      const find = await inventories.get();
+      const find = await inquiries.get();
 
       if (!find) {
         res.status(404).json({
@@ -75,7 +66,7 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, async (req, res) => {
 
       result = find;
     } else {
-      const find = await inventories.getAll();
+      const find = await inquiries.getAll();
       result = find;
     }
 
@@ -121,9 +112,9 @@ InquiriesControllers.put(`/inquiries-update/:uid`, async (req, res) => {
 InquiriesControllers.delete(`/inquiries-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const inventories = new ServicesInquiries({ unique_id: uid });
+    const inquiries = new ServicesInquiries({ unique_id: uid });
 
-    const hapus = await inventories.delete();
+    const hapus = await inquiries.delete();
 
     if (!hapus.success) {
       res.status(404).json({

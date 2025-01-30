@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import DepartementsModel from "../../models/DepartementsModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -44,20 +44,19 @@ export class ServicesDepartements {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    let unique_id;
 
-    if (this.unique_id) {
-      unique_id = this.unique_id;
-    } else {
-      const generateId = await GenerateMd5(`${this.unique_code}`);
-      unique_id = generateId;
+    if (!this.unique_id) {
+      const Ucode = await GenerateUniqueCode("DEPARTEMENT");
+      const generateId = await GenerateString();
+      this.unique_code = Ucode;
+      this.unique_id = generateId;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert departemets
       const result = await tx.departements.upsert({
         where: {
-          unique_id: unique_id,
+          unique_id: this.unique_id,
         },
         update: {
           ...this,
@@ -65,7 +64,7 @@ export class ServicesDepartements {
         },
         create: {
           ...this,
-          unique_id: unique_id,
+          unique_id: this.unique_id,
           created_at: generateDate,
           updated_at: generateDate,
         },

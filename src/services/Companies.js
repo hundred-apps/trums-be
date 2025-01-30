@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
 import CompaniesModel from "../models/CompaniesModel";
 import ps from "../models/PrismaModel";
@@ -70,7 +70,7 @@ export class ServiceCompanies {
     const newVersion = await this.#newVersion();
 
     if (!existingData) {
-      this.unique_code = await GenerateString();
+      this.unique_code = await GenerateUniqueCode("COMPANY");
     }
 
     const upsert = await ps.$transaction(async (tx) => {

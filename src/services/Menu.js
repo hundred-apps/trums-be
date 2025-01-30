@@ -114,7 +114,7 @@ export class ServicesMenu {
 
   async save() {
     const result = await model.update({
-      where: { unique_code: this.unique_code },
+      where: { unique_id: this.unique_id },
       data: { ...this },
     });
 

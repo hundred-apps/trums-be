@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import PaymentModel from "../../models/finance_management/PaymentModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -71,7 +71,7 @@ export class ServicePayment {
     const existingData = await this.get();
 
     if (!existingData) {
-      const Ucode = await GenerateString();
+      const Ucode = await GenerateUniqueCode("PAYMENT");
 
       this.unique_code = await Ucode;
     }

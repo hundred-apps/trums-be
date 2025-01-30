@@ -1,7 +1,7 @@
 import express from "express";
 import DepartementsModel from "../models/DepartementsModel";
 import { ServicesDepartements } from "../services/human_capital/Departements";
-import { GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateString } from "../libs/HandleGenerate";
 import CekUserAgent from "../libs/CekUserAgent";
 
 const DepartementsControllers = express.Router();
@@ -12,13 +12,12 @@ const model = DepartementsModel;
 DepartementsControllers.post(`/departement-create`, async (req, res) => {
   try {
     var data = await req.body;
-    // Jika request datang dari browser, generate unique_id
+    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
+
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.unique_code}`);
+      const generateId = await GenerateString();
       data = { ...data, unique_id: generateId };
     }
-
-    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     const departement = new ServicesDepartements(data);
     const upsert = await departement.upsert();

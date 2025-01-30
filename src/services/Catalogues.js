@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5, GenerateString } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -106,7 +106,7 @@ export class CatalogueExample {
 
     if (!cekData) {
       if (!dataWithoutFiles.unique_code) {
-        const UCode = await GenerateMd5(`${dataWithoutFiles.name}-${generateDate}`);
+        const UCode = await GenerateUniqueCode("CATALOGUE");
         dataWithoutFiles.unique_code = UCode;
       }
     }

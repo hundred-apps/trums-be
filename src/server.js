@@ -51,6 +51,7 @@ import OrderItemControllers from "./controllers/sales/OrderItemControllers";
 import OrderItemTaxControllers from "./controllers/sales/OrderItemTaxControllers";
 import ProjectsControllers from "./controllers/sales/ProjectsControllers";
 import ContractsControllers from "./controllers/sales/ContractsControllers";
+import DeliveriesControllers from "./controllers/scm/DeliveriesControllers";
 
 LoadEnv();
 const app = express();
@@ -112,6 +113,7 @@ app.use("/api", OrderItemControllers);
 app.use("/api", OrderItemTaxControllers);
 app.use("/api", ProjectsControllers);
 app.use("/api", ContractsControllers);
+app.use("/api", DeliveriesControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {

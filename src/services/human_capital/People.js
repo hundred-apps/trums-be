@@ -1,5 +1,11 @@
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { ComparePassword, GenerateDate, GenerateMd5, HashPassword } from "../../libs/HandleGenerate";
+import {
+  ComparePassword,
+  GenerateDate,
+  GenerateMd5,
+  GenerateUniqueCode,
+  HashPassword,
+} from "../../libs/HandleGenerate";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
 import ps from "../../models/PrismaModel";
@@ -147,7 +153,7 @@ export class ServicesPeople {
     }
 
     if (!existingData || !existingData.unique_code) {
-      const uCode = await GenerateMd5(`${this.name}-${generateDate}`);
+      const uCode = await GenerateUniqueCode("PEOPLE");
       dataWithoutPhoto.unique_code = uCode;
     }
 

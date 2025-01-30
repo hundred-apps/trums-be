@@ -95,13 +95,6 @@ export class ServicesMaintenances {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData) {
-      if (!this.unique_code) {
-        const UCode = await GenerateMd5(`${this.inspection_item_id}-${generateDate}`);
-        this.unique_code = UCode;
-      }
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries
       const result = await tx.maintenances.upsert({
