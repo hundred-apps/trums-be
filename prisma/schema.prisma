@@ -956,16 +956,16 @@ model pricelist_variant {
   pricelist_id           String?
   pricelist_variant_name String?
   variant_value          String?
-  selling_price          String?
+  selling_price          Float?
   stock                  Int?
   created_at             Int
   created_by             String
   updated_at             Int
 
-  people            people                  @relation(fields: [created_by], references: [unique_id])
-  pricelist         pricelist?              @relation(fields: [pricelist_id], references: [unique_id])
-  pricelist_variant pricelist_variant_type? @relation(fields: [pricelist_variant_id], references: [unique_id])
-  invoice_item      invoice_item[]
+  people                 people                  @relation(fields: [created_by], references: [unique_id])
+  pricelist              pricelist?              @relation(fields: [pricelist_id], references: [unique_id])
+  pricelist_variant_type pricelist_variant_type? @relation(fields: [pricelist_variant_id], references: [unique_id])
+  invoice_item           invoice_item[]
 }
 
 model pricelist_variant_type {
