@@ -59,6 +59,11 @@ export class ServicesInventoryMovement {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
+    if (!existingData || !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("INVENTORY MOVEMENT");
+      this.unique_code = Ucode;
+    }
+
     const upsert = await ps.$transaction(async (tx) => {
       // insert invetories
       const result = await tx.inventory_movement.upsert({

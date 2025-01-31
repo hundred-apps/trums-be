@@ -97,11 +97,9 @@ export class ServiceContact {
 
     const existingData = await this.get();
 
-    if (!existingData) {
-      if (!this.unique_code) {
-        const UCode = await GenerateUniqueCode("CONTACT");
-        this.unique_code = UCode;
-      }
+    if (!existingData || !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("CONTACT");
+      this.unique_code = Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {

@@ -65,7 +65,7 @@ export class ServiceBudgets {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData) {
+    if (!existingData || !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("BUDGET");
 
       this.unique_code = await Ucode;

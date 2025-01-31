@@ -1,6 +1,6 @@
 import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
-import { GenerateMd5, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateString } from "../../libs/HandleGenerate";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 
@@ -15,10 +15,9 @@ InventoriesControllers.post(`/inventories-create`, async (req, res) => {
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
-      const uCode = await GenerateUniqueCode("INVENTORY");
-      const generateId = await GenerateMd5(`${data.unique_code}`);
+      const generateId = await GenerateString();
 
-      data = { ...data, unique_id: generateId, unique_code: uCode };
+      data = { ...data, unique_id: generateId };
     }
 
     const inventory = new ServicesInventories(data);

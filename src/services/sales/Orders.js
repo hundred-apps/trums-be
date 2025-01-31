@@ -88,7 +88,7 @@ export class ServicesOrders {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData) {
+    if (!existingData || !existingData.unique_code) {
       const uCode = await GenerateUniqueCode("ORDER");
 
       this.unique_code = uCode;

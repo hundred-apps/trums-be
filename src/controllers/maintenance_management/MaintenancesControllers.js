@@ -1,7 +1,6 @@
 import express from "express";
-import { GenerateMd5, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateString } from "../../libs/HandleGenerate";
 import { ServicesMaintenances } from "../../services/maintenances_management/Maintenances";
-import MaintenancesModel from "../../models/maintenances/Maintenances";
 
 const MaintenancesControllers = express.Router();
 
@@ -13,10 +12,9 @@ MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
-      const uCode = await GenerateUniqueCode("MAINTENANCE");
       const generateId = await GenerateString();
 
-      data = { ...data, unique_id: generateId, unique_code: uCode };
+      data = { ...data, unique_id: generateId };
     }
 
     const maintenances = new ServicesMaintenances(data);

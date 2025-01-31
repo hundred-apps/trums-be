@@ -75,6 +75,11 @@ export class ServicesInquiries {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
+    if (!existingData || !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("INQUIRY");
+      this.unique_code = Ucode;
+    }
+
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries
       const result = await tx.inquiries.upsert({

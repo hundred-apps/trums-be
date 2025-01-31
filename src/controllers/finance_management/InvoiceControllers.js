@@ -17,9 +17,8 @@ InvoiceControllers.post(`/invoice-create`, async (req, res) => {
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
-      const Ucode = await GenerateUniqueCode("INVOICE");
 
-      data = { ...data, unique_id: generateId, unique_code: Ucode };
+      data = { ...data, unique_id: generateId };
     }
 
     const invoice = await new ServiceInvoices(data);

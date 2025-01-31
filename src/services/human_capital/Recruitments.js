@@ -1,5 +1,5 @@
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import RecruitmentsModel from "../../models/RecruitmentsModel";
 import { FileHandler } from "../File";
@@ -76,6 +76,11 @@ export class ServiceRecuirtments {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const { file, ...dataWithoutFile } = this;
+
+    if (!existingData || !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("RECUIRTMENT");
+      this.unique_code = Ucode;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // Handle file operations

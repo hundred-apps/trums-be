@@ -13,11 +13,9 @@ PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
-      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
-      const uCode = await GenerateUniqueCode("PO");
       const generateId = await GenerateString();
 
-      data = { ...data, unique_id: generateId, unique_code: uCode };
+      data = { ...data, unique_id: generateId };
     }
 
     const model = new HandlePurchaseOrder(data);

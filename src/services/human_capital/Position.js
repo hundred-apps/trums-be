@@ -44,7 +44,7 @@ export class ServicesPosition {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData) {
+    if (!existingData || !existingData.unique_code) {
       const generateUniqueCode = await GenerateUniqueCode("POSITION");
       this.unique_code = generateUniqueCode;
     }

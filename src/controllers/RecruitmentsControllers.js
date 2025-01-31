@@ -1,7 +1,7 @@
 import express from "express";
 import RecruitmentsModel from "../models/RecruitmentsModel";
 import { ServiceRecuirtments } from "../services/human_capital/Recruitments";
-import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 
 const RecruitmentsControllers = express.Router();
@@ -18,10 +18,9 @@ RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), a
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     if (!data.unique_id) {
-      const Ucode = await GenerateUniqueCode("RECUIRTMENT");
       const generateId = await GenerateString();
 
-      data = { ...data, unique_id: generateId, unique_code: Ucode };
+      data = { ...data, unique_id: generateId };
     }
 
     if (file) {

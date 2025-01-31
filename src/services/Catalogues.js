@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateUniqueCode } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -104,11 +104,9 @@ export class CatalogueExample {
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
     else delete dataWithoutFiles.is_asset;
 
-    if (!cekData) {
-      if (!dataWithoutFiles.unique_code) {
-        const UCode = await GenerateUniqueCode("CATALOGUE");
-        dataWithoutFiles.unique_code = UCode;
-      }
+    if (!cekData || !cekData.unique_code) {
+      const Ucode = await GenerateUniqueCode("CATALOGUE");
+      dataWithoutFiles.unique_code = Ucode;
     }
 
     try {

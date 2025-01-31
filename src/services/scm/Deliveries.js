@@ -81,7 +81,7 @@ export class ServicesDeliveries {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData) {
+    if (!existingData || !existingData.unique_code) {
       // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
       const uCode = await GenerateUniqueCode("DELIVERY");
 

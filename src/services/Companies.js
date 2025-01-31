@@ -69,8 +69,9 @@ export class ServiceCompanies {
     const existingData = await this.get();
     const newVersion = await this.#newVersion();
 
-    if (!existingData) {
-      this.unique_code = await GenerateUniqueCode("COMPANY");
+    if (!existingData || !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("COMPANY");
+      this.unique_code = Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {

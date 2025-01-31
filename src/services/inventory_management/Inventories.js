@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import CataloguesModel from "../../models/CataloguesModel";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 import ps from "../../models/PrismaModel";
@@ -92,6 +92,11 @@ export class ServicesInventories {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+
+    if (!existingData || !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("INVENTORY");
+      this.unique_code = Ucode;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // Handle catalogue insertion

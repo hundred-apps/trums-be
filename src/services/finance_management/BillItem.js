@@ -77,9 +77,9 @@ export class ServiceBillItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData) {
+    if (!existingData || !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("BILL ITEM");
-      this.unique_code = await Ucode;
+      this.unique_code = Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {

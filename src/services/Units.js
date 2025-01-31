@@ -7,7 +7,6 @@ const model = UnitsModel;
 
 export class ServicesUnits {
   unique_id = "";
-  unique_code = "";
   date = 0;
   reference = "";
   reference_id = "";
