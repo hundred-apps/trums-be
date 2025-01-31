@@ -1,4 +1,5 @@
 import CataloguesModel from "../models/CataloguesModel";
+import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 
 export const handleColumn = async (column) => {
@@ -79,6 +80,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       break;
     }
 
+    // SCM
     case "inventories":
       searchConditions = {
         OR: [
@@ -108,6 +110,59 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
       break;
 
+    case "inquiries":
+      searchConditions = {
+        OR: [
+          { unique_code: { contains: keyword } },
+          { unit_name: { contains: keyword } },
+          { unit: { name: { contains: keyword } } },
+          { catalogue: { name: { contains: keyword } } },
+          { location: { name: { contains: keyword } } },
+        ],
+      };
+
+      result = await InquiriesModel.findMany({
+        where: {
+          OR: [
+            { description: { contains: keyword } },
+            {
+              item_request: {
+                some: {
+                  catalogue_name: {
+                    contains: keyword,
+                  },
+                },
+              },
+            },
+          ],
+        },
+        orderBy: order,
+        include: {
+          item_request: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await InquiriesModel.count({
+        where: {
+          OR: [
+            { description: { contains: keyword } },
+            {
+              item_request: {
+                every: {
+                  catalogue_name: {
+                    contains: keyword,
+                  },
+                },
+              },
+            },
+          ],
+        },
+      });
+
+      break;
+    // SCM END
     default:
       return false;
   }

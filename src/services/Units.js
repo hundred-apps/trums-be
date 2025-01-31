@@ -66,7 +66,7 @@ export class ServicesUnits {
     };
   }
 
-  async upsert() {
+  async upsert(ps) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
