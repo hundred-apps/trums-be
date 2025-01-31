@@ -1,0 +1,116 @@
+import CataloguesModel from "../models/CataloguesModel";
+import InventoriesModel from "../models/inventory_management/InventoriesModel";
+
+export const handleColumn = async (column) => {
+  if (!Array.isArray(column) || column.length === 0) {
+    return {};
+  }
+
+  const dataColumn = {
+    AND: column
+      .flatMap((item) =>
+        Object.entries(item).map(([key, value]) => {
+          if (Array.isArray(value) && value.length > 0) {
+            // Jika value berupa array object { name: "..." }
+            if (typeof value[0] === "object" && value[0] !== null) {
+              return {
+                [key]: {
+                  OR: value.map((subItem) => ({
+                    name: subItem.name,
+                  })),
+                },
+              };
+            }
+
+            // Jika value berupa array string seperti ["place"]
+            return {
+              [key]: {
+                in: value,
+              },
+            };
+          }
+
+          return null; // Abaikan jika value tidak valid
+        })
+      )
+      .filter(Boolean), // Hapus nilai null
+  };
+
+  return dataColumn;
+};
+
+export const search = async (table, keyword = "", column = null, sort, skip, limit) => {
+  let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
+  let result, total, searchConditions;
+  const dataColumn = await handleColumn(column);
+
+  switch (table) {
+    case "catalogues": {
+      searchConditions = {
+        ...dataColumn,
+        OR: [
+          { name: { contains: keyword } },
+          { unique_code: { contains: keyword } },
+          { brand: { name: { contains: keyword } } },
+        ],
+      };
+
+      result = await CataloguesModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          brand: true,
+          bill_item: true,
+          order_item: true,
+          purchase_order_item: true,
+          tax_item: true,
+          inventories_catalogue: true,
+          inventories_location: true,
+          invoice_item: true,
+          item_request: true,
+          offer_item_vendor: true,
+          file_catalogues: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await CataloguesModel.count({ where: searchConditions });
+      break;
+    }
+
+    case "inventories":
+      searchConditions = {
+        OR: [
+          { unique_code: { contains: keyword } },
+          { unit_name: { contains: keyword } },
+          { unit: { name: { contains: keyword } } },
+          { catalogue: { name: { contains: keyword } } },
+          { location: { name: { contains: keyword } } },
+        ],
+      };
+
+      result = await InventoriesModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          catalogue: true,
+          unit: true,
+          location: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await InventoriesModel.count({
+        where: searchConditions,
+      });
+
+      break;
+
+    default:
+      return false;
+  }
+
+  return { total, result };
+};

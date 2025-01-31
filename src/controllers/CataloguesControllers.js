@@ -6,6 +6,7 @@ import { GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import { VerifyToken } from "../libs/jwt";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import CataloguesModel from "../models/CataloguesModel";
+import { handleColumn, search } from "../libs/HandleSearch";
 
 const CataloguesControllers = express.Router();
 
@@ -118,79 +119,28 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
 });
 
 // SEARCH
-CataloguesControllers.post(`/catalogues-search`, async (req, res) => {
+CataloguesControllers.post(`/search`, async (req, res) => {
   try {
-    const { keyword, column, sort, limit, offset } = req.body;
-    const skip = (offset - 1) * limit;
-    var order;
+    const { table, keyword, column, sort, limit, offset } = req.body;
+    const skip = (+offset - 1) * +limit;
 
-    if (sort) {
-      order = {
-        [sort.column]: sort.order?.toLowerCase() ?? "desc",
-      };
+    const HandleSearch = await search(table, keyword, column, sort, skip, +limit);
+
+    // console.log(JSON.stringify(HandleSearch, null, 2));
+
+    if (!HandleSearch) {
+      return res.status(500).json({
+        success: false,
+        message: "table not found",
+      });
     }
-
-    var searchConditions = {
-      OR: [
-        { name: { contains: keyword } },
-        { unique_code: { contains: keyword } },
-        {
-          brand: {
-            name: {
-              contains: keyword,
-            },
-          },
-        },
-      ],
-    };
-
-    if (column) {
-      const dataColumn = {
-        AND: column.map((item) => {
-          const key = Object.keys(item)[0]; // Mendapatkan key secara manual
-          return {
-            [key]: {
-              OR: item[key].map((subItem) => ({
-                name: subItem.name,
-              })),
-            },
-          };
-        }),
-      };
-
-      searchConditions = { ...searchConditions, ...dataColumn };
-    }
-
-    const results = await CataloguesModel.findMany({
-      where: searchConditions,
-      orderBy: order,
-      include: {
-        brand: true,
-        bill_item: true,
-        order_item: true,
-        purchase_order_item: true,
-        tax_item: true,
-        inventories_catalogue: true,
-        inventories_location: true,
-        invoice_item: true,
-        item_request: true,
-        offer_item_vendor: true,
-        file_catalogues: true,
-      },
-      skip: +skip,
-      take: +limit,
-    });
-
-    const total = await CataloguesModel.count({
-      where: searchConditions,
-    });
 
     res.status(200).json({
       success: true,
-      currentPage: parseInt(offset),
-      total_page: Math.ceil(total / limit),
-      total_data: total,
-      data: results,
+      currentPage: +offset,
+      total_page: Math.ceil(HandleSearch.total / +limit),
+      total_data: HandleSearch.total,
+      data: HandleSearch.result,
     });
   } catch (error) {
     res.status(500).json({
