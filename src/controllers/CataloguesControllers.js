@@ -118,7 +118,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
 });
 
 // SEARCH
-CataloguesControllers.get(`/catalogues-search`, async (req, res) => {
+CataloguesControllers.post(`/catalogues-search`, async (req, res) => {
   try {
     const { keyword, column, sort, limit, offset } = req.body;
     const skip = (offset - 1) * limit;

@@ -85,7 +85,7 @@ InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
 });
 
 // search
-InventoriesControllers.get(`/inventories-search`, async (req, res) => {
+InventoriesControllers.post(`/inventories-search`, async (req, res) => {
   try {
     const { keyword, column, sort, limit, offset } = req.body;
     const skip = (offset - 1) * limit;
