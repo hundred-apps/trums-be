@@ -103,7 +103,6 @@ export class ServicesInventories {
       if (!this.catalogue_id) {
         if (this.catalogue_name) {
           this.catalogue_id = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
-          delete this.catalogue_name;
         }
       }
 
@@ -111,7 +110,6 @@ export class ServicesInventories {
       if (!this.location_id) {
         if (this.location_name) {
           this.location_id = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-          delete this.location_name; // Remove redundant field
         }
       }
 
@@ -121,6 +119,9 @@ export class ServicesInventories {
           this.unit_id = await this.handleUnit(tx, this.unit_name, this.created_by);
         }
       }
+
+      delete this.catalogue_name;
+      delete this.location_name;
 
       // Insert or update inventories
       const result = await tx.inventories.upsert({
