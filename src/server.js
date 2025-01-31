@@ -52,6 +52,14 @@ import OrderItemTaxControllers from "./controllers/sales/OrderItemTaxControllers
 import ProjectsControllers from "./controllers/sales/ProjectsControllers";
 import ContractsControllers from "./controllers/sales/ContractsControllers";
 import DeliveriesControllers from "./controllers/scm/DeliveriesControllers";
+import DeliveryItemControllers from "./controllers/scm/DeliveryItemControllers";
+import ReceivesControllers from "./controllers/scm/ReceivesControllers";
+import ReceiveItemControllers from "./controllers/scm/ReceiveItemControllers";
+import CanvassingControllers from "./controllers/scm/CanvassingControllers";
+import CanvassingItemControllers from "./controllers/scm/CanvassingItemControllers";
+import CanvassingVendorControllers from "./controllers/scm/CanvassingVendorControllers";
+import CanvassingVendorTaxControllers from "./controllers/scm/CanvassingVendorTaxControllers";
+import PurchaseOrderItemTaxControllers from "./controllers/scm/PurchaseOrderItemTaxControllers";
 
 LoadEnv();
 const app = express();
@@ -114,6 +122,14 @@ app.use("/api", OrderItemTaxControllers);
 app.use("/api", ProjectsControllers);
 app.use("/api", ContractsControllers);
 app.use("/api", DeliveriesControllers);
+app.use("/api", DeliveryItemControllers);
+app.use("/api", ReceivesControllers);
+app.use("/api", ReceiveItemControllers);
+app.use("/api", CanvassingControllers);
+app.use("/api", CanvassingItemControllers);
+app.use("/api", CanvassingVendorControllers);
+app.use("/api", CanvassingVendorTaxControllers);
+app.use("/api", PurchaseOrderItemTaxControllers);
 
 //LISTENER
 app.listen(PORT, "0.0.0.0", () => {

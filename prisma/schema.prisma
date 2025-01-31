@@ -557,7 +557,7 @@ model delivery_items {
 model receives {
   id              Int                 @id @default(autoincrement())
   unique_id       String              @unique @db.VarChar(255)
-  unique_code     String              @unique @db.VarChar(255)
+  unique_code     String?             @unique @db.VarChar(255)
   reference       reference_receives?
   reference_id    String?
   from            String?

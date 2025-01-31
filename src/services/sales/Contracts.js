@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { GenerateDate } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import ContractsModel from "../../models/sales/ContractsModel";
 import { HandleLog } from "../Log";
