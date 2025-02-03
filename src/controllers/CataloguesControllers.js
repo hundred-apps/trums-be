@@ -7,6 +7,7 @@ import { VerifyToken } from "../libs/jwt";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import CataloguesModel from "../models/CataloguesModel";
 import { handleColumn, search } from "../libs/HandleSearch";
+import ps from "../models/PrismaModel";
 
 const CataloguesControllers = express.Router();
 
@@ -51,9 +52,10 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
       data = { ...data, unique_id: await GenerateString() };
     }
 
-    // Membuat instance katalog dan melakukan upsert
-    const catalogue = new CatalogueExample(data);
-    const upsert = await catalogue.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      const catalogue = new CatalogueExample(data);
+      return await catalogue.upsert(tx);
+    });
 
     if (!upsert.success) {
       return res.status(500).json({
@@ -176,24 +178,19 @@ CataloguesControllers.put(`/catalogues-update/:uid`, async (req, res) => {
 });
 
 // delete
-CataloguesControllers.delete(`/catalogues-delete/:uid`, async (req, res) => {
+CataloguesControllers.delete(`/catalogues-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const catalogue = new CatalogueExample({ unique_id: uid });
+    for (const e of data) {
+      const catalogue = new CatalogueExample({ unique_id: uid });
 
-    const hapus = await catalogue.delete();
+      const hapus = await catalogue.delete();
 
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
-    }
-
-    if (hapus.message.file_catalogues.length >= 1) {
-      for (const e of hapus.message.file_catalogues) {
-        const deleteImages = await DeleteFiles(e.filename);
+      if (hapus.message.file_catalogues.length >= 1) {
+        for (const e of hapus.message.file_catalogues) {
+          const deleteImages = await DeleteFiles(e.filename);
+        }
       }
     }
 

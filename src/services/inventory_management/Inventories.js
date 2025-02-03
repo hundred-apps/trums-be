@@ -105,22 +105,46 @@ export class ServicesInventories {
     const upsert = await ps.$transaction(async (tx) => {
       try {
         // Handle catalogue insertion
-        if (!this.catalogue_id) {
+        if (!this.catalogue_id || !this.location_name) {
           this.catalogue_id = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
         }
 
         // Handle location
-        if (!this.location_id) {
+        if (!this.location_id || !this.location_name) {
           this.location_id = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
         }
 
         // Handle unit insertion
         if (!this.unit_id) {
-          this.unit_id = await this.handleUnit(tx, this.unit_name, this.created_by);
+          if (this.unit_name) {
+            this.unit_id = await this.handleUnit(tx, this.unit_name, this.created_by);
+          }
         }
 
         delete this.catalogue_name;
         delete this.location_name;
+
+        const find = await tx.inventories.findFirst({
+          where: {
+            AND: [
+              {
+                catalogue_id: this.catalogue_id,
+              },
+              {
+                location_id: this.location_id,
+              },
+              {
+                is_traceable: false,
+              },
+            ],
+          },
+        });
+
+        if (find) {
+          this.unique_id = find.unique_id;
+          this.unique_code = find.unique_code;
+          this.quantity = find.quantity + this.quantity;
+        }
 
         // Insert or update inventories
         const result = await tx.inventories.upsert({

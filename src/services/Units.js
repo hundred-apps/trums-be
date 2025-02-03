@@ -66,55 +66,55 @@ export class ServicesUnits {
     };
   }
 
-  async upsert(ps) {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
-      const result = await tx.units.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "units",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: 0,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // const upsert = await ps.$transaction(async (tx) => {
+    // insert inquiries
+    const result = await tx.units.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "units",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: 0,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    // return result;
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

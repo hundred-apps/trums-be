@@ -1,6 +1,8 @@
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
+import { CatalogueExample } from "../Catalogues";
+import { ServicesItemRequest } from "../ItemRequest";
 import { HandleLog } from "../Log";
 
 const model = InquiriesModel;
@@ -14,6 +16,8 @@ export class ServicesInquiries {
   status = "";
   priority = "";
   description = "";
+  catalogue_id = "";
+  catalogue_name = "";
   created_by = "";
 
   constructor(data) {
@@ -87,8 +91,32 @@ export class ServicesInquiries {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      const uid = await GenerateString();
+      var dataItemRequest = {
+        inquiry_id: this.unique_id,
+        unique_id: uid,
+        catalogue_name: this.catalogue_name ?? null,
+        created_by: this.created_by,
+      };
+
+      if (!this.catalogue_id) {
+        const uid = await GenerateString();
+        dataItemRequest = {
+          ...dataItemRequest,
+          catalogue_id: uid,
+        };
+      } else {
+        dataItemRequest = {
+          ...dataItemRequest,
+          catalogue_id: this.catalogue_id,
+        };
+      }
+
+      delete this.catalogue_id;
+      delete this.catalogue_name;
+
       // insert inquiries
-      const result = await tx.inquiries.upsert({
+      var result = await tx.inquiries.upsert({
         where: {
           unique_id: this.unique_id,
         },
@@ -110,6 +138,12 @@ export class ServicesInquiries {
       if (!result) {
         throw new Error(`Failed to upsert  ${result}`);
       }
+      if (dataItemRequest.catalogue_name) {
+        const item_request = await new ServicesItemRequest(dataItemRequest);
+        const create_item_request = await item_request.upsert(tx);
+      }
+
+      // handle item_request end
 
       // insert log
       const dataLog = {
@@ -128,6 +162,16 @@ export class ServicesInquiries {
       if (!insertLog.success) {
         throw new Error(insertLog.message);
       }
+
+      result = await tx.inquiries.findUnique({
+        where: {
+          unique_id: result.unique_id,
+        },
+        include: {
+          item_request: true,
+          people: true,
+        },
+      });
 
       return result;
     });

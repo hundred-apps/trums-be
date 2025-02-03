@@ -3,6 +3,7 @@ import express from "express";
 import UnitsModel from "../models/UnitsModel";
 import { ServicesUnits } from "../services/Units";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import ps from "../models/PrismaModel";
 
 const UnitsControllers = express.Router();
 
@@ -22,8 +23,10 @@ UnitsControllers.post(`/unit-create`, async (req, res) => {
       data.unique_id = generateId;
     }
 
-    const units = new ServicesUnits(data);
-    const upsert = await units.upsert();
+    await ps.$transaction(async (tx) => {
+      const units = new ServicesUnits(data);
+      const upsert = await units.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

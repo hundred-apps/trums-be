@@ -1,9 +1,11 @@
+import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateUniqueCode } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = CataloguesModel;
+
 export class CatalogueExample {
   unique_id = "";
   unique_code = "";
@@ -86,7 +88,7 @@ export class CatalogueExample {
     };
   }
 
-  async upsert() {
+  async upsert(prisma) {
     const newVersion = await this.#newVersion();
     const cekData = await this.get();
     const generateDate = await GenerateDate();
@@ -110,30 +112,28 @@ export class CatalogueExample {
     }
 
     try {
-      // Menggunakan prisma.$transaction untuk memastikan atomicity
-      const upsert = await ps.$transaction(async (prisma) => {
-        // Upsert catalog ke dalam database
-        const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma.catalogues);
+      const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma.catalogues);
 
-        // Jika ada file, proses file catalog
-        if (files) {
-          const fileCatalog = await this.#handleFileCatalog(files, upsertResult.unique_id, prisma.file_catalogues);
+      // Jika ada file, proses file catalog
+      if (files) {
+        const fileCatalog = await this.#handleFileCatalog(files, upsertResult.unique_id, prisma.file_catalogues);
 
-          if (!fileCatalog.success) throw new Error(fileCatalog.message);
-        }
+        if (!fileCatalog.success) throw new Error(fileCatalog.message);
+      }
 
-        // Buat log untuk operasi upsert
-        const log = await this.#handleLog(upsertResult.unique_id, newVersion, cekData, prisma.logs);
+      // Buat log untuk operasi upsert
+      const log = await this.#handleLog(upsertResult.unique_id, newVersion, cekData, prisma.logs);
 
-        if (!log.success) throw new Error(log.message);
+      if (!log.success) throw new Error(log.message);
 
-        return upsertResult;
-      });
-
-      const result = await this.get({ unique_id: upsert.unique_id });
-
-      return { success: true, message: result };
+      return { success: true, message: upsertResult };
     } catch (error) {
+      if (files) {
+        for (const element of files) {
+          await DeleteFiles(element.filename);
+        }
+      }
+
       return { success: false, message: error.message || "failed. Changes have been rolled back." };
     }
   }

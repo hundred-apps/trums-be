@@ -85,110 +85,128 @@ export class ServicesItemRequest {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // Handle catalogue insertion
-      if (!this.catalogue_id) {
-        if (this.catalogue_name) {
-          const create = await this.handleCatalogue(this.catalogue_name, this.created_by);
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
 
-          this.catalogue_id = await create.unique_id;
-          this.catalogue_version = await create.version;
-        }
+    // const upsert = await ps.$transaction(async (tx) => {
+    // Handle catalogue insertion
+    if (!this.catalogue_id) {
+      const create = await this.handleCatalogue(this.catalogue_id, this.catalogue_name, this.created_by, "item", tx);
+
+      this.catalogue_id = await create.unique_id;
+      this.catalogue_name = await create.name;
+      this.catalogue_version = await create.version;
+    } else {
+      const create = await this.handleCatalogue(this.catalogue_id, this.catalogue_name, this.created_by, "item", tx);
+      this.catalogue_id = await create.unique_id;
+      this.catalogue_name = await create.name;
+      this.catalogue_version = await create.version;
+    }
+
+    // Handle unit insertion
+    if (!this.unit_id) {
+      if (this.unit_name) {
+        this.unit_id = await this.handleUnit(this.unit_name, this.created_by, tx);
       }
+    }
 
-      // Handle unit insertion
-      if (!this.unit_id) {
-        if (this.unit_name) {
-          this.unit_id = await this.handleUnit(this.unit_name, this.created_by);
-        }
-      }
+    // console.log(this);
 
-      // Insert or update inventories
-      const result = await tx.item_request.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert ${result}`);
-      }
-
-      // Insert log
-      await this.insertLog({
-        data: this,
-        reference: "item_request",
-        referenceId: result.unique_id,
-        action: existingData ? "update" : "add",
-        createdBy: this.created_by,
-        transaction: tx.logs,
-      });
-
-      return result;
+    // Insert or update inventories
+    const result = await tx.item_request.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    // console.log(result);
+
+    if (!result) {
+      throw new Error(`Failed to upsert ${result}`);
+    }
+
+    // Insert log
+    await this.insertLog({
+      data: this,
+      reference: "item_request",
+      referenceId: result.unique_id,
+      action: existingData ? "update" : "add",
+      createdBy: this.created_by,
+      transaction: tx.logs,
+    });
+
+    // return result;
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 
   // handle catalogue
-  async handleCatalogue(catalogueName, createdBy, type = "item") {
-    const find = await CataloguesModel.findMany();
-    const existingCatalogue = find.find((e) => e.name?.trim().toLowerCase() === catalogueName?.trim().toLowerCase());
-
-    if (existingCatalogue) {
-      return existingCatalogue;
+  async handleCatalogue(uid, catalogueName, createdBy, type = "item", tx) {
+    var unique_id;
+    if (uid) {
+      unique_id = uid;
     } else {
-      const uid = await GenerateString();
-      const dataCatalogue = {
-        unique_id: uid,
-        name: catalogueName,
-        type: type,
-        created_by: createdBy,
-      };
+      unique_id = await GenerateString();
+    }
 
-      const catalogue = new CatalogueExample(dataCatalogue);
-      const upsert = await catalogue.upsert();
+    const dataCatalogue = {
+      unique_id: unique_id,
+      name: catalogueName,
+      type: type,
+      created_by: createdBy,
+    };
+
+    const catalogue = new CatalogueExample(dataCatalogue);
+    const find = await catalogue.get();
+
+    if (!find) {
+      const upsert = await catalogue.upsert(tx);
 
       return upsert.message;
+    } else {
+      return find;
     }
   }
 
   // handle unit
-  async handleUnit(unitName, createdBy) {
-    const find = await UnitsModel.findMany();
-    const existingUnit = find.find((e) => e.name?.trim().toLowerCase() === unitName?.trim().toLowerCase());
+  async handleUnit(unitName, createdBy, tx) {
+    // const find = await UnitsModel.findMany();
+    // const existingUnit = find.find((e) => e.name?.trim().toLowerCase() === unitName?.trim().toLowerCase());
 
-    if (existingUnit) {
-      return existingUnit.unique_id;
-    } else {
-      const uid = await GenerateString();
-      const dataUnit = {
-        unique_id: uid,
-        name: unitName,
-        created_by: createdBy,
-      };
+    // if (existingUnit) {
+    //   return existingUnit.unique_id;
+    // } else {
+    const uid = await GenerateString();
+    const dataUnit = {
+      unique_id: uid,
+      name: unitName,
+      created_by: createdBy,
+    };
 
-      const unit = new ServicesUnits(dataUnit);
-      await unit.upsert();
+    const unit = new ServicesUnits(dataUnit);
+    await unit.upsert(tx);
 
-      return uid;
-    }
+    return uid;
+    // }
   }
 
   //  insert log

@@ -108,19 +108,15 @@ InquiriesControllers.put(`/inquiries-update/:uid`, async (req, res) => {
 });
 
 // delete
-InquiriesControllers.delete(`/inquiries-delete/:uid`, async (req, res) => {
+InquiriesControllers.delete(`/inquiries-delete`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const inquiries = new ServicesInquiries({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await inquiries.delete();
+    for (const e of data) {
+      const inquiries = new ServicesInquiries({ unique_id: e });
 
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await inquiries.delete();
     }
 
     res.status(200).json({
