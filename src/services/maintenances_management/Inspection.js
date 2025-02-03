@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InspectionModel from "../../models/maintenances/InspectionModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -35,6 +35,9 @@ export class ServicesInspection {
   async get() {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: {
+        inspection_item: true,
+      },
     });
 
     return existingData;
@@ -114,16 +117,19 @@ export class ServicesInspection {
         throw new Error(insertLog.message);
       }
 
+      if (inspection_item.length >= 1) {
+        for (const e of inspection_item) {
+          e.inspection_id = result.unique_id;
+
+          const addItemResult = await this.addItem(e, tx);
+          if (!addItemResult.success) {
+            throw new Error(`Failed to add inspection item: ${addItemResult.message}`);
+          }
+        }
+      }
+
       return result;
     });
-
-    // Panggil addItem jika ada inspection_item
-    if (inspection_item) {
-      const addItemResult = await this.addItem(inspection_item);
-      if (!addItemResult.success) {
-        throw new Error(`Failed to add inspection item: ${addItemResult.message}`);
-      }
-    }
 
     return {
       success: true,
@@ -131,15 +137,17 @@ export class ServicesInspection {
     };
   }
 
-  async addItem(inspectionItem) {
+  async addItem(inspectionItem, tx) {
     try {
+      const uid = await GenerateString();
       const itemData = {
         ...inspectionItem,
+        unique_id: uid,
         created_by: this.created_by,
       };
 
       const itemService = new ServicesInspectionItem(itemData);
-      const insert = await itemService.upsert();
+      const insert = await itemService.upsert(tx);
 
       if (!insert) {
         throw new Error(`Failed to upsert inspection item`);

@@ -873,20 +873,21 @@ model inspections {
   created_by      String
   updated_at      Int
 
-  people          people            @relation(fields: [created_by], references: [unique_id])
+  people people @relation(fields: [created_by], references: [unique_id])
+
   inspection_item inspection_item[]
 }
 
 model inspection_item {
-  id             Int     @id @default(autoincrement())
-  unique_id      String? @unique @db.VarChar(255)
-  inspection_id  String?
-  inventory_id   String? @unique
-  pic            String?
-  condition_item String?
-  created_at     Int
-  created_by     String
-  updated_at     Int
+  id            Int     @id @default(autoincrement())
+  unique_id     String? @unique @db.VarChar(255)
+  inspection_id String?
+  inventory_id  String? @unique
+  pic           String?
+  condition     String?
+  created_at    Int
+  created_by    String
+  updated_at    Int
 
   people       people         @relation("people", fields: [created_by], references: [unique_id])
   inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id])
