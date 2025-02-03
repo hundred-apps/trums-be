@@ -1,6 +1,7 @@
 import CataloguesModel from "../models/CataloguesModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
+import UnitsModel from "../models/UnitsModel";
 
 export const handleColumn = async (column) => {
   if (!Array.isArray(column) || column.length === 0) {
@@ -163,6 +164,27 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
       break;
     // SCM END
+
+    case "units":
+      searchConditions = {
+        OR: [{ name: { contains: keyword } }],
+      };
+
+      result = await UnitsModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          item_request: true,
+          inventories: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await UnitsModel.count({
+        where: searchConditions,
+      });
+      break;
     default:
       return false;
   }

@@ -107,19 +107,14 @@ InspectionControllers.put(`/inspection-update/:uid`, async (req, res) => {
 });
 
 // delete
-InspectionControllers.delete(`/inspection-delete/:uid`, async (req, res) => {
+InspectionControllers.delete(`/inspection-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const inspection = new ServicesInspection({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await inspection.delete();
+    for (const e of data) {
+      const inspection = new ServicesInspection({ unique_id: e });
 
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await inspection.delete();
     }
 
     res.status(200).json({
