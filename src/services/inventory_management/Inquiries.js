@@ -38,6 +38,9 @@ export class ServicesInquiries {
       include: {
         item_request: true,
         people: true,
+        contact: true,
+        maintenances: true,
+        orders: true,
       },
     });
 
@@ -60,6 +63,9 @@ export class ServicesInquiries {
       include: {
         item_request: true,
         people: true,
+        contact: true,
+        maintenances: true,
+        orders: true,
       },
     });
 

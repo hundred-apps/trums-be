@@ -11,17 +11,15 @@ InventoriesControllers.post(`/inventories-create`, async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
-    data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    // Jika request datang dari browser, generate unique_id
+    data.created_by = result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a";
+
     if (!data.unique_id) {
       const generateId = await GenerateString();
-
-      data = { ...data, unique_id: generateId };
+      data.unique_id = generateId;
     }
 
     const inventory = new ServicesInventories(data);
-
     const upsert = await inventory.upsert();
 
     res.status(201).json({
@@ -110,19 +108,14 @@ InventoriesControllers.put(`/inventories-update/:uid`, async (req, res) => {
 });
 
 // delete
-InventoriesControllers.delete(`/inventories-delete/:uid`, async (req, res) => {
+InventoriesControllers.delete(`/inventories-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const inventories = new ServicesInventories({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await inventories.delete();
+    for (const e of data) {
+      const inventories = new ServicesInventories({ unique_id: e });
 
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await inventories.delete();
     }
 
     res.status(200).json({
