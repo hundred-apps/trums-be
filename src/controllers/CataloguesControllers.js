@@ -183,15 +183,9 @@ CataloguesControllers.delete(`/catalogues-delete`, async (req, res) => {
     const data = await req.body;
 
     for (const e of data) {
-      const catalogue = new CatalogueExample({ unique_id: uid });
+      const catalogue = new CatalogueExample({ unique_id: e });
 
       const hapus = await catalogue.delete();
-
-      if (hapus.message.file_catalogues.length >= 1) {
-        for (const e of hapus.message.file_catalogues) {
-          const deleteImages = await DeleteFiles(e.filename);
-        }
-      }
     }
 
     res.status(200).json({

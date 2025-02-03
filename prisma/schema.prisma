@@ -201,7 +201,7 @@ model file_catalogues {
   created_at   Int
 
   //relasi
-  user catalogues @relation(fields: [catalogue_id], references: [unique_id])
+  catalogues catalogues @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
 }
 
 model logs {

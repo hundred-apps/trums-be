@@ -223,12 +223,18 @@ export class CatalogueExample {
 
     const hapus = await model.delete({
       where: {
-        unique_id: this.unique_id,
+        unique_id: find.unique_id,
       },
       include: {
         file_catalogues: true,
       },
     });
+
+    if (hapus.file_catalogues.length >= 1) {
+      for (const e of hapus.file_catalogues) {
+        const deleteImages = await DeleteFiles(e.filename);
+      }
+    }
 
     return {
       success: true,
