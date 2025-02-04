@@ -96,24 +96,17 @@ export class ServicesItemRequest {
 
     // const upsert = await ps.$transaction(async (tx) => {
     // Handle catalogue insertion
-    if (!this.catalogue_id) {
+    if (this.catalogue_name) {
       const create = await this.handleCatalogue(this.catalogue_id, this.catalogue_name, this.created_by, "item", tx);
 
-      this.catalogue_id = await create.unique_id;
-      this.catalogue_name = await create.name;
-      this.catalogue_version = await create.version;
-    } else {
-      const create = await this.handleCatalogue(this.catalogue_id, this.catalogue_name, this.created_by, "item", tx);
       this.catalogue_id = await create.unique_id;
       this.catalogue_name = await create.name;
       this.catalogue_version = await create.version;
     }
 
     // Handle unit insertion
-    if (!this.unit_id) {
-      if (this.unit_name) {
-        this.unit_id = await this.handleUnit(this.unit_name, this.created_by, tx);
-      }
+    if (this.unit_name) {
+      this.unit_id = await this.handleUnit(this.unit_id, this.unit_name, this.created_by, tx);
     }
 
     // console.log(this);
@@ -188,25 +181,28 @@ export class ServicesItemRequest {
   }
 
   // handle unit
-  async handleUnit(unitName, createdBy, tx) {
-    // const find = await UnitsModel.findMany();
-    // const existingUnit = find.find((e) => e.name?.trim().toLowerCase() === unitName?.trim().toLowerCase());
+  async handleUnit(unitId, unitName, createdBy, tx) {
+    const find = await UnitsModel.findUnique({
+      where: {
+        unique_id: unitId,
+      },
+    });
 
-    // if (existingUnit) {
-    //   return existingUnit.unique_id;
-    // } else {
-    const uid = await GenerateString();
-    const dataUnit = {
-      unique_id: uid,
-      name: unitName,
-      created_by: createdBy,
-    };
+    if (find) {
+      return find.unique_id;
+    } else {
+      const uid = await GenerateString();
+      const dataUnit = {
+        unique_id: uid,
+        name: unitName,
+        created_by: createdBy,
+      };
 
-    const unit = new ServicesUnits(dataUnit);
-    await unit.upsert(tx);
+      const unit = new ServicesUnits(dataUnit);
+      await unit.upsert(tx);
 
-    return uid;
-    // }
+      return uid;
+    }
   }
 
   //  insert log

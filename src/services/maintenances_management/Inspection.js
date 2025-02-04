@@ -182,8 +182,6 @@ export class ServicesInspection {
         message: "Inspection item added/updated successfully",
       };
     } catch (error) {
-      console.log(error);
-
       return {
         success: false,
         message: error.message,

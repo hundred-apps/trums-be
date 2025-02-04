@@ -93,8 +93,6 @@ export class ServicesInquiries {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      const uid = await GenerateString();
-
       // Upsert inquiries
       let result = await tx.inquiries.upsert({
         where: { unique_id: dataInquiries.unique_id },
@@ -105,19 +103,26 @@ export class ServicesInquiries {
 
       if (!result) throw new Error(`Failed to upsert ${result}`);
 
+      // handle item request
       if (item_request.length >= 1 || item_request) {
         for (const e of this.item_request) {
-          const dataItemRequest = {
-            inquiry_id: this.unique_id,
-            unique_id: e.unique_id ?? uid,
-            catalogue_name: this.catalogue_name ?? null,
-            created_by: this.created_by,
-            catalogue_id: this.catalogue_id || (await GenerateString()),
-          };
+          const uid = await GenerateString();
 
           e.inquiry_id = this.unique_id;
+          e.unique_id = e.unique_id ?? uid;
+          e.created_by = this.created_by;
 
-          await new ServicesItemRequest(dataItemRequest).upsert(tx);
+          if (e.catalogue_name) {
+            e.catalogue_name = e.catalogue_name;
+            e.catalogue_id = e.catalogue_id || (await GenerateString());
+          }
+
+          if (e.unit_name) {
+            e.unit_name = e.unit_name;
+            e.unit_id = e.unit_id || (await GenerateString());
+          }
+
+          await new ServicesItemRequest(e).upsert(tx);
         }
       }
 

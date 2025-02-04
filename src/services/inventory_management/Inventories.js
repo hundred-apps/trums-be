@@ -364,9 +364,9 @@ export class ServicesInventories {
           }
         }
       });
-      console.log("Transaction committed successfully");
+      // console.log("Transaction committed successfully");
     } catch (error) {
-      console.error("Transaction failed:", error.message);
+      // console.error("Transaction failed:", error.message);
     }
   }
 }

@@ -76,7 +76,6 @@ export class ServiceBankAccounts {
     if (!this.bank_id) {
       if (this.bank_name) {
         const banks = await this.handleBanks(this.bank_name, this.created_by);
-        console.log(banks);
 
         this.bank_id = await banks.unique_id;
       }
@@ -90,8 +89,6 @@ export class ServiceBankAccounts {
 
       this.bank_name = find.bank_name;
     }
-
-    console.log(this);
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries
