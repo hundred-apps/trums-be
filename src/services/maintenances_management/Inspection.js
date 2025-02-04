@@ -117,7 +117,7 @@ export class ServicesInspection {
         throw new Error(insertLog.message);
       }
 
-      if (inspection_item.length >= 1) {
+      if (inspection_item || inspection_item?.length >= 1) {
         for (const e of inspection_item) {
           e.inspection_id = result.unique_id;
 

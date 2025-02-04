@@ -689,7 +689,7 @@ model purchase_order {
   unique_id                String                @unique @db.VarChar(255)
   unique_code              String?               @unique @db.VarChar(255)
   vendor_id                Int?
-  vendor_name              Int?
+  vendor_name              String?
   vendor_version           Int?
   sourcing_document        Int?
   total_price              Float?
@@ -862,13 +862,13 @@ model inventory_movement_item {
 
 // MAINTENANCE
 model inspections {
-  id              Int     @id @default(autoincrement())
-  unique_id       String? @unique @db.VarChar(255)
-  unique_code     String? @unique @db.VarChar(255)
+  id              Int                 @id @default(autoincrement())
+  unique_id       String?             @unique @db.VarChar(255)
+  unique_code     String?             @unique @db.VarChar(255)
   inspection_name String?
   inspection_date Int?
   condition       String?
-  status          status?
+  status          status_inspections?
   created_at      Int
   created_by      String
   updated_at      Int
@@ -1338,6 +1338,14 @@ enum status_canvassing {
   draft
   pending_approval
   cancel
+}
+
+enum status_inspections {
+  progress
+  draft
+  done
+  cancel
+  repair
 }
 
 enum status {
