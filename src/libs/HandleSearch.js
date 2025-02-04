@@ -1,6 +1,8 @@
 import CataloguesModel from "../models/CataloguesModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
+import InspectionModel from "../models/maintenances/InspectionModel";
+import PurchaseOrder from "../models/PurchaseOrderModel";
 import UnitsModel from "../models/UnitsModel";
 
 export const handleColumn = async (column) => {
@@ -47,7 +49,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
   const dataColumn = await handleColumn(column);
 
   switch (table) {
-    case "catalogues": {
+    case "catalogues":
       searchConditions = {
         ...dataColumn,
         OR: [
@@ -79,9 +81,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
       total = await CataloguesModel.count({ where: searchConditions });
       break;
-    }
 
-    // SCM
+    // INVENTORIES MANAGEMENT
     case "inventories":
       searchConditions = {
         OR: [
@@ -163,7 +164,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       });
 
       break;
-    // SCM END
+    // INVENTORIES MANAGEMENT END
 
     case "units":
       searchConditions = {
