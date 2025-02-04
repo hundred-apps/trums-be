@@ -5,6 +5,7 @@ import { VerifyToken } from "../libs/jwt";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 import { DeleteFiles } from "../libs/DeleteFiles";
+import ps from "../models/PrismaModel";
 
 const PeopleControllers = express.Router();
 
@@ -39,7 +40,9 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 
     const people = new ServicesPeople(data);
 
-    const create = await people.upsert();
+    const create = await ps.$transaction(async (tx) => {
+      return await people.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

@@ -13,7 +13,7 @@ InspectionItemControllers.post(`/inspection-item-create`, async (req, res) => {
 
     // Jika request datang dari browser, generate unique_id
     if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.inspection_id}-${data.inventory_id}-${data.pic}`);
+      const generateId = await GenerateMd5(`${data.inspection_id}-${data.inventory_id}-${data.pic_id}`);
       data = { ...data, unique_id: generateId };
     }
 

@@ -1,3 +1,4 @@
+import e from "cors";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import {
   ComparePassword,
@@ -91,8 +92,15 @@ export class ServicesPeople {
   }
 
   async getGid() {
+    let where;
+    if (this.gid) {
+      where = { gid: +this.gid };
+    } else {
+      where = { unique_id: this.unique_id };
+    }
+
     const existingData = await model.findUnique({
-      where: { gid: +this.gid },
+      where: where,
       include: {
         parent_people: true,
         position: true,
@@ -112,6 +120,10 @@ export class ServicesPeople {
         },
       },
     });
+
+    if (!existingData) {
+      return false;
+    }
 
     return this.processData(existingData);
   }
@@ -140,16 +152,15 @@ export class ServicesPeople {
     return existingData;
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
-    if (!existingData || !existingData.unique_id) {
-      const generateId = await GenerateMd5(`${this.gid}`);
-      dataWithoutPhoto.unique_id = generateId;
+    if (!existingData?.unique_id) {
+      dataWithoutPhoto.unique_id ??= await GenerateMd5(`${this.gid}`);
     } else {
-      dataWithoutPhoto.unique_id = existingData.unique_id;
+      dataWithoutPhoto.unique_id ||= existingData.unique_id;
     }
 
     if (!existingData || !existingData.unique_code) {
@@ -166,75 +177,81 @@ export class ServicesPeople {
       dataWithoutPhoto.gid = +dataWithoutPhoto.gid;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // Handle file operations
-      if (photo) {
-        const previousData = await this.getGid();
+    let whereCondition;
+    if (dataWithoutPhoto.gid) {
+      whereCondition = { gid: dataWithoutPhoto.gid };
+    } else {
+      whereCondition = { unique_id: dataWithoutPhoto.unique_id };
+    }
 
-        const fileHandler = new FileHandler({ file: photo, createdBy: this.created_by });
+    // const upsert = await ps.$transaction(async (tx) => {
+    // Handle file operations
+    if (photo) {
+      const previousData = await this.getGid();
 
-        // Upload new file
-        const newFile = await fileHandler.upload(tx);
+      const fileHandler = new FileHandler({ file: photo, createdBy: this.created_by });
 
-        // Delete previous file
-        await fileHandler.deletePreviousFile(tx, previousData);
+      // Upload new file
+      const newFile = await fileHandler.upload(tx);
 
-        dataWithoutPhoto.file_id = newFile.unique_id;
-        this.file_id = newFile.unique_id;
+      // Delete previous file
+      await fileHandler.deletePreviousFile(tx, previousData);
 
-        delete this.photo;
-      }
+      dataWithoutPhoto.file_id = newFile.unique_id;
+      this.file_id = newFile.unique_id;
 
-      // Upsert people
-      var result = await tx.people.upsert({
-        where: { gid: +dataWithoutPhoto.gid },
-        update: { ...dataWithoutPhoto, updated_at: generateDate },
-        create: {
-          ...dataWithoutPhoto,
-          created_at: generateDate,
-          updated_at: generateDate,
-          join_date: generateDate,
-        },
-        include: {
-          photo: true,
-          parent_people: true,
-          contacts: true,
-          departements: {
-            select: {
-              name: true,
-            },
+      delete this.photo;
+    }
+
+    // Upsert people
+    var result = await tx.people.upsert({
+      where: whereCondition,
+      update: { ...dataWithoutPhoto, updated_at: generateDate },
+      create: {
+        ...dataWithoutPhoto,
+        created_at: generateDate,
+        updated_at: generateDate,
+        join_date: generateDate,
+      },
+      include: {
+        photo: true,
+        parent_people: true,
+        contacts: true,
+        departements: {
+          select: {
+            name: true,
           },
-          position: {
-            select: {
-              name: true,
-            },
+        },
+        position: {
+          select: {
+            name: true,
           },
         },
-      });
-
-      // Log for upsert
-      const peopleLog = {
-        dataLog: this,
-        reference: "people",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: 0,
-      };
-
-      const logResult = await new HandleLog(peopleLog).create(tx.logs);
-      if (!logResult.success) throw new Error(logResult.message);
-
-      result = await this.processData(result);
-
-      return result;
+      },
     });
 
-    const token = await SignJwt({ app: "trums", user: upsert });
+    // Log for upsert
+    const peopleLog = {
+      dataLog: this,
+      reference: "people",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: 0,
+    };
+
+    const logResult = await new HandleLog(peopleLog).create(tx.logs);
+    if (!logResult.success) throw new Error(logResult.message);
+
+    var result = await this.processData(result);
+
+    // });
+
+    const token = await SignJwt({ app: "trums", user: result });
 
     return {
       success: true,
-      message: upsert,
+      message: result,
       token,
     };
   }

@@ -46,10 +46,11 @@ model address {
   created_by   String
   updated_at   Int
 
-  people     people       @relation(fields: [created_by], references: [unique_id])
-  contact    contacts?    @relation(fields: [contact_id], references: [unique_id])
-  Bills      bills[]
-  deliveries deliveries[]
+  people         people           @relation(fields: [created_by], references: [unique_id])
+  contact        contacts?        @relation(fields: [contact_id], references: [unique_id])
+  Bills          bills[]
+  deliveries     deliveries[]
+  purchase_order purchase_order[]
 }
 
 model taxs {
@@ -239,10 +240,11 @@ model contacts {
   created_by  String? //relasi ke people
   updated_at  Int
 
-  people          people?     @relation(fields: [created_by], references: [unique_id])
-  people_internal people?     @relation("internal", fields: [internal_id], references: [unique_id])
+  people          people?          @relation(fields: [created_by], references: [unique_id])
+  people_internal people?          @relation("internal", fields: [internal_id], references: [unique_id])
   address         address[]
-  inquiries       inquiries[] @relation("contact")
+  inquiries       inquiries[]      @relation("contact")
+  purchase_order  purchase_order[]
 }
 
 model units {
@@ -688,12 +690,12 @@ model purchase_order {
   id                       Int                   @id @default(autoincrement())
   unique_id                String                @unique @db.VarChar(255)
   unique_code              String?               @unique @db.VarChar(255)
-  vendor_id                Int?
+  vendor_id                String?
   vendor_name              String?
   vendor_version           Int?
   sourcing_document        Int?
   total_price              Float?
-  delivery_address_id      Int?
+  delivery_address_id      String?
   delivery_address_version Int?
   expected_arrival         Int?
   date                     Int?
@@ -702,14 +704,16 @@ model purchase_order {
   discount_unit            discount_unit?
   delivery_cost            Float?
   additional_information   String?
-  status                   status                @default(draft)
+  status                   status_po             @default(draft)
   version                  Int?
   created_at               Int
   created_by               String
   updated_at               Int
   purchase_order_item      purchase_order_item[]
 
-  people people @relation(fields: [created_by], references: [unique_id])
+  people  people    @relation(fields: [created_by], references: [unique_id])
+  vendor  contacts? @relation(fields: [vendor_id], references: [unique_id])
+  address address?  @relation(fields: [delivery_address_id], references: [unique_id])
 }
 
 model purchase_order_item {
@@ -883,7 +887,7 @@ model inspection_item {
   unique_id     String? @unique @db.VarChar(255)
   inspection_id String?
   inventory_id  String? @unique
-  pic           String?
+  pic_id        String?
   condition     String?
   created_at    Int
   created_by    String
@@ -891,7 +895,7 @@ model inspection_item {
 
   people       people         @relation("people", fields: [created_by], references: [unique_id])
   inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id])
-  people_pic   people?        @relation("people_pic", fields: [pic], references: [unique_id])
+  people_pic   people?        @relation("people_pic", fields: [pic_id], references: [unique_id])
   inventories  inventories?   @relation(fields: [inventory_id], references: [unique_id])
   maintenances maintenances[]
 }
@@ -1346,6 +1350,14 @@ enum status_inspections {
   done
   cancel
   repair
+}
+
+enum status_po {
+  draft
+  waiting
+  approve
+  done
+  cancelled
 }
 
 enum status {
