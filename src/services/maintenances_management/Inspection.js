@@ -37,7 +37,17 @@ export class ServicesInspection {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
-        inspection_item: true,
+        inspection_item: {
+          include: {
+            inventories: {
+              include: {
+                catalogue: true,
+                location: true,
+              },
+            },
+            pic: true,
+          },
+        },
       },
     });
 

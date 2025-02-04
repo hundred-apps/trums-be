@@ -895,7 +895,7 @@ model inspection_item {
 
   people       people         @relation("people", fields: [created_by], references: [unique_id])
   inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id])
-  people_pic   people?        @relation("people_pic", fields: [pic_id], references: [unique_id])
+  pic          people?        @relation("people_pic", fields: [pic_id], references: [unique_id])
   inventories  inventories?   @relation(fields: [inventory_id], references: [unique_id])
   maintenances maintenances[]
 }
