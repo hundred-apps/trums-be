@@ -19,6 +19,7 @@ export class ServicesInquiries {
   catalogue_id = "";
   catalogue_name = "";
   created_by = "";
+  item_request = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -84,69 +85,44 @@ export class ServicesInquiries {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    let { item_request, ...dataInquiries } = this;
 
     if (!existingData || !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INQUIRY");
-      this.unique_code = Ucode;
+      dataInquiries.unique_code = Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       const uid = await GenerateString();
-      var dataItemRequest = {
-        inquiry_id: this.unique_id,
-        unique_id: uid,
-        catalogue_name: this.catalogue_name ?? null,
-        created_by: this.created_by,
-      };
 
-      if (!this.catalogue_id) {
-        const uid = await GenerateString();
-        dataItemRequest = {
-          ...dataItemRequest,
-          catalogue_id: uid,
-        };
-      } else {
-        dataItemRequest = {
-          ...dataItemRequest,
-          catalogue_id: this.catalogue_id,
-        };
-      }
-
-      delete this.catalogue_id;
-      delete this.catalogue_name;
-
-      // insert inquiries
-      var result = await tx.inquiries.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-        include: {
-          item_request: true,
-          people: true,
-        },
+      // Upsert inquiries
+      let result = await tx.inquiries.upsert({
+        where: { unique_id: dataInquiries.unique_id },
+        update: { ...dataInquiries, updated_at: generateDate },
+        create: { ...dataInquiries, created_at: generateDate, updated_at: generateDate },
+        include: { item_request: true, people: true },
       });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-      if (dataItemRequest.catalogue_name) {
-        const item_request = await new ServicesItemRequest(dataItemRequest);
-        const create_item_request = await item_request.upsert(tx);
+      if (!result) throw new Error(`Failed to upsert ${result}`);
+
+      if (item_request.length >= 1 || item_request) {
+        for (const e of this.item_request) {
+          const dataItemRequest = {
+            inquiry_id: this.unique_id,
+            unique_id: e.unique_id ?? uid,
+            catalogue_name: this.catalogue_name ?? null,
+            created_by: this.created_by,
+            catalogue_id: this.catalogue_id || (await GenerateString()),
+          };
+
+          e.inquiry_id = this.unique_id;
+
+          await new ServicesItemRequest(dataItemRequest).upsert(tx);
+        }
       }
 
-      // handle item_request end
-
-      // insert log
-      const dataLog = {
+      // Insert log
+      const logData = {
         dataLog: this,
         reference: "inquiries",
         reference_id: result.unique_id,
@@ -155,25 +131,13 @@ export class ServicesInquiries {
         version: 0,
       };
 
-      const log = await new HandleLog(dataLog);
+      const log = await new HandleLog(logData).create(tx.logs);
+      if (!log.success) throw new Error(log.message);
 
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      result = await tx.inquiries.findUnique({
-        where: {
-          unique_id: result.unique_id,
-        },
-        include: {
-          item_request: true,
-          people: true,
-        },
+      return tx.inquiries.findUnique({
+        where: { unique_id: result.unique_id },
+        include: { item_request: true, people: true },
       });
-
-      return result;
     });
 
     return {
