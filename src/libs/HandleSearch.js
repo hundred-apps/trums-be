@@ -16,13 +16,15 @@ export const handleColumn = async (column) => {
       .flatMap((item) =>
         Object.entries(item).map(([key, value]) => {
           if (Array.isArray(value) && value.length > 0) {
-            // Jika value berupa array object { name: "..." }
+            // Jika value berupa array object seperti [{ unique_id: "..." }]
             if (typeof value[0] === "object" && value[0] !== null) {
+              const fieldKey = Object.keys(value[0])[0]; // Ambil key pertama (bisa 'name' atau 'unique_id')
+
               return {
                 [key]: {
-                  OR: value.map((subItem) => ({
-                    name: subItem.name,
-                  })),
+                  some: {
+                    [fieldKey]: { in: value.map((subItem) => subItem[fieldKey]) },
+                  },
                 },
               };
             }
@@ -60,8 +62,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         ],
       };
 
-      cekSpesifik = await handleColumn(column);
-      searchConditions = { ...searchConditions, ...cekSpesifik };
+      // console.log(JSON.stringify(searchConditions, null, 2));
 
       result = await CataloguesModel.findMany({
         where: searchConditions,
@@ -88,6 +89,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "contacts":
       searchConditions = {
+        ...dataColumn,
         OR: [
           {
             name: {
@@ -122,9 +124,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         ],
       };
 
-      cekSpesifik = await handleColumn(column);
-      searchConditions = { ...searchConditions, ...cekSpesifik };
-
       result = await ContactModel.findMany({
         where: searchConditions,
         orderBy: order,
@@ -147,6 +146,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // INVENTORIES MANAGEMENT
     case "inventories":
       searchConditions = {
+        ...dataColumn,
         OR: [
           { unique_code: { contains: keyword } },
           { unit_name: { contains: keyword } },
@@ -155,9 +155,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           { location: { name: { contains: keyword } } },
         ],
       };
-
-      cekSpesifik = await handleColumn(column);
-      searchConditions = { ...searchConditions, ...cekSpesifik };
 
       result = await InventoriesModel.findMany({
         where: searchConditions,
@@ -179,6 +176,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "inquiries":
       searchConditions = {
+        ...dataColumn,
         OR: [
           { unique_code: { contains: keyword } },
           { unit_name: { contains: keyword } },
@@ -236,11 +234,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "units":
       searchConditions = {
+        ...dataColumn,
         OR: [{ name: { contains: keyword } }],
       };
-
-      cekSpesifik = await handleColumn(column);
-      searchConditions = { ...searchConditions, ...cekSpesifik };
 
       result = await UnitsModel.findMany({
         where: searchConditions,
