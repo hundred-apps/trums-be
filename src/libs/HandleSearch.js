@@ -46,7 +46,7 @@ export const handleColumn = async (column) => {
 
 export const search = async (table, keyword = "", column = null, sort, skip, limit) => {
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
-  let result, total, searchConditions;
+  let result, total, searchConditions, cekSpesifik;
   const dataColumn = await handleColumn(column);
 
   switch (table) {
@@ -59,6 +59,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           { brand: { name: { contains: keyword } } },
         ],
       };
+
+      cekSpesifik = await handleColumn(column);
+      searchConditions = { ...searchConditions, ...cekSpesifik };
 
       result = await CataloguesModel.findMany({
         where: searchConditions,
@@ -119,6 +122,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         ],
       };
 
+      cekSpesifik = await handleColumn(column);
+      searchConditions = { ...searchConditions, ...cekSpesifik };
+
       result = await ContactModel.findMany({
         where: searchConditions,
         orderBy: order,
@@ -150,6 +156,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         ],
       };
 
+      cekSpesifik = await handleColumn(column);
+      searchConditions = { ...searchConditions, ...cekSpesifik };
+
       result = await InventoriesModel.findMany({
         where: searchConditions,
         orderBy: order,
@@ -178,6 +187,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           { location: { name: { contains: keyword } } },
         ],
       };
+
+      cekSpesifik = await handleColumn(column);
+      searchConditions = { ...searchConditions, ...cekSpesifik };
 
       result = await InquiriesModel.findMany({
         where: {
@@ -226,6 +238,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       searchConditions = {
         OR: [{ name: { contains: keyword } }],
       };
+
+      cekSpesifik = await handleColumn(column);
+      searchConditions = { ...searchConditions, ...cekSpesifik };
 
       result = await UnitsModel.findMany({
         where: searchConditions,
