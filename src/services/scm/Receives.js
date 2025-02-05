@@ -2,6 +2,7 @@ import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import ReceivesModel from "../../models/scm/ReceivesModel";
 import { HandleLog } from "../Log";
+import { ServicesReceiveItem } from "../sales/ReceiveItem";
 
 const model = ReceivesModel;
 
@@ -17,6 +18,7 @@ export class ServicesReceives {
   date = 0;
   source_document = "";
   created_by = "";
+  receive_item = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -73,64 +75,79 @@ export class ServicesReceives {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    let { receive_item, ...data } = this;
 
     if (!existingData || !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("RECEIVES");
-      this.unique_code = Ucode;
+      data.unique_code = Ucode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
-      const result = await tx.receives.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-        include: {
-          people: true,
-          people_from: true,
-        },
-      });
+    // insert inquiries
+    const result = await tx.receives.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...data,
+        updated_at: generateDate,
+      },
+      create: {
+        ...data,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+      include: {
+        people: true,
+        people_from: true,
+      },
+    });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    if (receive_item || receive_item.length >= 1) {
+      for (const e of receive_item) {
+        e.receive_id = await result.unique_id;
+        e.created_by = await this.created_by;
+
+        console.log(e);
+
+        const receive_item = await new ServicesReceiveItem(e);
+
+        await receive_item.upsert(tx);
       }
+    }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "receives",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: 0,
-      };
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "receives",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: 0,
+    };
 
-      const log = await new HandleLog(dataLog);
+    const log = await new HandleLog(dataLog);
 
-      const insertLog = await log.create(tx.logs);
+    const insertLog = await log.create(tx.logs);
 
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
-      return result;
+    const find = await tx.receives.findUnique({
+      where: { unique_id: result.unique_id },
+      include: { receive_item: true },
     });
 
     return {
       success: true,
-      message: upsert,
+      message: find,
     };
   }
 

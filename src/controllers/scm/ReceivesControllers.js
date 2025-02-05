@@ -1,6 +1,7 @@
 import express from "express";
 import { GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { ServicesReceives } from "../../services/scm/Receives";
+import ps from "../../models/PrismaModel";
 
 const ReceivesControllers = express.Router();
 
@@ -18,7 +19,9 @@ ReceivesControllers.post(`/receives-create`, async (req, res) => {
 
     const receives = new ServicesReceives(data);
 
-    const upsert = await receives.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await receives.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
@@ -106,20 +109,16 @@ ReceivesControllers.put(`/receives-update/:uid`, async (req, res) => {
 });
 
 // delete
-ReceivesControllers.delete(`/receives-delete/:uid`, async (req, res) => {
+ReceivesControllers.delete(`/receives-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const receives = new ServicesReceives({ unique_id: uid });
+    for (const e of data) {
+      const receives = await new ServicesReceives({ unique_id: e });
 
-    const hapus = await receives.delete();
+      const hapus = await receives.delete();
 
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      console.log(hapus);
     }
 
     res.status(200).json({

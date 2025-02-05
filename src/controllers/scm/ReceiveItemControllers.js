@@ -1,6 +1,7 @@
 import express from "express";
 import { GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { ServicesReceiveItem } from "../../services/sales/ReceiveItem";
+import ps from "../../models/PrismaModel";
 
 const ReceiveItemControllers = express.Router();
 
@@ -18,7 +19,9 @@ ReceiveItemControllers.post(`/receive-item-create`, async (req, res) => {
 
     const receive_item = new ServicesReceiveItem(data);
 
-    const upsert = await receive_item.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await receive_item.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
@@ -106,20 +109,14 @@ ReceiveItemControllers.put(`/receive-item-update/:uid`, async (req, res) => {
 });
 
 // delete
-ReceiveItemControllers.delete(`/receive-item-delete/:uid`, async (req, res) => {
+ReceiveItemControllers.delete(`/receive-item-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const receive_item = new ServicesReceiveItem({ unique_id: uid });
-
-    const hapus = await receive_item.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+    for (const e of data) {
+      const receive_item = new ServicesReceiveItem({ unique_id: e });
+      const hapus = await receive_item.delete();
+      console.log(hapus);
     }
 
     res.status(200).json({

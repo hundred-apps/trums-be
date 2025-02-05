@@ -110,18 +110,13 @@ ContactControllers.put(`/contact-update/:uid`, async (req, res) => {
 });
 
 // delete
-ContactControllers.delete(`/contact-delete/:uid`, async (req, res) => {
+ContactControllers.delete(`/contact-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const contact = await new ServiceContact({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await contact.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+    for (const e of data) {
+      const contact = await new ServiceContact({ unique_id: e });
+      const hapus = await contact.delete();
     }
 
     res.status(200).json({

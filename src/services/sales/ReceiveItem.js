@@ -1,4 +1,4 @@
-import { GenerateDate } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import ReceiveItemModel from "../../models/scm/ReceiveItemModel";
 import { HandleLog } from "../Log";
@@ -31,11 +31,19 @@ export class ServicesReceiveItem {
   }
 
   async get() {
-    const existingData = await model.findUnique({
-      where: { unique_id: this.unique_id },
-    });
+    console.log(this);
 
-    return existingData;
+    if (this.unique_id) {
+      const existingData = await model.findUnique({
+        where: { unique_id: this.unique_id },
+      });
+
+      if (existingData) {
+        return false;
+      }
+
+      return existingData;
+    }
   }
 
   async getAll() {
@@ -61,55 +69,54 @@ export class ServicesReceiveItem {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    if (!this.unique_id) {
+      this.unique_id = await GenerateString();
+    }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
-      const result = await tx.receive_item.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "receive_item",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: 0,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // insert inquiries
+    const result = await tx.receive_item.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "receive_item",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: 0,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

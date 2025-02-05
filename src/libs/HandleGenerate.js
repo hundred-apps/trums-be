@@ -27,7 +27,7 @@ export const GenerateMd5 = async (data) => {
   return md5(data);
 };
 
-export const GenerateString = () => crypto.randomBytes(16).toString("hex");
+export const GenerateString = async () => crypto.randomBytes(16).toString("hex");
 
 export const HashPassword = (pass) => {
   return bcryptjs.hashSync(pass, salt);

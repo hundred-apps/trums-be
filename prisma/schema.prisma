@@ -228,7 +228,7 @@ model contacts {
   unique_code String?  @unique @db.VarChar(255)
   is_personal Boolean?
   is_company  Boolean?
-  internal_id String?
+  internal_id String?  @unique
   name        String?
   email       String?
   phone       String?
@@ -372,7 +372,7 @@ model people {
   maintenance_team_member     maintenance_team_member[] @relation("people")
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
   contacts                    contacts[]
-  contacts_internal           contacts[]                @relation("internal")
+  contacts_internal           contacts?                 @relation("internal")
 
   units                   units[]
   purchase_request        purchase_request[]
@@ -573,8 +573,9 @@ model receives {
   created_by      String
   updated_at      Int
 
-  people      people  @relation("created", fields: [created_by], references: [unique_id])
-  people_from people? @relation("people_from", fields: [from], references: [unique_id])
+  people       people         @relation("created", fields: [created_by], references: [unique_id])
+  people_from  people?        @relation("people_from", fields: [from], references: [unique_id])
+  receive_item receive_item[]
 }
 
 model receive_item {
@@ -589,7 +590,8 @@ model receive_item {
   created_by  String
   updated_at  Int
 
-  people people @relation(fields: [created_by], references: [unique_id])
+  people   people    @relation(fields: [created_by], references: [unique_id])
+  receives receives? @relation(fields: [receive_id], references: [unique_id])
 }
 
 model purchase_request {
