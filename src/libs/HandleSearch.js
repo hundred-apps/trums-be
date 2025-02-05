@@ -1,4 +1,5 @@
 import CataloguesModel from "../models/CataloguesModel";
+import ContactModel from "../models/ContactModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import InspectionModel from "../models/maintenances/InspectionModel";
@@ -80,6 +81,61 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       });
 
       total = await CataloguesModel.count({ where: searchConditions });
+      break;
+
+    case "contacts":
+      searchConditions = {
+        OR: [
+          {
+            name: {
+              contains: keyword,
+            },
+          },
+          {
+            email: {
+              contains: keyword,
+            },
+          },
+          {
+            phone: {
+              contains: keyword,
+            },
+          },
+          {
+            website: {
+              contains: keyword,
+            },
+          },
+          {
+            title: {
+              contains: keyword,
+            },
+          },
+          {
+            tags: {
+              contains: keyword,
+            },
+          },
+        ],
+      };
+
+      result = await ContactModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          people_internal: true,
+          address: true,
+          inquiries: true,
+          purchase_order: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await ContactModel.count({
+        where: searchConditions,
+      });
+
       break;
 
     // INVENTORIES MANAGEMENT
