@@ -22,6 +22,7 @@ export class ServicesItemRequest {
   purchase_request_id = "";
   quantity = 0;
   created_by = "";
+  sn = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -97,11 +98,20 @@ export class ServicesItemRequest {
     // const upsert = await ps.$transaction(async (tx) => {
     // Handle catalogue insertion
     if (this.catalogue_name) {
-      const create = await this.handleCatalogue(this.catalogue_id, this.catalogue_name, this.created_by, "item", tx);
+      const create = await this.handleCatalogue(
+        this.catalogue_id,
+        this.catalogue_name,
+        this.sn,
+        this.created_by,
+        "item",
+        tx
+      );
 
       this.catalogue_id = await create.unique_id;
       this.catalogue_name = await create.name;
       this.catalogue_version = await create.version;
+
+      delete this.sn;
     }
 
     // Handle unit insertion
@@ -153,7 +163,7 @@ export class ServicesItemRequest {
   }
 
   // handle catalogue
-  async handleCatalogue(uid, catalogueName, createdBy, type = "item", tx) {
+  async handleCatalogue(uid, catalogueName, sn, createdBy, type = "item", tx) {
     var unique_id;
     if (uid) {
       unique_id = uid;
@@ -161,12 +171,16 @@ export class ServicesItemRequest {
       unique_id = await GenerateString();
     }
 
-    const dataCatalogue = {
+    var dataCatalogue = {
       unique_id: unique_id,
       name: catalogueName,
       type: type,
       created_by: createdBy,
     };
+
+    if (sn) {
+      dataCatalogue = { ...dataCatalogue, sn };
+    }
 
     const catalogue = new CatalogueExample(dataCatalogue);
     const find = await catalogue.get();
