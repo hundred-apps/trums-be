@@ -243,7 +243,6 @@ model contacts {
   people          people?          @relation(fields: [created_by], references: [unique_id])
   people_internal people?          @relation("internal", fields: [internal_id], references: [unique_id])
   address         address[]
-  inquiries       inquiries[]      @relation("contact")
   purchase_order  purchase_order[]
 }
 
@@ -816,10 +815,6 @@ model inquiries {
 
   people       people         @relation(fields: [created_by], references: [unique_id])
   item_request item_request[]
-
-  contact      contacts?     @relation("contact", fields: [reference_id], references: [unique_id], map: "contacts")
-  maintenances maintenances? @relation("maintenances", fields: [reference_id], references: [unique_id], map: "maintenances")
-  orders       orders?       @relation("orders", fields: [reference_id], references: [unique_id], map: "orders")
 }
 
 model inventory_movement {
@@ -925,7 +920,6 @@ model maintenances {
 
   people          people           @relation(fields: [created_by], references: [unique_id])
   inspection_item inspection_item? @relation(fields: [inspection_item_id], references: [unique_id])
-  inquiries       inquiries[]      @relation("maintenances")
 }
 
 model maintenance_team {
@@ -1204,7 +1198,6 @@ model orders {
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
   invoices     invoices[]
   order_item   order_item[]
-  inquiries    inquiries[]    @relation("orders")
 }
 
 model order_item {
