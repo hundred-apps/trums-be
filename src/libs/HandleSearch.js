@@ -5,6 +5,7 @@ import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import InspectionModel from "../models/maintenances/InspectionModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import UnitsModel from "../models/UnitsModel";
+import { ServicesInquiries } from "../services/inventory_management/Inquiries";
 
 export const handleColumn = async (column, matchType = "contains") => {
   if (!Array.isArray(column) || column.length === 0) {
@@ -83,9 +84,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         take: +limit,
       });
 
-      var query = await CataloguesModel;
+      // var query = await CataloguesModel;
 
-      var where = column != null ? { where: column } : {};
+      // var where = column != null ? { where: column } : {};
 
       // result = await CataloguesModel.findMany({
       //   ...where,
@@ -209,11 +210,16 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       searchConditions = {
         ...dataColumn,
         OR: [
-          { unique_code: { contains: keyword } },
-          { unit_name: { contains: keyword } },
-          { unit: { name: { contains: keyword } } },
-          { catalogue: { name: { contains: keyword } } },
-          { location: { name: { contains: keyword } } },
+          { description: { contains: keyword } },
+          {
+            item_request: {
+              some: {
+                catalogue_name: {
+                  contains: keyword,
+                },
+              },
+            },
+          },
         ],
       };
 
@@ -221,20 +227,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       searchConditions = { ...searchConditions, ...cekSpesifik };
 
       result = await InquiriesModel.findMany({
-        where: {
-          OR: [
-            { description: { contains: keyword } },
-            {
-              item_request: {
-                some: {
-                  catalogue_name: {
-                    contains: keyword,
-                  },
-                },
-              },
-            },
-          ],
-        },
+        where: searchConditions,
         orderBy: order,
         include: {
           item_request: true,
@@ -243,21 +236,13 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         take: +limit,
       });
 
+      for (const data of result) {
+        const inquiries = await new ServicesInquiries();
+        await inquiries.processGet(data);
+      }
+
       total = await InquiriesModel.count({
-        where: {
-          OR: [
-            { description: { contains: keyword } },
-            {
-              item_request: {
-                every: {
-                  catalogue_name: {
-                    contains: keyword,
-                  },
-                },
-              },
-            },
-          ],
-        },
+        where: searchConditions,
       });
 
       break;

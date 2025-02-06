@@ -2,8 +2,11 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
 import { CatalogueExample } from "../Catalogues";
+import { ServiceContact } from "../Contact";
 import { ServicesItemRequest } from "../ItemRequest";
 import { HandleLog } from "../Log";
+import { ServicesMaintenances } from "../maintenances_management/Maintenances";
+import { ServicesOrders } from "../sales/Orders";
 
 const model = InquiriesModel;
 
@@ -37,6 +40,33 @@ export class ServicesInquiries {
     Object.assign(this, data); // Salin properti dari data ke instance
   }
 
+  async processGet(existingData) {
+    switch (existingData.reference) {
+      case "internal": {
+        let contacts = await new ServiceContact({ unique_id: existingData.reference_id });
+        let find = await contacts.get();
+        existingData.contact = find ?? null;
+        break;
+      }
+      case "repair": {
+        let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
+        let find = await maintenances.get();
+        existingData.maintenance = find ?? null;
+        break;
+      }
+      case "sales": {
+        let orders = await new ServicesOrders({ unique_id: existingData.reference_id });
+        let find = await orders.get();
+        existingData.order = find ?? null;
+        break;
+      }
+      default:
+        break;
+    }
+
+    return existingData;
+  }
+
   async get() {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
@@ -46,7 +76,11 @@ export class ServicesInquiries {
       },
     });
 
-    return existingData;
+    if (!existingData) {
+      return false;
+    }
+
+    return await this.processGet(existingData);
   }
 
   async getAll() {
@@ -67,6 +101,10 @@ export class ServicesInquiries {
         people: true,
       },
     });
+
+    for (const data of get) {
+      await this.processGet(data);
+    }
 
     return {
       currentPage: parseInt(page),
