@@ -289,18 +289,9 @@ export class ServicesPeople {
   }
 
   async delete() {
-    const find = await this.getGid();
-
-    if (!find) {
-      return {
-        success: false,
-        message: "user tidak ditemukan",
-      };
-    }
-
     const hapus = await model.delete({
       where: {
-        gid: find.gid,
+        unique_id: this.unique_id,
       },
       include: {
         photo: true,
