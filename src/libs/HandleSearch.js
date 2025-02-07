@@ -3,6 +3,7 @@ import ContactModel from "../models/ContactModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import InspectionModel from "../models/maintenances/InspectionModel";
+import PeopleModel from "../models/PeopleModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import UnitsModel from "../models/UnitsModel";
 import { ServicesInquiries } from "../services/inventory_management/Inquiries";
@@ -50,10 +51,11 @@ export const handleColumn = async (column, matchType = "contains") => {
 export const search = async (table, keyword = "", column = null, sort, skip, limit) => {
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
   let result, total, searchConditions, cekSpesifik;
-  const dataColumn = await handleColumn(column, "some");
 
   switch (table) {
     case "catalogues":
+      var dataColumn = await handleColumn(column, "some");
+
       searchConditions = {
         ...dataColumn,
         OR: [
@@ -84,41 +86,12 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         take: +limit,
       });
 
-      // var query = await CataloguesModel;
-
-      // var where = column != null ? { where: column } : {};
-
-      // result = await CataloguesModel.findMany({
-      //   ...where,
-      //   // where: {
-      //   //   inventories_location: {
-      //   //     some: {
-      //   //       location_id: "c0ff946135a1bde6ed3377cbb0dd2fec",
-      //   //     },
-      //   //   },
-      //   // },
-      //   orderBy: order,
-      //   include: {
-      //     brand: true,
-      //     bill_item: true,
-      //     order_item: true,
-      //     purchase_order_item: true,
-      //     tax_item: true,
-      //     inventories_catalogue: true,
-      //     inventories_location: true,
-      //     invoice_item: true,
-      //     item_request: true,
-      //     offer_item_vendor: true,
-      //     file_catalogues: true,
-      //   },
-      //   skip: +skip,
-      //   take: +limit,
-      // });
-
       total = await CataloguesModel.count({ where: searchConditions });
       break;
 
     case "contacts":
+      var dataColumn = await handleColumn(column);
+
       searchConditions = {
         ...dataColumn,
         OR: [
@@ -175,6 +148,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     // INVENTORIES MANAGEMENT
     case "inventories":
+      var dataColumn = await handleColumn(column);
+
       searchConditions = {
         ...dataColumn,
         OR: [
@@ -185,8 +160,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           { location: { name: { contains: keyword } } },
         ],
       };
-
-      console.log(JSON.stringify(searchConditions, null, 2));
 
       result = await InventoriesModel.findMany({
         where: searchConditions,
@@ -223,9 +196,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         ],
       };
 
-      cekSpesifik = await handleColumn(column);
-      searchConditions = { ...searchConditions, ...cekSpesifik };
-
       result = await InquiriesModel.findMany({
         where: searchConditions,
         orderBy: order,
@@ -248,7 +218,38 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       break;
     // INVENTORIES MANAGEMENT END
 
+    // HUMAN CAPITAL
+    case "people":
+      var dataColumn = await handleColumn(column);
+
+      searchConditions = {
+        ...dataColumn,
+        OR: [{ name: { contains: keyword } }, { email: { contains: keyword } }, { phone: { contains: keyword } }],
+      };
+
+      result = await PeopleModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          address: true,
+          companies: true,
+          departements: true,
+          position: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await PeopleModel.count({
+        where: searchConditions,
+      });
+
+      break;
+    // HUMAN CAPITAL END
+
     case "units":
+      var dataColumn = await handleColumn(column);
+
       searchConditions = {
         ...dataColumn,
         OR: [{ name: { contains: keyword } }],

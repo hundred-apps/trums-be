@@ -1,4 +1,3 @@
-import e from "cors";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import {
   ComparePassword,
@@ -9,7 +8,6 @@ import {
 } from "../../libs/HandleGenerate";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
-import ps from "../../models/PrismaModel";
 import { FileHandler } from "../File";
 import { HandleLog } from "../Log";
 
@@ -93,11 +91,8 @@ export class ServicesPeople {
 
   async getGid() {
     let where;
-    if (this.gid) {
-      where = { gid: +this.gid };
-    } else {
-      where = { unique_id: this.unique_id };
-    }
+
+    this.gid ? (where = { gid: +this.gid }) : (where = { unique_id: this.unique_id });
 
     const existingData = await model.findUnique({
       where: where,
@@ -157,13 +152,11 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
-    if (!existingData?.unique_id) {
-      dataWithoutPhoto.unique_id ??= await GenerateMd5(`${this.gid}`);
-    } else {
-      dataWithoutPhoto.unique_id ||= existingData.unique_id;
+    if (!dataWithoutPhoto.unique_id) {
+      dataWithoutPhoto.unique_id = await GenerateMd5(`${this.gid}`);
     }
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_code && !existingData.unique_code) {
       const uCode = await GenerateUniqueCode("PEOPLE");
       dataWithoutPhoto.unique_code = uCode;
     }
@@ -309,7 +302,14 @@ export class ServicesPeople {
       where: {
         gid: find.gid,
       },
+      include: {
+        photo: true,
+      },
     });
+
+    if (hapus.photo) {
+      await DeleteFiles(hapus.photo.filename);
+    }
 
     return {
       success: true,

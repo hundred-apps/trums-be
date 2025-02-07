@@ -206,19 +206,13 @@ PeopleControllers.put(`/people-update/:uid`, async (req, res) => {
 });
 
 // delete
-PeopleControllers.delete(`/people-delete/:uid`, async (req, res) => {
+PeopleControllers.delete(`/people-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const people = new ServicesPeople({ gid: uid });
-
-    const hapus = await people.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+    for (const e of data) {
+      const people = new ServicesPeople({ unique_id: e });
+      const hapus = await people.delete();
     }
 
     res.status(200).json({
