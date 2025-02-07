@@ -1,7 +1,6 @@
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
-import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
 import { ServicesItemRequest } from "../ItemRequest";
 import { HandleLog } from "../Log";
@@ -45,19 +44,19 @@ export class ServicesInquiries {
       case "internal": {
         let contacts = await new ServiceContact({ unique_id: existingData.reference_id });
         let find = await contacts.get();
-        existingData.contact = find ?? null;
+        existingData.reference_data = find ?? null;
         break;
       }
       case "repair": {
         let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
         let find = await maintenances.get();
-        existingData.maintenance = find ?? null;
+        existingData.reference_data = find ?? null;
         break;
       }
       case "sales": {
         let orders = await new ServicesOrders({ unique_id: existingData.reference_id });
         let find = await orders.get();
-        existingData.order = find ?? null;
+        existingData.reference_data = find ?? null;
         break;
       }
       default:
@@ -68,6 +67,10 @@ export class ServicesInquiries {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -119,7 +122,12 @@ export class ServicesInquiries {
     const existingData = await this.get();
     let { item_request, ...dataInquiries } = this;
 
-    if (!existingData || !existingData.unique_code) {
+    if (!dataInquiries.unique_id) {
+      const uid = await GenerateString();
+      dataInquiries.unique_id = uid;
+    }
+
+    if (!dataInquiries.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INQUIRY");
       dataInquiries.unique_code = Ucode;
     }
@@ -136,22 +144,17 @@ export class ServicesInquiries {
       if (!result) throw new Error(`Failed to upsert ${result}`);
 
       // handle item request
-      if (item_request.length >= 1 || item_request) {
+      if (item_request?.length >= 1) {
         for (const e of this.item_request) {
-          const uid = await GenerateString();
-
-          e.inquiry_id = this.unique_id;
-          e.unique_id = e.unique_id ?? uid;
+          e.inquiry_id = dataInquiries.unique_id;
           e.created_by = this.created_by;
 
           if (e.catalogue_name) {
             e.catalogue_name = e.catalogue_name;
-            e.catalogue_id = e.catalogue_id || (await GenerateString());
           }
 
           if (e.unit_name) {
             e.unit_name = e.unit_name;
-            e.unit_id = e.unit_id || (await GenerateString());
           }
 
           await new ServicesItemRequest(e).upsert(tx);
