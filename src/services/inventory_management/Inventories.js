@@ -42,7 +42,7 @@ export class ServicesInventories {
 
   async get() {
     if (!this.unique_id) {
-      return null;
+      return false;
     }
 
     const existingData = await model.findUnique({
@@ -58,7 +58,7 @@ export class ServicesInventories {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -97,7 +97,12 @@ export class ServicesInventories {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
+
+    if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVENTORY");
       this.unique_code = Ucode;
     }
@@ -105,45 +110,47 @@ export class ServicesInventories {
     const upsert = await ps.$transaction(async (tx) => {
       try {
         // Handle catalogue insertion
-        if (!this.catalogue_id || !this.location_name) {
-          this.catalogue_id = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+        if (!this.catalogue_id) {
+          if (this.catalogue_name) {
+            const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+            this.catalogue_id = catalogue.unique_id;
+          }
         }
 
         // Handle location
-        if (!this.location_id || !this.location_name) {
-          this.location_id = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+        if (!this.location_id) {
+          if (this.location_name) {
+            const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+            this.location_id = location.unique_id;
+          }
         }
 
         // Handle unit insertion
         if (!this.unit_id) {
           if (this.unit_name) {
-            this.unit_id = await this.handleUnit(tx, this.unit_name, this.created_by);
+            const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
+            this.unit_id = unit.unique_id;
           }
         }
 
         delete this.catalogue_name;
         delete this.location_name;
 
-        const find = await tx.inventories.findFirst({
-          where: {
-            AND: [
-              {
-                catalogue_id: this.catalogue_id,
-              },
-              {
-                location_id: this.location_id,
-              },
-              {
-                is_traceable: false,
-              },
-            ],
-          },
-        });
-
-        if (find) {
-          this.unique_id = find.unique_id;
-          this.unique_code = find.unique_code;
-          this.quantity = find.quantity + this.quantity;
+        if (this.catalogue_id && this.location_id && this.is_traceable === false) {
+          const find = await tx.inventories.findFirst({
+            where: {
+              AND: [
+                { catalogue_id: { contains: this.catalogue_id } },
+                { location_id: { contains: this.location_id } },
+                { is_traceable: false },
+              ],
+            },
+          });
+          if (find) {
+            this.unique_id = find.unique_id;
+            this.unique_code = find.unique_code;
+            this.quantity = find.quantity + this.quantity;
+          }
         }
 
         // Insert or update inventories
@@ -202,37 +209,19 @@ export class ServicesInventories {
     // if (existingCatalogue) {
     //   return existingCatalogue.unique_id;
     // } else {
-    const uid = await GenerateString();
     const uCode = await GenerateUniqueCode("CATALOGUE");
 
     const dataCatalogue = {
-      unique_id: uid,
       unique_code: uCode,
       name: catalogueName,
       type: type,
       created_by: createdBy,
     };
 
-    const catalogue = await tx.catalogues.create({
-      data: {
-        ...dataCatalogue,
-        version: 1,
-        created_at: date,
-        updated_at: date,
-      },
-    });
+    const catalogue = await new CatalogueExample(dataCatalogue);
+    const upsert = await catalogue.upsert(tx);
 
-    // Insert log
-    await this.insertLog({
-      data: catalogue,
-      reference: "catalogues",
-      referenceId: catalogue.unique_id,
-      action: "add",
-      createdBy: this.created_by,
-      transaction: tx.logs,
-    });
-
-    return uid;
+    return upsert.message;
     // }
   }
 
@@ -245,32 +234,15 @@ export class ServicesInventories {
     // if (existingUnit) {
     //   return existingUnit.unique_id;
     // } else {
-    const uid = await GenerateString();
     const dataUnit = {
-      unique_id: uid,
       name: unitName,
       created_by: createdBy,
     };
 
-    const units = await tx.units.create({
-      data: {
-        ...dataUnit,
-        created_at: date,
-        updated_at: date,
-      },
-    });
+    const unit = await new ServicesUnits(dataUnit);
+    const upsert = await unit.upsert(tx);
 
-    // Insert log
-    await this.insertLog({
-      data: units,
-      reference: "units",
-      referenceId: units.unique_id,
-      action: "add",
-      createdBy: this.created_by,
-      transaction: tx.logs,
-    });
-
-    return units.unique_id;
+    return upsert.message;
     // }
   }
 

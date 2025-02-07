@@ -1,8 +1,6 @@
 import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
-import { GenerateString } from "../../libs/HandleGenerate";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
-import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 
 const InventoriesControllers = express.Router();
 
@@ -13,11 +11,6 @@ InventoriesControllers.post(`/inventories-create`, async (req, res) => {
     const { result_token } = await req;
 
     data.created_by = result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a";
-
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data.unique_id = generateId;
-    }
 
     const inventory = new ServicesInventories(data);
     const upsert = await inventory.upsert();
