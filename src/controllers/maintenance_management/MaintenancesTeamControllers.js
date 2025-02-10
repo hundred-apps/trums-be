@@ -1,5 +1,4 @@
 import express from "express";
-import { GenerateMd5 } from "../../libs/HandleGenerate";
 import { ServicesMaintenancesTeam } from "../../services/maintenances_management/MaintenancesTeam";
 
 const MaintenancesTeamControllers = express.Router();
@@ -11,13 +10,7 @@ MaintenancesTeamControllers.post(`/maintenances-team-create`, async (req, res) =
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.unique_id}`);
-      data = { ...data, unique_id: generateId };
-    }
-
     const maintenances = new ServicesMaintenancesTeam(data);
-
     const upsert = await maintenances.upsert();
 
     res.status(201).json({

@@ -1,8 +1,7 @@
 import express from "express";
-
 import UnitsModel from "../models/UnitsModel";
 import { ServicesUnits } from "../services/Units";
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate } from "../libs/HandleGenerate";
 import ps from "../models/PrismaModel";
 
 const UnitsControllers = express.Router();
@@ -17,11 +16,6 @@ UnitsControllers.post(`/unit-create`, async (req, res) => {
     const date = await GenerateDate();
 
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
-
-    if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.name}-${date}`);
-      data.unique_id = generateId;
-    }
 
     await ps.$transaction(async (tx) => {
       const units = new ServicesUnits(data);

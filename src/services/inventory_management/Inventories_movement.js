@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -42,11 +42,15 @@ export class ServicesInventoryMovement {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -59,7 +63,12 @@ export class ServicesInventoryMovement {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_id) {
+      const generateId = await GenerateString();
+      this.unique_id = generateId;
+    }
+
+    if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVENTORY MOVEMENT");
       this.unique_code = Ucode;
     }

@@ -1,5 +1,4 @@
 import express from "express";
-import { GenerateString } from "../../libs/HandleGenerate";
 import { ServicesPricelistVariantType } from "../../services/sales/PricelistVariantType";
 
 const PricelistVariantTypeControllers = express.Router();
@@ -11,13 +10,7 @@ PricelistVariantTypeControllers.post(`/pricelist-variant-type-create`, async (re
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
-    }
-
     const pricelist = new ServicesPricelistVariantType(data);
-
     const upsert = await pricelist.upsert();
 
     res.status(201).json({

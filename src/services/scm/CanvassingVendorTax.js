@@ -1,6 +1,5 @@
-import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
-import CanvassingModel from "../../models/scm/CanvassingModel";
 import CanvassingVendorTaxModel from "../../models/scm/CanvassingVendorTax";
 import { HandleLog } from "../Log";
 
@@ -33,6 +32,10 @@ export class ServicesCanvassingVendorTax {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -41,7 +44,7 @@ export class ServicesCanvassingVendorTax {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -74,6 +77,11 @@ export class ServicesCanvassingVendorTax {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries

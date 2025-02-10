@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import ContractsModel from "../../models/sales/ContractsModel";
 import { HandleLog } from "../Log";
@@ -35,6 +35,10 @@ export class ServicesContacts {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -44,7 +48,7 @@ export class ServicesContacts {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -79,7 +83,12 @@ export class ServicesContacts {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
+
+    if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("CONTRACT");
       this.unique_code = Ucode;
     }

@@ -1,7 +1,5 @@
 import express from "express";
-import { GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import { ServicesItemRequest } from "../services/ItemRequest";
-import ItemRequestModel from "../models/ItemRequestModel";
 
 const ItemRequestControllers = express.Router();
 
@@ -11,12 +9,6 @@ ItemRequestControllers.post(`/item-request-create`, async (req, res) => {
     var data = await req.body;
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
-
-    // Jika request datang dari browser, generate unique_id
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
-    }
 
     const item_request = new ServicesItemRequest(data);
 

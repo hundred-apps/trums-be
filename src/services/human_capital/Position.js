@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import PositionModel from "../../models/PositionModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -27,11 +27,15 @@ export class ServicesPosition {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -44,7 +48,12 @@ export class ServicesPosition {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
+
+    if (!this.unique_code && !existingData.unique_code) {
       const generateUniqueCode = await GenerateUniqueCode("POSITION");
       this.unique_code = generateUniqueCode;
     }

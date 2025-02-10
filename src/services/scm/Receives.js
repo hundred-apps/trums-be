@@ -1,5 +1,4 @@
-import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
-import ps from "../../models/PrismaModel";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ReceivesModel from "../../models/scm/ReceivesModel";
 import { HandleLog } from "../Log";
 import { ServicesReceiveItem } from "../sales/ReceiveItem";
@@ -37,6 +36,10 @@ export class ServicesReceives {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -45,7 +48,7 @@ export class ServicesReceives {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -80,7 +83,12 @@ export class ServicesReceives {
     const existingData = await this.get();
     let { receive_item, ...data } = this;
 
-    if (!existingData || !existingData.unique_code) {
+    if (!data.unique_id) {
+      const generateId = await GenerateString();
+      data.unique_id = generateId;
+    }
+
+    if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("RECEIVES");
       data.unique_code = Ucode;
     }
@@ -88,7 +96,7 @@ export class ServicesReceives {
     // insert inquiries
     const result = await tx.receives.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
         ...data,
@@ -109,12 +117,10 @@ export class ServicesReceives {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
-    if (receive_item || receive_item.length >= 1) {
+    if (receive_item?.length >= 1) {
       for (const e of receive_item) {
         e.receive_id = await result.unique_id;
         e.created_by = await this.created_by;
-
-        console.log(e);
 
         const receive_item = await new ServicesReceiveItem(e);
 

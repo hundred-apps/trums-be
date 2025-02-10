@@ -1,5 +1,4 @@
 import express from "express";
-import { GenerateString } from "../../libs/HandleGenerate";
 import { ServicesInspection } from "../../services/maintenances_management/Inspection";
 const InspectionControllers = express.Router();
 
@@ -10,15 +9,7 @@ InspectionControllers.post(`/inspection-create`, async (req, res) => {
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    // Jika request datang dari browser, generate unique_id
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-
-      data = { ...data, unique_id: generateId };
-    }
-
     const inpection = new ServicesInspection(data);
-
     const upsert = await inpection.upsert();
 
     res.status(201).json({

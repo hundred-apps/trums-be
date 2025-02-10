@@ -34,6 +34,10 @@ export class ServicesInspection {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -51,7 +55,7 @@ export class ServicesInspection {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -85,7 +89,12 @@ export class ServicesInspection {
     const existingData = await this.get();
     var { inspection_item, ...dataWithOutInspectionItem } = this;
 
-    if (!existingData || !existingData.unique_code) {
+    if (!dataWithOutInspectionItem.unique_id) {
+      const generateId = await GenerateString();
+      dataWithOutInspectionItem.unique_id = generateId;
+    }
+
+    if (!dataWithOutInspectionItem.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INSPECTION");
       dataWithOutInspectionItem.unique_code = Ucode;
     }
@@ -93,7 +102,7 @@ export class ServicesInspection {
     const upsert = await ps.$transaction(async (tx) => {
       // Upsert inspections
       const result = await tx.inspections.upsert({
-        where: { unique_id: this.unique_id },
+        where: { unique_id: dataWithOutInspectionItem.unique_id },
         update: { ...dataWithOutInspectionItem, updated_at: generateDate },
         create: { ...dataWithOutInspectionItem, created_at: generateDate, updated_at: generateDate },
       });
@@ -119,9 +128,7 @@ export class ServicesInspection {
           e.inspection_id = result.unique_id;
 
           if (!e.pic_id || e.pic_id === "") {
-            const uidPic = await GenerateString();
-
-            const create_pic = await this.addPic({ unique_id: uidPic, name: e.pic_name }, tx);
+            const create_pic = await this.addPic({ name: e.pic_name }, tx);
 
             e.pic_id = await create_pic.unique_id;
           }
@@ -163,10 +170,8 @@ export class ServicesInspection {
 
   async addItem(inspectionItem, tx) {
     try {
-      const uid = await GenerateString();
       const itemData = {
         ...inspectionItem,
-        unique_id: uid,
         created_by: this.created_by,
       };
 

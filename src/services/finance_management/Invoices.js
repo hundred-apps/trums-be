@@ -53,7 +53,7 @@ export class ServiceInvoices {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -87,7 +87,12 @@ export class ServiceInvoices {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_id) {
+      const generateId = await GenerateString();
+      this.unique_id = generateId;
+    }
+
+    if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVOICE");
       this.unique_code = Ucode;
     }

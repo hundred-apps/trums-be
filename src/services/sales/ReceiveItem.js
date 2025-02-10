@@ -1,5 +1,4 @@
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
-import ps from "../../models/PrismaModel";
 import ReceiveItemModel from "../../models/scm/ReceiveItemModel";
 import { HandleLog } from "../Log";
 
@@ -31,18 +30,12 @@ export class ServicesReceiveItem {
   }
 
   async get() {
-    console.log(this);
-
     if (this.unique_id) {
       const existingData = await model.findUnique({
         where: { unique_id: this.unique_id },
       });
 
-      if (existingData) {
-        return false;
-      }
-
-      return existingData;
+      return !existingData ? false : existingData;
     }
   }
 

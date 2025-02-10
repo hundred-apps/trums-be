@@ -38,6 +38,10 @@ export class ServiceInvoiceItem {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -48,7 +52,7 @@ export class ServiceInvoiceItem {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -84,7 +88,12 @@ export class ServiceInvoiceItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
+
+    if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVOICE ITEM");
 
       this.unique_code = await Ucode;

@@ -1,6 +1,6 @@
 import express from "express";
-import { GenerateString } from "../../libs/HandleGenerate";
 import { ServicesDeliveryItem } from "../../services/scm/DeliveryItem";
+import ps from "../../models/PrismaModel";
 
 const DeliveryItemControllers = express.Router();
 
@@ -11,14 +11,11 @@ DeliveryItemControllers.post(`/delivery-item-create`, async (req, res) => {
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
-    }
-
     const delivery_item = new ServicesDeliveryItem(data);
 
-    const upsert = await delivery_item.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await delivery_item.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

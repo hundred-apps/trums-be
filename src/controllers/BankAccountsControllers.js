@@ -1,5 +1,4 @@
 import express from "express";
-import { GenerateString } from "../libs/HandleGenerate";
 import BankAccountsModel from "../models/BankAccountsModel";
 import { ServiceBankAccounts } from "../services/BankAccounts";
 
@@ -14,11 +13,6 @@ BanksAccountsControllers.post(`/bank-accounts-create`, async (req, res) => {
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
-
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
-    }
 
     const bankAccounts = await new ServiceBankAccounts(data);
     const upsert = await bankAccounts.upsert();

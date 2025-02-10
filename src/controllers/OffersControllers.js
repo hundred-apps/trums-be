@@ -1,5 +1,4 @@
 import express from "express";
-import { GenerateString } from "../libs/HandleGenerate";
 import OffersModel from "../models/OffersModel";
 import { ServiceOffers } from "../services/Offers";
 
@@ -14,11 +13,6 @@ OffersControllers.post(`/offers-create`, async (req, res) => {
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
-
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
-    }
 
     const taxs = await new ServiceOffers(data);
     const upsert = await taxs.upsert();

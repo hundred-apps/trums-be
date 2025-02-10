@@ -2,12 +2,11 @@ import express from "express";
 import { CatalogueExample } from "../services/Catalogues";
 import UploadFile from "../libs/HandleUpload";
 import CekUserAgent from "../libs/CekUserAgent";
-import { GenerateMd5, GenerateString } from "../libs/HandleGenerate";
-import { VerifyToken } from "../libs/jwt";
-import { DeleteFiles } from "../libs/DeleteFiles";
+import { GenerateString } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
-import { handleColumn, search } from "../libs/HandleSearch";
+import { search } from "../libs/HandleSearch";
 import ps from "../models/PrismaModel";
+import InventoriesModel from "../models/inventory_management/InventoriesModel";
 
 const CataloguesControllers = express.Router();
 
@@ -43,13 +42,8 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
     }
 
     // Jika ada file, tambahkan file ke dalam data
-    if (files.length >= 1) {
+    if (files?.length >= 1) {
       data = { ...data, files: files };
-    }
-
-    // Jika katalog belum ada dan unique_id belum di-generate, buat unique_id baru
-    if (!data.unique_id) {
-      data = { ...data, unique_id: await GenerateString() };
     }
 
     const upsert = await ps.$transaction(async (tx) => {
@@ -120,6 +114,90 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
   }
 });
 
+// read
+CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
+  try {
+    const { limit = 10 } = req.query;
+    const { keyword, location, offset } = req.body;
+
+    const skip = (offset - 1) * limit;
+
+    const totalInventory = await InventoriesModel.count({
+      where: {
+        AND: [{ catalogue: { name: { contains: keyword } } }, { location: { name: { contains: location } } }],
+      },
+    });
+
+    const totalCatalogue = await CataloguesModel.count({
+      where: {
+        OR: [
+          { name: { contains: keyword } },
+          { unique_code: { contains: keyword } },
+          { brand: { name: { contains: keyword } } },
+        ],
+        inventories_catalogue: { none: {} },
+      },
+    });
+
+    // Total keseluruhan data
+    const totalData = totalInventory + totalCatalogue;
+    const totalPages = Math.ceil(totalData / limit);
+
+    // Ambil data dengan gabungan kedua tabel
+    const inventoryData = await InventoriesModel.findMany({
+      where: {
+        AND: [{ catalogue: { name: { contains: keyword } } }, { location: { name: { contains: location } } }],
+      },
+      include: {
+        catalogue: true,
+        location: true,
+      },
+    });
+
+    const catalogueData = await CataloguesModel.findMany({
+      where: {
+        OR: [
+          { name: { contains: keyword } },
+          { unique_code: { contains: keyword } },
+          { brand: { name: { contains: keyword } } },
+        ],
+        inventories_catalogue: { none: {} },
+      },
+      include: {
+        brand: true,
+        bill_item: true,
+        order_item: true,
+        purchase_order_item: true,
+        tax_item: true,
+        inventories_catalogue: true,
+        inventories_location: true,
+        invoice_item: true,
+        item_request: true,
+        offer_item_vendor: true,
+        file_catalogues: true,
+      },
+    });
+
+    // Gabungkan data inventory dan catalogue lalu potong berdasarkan `skip` dan `limit`
+    let combinedData = [...inventoryData, ...catalogueData];
+    combinedData = combinedData.slice(skip, skip + parseInt(limit));
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      currentPage: parseInt(offset),
+      total_page: totalPages,
+      total_data: totalData,
+      query: combinedData,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 // SEARCH
 CataloguesControllers.post(`/search`, async (req, res) => {
   try {
@@ -127,8 +205,6 @@ CataloguesControllers.post(`/search`, async (req, res) => {
     const skip = (+offset - 1) * +limit;
 
     const HandleSearch = await search(table, keyword, column, sort, skip, +limit);
-
-    // console.log(JSON.stringify(HandleSearch, null, 2));
 
     if (!HandleSearch) {
       return res.status(500).json({

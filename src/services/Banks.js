@@ -1,4 +1,4 @@
-import { GenerateDate } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import BanksModel from "../models/BankModel";
@@ -27,6 +27,10 @@ export class ServiceBanks {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -34,7 +38,7 @@ export class ServiceBanks {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -66,6 +70,11 @@ export class ServiceBanks {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries

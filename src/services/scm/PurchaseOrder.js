@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import LogModel from "../../models/LogModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { HandleLog } from "../Log";
@@ -48,7 +48,7 @@ export class HandlePurchaseOrder {
   async get() {
     const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -91,9 +91,14 @@ export class HandlePurchaseOrder {
       const timestamp = await GenerateDate();
       const existingData = await this.get();
 
-      if (!existingData || !existingData.unique_code) {
+      if (!dataWithoutItem.unique_id) {
+        const uid = await GenerateString();
+        dataWithoutItem.unique_id = uid;
+      }
+
+      if (!dataWithoutItem.unique_code && !existingData.unique_code) {
         const Ucode = await GenerateUniqueCode("PO");
-        this.unique_code = Ucode;
+        dataWithoutItem.unique_code = Ucode;
       }
 
       const upsert = await ps.$transaction(async (tx) => {

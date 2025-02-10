@@ -1,7 +1,8 @@
-import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import DeliveriesModel from "../../models/scm/DeliveriesModel";
 import { HandleLog } from "../Log";
+import { ServicesDeliveryItem } from "./DeliveryItem";
 
 const model = DeliveriesModel;
 
@@ -17,6 +18,7 @@ export class ServicesDeliveries {
   scheduled_date = 0;
   source_document = "";
   created_by = "";
+  delivery_items = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -35,6 +37,10 @@ export class ServicesDeliveries {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -45,7 +51,7 @@ export class ServicesDeliveries {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -80,26 +86,32 @@ export class ServicesDeliveries {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const { delivery_items, ...dataWithoutItem } = this;
 
-    if (!existingData || !existingData.unique_code) {
+    if (!dataWithoutItem.unique_id) {
+      const uid = await GenerateString();
+      dataWithoutItem.unique_id = uid;
+    }
+
+    if (!dataWithoutItem.unique_code && !existingData.unique_code) {
       // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
       const uCode = await GenerateUniqueCode("DELIVERY");
 
-      this.unique_code = uCode;
+      dataWithoutItem.unique_code = uCode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inspections
       const result = await tx.deliveries.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: dataWithoutItem.unique_id,
         },
         update: {
-          ...this,
+          ...dataWithoutItem,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...dataWithoutItem,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -109,13 +121,23 @@ export class ServicesDeliveries {
         throw new Error(`Failed to upsert ${result}`);
       }
 
+      // handle delivery items
+      if (delivery_items?.length >= 1) {
+        for (const e of this.delivery_items) {
+          e.delivery_id = dataWithoutItem.unique_id;
+          e.created_by = dataWithoutItem.created_by;
+
+          await new ServicesDeliveryItem(e).upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: dataWithoutItem,
         reference: "deliveries",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: dataWithoutItem.created_by,
         version: 0,
       };
 
@@ -126,7 +148,17 @@ export class ServicesDeliveries {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      const find = await tx.deliveries.findUnique({
+        where: {
+          unique_id: result.unique_id,
+        },
+        include: {
+          delivery_item: true,
+          address: true,
+        },
+      });
+
+      return find;
     });
 
     return {

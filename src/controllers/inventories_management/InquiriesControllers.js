@@ -1,6 +1,5 @@
 import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
-import { GenerateString } from "../../libs/HandleGenerate";
 import { ServicesInquiries } from "../../services/inventory_management/Inquiries";
 
 const InquiriesControllers = express.Router();
@@ -11,12 +10,6 @@ InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
     var data = await req.body;
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
-
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-
-      data = { ...data, unique_id: generateId };
-    }
 
     const inquiries = new ServicesInquiries(data);
 

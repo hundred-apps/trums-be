@@ -1,4 +1,4 @@
-import { GenerateDate } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import PermissionModel from "../models/PermissionModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -30,11 +30,15 @@ export class ServicePermissions {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -46,6 +50,16 @@ export class ServicePermissions {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+
+    if (!this.unique_id) {
+      const generateId = await GenerateString();
+      this.unique_id = generateId;
+    }
+
+    if (this.permission_name) {
+      const slug = this.permission_name.toLowerCase().replace(/ /g, "_");
+      this.slug = slug;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert permission

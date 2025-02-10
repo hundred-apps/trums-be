@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import MaintenanceTeamMemberModel from "../../models/maintenances/MaintenanceTeamMemberModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -27,11 +27,15 @@ export class ServicesMaintenancesTeamMember {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -43,6 +47,11 @@ export class ServicesMaintenancesTeamMember {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+
+    if (!this.unique_id) {
+      const generateId = await GenerateString();
+      this.unique_id = generateId;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries

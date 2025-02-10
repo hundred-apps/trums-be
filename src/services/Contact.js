@@ -36,6 +36,10 @@ export class ServiceContact {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -50,6 +54,8 @@ export class ServiceContact {
     if (existingData) {
       existingData.position = existingData?.people_internal?.position?.name || null;
       delete existingData?.people_internal;
+    } else {
+      return false;
     }
 
     return existingData;
@@ -77,7 +83,7 @@ export class ServiceContact {
       },
     });
 
-    if (get.length >= 1) {
+    if (get?.length >= 1) {
       for (const e of get) {
         e.position = e.people_internal?.position?.name ?? null;
         delete e?.people_internal;
@@ -94,10 +100,14 @@ export class ServiceContact {
 
   async upsert() {
     const generateDate = await GenerateDate();
-
     const existingData = await this.get();
 
-    if (!existingData || !existingData.unique_code) {
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
+
+    if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("CONTACT");
       this.unique_code = Ucode;
     }

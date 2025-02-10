@@ -38,6 +38,10 @@ export class ServiceAddress {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -45,11 +49,12 @@ export class ServiceAddress {
       },
     });
 
-    if (existingData) {
-      existingData.position = existingData?.people_internal?.position?.name || null;
-      delete existingData?.people_internal;
+    if (!existingData) {
+      return false;
     }
 
+    existingData.position = existingData?.people_internal?.position?.name || null;
+    delete existingData?.people_internal;
     return existingData;
   }
 
@@ -71,7 +76,7 @@ export class ServiceAddress {
       },
     });
 
-    if (get.length >= 1) {
+    if (get?.length >= 1) {
       for (const e of get) {
         e.position = e.people_internal?.position?.name ?? null;
         delete e?.people_internal;
@@ -88,8 +93,12 @@ export class ServiceAddress {
 
   async upsert() {
     const generateDate = await GenerateDate();
-
     const existingData = await this.get();
+
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // Handle contact insertion
@@ -160,17 +169,15 @@ export class ServiceAddress {
     if (existingContact) {
       return existingContact;
     } else {
-      const uid = await GenerateString();
-      const dataCatalogue = {
-        unique_id: uid,
+      const dataContact = {
         name: ContactName,
         created_by: createdBy,
       };
 
-      const catalogue = new ServiceContact(dataCatalogue);
-      await catalogue.upsert();
+      const contact = new ServiceContact(dataContact);
+      const result = await contact.upsert();
 
-      return dataCatalogue;
+      return result.message;
     }
   }
 

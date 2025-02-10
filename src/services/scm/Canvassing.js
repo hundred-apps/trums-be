@@ -1,7 +1,8 @@
-import { GenerateDate, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
 import { HandleLog } from "../Log";
+import { ServicesCanvassingItem } from "./CanvassingItem";
 
 const model = CanvassingModel;
 
@@ -13,6 +14,7 @@ export class ServicesCanvassing {
   status = "";
   version = 0;
   created_by = "";
+  canvassing_item = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -31,6 +33,10 @@ export class ServicesCanvassing {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -38,7 +44,7 @@ export class ServicesCanvassing {
       },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -78,25 +84,31 @@ export class ServicesCanvassing {
     const newVersion = await this.#newVersion();
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const { canvassing_item, ...dataWithOutItem } = this;
 
-    if (!existingData || !existingData.unique_code) {
+    if (!dataWithOutItem.unique_id) {
+      const uid = await GenerateString();
+      dataWithOutItem.unique_id = uid;
+    }
+
+    if (!dataWithOutItem.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("CANVASSING");
-      this.unique_code = Ucode;
+      dataWithOutItem.unique_code = Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries
       const result = await tx.canvassing.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: dataWithOutItem.unique_id,
         },
         update: {
-          ...this,
+          ...dataWithOutItem,
           updated_at: generateDate,
           version: +newVersion,
         },
         create: {
-          ...this,
+          ...dataWithOutItem,
           created_at: generateDate,
           updated_at: generateDate,
           version: +newVersion,
@@ -110,9 +122,19 @@ export class ServicesCanvassing {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      // handle canvassing items
+      if (canvassing_item?.length >= 1) {
+        for (const e of canvassing_item) {
+          e.canvassing_id = dataWithOutItem.unique_id;
+          e.created_by = dataWithOutItem.created_by;
+
+          await new ServicesCanvassingItem(e).upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: dataWithOutItem,
         reference: "canvassing",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",

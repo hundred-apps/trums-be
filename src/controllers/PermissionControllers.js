@@ -14,16 +14,6 @@ PermissionControllers.post(`/permission-create`, async (req, res) => {
   try {
     var data = await req.body;
 
-    if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.permission_name}-${data.menu_id}`);
-      data = { ...data, unique_id: generateId };
-    }
-
-    if (data.permission_name) {
-      const slug = data.permission_name.toLowerCase().replace(/ /g, "_");
-      data = { ...data, slug: slug };
-    }
-
     const permission = new ServicePermissions(data);
 
     const insert = await permission.upsert();

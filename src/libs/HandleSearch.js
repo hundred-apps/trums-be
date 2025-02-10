@@ -1,9 +1,11 @@
 import CataloguesModel from "../models/CataloguesModel";
 import ContactModel from "../models/ContactModel";
+import DepartementsModel from "../models/DepartementsModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import InspectionModel from "../models/maintenances/InspectionModel";
 import PeopleModel from "../models/PeopleModel";
+import PositionModel from "../models/PositionModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import UnitsModel from "../models/UnitsModel";
 import { ServicesInquiries } from "../services/inventory_management/Inquiries";
@@ -241,6 +243,55 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       });
 
       total = await PeopleModel.count({
+        where: searchConditions,
+      });
+
+      break;
+
+    case "positions":
+      var dataColumn = await handleColumn(column);
+
+      searchConditions = {
+        ...dataColumn,
+        OR: [{ name: { contains: keyword } }],
+      };
+
+      result = await PositionModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          people: true,
+          position_permissions: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await PositionModel.count({
+        where: searchConditions,
+      });
+
+      break;
+
+    case "departements":
+      var dataColumn = await handleColumn(column);
+
+      searchConditions = {
+        ...dataColumn,
+        OR: [{ name: { contains: keyword } }],
+      };
+
+      result = await DepartementsModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          people: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await DepartementsModel.count({
         where: searchConditions,
       });
 

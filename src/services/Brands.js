@@ -1,4 +1,4 @@
-import { GenerateDate } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import BrandsModel from "../models/BrandsModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -29,6 +29,10 @@ export class ServiceBrands {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
@@ -36,11 +40,12 @@ export class ServiceBrands {
       },
     });
 
-    if (existingData) {
-      existingData.position = existingData?.people_internal?.position?.name || null;
-      delete existingData?.people_internal;
+    if (!existingData) {
+      return false;
     }
 
+    existingData.position = existingData?.people_internal?.position?.name || null;
+    delete existingData?.people_internal;
     return existingData;
   }
 
@@ -62,7 +67,7 @@ export class ServiceBrands {
       },
     });
 
-    if (get.length >= 1) {
+    if (get?.length >= 1) {
       for (const e of get) {
         e.position = e.people_internal?.position?.name ?? null;
         delete e?.people_internal;
@@ -79,8 +84,12 @@ export class ServiceBrands {
 
   async upsert() {
     const generateDate = await GenerateDate();
-
     const existingData = await this.get();
+
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries

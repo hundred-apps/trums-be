@@ -1,5 +1,4 @@
 import express from "express";
-import { GenerateMd5 } from "../../libs/HandleGenerate";
 import { ServicesInspectionItem } from "../../services/maintenances_management/InspectionItem";
 
 const InspectionItemControllers = express.Router();
@@ -11,14 +10,7 @@ InspectionItemControllers.post(`/inspection-item-create`, async (req, res) => {
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    // Jika request datang dari browser, generate unique_id
-    if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.inspection_id}-${data.inventory_id}-${data.pic_id}`);
-      data = { ...data, unique_id: generateId };
-    }
-
     const inpection = new ServicesInspectionItem(data);
-
     const upsert = await inpection.upsert();
 
     res.status(201).json({

@@ -1,5 +1,4 @@
-import { GenerateDate } from "../libs/HandleGenerate";
-import ps from "../models/PrismaModel";
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import UnitsModel from "../models/UnitsModel";
 import { HandleLog } from "./Log";
 
@@ -32,11 +31,15 @@ export class ServicesUnits {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
     });
 
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -69,6 +72,11 @@ export class ServicesUnits {
   async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+
+    if (!this.unique_id) {
+      const generateId = await GenerateString();
+      this.unique_id = generateId;
+    }
 
     // const upsert = await ps.$transaction(async (tx) => {
     // insert inquiries

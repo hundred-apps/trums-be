@@ -1,7 +1,6 @@
 import express from "express";
 import ContactModel from "../models/ContactModel";
 import { ServiceContact } from "../services/Contact";
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 
 const ContactControllers = express.Router();
 
@@ -11,15 +10,9 @@ const model = ContactModel;
 ContactControllers.post(`/contact-create`, async (req, res) => {
   try {
     var data = await req.body;
-    var date = await GenerateDate();
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
-
-    if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.name}-${date}`);
-      data = { ...data, unique_id: generateId };
-    }
 
     const contact = await new ServiceContact(data);
     const upsert = await contact.upsert();

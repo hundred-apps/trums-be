@@ -1,7 +1,6 @@
 import { DeleteFiles } from "../libs/DeleteFiles";
-import { GenerateDate, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
-import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = CataloguesModel;
@@ -39,6 +38,10 @@ export class CatalogueExample {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: {
         unique_id: this.unique_id,
@@ -52,10 +55,7 @@ export class CatalogueExample {
       },
     });
 
-    if (!existingData) {
-      return false;
-    }
-    return existingData;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
@@ -93,6 +93,12 @@ export class CatalogueExample {
     const cekData = await this.get();
     const generateDate = await GenerateDate();
     const { files, ...dataWithoutFiles } = this;
+
+    if (!dataWithoutFiles.unique_id) {
+      const uid = await GenerateString();
+      dataWithoutFiles.unique_id = uid;
+    }
+
     // Mengonversi beberapa field menjadi number jika ada
     if (dataWithoutFiles.brand_id) dataWithoutFiles.brand_id = +dataWithoutFiles.brand_id;
     else delete dataWithoutFiles.brand_id;
@@ -106,7 +112,7 @@ export class CatalogueExample {
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
     else delete dataWithoutFiles.is_asset;
 
-    if (!cekData || !cekData.unique_code) {
+    if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
       const Ucode = await GenerateUniqueCode("CATALOGUE");
       dataWithoutFiles.unique_code = Ucode;
     }
@@ -141,7 +147,7 @@ export class CatalogueExample {
   async #upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma) {
     // Upsert data katalog ke database
     return await prisma.upsert({
-      where: { unique_id: this.unique_id },
+      where: { unique_id: dataWithoutFiles.unique_id },
       update: {
         ...dataWithoutFiles,
         version: newVersion,
@@ -230,7 +236,7 @@ export class CatalogueExample {
       },
     });
 
-    if (hapus.file_catalogues.length >= 1) {
+    if (hapus.file_catalogues?.length >= 1) {
       for (const e of hapus.file_catalogues) {
         const deleteImages = await DeleteFiles(e.filename);
       }

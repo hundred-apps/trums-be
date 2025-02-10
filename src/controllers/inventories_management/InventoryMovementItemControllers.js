@@ -1,5 +1,4 @@
 import express from "express";
-import { GenerateMd5 } from "../../libs/HandleGenerate";
 import { ServicesInventoryMovementItem } from "../../services/inventory_management/InventoryMovementItem";
 
 const InventoryMovementItemControllers = express.Router();
@@ -11,13 +10,7 @@ InventoryMovementItemControllers.post(`/inventory-movement-item-create`, async (
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
-    if (!data.unique_id) {
-      const generateId = await GenerateMd5(`${data.movement_id}-${data.inventory_id}`);
-      data = { ...data, unique_id: generateId };
-    }
-
     const inventory_movement = new ServicesInventoryMovementItem(data);
-
     const upsert = await inventory_movement.upsert();
 
     res.status(201).json({

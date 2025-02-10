@@ -41,6 +41,10 @@ export class ServicesItemRequest {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
 
@@ -116,10 +120,9 @@ export class ServicesItemRequest {
 
     // Handle unit insertion
     if (this.unit_name) {
-      this.unit_id = await this.handleUnit(this.unit_id, this.unit_name, this.created_by, tx);
+      const unit = await this.handleUnit(this.unit_id, this.unit_name, this.created_by, tx);
+      this.unit_id = unit.unique_id;
     }
-
-    // console.log(this);
 
     // Insert or update inventories
     const result = await tx.item_request.upsert({
@@ -136,8 +139,6 @@ export class ServicesItemRequest {
         updated_at: generateDate,
       },
     });
-
-    // console.log(result);
 
     if (!result) {
       throw new Error(`Failed to upsert ${result}`);
@@ -205,17 +206,15 @@ export class ServicesItemRequest {
     if (find) {
       return find.unique_id;
     } else {
-      const uid = await GenerateString();
       const dataUnit = {
-        unique_id: uid,
         name: unitName,
         created_by: createdBy,
       };
 
       const unit = new ServicesUnits(dataUnit);
-      await unit.upsert(tx);
+      const result = await unit.upsert(tx);
 
-      return uid;
+      return result.message;
     }
   }
 

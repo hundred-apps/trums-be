@@ -1,7 +1,6 @@
 import express from "express";
 import PositionPermissionModel from "../models/PositinPermissionModel";
 import { ServicePositionPermissions } from "../services/PositionPermission";
-import { GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 
 const PositionPermissionControllers = express.Router();
 
@@ -12,14 +11,7 @@ PositionPermissionControllers.post(`/position-permission-create`, async (req, re
   try {
     var data = await req.body;
 
-    // Jika request datang dari browser, generate unique_id
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
-    }
-
     const position_permission = new ServicePositionPermissions(data);
-
     const upsert = await position_permission.upsert();
 
     res.status(201).json({
