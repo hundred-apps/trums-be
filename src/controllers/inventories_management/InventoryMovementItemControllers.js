@@ -1,5 +1,6 @@
 import express from "express";
 import { ServicesInventoryMovementItem } from "../../services/inventory_management/InventoryMovementItem";
+import ps from "../../models/PrismaModel";
 
 const InventoryMovementItemControllers = express.Router();
 
@@ -11,7 +12,10 @@ InventoryMovementItemControllers.post(`/inventory-movement-item-create`, async (
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const inventory_movement = new ServicesInventoryMovementItem(data);
-    const upsert = await inventory_movement.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await inventory_movement.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

@@ -2,6 +2,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesInventoryMovementItem } from "./InventoryMovementItem";
 
 const model = InventoriyMovementModel;
 
@@ -24,6 +25,7 @@ export class ServicesInventoryMovement {
   schedule_date = "";
   source_document = "";
   created_by = "";
+  inventory_movement_item = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -62,29 +64,30 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const { movement_item, ...data } = await this;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      data.unique_id = generateId;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVENTORY MOVEMENT");
-      this.unique_code = Ucode;
+      data.unique_code = Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert invetories
       const result = await tx.inventory_movement.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: data.unique_id,
         },
         update: {
-          ...this,
+          ...data,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...data,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -94,13 +97,21 @@ export class ServicesInventoryMovement {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      for (const e of movement_item) {
+        e.movement_id = data.unique_id;
+        e.created_by = data.created_by;
+
+        const inven_movement_item = await new ServicesInventoryMovementItem(e);
+        await inven_movement_item.upsert(tx);
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: data,
         reference: "inventory_movement",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: data.created_by,
         version: 0,
       };
 
@@ -112,7 +123,16 @@ export class ServicesInventoryMovement {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      const find = await tx.inventory_movement.findUnique({
+        where: {
+          unique_id: data.unique_id,
+        },
+        include: {
+          inventory_movement_item: true,
+        },
+      });
+
+      return find;
     });
 
     return {
