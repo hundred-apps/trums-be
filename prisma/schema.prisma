@@ -357,7 +357,7 @@ model people {
   purchase_order              purchase_order[]
   purchase_order_item         purchase_order_item[]
   departements_created        departements[]
-  position_created            positions?                @relation("position_people")
+  position_created            positions[]               @relation("position_people")
   recruitments                recruitments[]
   inventories                 inventories[]
   inquiries                   inquiries[]
@@ -435,7 +435,7 @@ model positions {
   unique_code String? @unique
   name        String? @db.VarChar(255)
   created_at  Int
-  created_by  String? @unique
+  created_by  String?
   updated_at  Int
 
   created              people?                @relation("position_people", fields: [created_by], references: [unique_id])
