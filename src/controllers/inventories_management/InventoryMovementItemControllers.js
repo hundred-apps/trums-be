@@ -93,19 +93,14 @@ InventoryMovementItemControllers.put(`/inventory-movement-item-update/:uid`, asy
 });
 
 // delete
-InventoryMovementItemControllers.delete(`/inventory-movement-item-delete/:uid`, async (req, res) => {
+InventoryMovementItemControllers.delete(`/inventory-movement-item-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const inventoryMovement = new ServicesInventoryMovementItem({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await inventoryMovement.delete();
+    for (const e of data) {
+      const inventoryMovementItem = new ServicesInventoryMovementItem({ unique_id: e });
 
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await inventoryMovementItem.delete();
     }
 
     res.status(200).json({

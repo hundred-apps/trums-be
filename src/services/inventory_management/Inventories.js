@@ -296,49 +296,46 @@ export class ServicesInventories {
     };
   }
 
-  async newUpsert(data) {
-    try {
-      const date = await GenerateDate();
+  // async newUpsert(data) {
+  //   try {
+  //     const date = await GenerateDate();
 
-      await ps.$transaction(async (tx) => {
-        for (const item of data) {
-          const existingData = await this.get({ unique_id: item.unique_id });
+  //     await ps.$transaction(async (tx) => {
+  //       for (const item of data) {
+  //         const existingData = await this.get({ unique_id: item.unique_id });
 
-          if (!existingData || !existingData.unique_code) {
-            const Ucode = await GenerateUniqueCode("INVENTORY");
-            item.unique_code = Ucode;
-          }
+  //         if (!existingData || !existingData.unique_code) {
+  //           const Ucode = await GenerateUniqueCode("INVENTORY");
+  //           item.unique_code = Ucode;
+  //         }
 
-          // Insert or update inventories
-          const result = await tx.inventories.upsert({
-            where: {
-              unique_id: item.unique_id,
-            },
-            update: {
-              ...item,
-              updated_at: date,
-            },
-            create: {
-              ...item,
-              created_at: date,
-              updated_at: date,
-            },
-            include: {
-              catalogue: true,
-              unit: true,
-              location: true,
-            },
-          });
+  //         // Insert or update inventories
+  //         const result = await tx.inventories.upsert({
+  //           where: {
+  //             unique_id: item.unique_id,
+  //           },
+  //           update: {
+  //             ...item,
+  //             updated_at: date,
+  //           },
+  //           create: {
+  //             ...item,
+  //             created_at: date,
+  //             updated_at: date,
+  //           },
+  //           include: {
+  //             catalogue: true,
+  //             unit: true,
+  //             location: true,
+  //           },
+  //         });
 
-          // Simulasi error jika sn adalah 1
-          if (!result) {
-            throw new Error("Simulated error on second iteration");
-          }
-        }
-      });
-      // console.log("Transaction committed successfully");
-    } catch (error) {
-      // console.error("Transaction failed:", error.message);
-    }
-  }
+  //         // Simulasi error jika sn adalah 1
+  //         if (!result) {
+  //           throw new Error("Simulated error on second iteration");
+  //         }
+  //       }
+  //     });
+  //   } catch (error) {}
+  // }
 }
