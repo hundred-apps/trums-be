@@ -824,10 +824,10 @@ model inventory_movement {
   type            type_movement?
   reference       reference_inventory_movement?
   reference_id    String?
-  from            Int?
+  from            String?
   from_name       String?
   from_version    Int?
-  to              Int?
+  to              String?
   to_name         String?
   to_version      Int?
   status          status?
