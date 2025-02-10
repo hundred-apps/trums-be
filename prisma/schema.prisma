@@ -349,14 +349,14 @@ model people {
 
   photo                       files?                    @relation(fields: [file_id], references: [unique_id])
   position                    positions?                @relation(fields: [position_id], references: [unique_id])
-  departement_created         departements?             @relation("departement_people", fields: [departement_id], references: [unique_id])
+  departement                 departements?             @relation("departement_people", fields: [departement_id], references: [unique_id])
   parent_people               people?                   @relation("parent_menu", fields: [created_by], references: [unique_id])
   people                      people[]                  @relation("parent_menu")
   catalogues                  catalogues[]
   logs                        logs[]
   purchase_order              purchase_order[]
   purchase_order_item         purchase_order_item[]
-  departements                departements?
+  departements_created        departements[]
   position_created            positions?                @relation("position_people")
   recruitments                recruitments[]
   inventories                 inventories[]
@@ -422,7 +422,7 @@ model departements {
   unique_code String  @unique
   name        String? @db.VarChar(255)
   created_at  Int
-  created_by  String? @unique
+  created_by  String?
   updated_at  Int
 
   created people?  @relation(fields: [created_by], references: [unique_id])
