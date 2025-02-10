@@ -2,13 +2,14 @@ import express from "express";
 import DepartementsModel from "../models/DepartementsModel";
 import { ServicesDepartements } from "../services/human_capital/Departements";
 import CekUserAgent from "../libs/CekUserAgent";
+import { VerifyToken } from "../libs/jwt";
 
 const DepartementsControllers = express.Router();
 
 const model = DepartementsModel;
 
 // create
-DepartementsControllers.post(`/departement-create`, async (req, res) => {
+DepartementsControllers.post(`/departement-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

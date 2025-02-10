@@ -1,11 +1,12 @@
 import express from "express";
 import { ServicesCanvassingItem } from "../../services/scm/CanvassingItem";
 import ps from "../../models/PrismaModel";
+import { VerifyToken } from "../../libs/jwt";
 
 const CanvassingItemControllers = express.Router();
 
 // create
-CanvassingItemControllers.post(`/canvassing-item-create`, async (req, res) => {
+CanvassingItemControllers.post(`/canvassing-item-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

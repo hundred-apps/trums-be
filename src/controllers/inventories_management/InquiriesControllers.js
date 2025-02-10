@@ -1,11 +1,12 @@
 import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
 import { ServicesInquiries } from "../../services/inventory_management/Inquiries";
+import { VerifyToken } from "../../libs/jwt";
 
 const InquiriesControllers = express.Router();
 
 // create
-InquiriesControllers.post(`/inquiries-create`, async (req, res) => {
+InquiriesControllers.post(`/inquiries-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

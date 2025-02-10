@@ -22,6 +22,7 @@ model brands {
   created_at  Int
   created_by  String
   updated_at  Int
+  version     Int     @default(0)
 
   people       people       @relation(fields: [created_by], references: [unique_id])
   parent_brand brands?      @relation("parent_brand", fields: [parent_id], references: [unique_id])
@@ -45,6 +46,7 @@ model address {
   created_at   Int
   created_by   String
   updated_at   Int
+  version      Int     @default(0)
 
   people             people              @relation(fields: [created_by], references: [unique_id])
   contact            contacts?           @relation(fields: [contact_id], references: [unique_id])
@@ -62,6 +64,7 @@ model taxs {
   created_at Int
   created_by String
   updated_at Int
+  version    Int     @default(0)
 
   people                  people                    @relation(fields: [created_by], references: [unique_id])
   tax_item                tax_item[]
@@ -80,6 +83,7 @@ model tax_item {
   created_at   Int
   created_by   String
   updated_at   Int
+  version      Int     @default(0)
 
   people    people      @relation(fields: [created_by], references: [unique_id])
   tax       taxs?       @relation(fields: [tax_id], references: [unique_id])
@@ -240,6 +244,7 @@ model contacts {
   created_at  Int
   created_by  String? //relasi ke people
   updated_at  Int
+  version     Int      @default(0)
 
   people          people?          @relation(fields: [created_by], references: [unique_id])
   people_internal people?          @relation("internal", fields: [internal_id], references: [unique_id])
@@ -254,6 +259,7 @@ model units {
   created_at Int
   created_by String? //relasi ke people
   updated_at Int
+  version    Int     @default(0)
 
   people       people?        @relation(fields: [created_by], references: [unique_id])
   inventories  inventories[]
@@ -276,6 +282,7 @@ model item_request {
   created_at          Int
   created_by          String? //relasi ke people
   updated_at          Int
+  version             Int     @default(0)
 
   people           people?           @relation(fields: [created_by], references: [unique_id])
   catalogue        catalogues?       @relation(fields: [catalogue_id], references: [unique_id])
@@ -293,6 +300,7 @@ model banks {
   created_at Int
   created_by String? //relasi ke people
   updated_at Int
+  version    Int     @default(0)
 
   people        people?         @relation(fields: [created_by], references: [unique_id])
   bank_accounts bank_accounts[]
@@ -308,6 +316,7 @@ model bank_accounts {
   created_at     Int
   created_by     String? //relasi ke people
   updated_at     Int
+  version        Int     @default(0)
 
   people people? @relation(fields: [created_by], references: [unique_id])
   banks  banks?  @relation(fields: [bank_id], references: [unique_id])
@@ -321,6 +330,7 @@ model payment_terms {
   created_at Int
   created_by String? //relasi ke people
   updated_at Int
+  version    Int     @default(0)
 
   people   people?    @relation(fields: [created_by], references: [unique_id])
   Bills    bills[]
@@ -330,22 +340,24 @@ model payment_terms {
 
 // HUMAN CAPITAL 
 model people {
-  id               Int                @id @default(autoincrement())
-  unique_id        String?            @unique
-  unique_code      String?            @unique
-  gid              Int?               @unique
-  name             String?            @db.VarChar(255)
-  email            String?            @db.VarChar(255)
-  phone            String?
-  password         String?            @db.VarChar(255)
-  join_date        Int?
-  gender           gender?
-  departement_id   String? //relasi ke departement
-  position_id      String? //relasi ke position
-  file_id          String?            @unique
-  created_at       Int
-  created_by       String?
-  updated_at       Int
+  id             Int     @id @default(autoincrement())
+  unique_id      String? @unique
+  unique_code    String? @unique
+  gid            Int?    @unique
+  name           String? @db.VarChar(255)
+  email          String? @db.VarChar(255)
+  phone          String?
+  password       String? @db.VarChar(255)
+  join_date      Int?
+  gender         gender?
+  departement_id String? //relasi ke departement
+  position_id    String? //relasi ke position
+  file_id        String? @unique
+  created_at     Int
+  created_by     String?
+  updated_at     Int
+  version        Int     @default(0)
+
   user_permissions user_permissions[]
 
   photo                       files?                    @relation(fields: [file_id], references: [unique_id])
@@ -425,6 +437,7 @@ model departements {
   created_at  Int
   created_by  String?
   updated_at  Int
+  version     Int     @default(0)
 
   created people?  @relation(fields: [created_by], references: [unique_id])
   people  people[] @relation("departement_people")
@@ -438,6 +451,7 @@ model positions {
   created_at  Int
   created_by  String?
   updated_at  Int
+  version     Int     @default(0)
 
   created              people?                @relation("position_people", fields: [created_by], references: [unique_id])
   position_permissions position_permissions[]
@@ -458,6 +472,7 @@ model recruitments {
   created_at       Int
   created_by       String?
   updated_at       Int
+  version          Int                  @default(0)
 
   people people? @relation(fields: [created_by], references: [unique_id])
   file   files?  @relation(fields: [file_id], references: [unique_id])
@@ -476,6 +491,7 @@ model menus {
   created_at  Int
   updated_at  Int
   permissions permissions[]
+  version     Int           @default(0)
 
   parent menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id])
   menus  menus[] @relation("parent_menu")
@@ -490,6 +506,7 @@ model permissions {
   slug            String
   created_at      Int
   updated_at      Int
+  version         Int     @default(0)
 
   menu                 menus?                 @relation(fields: [menu_id], references: [unique_id])
   user_permissions     user_permissions[]
@@ -503,6 +520,7 @@ model position_permissions {
   permission_id String
   created_at    Int
   updated_at    Int
+  version       Int    @default(0)
 
   permission permissions @relation(fields: [permission_id], references: [unique_id])
   position   positions   @relation(fields: [position_id], references: [unique_id])
@@ -513,6 +531,7 @@ model user_permissions {
   unique_code   String @unique
   people_id     String
   permission_id String
+  version       Int    @default(0)
 
   people     people      @relation(fields: [people_id], references: [unique_id])
   permission permissions @relation(fields: [permission_id], references: [unique_id])
@@ -536,6 +555,7 @@ model deliveries {
   created_at      Int
   created_by      String
   updated_at      Int
+  version         Int     @default(0)
 
   people             people              @relation("created", fields: [created_by], references: [unique_id])
   people_to          people?             @relation("people_to", fields: [to], references: [unique_id])
@@ -553,6 +573,7 @@ model delivery_items {
   created_at  Int
   created_by  String
   updated_at  Int
+  version     Int     @default(0)
 
   people     people      @relation(fields: [created_by], references: [unique_id])
   deliveries deliveries? @relation(fields: [delivery_id], references: [unique_id])
@@ -573,6 +594,7 @@ model receives {
   created_at      Int
   created_by      String
   updated_at      Int
+  version         Int                 @default(0)
 
   people       people         @relation("created", fields: [created_by], references: [unique_id])
   people_from  people?        @relation("people_from", fields: [from], references: [unique_id])
@@ -590,6 +612,7 @@ model receive_item {
   created_at  Int
   created_by  String
   updated_at  Int
+  version     Int              @default(0)
 
   people   people    @relation(fields: [created_by], references: [unique_id])
   receives receives? @relation(fields: [receive_id], references: [unique_id])
@@ -635,6 +658,7 @@ model canvassing_item {
   created_at      Int
   created_by      String
   updated_at      Int
+  version         Int     @default(0)
 
   people            people              @relation(fields: [created_by], references: [unique_id])
   canvassing        canvassing?         @relation(fields: [canvassing_id], references: [unique_id])
@@ -665,6 +689,7 @@ model canvassing_vendor {
   created_at            Int
   created_by            String
   updated_at            Int
+  version               Int                 @default(0)
 
   people                people                  @relation(fields: [created_by], references: [unique_id])
   canvassing_item       canvassing_item?        @relation(fields: [canvassing_item_id], references: [unique_id])
@@ -683,6 +708,7 @@ model canvassing_vendor_tax {
   created_at           Int
   created_by           String
   updated_at           Int
+  version              Int      @default(0)
 
   people            people             @relation(fields: [created_by], references: [unique_id])
   canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id])
@@ -767,6 +793,7 @@ model purchase_order_item_tax {
   created_at             Int
   created_by             String
   updated_at             Int
+  version                Int      @default(0)
 
   people              people               @relation(fields: [created_by], references: [unique_id])
   purchase_order_item purchase_order_item? @relation(fields: [purchase_order_item_id], references: [unique_id])
@@ -777,20 +804,22 @@ model purchase_order_item_tax {
 
 // INVVENTORY MANAGEMENT
 model inventories {
-  id                      Int                       @id @default(autoincrement())
-  unique_id               String?                   @unique @db.VarChar(255)
-  unique_code             String?                   @unique @db.VarChar(255)
-  catalogue_id            String?
-  location_id             String?
-  is_traceable            Boolean?
-  sn                      String?
-  unit_id                 String?
-  unit_name               String?
-  quantity                Float?
-  cost                    Float?
-  created_at              Int
-  created_by              String
-  updated_at              Int
+  id           Int      @id @default(autoincrement())
+  unique_id    String?  @unique @db.VarChar(255)
+  unique_code  String?  @unique @db.VarChar(255)
+  catalogue_id String?
+  location_id  String?
+  is_traceable Boolean?
+  sn           String?
+  unit_id      String?
+  unit_name    String?
+  quantity     Float?
+  cost         Float?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+  version      Int      @default(0)
+
   people                  people                    @relation(fields: [created_by], references: [unique_id])
   catalogue               catalogues?               @relation("catalogue", fields: [catalogue_id], references: [unique_id])
   location                catalogues?               @relation("location", fields: [location_id], references: [unique_id])
@@ -814,6 +843,7 @@ model inquiries {
   created_at   Int
   created_by   String
   updated_at   Int
+  version      Int                @default(0)
 
   people       people         @relation(fields: [created_by], references: [unique_id])
   item_request item_request[]
@@ -841,6 +871,7 @@ model inventory_movement {
   created_at      Int
   created_by      String
   updated_at      Int
+  version         Int                           @default(0)
 
   people                  people                    @relation(fields: [created_by], references: [unique_id])
   address                 address?                  @relation(fields: [address_id], references: [unique_id])
@@ -857,6 +888,7 @@ model inventory_movement_item {
   created_at   Int
   created_by   String
   updated_at   Int
+  version      Int     @default(0)
 
   people             people              @relation(fields: [created_by], references: [unique_id])
   inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
@@ -877,6 +909,7 @@ model inspections {
   created_at      Int
   created_by      String
   updated_at      Int
+  version         Int                 @default(0)
 
   people people @relation(fields: [created_by], references: [unique_id])
 
@@ -893,6 +926,7 @@ model inspection_item {
   created_at    Int
   created_by    String
   updated_at    Int
+  version       Int     @default(0)
 
   people       people         @relation("people", fields: [created_by], references: [unique_id])
   inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id])
@@ -921,6 +955,7 @@ model maintenances {
   created_at         Int
   created_by         String
   updated_at         Int
+  version            Int                @default(0)
 
   people          people           @relation(fields: [created_by], references: [unique_id])
   inspection_item inspection_item? @relation(fields: [inspection_item_id], references: [unique_id])
@@ -933,6 +968,7 @@ model maintenance_team {
   created_at Int
   created_by String
   updated_at Int
+  version    Int     @default(0)
 
   people                  people                    @relation(fields: [created_by], references: [unique_id])
   maintenance_team_member maintenance_team_member[]
@@ -946,6 +982,7 @@ model maintenance_team_member {
   created_at Int
   created_by String
   updated_at Int
+  version    Int     @default(0)
 
   people           people            @relation("people", fields: [created_by], references: [unique_id])
   people_pic       people?           @relation("people_pic", fields: [pic_id], references: [unique_id])
@@ -984,6 +1021,7 @@ model bills {
   created_at          Int
   created_by          String
   updated_at          Int
+  version             Int             @default(0)
 
   people       people         @relation(fields: [created_by], references: [unique_id])
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
@@ -1006,6 +1044,7 @@ model bill_item {
   created_at        Int
   created_by        String
   updated_at        Int
+  version           Int     @default(0)
 
   people              people               @relation(fields: [created_by], references: [unique_id])
   catalogue           catalogues?          @relation(fields: [catalogue_id], references: [unique_id])
@@ -1038,6 +1077,7 @@ model invoices {
   created_at              Int
   created_by              String
   updated_at              Int
+  version                 Int             @default(0)
 
   people       people         @relation(fields: [created_by], references: [unique_id])
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
@@ -1062,6 +1102,7 @@ model invoice_item {
   created_at             Int
   created_by             String
   updated_at             Int
+  version                Int     @default(0)
 
   people            people             @relation(fields: [created_by], references: [unique_id])
   catalogue         catalogues?        @relation(fields: [catalogue_id], references: [unique_id])
@@ -1082,6 +1123,7 @@ model invoice_tax {
   created_at      Int
   created_by      String
   updated_at      Int
+  version         Int      @default(0)
 
   people       people        @relation(fields: [created_by], references: [unique_id])
   invoice_item invoice_item? @relation(fields: [invoice_item_id], references: [unique_id])
@@ -1104,6 +1146,7 @@ model payment {
   created_at          Int
   created_by          String
   updated_at          Int?
+  version             Int                @default(0)
 
   people people @relation(fields: [created_by], references: [unique_id])
 }
@@ -1119,6 +1162,7 @@ model budgets {
   created_at  Int
   created_by  String
   updated_at  Int
+  version     Int      @default(0)
 
   people people @relation(fields: [created_by], references: [unique_id])
 }
@@ -1135,6 +1179,7 @@ model pricelist {
   created_at    Int
   created_by    String
   updated_at    Int
+  version       Int     @default(0)
 
   people            people              @relation(fields: [created_by], references: [unique_id])
   inventories       inventories?        @relation(fields: [inventory_id], references: [unique_id])
@@ -1155,6 +1200,7 @@ model pricelist_variant {
   created_at             Int
   created_by             String
   updated_at             Int
+  version                Int     @default(0)
 
   people                 people                  @relation(fields: [created_by], references: [unique_id])
   pricelist              pricelist?              @relation(fields: [pricelist_id], references: [unique_id])
@@ -1170,6 +1216,7 @@ model pricelist_variant_type {
   created_at   Int
   created_by   String
   updated_at   Int
+  version      Int     @default(0)
 
   people            people              @relation(fields: [created_by], references: [unique_id])
   pricelist_variant pricelist_variant[]
@@ -1197,6 +1244,7 @@ model orders {
   created_at               Int
   created_by               String
   updated_at               Int
+  version                  Int             @default(0)
 
   people       people         @relation(fields: [created_by], references: [unique_id])
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
@@ -1220,6 +1268,7 @@ model order_item {
   created_at             Int
   created_by             String
   updated_at             Int
+  version                Int     @default(0)
 
   people     people      @relation(fields: [created_by], references: [unique_id])
   catalogues catalogues? @relation(fields: [catalogue_id], references: [unique_id])
@@ -1238,6 +1287,7 @@ model order_item_tax {
   created_at Int
   created_by String
   updated_at Int
+  version    Int      @default(0)
 
   people people @relation(fields: [created_by], references: [unique_id])
   taxs   taxs?  @relation(fields: [tax_id], references: [unique_id])
@@ -1254,6 +1304,7 @@ model projects {
   created_at         Int
   created_by         String
   updated_at         Int
+  version            Int     @default(0)
 
   created    people      @relation("created", fields: [created_by], references: [unique_id])
   people_pic people?     @relation("pic", fields: [person_responsible], references: [unique_id])
@@ -1275,6 +1326,7 @@ model contracts {
   created_at     Int
   created_by     String
   updated_at     Int
+  version        Int               @default(0)
 
   created  people    @relation("created", fields: [created_by], references: [unique_id])
   client   people?   @relation("client", fields: [client_id], references: [unique_id])

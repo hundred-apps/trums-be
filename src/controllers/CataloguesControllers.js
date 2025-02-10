@@ -117,78 +117,69 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
 // read
 CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
   try {
-    const { limit = 10 } = req.query;
-    const { keyword, location, offset } = req.body;
+    const { keyword, location, limit = 10, offset = 1 } = req.body;
 
-    const skip = (offset - 1) * limit;
+    const parsedLimit = parseInt(limit);
+    const parsedOffset = parseInt(offset);
+    const skip = (parsedOffset - 1) * parsedLimit;
 
-    const totalInventory = await InventoriesModel.count({
-      where: {
-        AND: [{ catalogue: { name: { contains: keyword } } }, { location: { name: { contains: location } } }],
-      },
-    });
+    // Jalankan query secara paralel untuk mempercepat eksekusi
+    const [totalInventory, totalCatalogue, inventoryData, catalogueData] = await Promise.all([
+      InventoriesModel.count({
+        where: {
+          catalogue: { name: { contains: keyword } },
+          location: { name: { contains: location } },
+        },
+      }),
+      CataloguesModel.count({
+        where: {
+          OR: [
+            { name: { contains: keyword } },
+            { unique_code: { contains: keyword } },
+            { brand: { name: { contains: keyword } } },
+          ],
+          inventories_catalogue: { none: {} },
+        },
+      }),
+      InventoriesModel.findMany({
+        where: {
+          catalogue: { name: { contains: keyword } },
+          location: { name: { contains: location } },
+        },
+        include: {
+          catalogue: { select: { id: true, name: true } },
+          location: { select: { id: true, name: true } },
+        },
+      }),
+      CataloguesModel.findMany({
+        where: {
+          OR: [
+            { name: { contains: keyword } },
+            { unique_code: { contains: keyword } },
+            { brand: { name: { contains: keyword } } },
+          ],
+          inventories_catalogue: { none: {} },
+        },
+        include: {
+          brand: { select: { id: true, name: true } },
+        },
+      }),
+    ]);
 
-    const totalCatalogue = await CataloguesModel.count({
-      where: {
-        OR: [
-          { name: { contains: keyword } },
-          { unique_code: { contains: keyword } },
-          { brand: { name: { contains: keyword } } },
-        ],
-        inventories_catalogue: { none: {} },
-      },
-    });
-
-    // Total keseluruhan data
     const totalData = totalInventory + totalCatalogue;
-    const totalPages = Math.ceil(totalData / limit);
+    const totalPages = Math.ceil(totalData / parsedLimit);
 
-    // Ambil data dengan gabungan kedua tabel
-    const inventoryData = await InventoriesModel.findMany({
-      where: {
-        AND: [{ catalogue: { name: { contains: keyword } } }, { location: { name: { contains: location } } }],
-      },
-      include: {
-        catalogue: true,
-        location: true,
-      },
-    });
-
-    const catalogueData = await CataloguesModel.findMany({
-      where: {
-        OR: [
-          { name: { contains: keyword } },
-          { unique_code: { contains: keyword } },
-          { brand: { name: { contains: keyword } } },
-        ],
-        inventories_catalogue: { none: {} },
-      },
-      include: {
-        brand: true,
-        bill_item: true,
-        order_item: true,
-        purchase_order_item: true,
-        tax_item: true,
-        inventories_catalogue: true,
-        inventories_location: true,
-        invoice_item: true,
-        item_request: true,
-        offer_item_vendor: true,
-        file_catalogues: true,
-      },
-    });
-
-    // Gabungkan data inventory dan catalogue lalu potong berdasarkan `skip` dan `limit`
-    let combinedData = [...inventoryData, ...catalogueData];
-    combinedData = combinedData.slice(skip, skip + parseInt(limit));
+    // Gabungkan data, lalu lakukan pagination setelah digabung
+    const combinedData = [...inventoryData, ...catalogueData];
+    const paginatedData = combinedData.slice(skip, skip + parsedLimit);
 
     res.status(200).json({
       success: true,
-      message: "berhasil",
-      currentPage: parseInt(offset),
+      message: "Berhasil mengambil data",
+      currentPage: parsedOffset,
       total_page: totalPages,
       total_data: totalData,
-      query: combinedData,
+      query: paginatedData,
     });
   } catch (error) {
     res.status(500).json({

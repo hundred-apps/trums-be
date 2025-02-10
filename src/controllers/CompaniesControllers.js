@@ -1,13 +1,14 @@
 import express from "express";
 import { ServiceCompanies } from "../services/Companies";
 import CompaniesModel from "../models/CompaniesModel";
+import { VerifyToken } from "../libs/jwt";
 
 const CompaniesControllers = express.Router();
 
 const model = CompaniesModel;
 
 // create
-CompaniesControllers.post(`/companies-create`, async (req, res) => {
+CompaniesControllers.post(`/companies-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

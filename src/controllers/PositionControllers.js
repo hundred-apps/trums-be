@@ -2,13 +2,14 @@ import express from "express";
 import PositionModel from "../models/PositionModel";
 import { ServicesPosition } from "../services/human_capital/Position";
 import CekUserAgent from "../libs/CekUserAgent";
+import { VerifyToken } from "../libs/jwt";
 
 const PositionControllers = express.Router();
 
 const model = PositionModel;
 
 // create
-PositionControllers.post(`/position-create`, async (req, res) => {
+PositionControllers.post(`/position-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

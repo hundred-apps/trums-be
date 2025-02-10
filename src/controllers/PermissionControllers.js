@@ -10,7 +10,7 @@ const PermissionControllers = express.Router();
 const model = PermissionModel;
 
 // create
-PermissionControllers.post(`/permission-create`, async (req, res) => {
+PermissionControllers.post(`/permission-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
 

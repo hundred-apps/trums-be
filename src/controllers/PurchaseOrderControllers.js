@@ -1,10 +1,11 @@
 import express from "express";
 import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
+import { VerifyToken } from "../libs/jwt";
 
 const PurchaseOrderControllers = express.Router();
 
 // create
-PurchaseOrderControllers.post(`/purchase-order-create`, async (req, res) => {
+PurchaseOrderControllers.post(`/purchase-order-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

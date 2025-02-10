@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesCanvassingVendor } from "../../services/scm/CanvassingVendor";
+import { VerifyToken } from "../../libs/jwt";
 
 const CanvassingVendorControllers = express.Router();
 
 // create
-CanvassingVendorControllers.post(`/canvassing-vendor-create`, async (req, res) => {
+CanvassingVendorControllers.post(`/canvassing-vendor-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

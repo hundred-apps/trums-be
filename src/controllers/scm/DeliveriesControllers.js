@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesDeliveries } from "../../services/scm/Deliveries";
+import { VerifyToken } from "../../libs/jwt";
 
 const DeliveriesControllers = express.Router();
 
 // create
-DeliveriesControllers.post(`/deliveries-create`, async (req, res) => {
+DeliveriesControllers.post(`/deliveries-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

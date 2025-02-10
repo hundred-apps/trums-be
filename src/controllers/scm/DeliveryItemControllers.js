@@ -1,11 +1,12 @@
 import express from "express";
 import { ServicesDeliveryItem } from "../../services/scm/DeliveryItem";
 import ps from "../../models/PrismaModel";
+import { VerifyToken } from "../../libs/jwt";
 
 const DeliveryItemControllers = express.Router();
 
 // create
-DeliveryItemControllers.post(`/delivery-item-create`, async (req, res) => {
+DeliveryItemControllers.post(`/delivery-item-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

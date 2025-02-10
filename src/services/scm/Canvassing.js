@@ -118,7 +118,7 @@ export class ServicesCanvassing {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         created_by: this.created_by,
-        version: 0,
+        version: +newVersion,
       };
 
       const insertLog = await new HandleLog(logData).create(tx.logs);

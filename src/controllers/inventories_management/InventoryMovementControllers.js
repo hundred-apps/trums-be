@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesInventoryMovement } from "../../services/inventory_management/Inventories_movement";
+import { VerifyToken } from "../../libs/jwt";
 
 const InventoryMovementControllers = express.Router();
 
 // create
-InventoryMovementControllers.post(`/inventory-movement-create`, async (req, res) => {
+InventoryMovementControllers.post(`/inventory-movement-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

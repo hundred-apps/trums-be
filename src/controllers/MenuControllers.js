@@ -1,13 +1,14 @@
 import express from "express";
 import MenuModel from "../models/MenuModel";
 import { ServicesMenu } from "../services/Menu";
+import { VerifyToken } from "../libs/jwt";
 
 const MenuControllers = express.Router();
 
 const model = MenuModel;
 
 // create
-MenuControllers.post(`/menu-create`, async (req, res) => {
+MenuControllers.post(`/menu-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
 

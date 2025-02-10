@@ -1,13 +1,14 @@
 import express from "express";
 import OfferItemVendorModel from "../models/OfferItemModel";
 import { ServiceOfferItemVendor } from "../services/OfferItemVendor";
+import { VerifyToken } from "../libs/jwt";
 
 const OfferItemVendorControllers = express.Router();
 
 const model = OfferItemVendorModel;
 
 // create
-OfferItemVendorControllers.post(`/offer-item-vendor-create`, async (req, res) => {
+OfferItemVendorControllers.post(`/offer-item-vendor-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

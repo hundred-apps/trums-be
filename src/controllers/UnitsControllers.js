@@ -2,13 +2,14 @@ import express from "express";
 import UnitsModel from "../models/UnitsModel";
 import { ServicesUnits } from "../services/Units";
 import ps from "../models/PrismaModel";
+import { VerifyToken } from "../libs/jwt";
 
 const UnitsControllers = express.Router();
 
 const model = UnitsModel;
 
 // create
-UnitsControllers.post(`/unit-create`, async (req, res) => {
+UnitsControllers.post(`/unit-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

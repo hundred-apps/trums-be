@@ -1,11 +1,12 @@
 import express from "express";
 import { ServicesInventoryMovementItem } from "../../services/inventory_management/InventoryMovementItem";
 import ps from "../../models/PrismaModel";
+import { VerifyToken } from "../../libs/jwt";
 
 const InventoryMovementItemControllers = express.Router();
 
 // create
-InventoryMovementItemControllers.post(`/inventory-movement-item-create`, async (req, res) => {
+InventoryMovementItemControllers.post(`/inventory-movement-item-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

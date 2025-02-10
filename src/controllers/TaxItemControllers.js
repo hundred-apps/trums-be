@@ -1,12 +1,13 @@
 import express from "express";
 import { ServiceTaxsItem } from "../services/TaxItem";
+import { VerifyToken } from "../libs/jwt";
 
 const TaxItemControllers = express.Router();
 
 const model = TaxItemControllers;
 
 // create
-TaxItemControllers.post(`/tax-item-create`, async (req, res) => {
+TaxItemControllers.post(`/tax-item-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

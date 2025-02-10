@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesItemRequest } from "../services/ItemRequest";
+import { VerifyToken } from "../libs/jwt";
 
 const ItemRequestControllers = express.Router();
 
 // create
-ItemRequestControllers.post(`/item-request-create`, async (req, res) => {
+ItemRequestControllers.post(`/item-request-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

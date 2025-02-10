@@ -3,6 +3,8 @@ import ContactModel from "../models/ContactModel";
 import DepartementsModel from "../models/DepartementsModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
+import InventoriyMovementModel from "../models/inventory_management/InventoriesMovementModel";
+import InventoriyMovementItemModel from "../models/inventory_management/InventoryMovementItemModel";
 import InspectionModel from "../models/maintenances/InspectionModel";
 import PeopleModel from "../models/PeopleModel";
 import PositionModel from "../models/PositionModel";
@@ -214,6 +216,124 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       total = await InquiriesModel.count({
+        where: searchConditions,
+      });
+
+      break;
+
+    case "inventory_movement":
+      var dataColumn = await handleColumn(column);
+
+      searchConditions = {
+        ...dataColumn,
+        OR: [
+          {
+            from_name: {
+              contains: keyword,
+            },
+          },
+
+          {
+            to_name: {
+              contains: keyword,
+            },
+          },
+
+          {
+            address: {
+              address_name: {
+                contains: keyword,
+              },
+            },
+          },
+        ],
+      };
+
+      result = await InventoriyMovementModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          inventory_movement_item: true,
+          address: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await InventoriyMovementModel.count({
+        where: searchConditions,
+      });
+
+      break;
+
+    case "inventory_movement_item":
+      var dataColumn = await handleColumn(column);
+
+      searchConditions = {
+        ...dataColumn,
+        OR: [
+          {
+            from_name: {
+              contains: keyword,
+            },
+          },
+
+          {
+            to_name: {
+              contains: keyword,
+            },
+          },
+
+          {
+            address: {
+              address_name: {
+                contains: keyword,
+              },
+            },
+          },
+        ],
+      };
+
+      result = await InventoriyMovementItemModel.findMany({
+        where: {
+          OR: [
+            {
+              inventory_movement: {
+                OR: [
+                  {
+                    from_name: {
+                      contains: keyword,
+                    },
+                  },
+
+                  {
+                    to_name: {
+                      contains: keyword,
+                    },
+                  },
+
+                  {
+                    address: {
+                      address_name: {
+                        contains: keyword,
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+        orderBy: order,
+        include: {
+          inventory_movement_item: true,
+          address: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await InventoriyMovementItemModel.count({
         where: searchConditions,
       });
 

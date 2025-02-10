@@ -1,13 +1,14 @@
 import express from "express";
 import AddressModel from "../models/AddressModel";
 import { ServiceAddress } from "../services/Address";
+import { VerifyToken } from "../libs/jwt";
 
 const AddressControllers = express.Router();
 
 const model = AddressModel;
 
 // create
-AddressControllers.post(`/address-create`, async (req, res) => {
+AddressControllers.post(`/address-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

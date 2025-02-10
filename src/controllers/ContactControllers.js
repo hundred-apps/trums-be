@@ -1,13 +1,14 @@
 import express from "express";
 import ContactModel from "../models/ContactModel";
 import { ServiceContact } from "../services/Contact";
+import { VerifyToken } from "../libs/jwt";
 
 const ContactControllers = express.Router();
 
 const model = ContactModel;
 
 // create
-ContactControllers.post(`/contact-create`, async (req, res) => {
+ContactControllers.post(`/contact-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

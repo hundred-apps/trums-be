@@ -1,11 +1,12 @@
 import express from "express";
 import { ServicesReceiveItem } from "../../services/sales/ReceiveItem";
 import ps from "../../models/PrismaModel";
+import { VerifyToken } from "../../libs/jwt";
 
 const ReceiveItemControllers = express.Router();
 
 // create
-ReceiveItemControllers.post(`/receive-item-create`, async (req, res) => {
+ReceiveItemControllers.post(`/receive-item-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

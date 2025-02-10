@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesPurchaseOrderItemTaxs } from "../../services/scm/PurchaseOrderItemTax";
+import { VerifyToken } from "../../libs/jwt";
 
 const PurchaseOrderItemTaxControllers = express.Router();
 
 // create
-PurchaseOrderItemTaxControllers.post(`/po-item-tax-create`, async (req, res) => {
+PurchaseOrderItemTaxControllers.post(`/po-item-tax-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
