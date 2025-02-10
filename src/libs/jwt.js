@@ -10,7 +10,7 @@ export const SignJwt = (payload) => {
   return jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "7d" });
 };
 
-export const VerifyToken = (requiredPermission, action) => async (req, res, next) => {
+export const VerifyToken = (action) => async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -46,13 +46,7 @@ export const VerifyToken = (requiredPermission, action) => async (req, res, next
         return res.status(404).json({ success: false, message: "user not found" });
       }
 
-      if (requiredPermission) {
-        const valid = cekUser.user_permissions.some((e) => e.permission.menu.name === requiredPermission);
-
-        if (!valid) {
-          return res.status(403).json({ success: false, message: "access not permitted" });
-        }
-
+      if (action) {
         const cekAction = cekUser.user_permissions.some((e) => e.permission.slug === action);
 
         if (!cekAction) {

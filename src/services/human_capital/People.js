@@ -50,6 +50,7 @@ export class ServicesPeople {
 
       data.position_name = data.position ? data.position.name : null;
       delete data.position;
+      delete data.departement_id;
 
       return data;
     }
@@ -153,7 +154,7 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
-    if (!dataWithoutPhoto.unique_id || existingData.unique_id) {
+    if (!existingData.unique_id || !dataWithoutPhoto.unique_id) {
       dataWithoutPhoto.unique_id = await GenerateMd5(`${this.gid}`);
     }
 
