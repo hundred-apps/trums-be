@@ -17,9 +17,9 @@ UnitsControllers.post(`/unit-create`, async (req, res) => {
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    await ps.$transaction(async (tx) => {
+    const upsert = await ps.$transaction(async (tx) => {
       const units = new ServicesUnits(data);
-      const upsert = await units.upsert(tx);
+      return await units.upsert(tx);
     });
 
     res.status(201).json({
