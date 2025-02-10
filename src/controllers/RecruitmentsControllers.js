@@ -124,18 +124,13 @@ RecruitmentsControllers.put(`/recuirtment-update/:uid`, async (req, res) => {
 });
 
 // delete
-RecruitmentsControllers.delete(`/recuirtment-delete/:uid`, async (req, res) => {
+RecruitmentsControllers.delete(`/recuirtment-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const recuirtment = await new ServiceRecuirtments({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await recuirtment.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
+    for (const e of data) {
+      const recuirtment = await new ServiceRecuirtments({ unique_id: e });
+      const hapus = await recuirtment.delete();
     }
 
     res.status(200).json({

@@ -176,6 +176,10 @@ export class ServiceRecuirtments {
       },
     });
 
+    if (find.file) {
+      await DeleteFiles(find.file.filename);
+    }
+
     return {
       success: true,
       message: "berhasil hapus",

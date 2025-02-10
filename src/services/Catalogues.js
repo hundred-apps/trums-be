@@ -236,8 +236,8 @@ export class CatalogueExample {
       },
     });
 
-    if (hapus.file_catalogues?.length >= 1) {
-      for (const e of hapus.file_catalogues) {
+    if (find.file_catalogues?.length >= 1) {
+      for (const e of find.file_catalogues) {
         const deleteImages = await DeleteFiles(e.filename);
       }
     }
