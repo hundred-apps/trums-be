@@ -46,11 +46,12 @@ model address {
   created_by   String
   updated_at   Int
 
-  people         people           @relation(fields: [created_by], references: [unique_id])
-  contact        contacts?        @relation(fields: [contact_id], references: [unique_id])
-  Bills          bills[]
-  deliveries     deliveries[]
-  purchase_order purchase_order[]
+  people             people              @relation(fields: [created_by], references: [unique_id])
+  contact            contacts?           @relation(fields: [contact_id], references: [unique_id])
+  Bills              bills[]
+  deliveries         deliveries[]
+  purchase_order     purchase_order[]
+  inventory_movement inventory_movement?
 }
 
 model taxs {
@@ -418,8 +419,8 @@ model people {
 
 model departements {
   id          Int     @id @default(autoincrement())
-  unique_id   String  @unique
-  unique_code String  @unique
+  unique_id   String? @unique
+  unique_code String? @unique
   name        String? @db.VarChar(255)
   created_at  Int
   created_by  String?
@@ -536,10 +537,11 @@ model deliveries {
   created_by      String
   updated_at      Int
 
-  people        people           @relation("created", fields: [created_by], references: [unique_id])
-  people_to     people?          @relation("people_to", fields: [to], references: [unique_id])
-  address       address?         @relation(fields: [address_id], references: [unique_id])
-  delivery_item delivery_items[]
+  people             people              @relation("created", fields: [created_by], references: [unique_id])
+  people_to          people?             @relation("people_to", fields: [to], references: [unique_id])
+  address            address?            @relation(fields: [address_id], references: [unique_id])
+  delivery_item      delivery_items[]
+  inventory_movement inventory_movement?
 }
 
 model delivery_items {
@@ -831,9 +833,9 @@ model inventory_movement {
   to_name         String?
   to_version      Int?
   status          status?
-  address_id      String?
+  address_id      String?                       @unique
   address_version Int?
-  delivery_id     String?
+  delivery_id     String?                       @unique
   schedule_date   Int?
   source_document String?
   created_at      Int
@@ -841,6 +843,8 @@ model inventory_movement {
   updated_at      Int
 
   people                  people                    @relation(fields: [created_by], references: [unique_id])
+  address                 address?                  @relation(fields: [address_id], references: [unique_id])
+  delivery                deliveries?               @relation(fields: [delivery_id], references: [unique_id])
   inventory_movement_item inventory_movement_item[]
 }
 
