@@ -45,8 +45,8 @@ export class ServicesPeople {
   // Fungsi untuk mengolah data setelah ditemukan
   async processData(data) {
     if (data) {
-      data.departement_name = data.departements ? data.departements.name : null;
-      delete data.departements;
+      data.departement_name = data.departement ? data.departement.name : null;
+      delete data.departement;
 
       data.position_name = data.position ? data.position.name : null;
       delete data.position;
@@ -78,7 +78,7 @@ export class ServicesPeople {
         // catalogues: true,
         // contacts: true,
         // contacts_internal: true,
-        // departements: true,
+        // departement: true,
         // inventories: true,
         // inquiries: true,
         // inspections: true,
@@ -97,6 +97,7 @@ export class ServicesPeople {
     const existingData = await model.findUnique({
       where: where,
       include: {
+        departement: true,
         parent_people: true,
         position: true,
         photo: true,
@@ -115,6 +116,8 @@ export class ServicesPeople {
         },
       },
     });
+
+    console.log(existingData);
 
     if (!existingData) {
       return false;
@@ -208,9 +211,8 @@ export class ServicesPeople {
       },
       include: {
         photo: true,
-        // parent_people: true,
-        // contacts: true,
-        departements: {
+
+        departement: {
           select: {
             name: true,
           },
