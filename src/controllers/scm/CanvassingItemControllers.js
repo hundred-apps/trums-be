@@ -1,5 +1,6 @@
 import express from "express";
 import { ServicesCanvassingItem } from "../../services/scm/CanvassingItem";
+import ps from "../../models/PrismaModel";
 
 const CanvassingItemControllers = express.Router();
 
@@ -11,7 +12,10 @@ CanvassingItemControllers.post(`/canvassing-item-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "6e4de569e4c7e869ea3a9c9de128148a" };
 
     const canvassing_item = new ServicesCanvassingItem(data);
-    const upsert = await canvassing_item.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await canvassing_item.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

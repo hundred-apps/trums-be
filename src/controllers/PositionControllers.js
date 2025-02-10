@@ -94,19 +94,14 @@ PositionControllers.put(`/position-update/:uid`, async (req, res) => {
 });
 
 // delete
-PositionControllers.delete(`/position-delete/:uid`, async (req, res) => {
+PositionControllers.delete(`/position-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const position = new ServicesPosition({ unique_id: uid });
+    for (const e of data) {
+      const position = new ServicesPosition({ unique_id: e });
 
-    const hapus = await position.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await position.delete();
     }
 
     res.status(200).json({

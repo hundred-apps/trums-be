@@ -94,19 +94,14 @@ DepartementsControllers.put(`/departement-update/:uid`, async (req, res) => {
 });
 
 // delete
-DepartementsControllers.delete(`/departement-delete/:uid`, async (req, res) => {
+DepartementsControllers.delete(`/departement-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const departement = new ServicesDepartements({ unique_id: uid });
+    for (const e of data) {
+      const departement = new ServicesDepartements({ unique_id: e });
 
-    const hapus = await departement.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await departement.delete();
     }
 
     res.status(200).json({
