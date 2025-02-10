@@ -827,10 +827,10 @@ model inventory_movement {
   reference       reference_inventory_movement?
   reference_id    String?
   from            String?
-  from_name       String?
+  from_name       String?                       @default("")
   from_version    Int?
   to              String?
-  to_name         String?
+  to_name         String?                       @default("")
   to_version      Int?
   status          status?
   address_id      String?                       @unique
