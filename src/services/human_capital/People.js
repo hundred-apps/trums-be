@@ -152,7 +152,7 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     let { photo, ...dataWithoutPhoto } = this;
 
-    if (!dataWithoutPhoto.unique_id) {
+    if (!dataWithoutPhoto.unique_id || existingData.unique_id) {
       dataWithoutPhoto.unique_id = await GenerateMd5(`${this.gid}`);
     }
 
@@ -182,7 +182,7 @@ export class ServicesPeople {
     if (photo) {
       const previousData = await this.getGid();
 
-      const fileHandler = new FileHandler({ file: photo, createdBy: this.created_by });
+      const fileHandler = new FileHandler({ file: photo, createdBy: dataWithoutPhoto.unique_id });
 
       // Upload new file
       const newFile = await fileHandler.upload(tx);
@@ -208,8 +208,8 @@ export class ServicesPeople {
       },
       include: {
         photo: true,
-        parent_people: true,
-        contacts: true,
+        // parent_people: true,
+        // contacts: true,
         departements: {
           select: {
             name: true,
@@ -229,7 +229,7 @@ export class ServicesPeople {
       reference: "people",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: dataWithoutPhoto.created_by,
       version: 0,
     };
 
