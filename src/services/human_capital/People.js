@@ -117,8 +117,6 @@ export class ServicesPeople {
       },
     });
 
-    console.log(existingData);
-
     if (!existingData) {
       return false;
     }
