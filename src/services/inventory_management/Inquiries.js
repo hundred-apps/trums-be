@@ -81,6 +81,7 @@ export class ServicesInquiries {
             inventory: true,
           },
         },
+        location: true,
         people: true,
       },
     });
