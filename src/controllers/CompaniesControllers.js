@@ -32,7 +32,7 @@ CompaniesControllers.post(`/companies-create`, VerifyToken(), async (req, res) =
 });
 
 // read
-CompaniesControllers.get(`/companies-read/:uid?`, async (req, res) => {
+CompaniesControllers.get(`/companies-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -78,44 +78,15 @@ CompaniesControllers.get(`/companies-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-CompaniesControllers.put(`/companies-update/:uid`, async (req, res) => {
+// delete
+CompaniesControllers.delete(`/companies-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const companies = await new ServiceCompanies({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-CompaniesControllers.delete(`/companies-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const companies = await new ServiceCompanies({ unique_id: uid });
-
-    const hapus = await companies.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await companies.delete();
     }
 
     res.status(200).json({

@@ -7,11 +7,12 @@ import CataloguesModel from "../models/CataloguesModel";
 import { search } from "../libs/HandleSearch";
 import ps from "../models/PrismaModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
+import { VerifyToken } from "../libs/jwt";
 
 const CataloguesControllers = express.Router();
 
 // create
-CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async (req, res) => {
+CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     let data = await req.body;
     const files = await req.files;
@@ -72,7 +73,7 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), async 
 });
 
 // read
-CataloguesControllers.get(`/catalogues-read/:uid?`, async (req, res) => {
+CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -190,8 +191,19 @@ CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
 });
 
 // SEARCH
-CataloguesControllers.post(`/search`, async (req, res) => {
+CataloguesControllers.post(`/search`, VerifyToken(), async (req, res) => {
   try {
+    const { result_token, body } = await req;
+
+    // const cekAction = result_token.user_permissions.some((e) => e.permission.slug === `read_${body.table}`);
+
+    // if (!cekAction) {
+    //   return res.status(403).json({
+    //     success: false,
+    //     message: "not permitted",
+    //   });
+    // }
+
     const { table, keyword, column, sort, limit, offset } = req.body;
     const skip = (+offset - 1) * +limit;
 
@@ -219,33 +231,8 @@ CataloguesControllers.post(`/search`, async (req, res) => {
   }
 });
 
-// update
-CataloguesControllers.put(`/catalogues-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-CataloguesControllers.delete(`/catalogues-delete`, async (req, res) => {
+CataloguesControllers.delete(`/catalogues-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

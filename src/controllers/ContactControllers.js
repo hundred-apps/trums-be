@@ -32,7 +32,7 @@ ContactControllers.post(`/contact-create`, VerifyToken(), async (req, res) => {
 });
 
 // read
-ContactControllers.get(`/contact-read/:uid?`, async (req, res) => {
+ContactControllers.get(`/contact-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -78,33 +78,8 @@ ContactControllers.get(`/contact-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-ContactControllers.put(`/contact-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
 // delete
-ContactControllers.delete(`/contact-delete`, async (req, res) => {
+ContactControllers.delete(`/contact-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

@@ -32,7 +32,7 @@ OffersControllers.post(`/offers-create`, VerifyToken(), async (req, res) => {
 });
 
 // read
-OffersControllers.get(`/offers-read/:uid?`, async (req, res) => {
+OffersControllers.get(`/offers-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -46,10 +46,10 @@ OffersControllers.get(`/offers-read/:uid?`, async (req, res) => {
     };
 
     var result;
-    const taxs = await new ServiceOffers(data);
+    const offers = await new ServiceOffers(data);
 
     if (uid) {
-      const find = await taxs.get();
+      const find = await offers.get();
 
       if (!find) {
         res.status(200).json({
@@ -61,7 +61,7 @@ OffersControllers.get(`/offers-read/:uid?`, async (req, res) => {
 
       result = find;
     } else {
-      const find = await taxs.getAll();
+      const find = await offers.getAll();
       result = find;
     }
 
@@ -78,44 +78,15 @@ OffersControllers.get(`/offers-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-OffersControllers.put(`/offers-update/:uid`, async (req, res) => {
+// delete
+OffersControllers.delete(`/offers-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const offers = await new ServiceOffers({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-OffersControllers.delete(`/offers-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const taxs = await new ServiceOffers({ unique_id: uid });
-
-    const hapus = await taxs.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await offers.delete();
     }
 
     res.status(200).json({

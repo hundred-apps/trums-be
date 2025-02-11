@@ -37,7 +37,7 @@ PurchaseOrderControllers.post(`/purchase-order-create`, VerifyToken(), async (re
 });
 
 // read
-PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
+PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -83,7 +83,7 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, async (req, res) => {
 });
 
 // read sync
-PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, async (req, res) => {
+PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -113,45 +113,15 @@ PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, async (req, res)
   }
 });
 
-// update
-PurchaseOrderControllers.put(`/purchase-order-update/:uid`, async (req, res) => {
+// delete
+PurchaseOrderControllers.delete(`/purchase-order-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const po = await new HandlePurchaseOrder({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-PurchaseOrderControllers.delete(`/purchase-order-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-
-    const po = await new HandlePurchaseOrder({ unique_id: uid });
-
-    const hapus = await po.delete();
-
-    if (!hapus.success) {
-      return res.status(200).json({
-        success: hapus.success,
-        message: hapus.message,
-      });
+      const hapus = await po.delete();
     }
 
     res.status(200).json({

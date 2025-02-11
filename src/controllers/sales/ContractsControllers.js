@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesContacts } from "../../services/sales/Contracts";
+import { VerifyToken } from "../../libs/jwt";
 
 const ContractsControllers = express.Router();
 
 // create
-ContractsControllers.post(`/contracts-create`, async (req, res) => {
+ContractsControllers.post(`/contracts-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ ContractsControllers.post(`/contracts-create`, async (req, res) => {
 });
 
 // read
-ContractsControllers.get(`/contracts-read/:uid?`, async (req, res) => {
+ContractsControllers.get(`/contracts-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -73,46 +74,15 @@ ContractsControllers.get(`/contracts-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-ContractsControllers.put(`/contracts-update/:uid`, async (req, res) => {
+// delete
+ContractsControllers.delete(`/contracts-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const contracts = new ServicesContacts({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-ContractsControllers.delete(`/contracts-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-
-    const contracts = new ServicesContacts({ unique_id: uid });
-
-    const hapus = await contracts.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await contracts.delete();
     }
 
     res.status(200).json({

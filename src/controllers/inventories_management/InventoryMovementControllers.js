@@ -29,7 +29,7 @@ InventoryMovementControllers.post(`/inventory-movement-create`, VerifyToken(), a
 });
 
 // read
-InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, async (req, res) => {
+InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const inventories = new ServicesInventoryMovement({ unique_id: uid });
@@ -65,33 +65,8 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, async (req, r
   }
 });
 
-// update
-InventoryMovementControllers.put(`/inventory-movement-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-InventoryMovementControllers.delete(`/inventory-movement-delete`, async (req, res) => {
+InventoryMovementControllers.delete(`/inventory-movement-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

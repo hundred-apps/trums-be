@@ -30,7 +30,7 @@ InquiriesControllers.post(`/inquiries-create`, VerifyToken(), async (req, res) =
 });
 
 // read
-InquiriesControllers.get(`/inquiries-read/:uid?`, async (req, res) => {
+InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -76,35 +76,9 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-InquiriesControllers.put(`/inquiries-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-InquiriesControllers.delete(`/inquiries-delete`, async (req, res) => {
+InquiriesControllers.delete(`/inquiries-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
     for (const e of data) {

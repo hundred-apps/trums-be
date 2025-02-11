@@ -355,7 +355,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         include: {
           address: true,
           companies: true,
-          departements: true,
+          departement: true,
           position: true,
         },
         skip: +skip,

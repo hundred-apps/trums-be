@@ -1,13 +1,14 @@
 import express from "express";
 import BrandsModel from "../models/BrandsModel";
 import { ServiceBrands } from "../services/Brands";
+import { VerifyToken } from "../libs/jwt";
 
 const BrandControllers = express.Router();
 
 const model = BrandsModel;
 
 // create
-BrandControllers.post(`/brands-create`, async (req, res) => {
+BrandControllers.post(`/brands-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -31,7 +32,7 @@ BrandControllers.post(`/brands-create`, async (req, res) => {
 });
 
 // read
-BrandControllers.get(`/brands-read/:uid?`, async (req, res) => {
+BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -77,44 +78,15 @@ BrandControllers.get(`/brands-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-BrandControllers.put(`/brands-update/:uid`, async (req, res) => {
+// delete
+BrandControllers.delete(`/brands-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const contact = await new ServiceBrands({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-BrandControllers.delete(`/brands-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const contact = await new ServiceBrands({ unique_id: uid });
-
-    const hapus = await contact.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await contact.delete();
     }
 
     res.status(200).json({

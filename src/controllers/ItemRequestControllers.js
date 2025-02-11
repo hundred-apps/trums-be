@@ -29,7 +29,7 @@ ItemRequestControllers.post(`/item-request-create`, VerifyToken(), async (req, r
 });
 
 // read
-ItemRequestControllers.get(`/item-request-read/:uid?`, async (req, res) => {
+ItemRequestControllers.get(`/item-request-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -75,45 +75,15 @@ ItemRequestControllers.get(`/item-request-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-ItemRequestControllers.put(`/item-request-update/:uid`, async (req, res) => {
+// delete
+ItemRequestControllers.delete(`/item-request-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const item_request = new ServicesItemRequest({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-ItemRequestControllers.delete(`/item-request-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const item_request = new ServicesItemRequest({ unique_id: uid });
-
-    const hapus = await item_request.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await item_request.delete();
     }
 
     res.status(200).json({

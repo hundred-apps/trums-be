@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesPricelistVariant } from "../../services/sales/PricelistVariant";
+import { VerifyToken } from "../../libs/jwt";
 
 const PricelistVariantControllers = express.Router();
 
 // create
-PricelistVariantControllers.post(`/pricelist-variant-create`, async (req, res) => {
+PricelistVariantControllers.post(`/pricelist-variant-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ PricelistVariantControllers.post(`/pricelist-variant-create`, async (req, res) =
 });
 
 // read
-PricelistVariantControllers.get(`/pricelist-variant-read/:uid?`, async (req, res) => {
+PricelistVariantControllers.get(`/pricelist-variant-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -73,45 +74,15 @@ PricelistVariantControllers.get(`/pricelist-variant-read/:uid?`, async (req, res
   }
 });
 
-// update
-PricelistVariantControllers.put(`/pricelist-variant-update/:uid`, async (req, res) => {
+// delete
+PricelistVariantControllers.delete(`/pricelist-variant-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const pricelist_variant = new ServicesPricelistVariant({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-PricelistVariantControllers.delete(`/pricelist-variant-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const pricelist_variant = new ServicesPricelistVariant({ unique_id: uid });
-
-    const hapus = await pricelist_variant.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await pricelist_variant.delete();
     }
 
     res.status(200).json({

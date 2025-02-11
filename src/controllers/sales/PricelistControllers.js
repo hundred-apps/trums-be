@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesPricelist } from "../../services/sales/Pricelist";
+import { VerifyToken } from "../../libs/jwt";
 
 const PricelistControllers = express.Router();
 
 // create
-PricelistControllers.post(`/pricelist-create`, async (req, res) => {
+PricelistControllers.post(`/pricelist-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ PricelistControllers.post(`/pricelist-create`, async (req, res) => {
 });
 
 // read
-PricelistControllers.get(`/pricelist-read/:uid?`, async (req, res) => {
+PricelistControllers.get(`/pricelist-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -73,45 +74,15 @@ PricelistControllers.get(`/pricelist-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-PricelistControllers.put(`/pricelist-update/:uid`, async (req, res) => {
+// delete
+PricelistControllers.delete(`/pricelist-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const pricelist = new ServicesPricelist({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-PricelistControllers.delete(`/pricelist-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const pricelist = new ServicesPricelist({ unique_id: uid });
-
-    const hapus = await pricelist.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await pricelist.delete();
     }
 
     res.status(200).json({

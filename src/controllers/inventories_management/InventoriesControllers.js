@@ -30,7 +30,7 @@ InventoriesControllers.post(`/inventories-create`, VerifyToken(), async (req, re
 });
 
 // read
-InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
+InventoriesControllers.get(`/inventories-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = await req.query;
@@ -76,33 +76,8 @@ InventoriesControllers.get(`/inventories-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-InventoriesControllers.put(`/inventories-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-InventoriesControllers.delete(`/inventories-delete`, async (req, res) => {
+InventoriesControllers.delete(`/inventories-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

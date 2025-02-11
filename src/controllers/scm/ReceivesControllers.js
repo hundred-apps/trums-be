@@ -32,7 +32,7 @@ ReceivesControllers.post(`/receives-create`, VerifyToken(), async (req, res) => 
 });
 
 // read
-ReceivesControllers.get(`/receives-read/:uid?`, async (req, res) => {
+ReceivesControllers.get(`/receives-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -78,33 +78,8 @@ ReceivesControllers.get(`/receives-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-ReceivesControllers.put(`/receives-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-ReceivesControllers.delete(`/receives-delete`, async (req, res) => {
+ReceivesControllers.delete(`/receives-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

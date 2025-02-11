@@ -51,7 +51,7 @@ RecruitmentsControllers.post(`/recuirtment-create`, VerifyToken(), UploadFile.si
 });
 
 // read
-RecruitmentsControllers.get(`/recuirtment-read/:uid?`, async (req, res) => {
+RecruitmentsControllers.get(`/recuirtment-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -99,33 +99,8 @@ RecruitmentsControllers.get(`/recuirtment-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-RecruitmentsControllers.put(`/recuirtment-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-RecruitmentsControllers.delete(`/recuirtment-delete`, async (req, res) => {
+RecruitmentsControllers.delete(`/recuirtment-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

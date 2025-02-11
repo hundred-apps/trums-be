@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesMaintenances } from "../../services/maintenances_management/Maintenances";
+import { VerifyToken } from "../../libs/jwt";
 
 const MaintenancesControllers = express.Router();
 
 // create
-MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
+MaintenancesControllers.post(`/maintenances-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ MaintenancesControllers.post(`/maintenances-create`, async (req, res) => {
 });
 
 // read
-MaintenancesControllers.get(`/maintenances-read/:uid?`, async (req, res) => {
+MaintenancesControllers.get(`/maintenances-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -81,45 +82,15 @@ MaintenancesControllers.get(`/maintenances-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-MaintenancesControllers.put(`/maintenances-update/:uid`, async (req, res) => {
+// delete
+MaintenancesControllers.delete(`/maintenances-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const inspection = new ServicesMaintenances({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-MaintenancesControllers.delete(`/maintenances-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const inspection = new ServicesMaintenances({ unique_id: uid });
-
-    const hapus = await inspection.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await inspection.delete();
     }
 
     res.status(200).json({

@@ -36,7 +36,7 @@ PurchaseRequestControllers.post(`/purchase-request-create`, VerifyToken(), async
 });
 
 // read
-PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, async (req, res) => {
+PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -81,45 +81,15 @@ PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, async (req, res) 
   }
 });
 
-// update
-PurchaseRequestControllers.put(`/purchase-request-update/:uid`, async (req, res) => {
+// delete
+PurchaseRequestControllers.delete(`/purchase-request-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const pr = await new ServicePurchaseRequest({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-PurchaseRequestControllers.delete(`/purchase-request-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-
-    const pr = await new ServicePurchaseRequest({ unique_id: uid });
-
-    const hapus = await pr.delete();
-
-    if (!hapus.success) {
-      return res.status(200).json({
-        success: hapus.success,
-        message: hapus.message,
-      });
+      const hapus = await pr.delete();
     }
 
     res.status(200).json({

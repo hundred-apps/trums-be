@@ -32,7 +32,7 @@ ReceiveItemControllers.post(`/receive-item-create`, VerifyToken(), async (req, r
 });
 
 // read
-ReceiveItemControllers.get(`/receive-item-read/:uid?`, async (req, res) => {
+ReceiveItemControllers.get(`/receive-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -104,7 +104,7 @@ ReceiveItemControllers.put(`/receive-item-update/:uid`, async (req, res) => {
 });
 
 // delete
-ReceiveItemControllers.delete(`/receive-item-delete`, async (req, res) => {
+ReceiveItemControllers.delete(`/receive-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

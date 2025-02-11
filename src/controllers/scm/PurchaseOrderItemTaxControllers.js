@@ -28,7 +28,7 @@ PurchaseOrderItemTaxControllers.post(`/po-item-tax-create`, VerifyToken(), async
 });
 
 // read
-PurchaseOrderItemTaxControllers.get(`/po-item-tax-read/:uid?`, async (req, res) => {
+PurchaseOrderItemTaxControllers.get(`/po-item-tax-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -74,46 +74,14 @@ PurchaseOrderItemTaxControllers.get(`/po-item-tax-read/:uid?`, async (req, res) 
   }
 });
 
-// update
-PurchaseOrderItemTaxControllers.put(`/po-item-tax-update/:uid`, async (req, res) => {
+// delete
+PurchaseOrderItemTaxControllers.delete(`/po-item-tax-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-PurchaseOrderItemTaxControllers.delete(`/po-item-tax-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-
-    const po_item_tax = new ServicesPurchaseOrderItemTaxs({ unique_id: uid });
-
-    const hapus = await po_item_tax.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+    for (const uid of data) {
+      const po_item_tax = new ServicesPurchaseOrderItemTaxs({ unique_id: uid });
+      const hapus = await po_item_tax.delete();
     }
 
     res.status(200).json({

@@ -32,7 +32,7 @@ AddressControllers.post(`/address-create`, VerifyToken(), async (req, res) => {
 });
 
 // read
-AddressControllers.get(`/address-read/:uid?`, async (req, res) => {
+AddressControllers.get(`/address-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -78,44 +78,15 @@ AddressControllers.get(`/address-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-AddressControllers.put(`/address-update/:uid`, async (req, res) => {
+// delete
+AddressControllers.delete(`/address-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const contact = await new ServiceAddress({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-AddressControllers.delete(`/address-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const contact = await new ServiceAddress({ unique_id: uid });
-
-    const hapus = await contact.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await contact.delete();
     }
 
     res.status(200).json({

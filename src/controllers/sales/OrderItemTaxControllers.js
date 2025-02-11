@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesOrderItemTax } from "../../services/sales/OrderItemTax";
+import { VerifyToken } from "../../libs/jwt";
 
 const OrderItemTaxControllers = express.Router();
 
 // create
-OrderItemTaxControllers.post(`/order-item-tax-create`, async (req, res) => {
+OrderItemTaxControllers.post(`/order-item-tax-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ OrderItemTaxControllers.post(`/order-item-tax-create`, async (req, res) => {
 });
 
 // read
-OrderItemTaxControllers.get(`/order-item-tax-read/:uid?`, async (req, res) => {
+OrderItemTaxControllers.get(`/order-item-tax-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -73,45 +74,15 @@ OrderItemTaxControllers.get(`/order-item-tax-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-OrderItemTaxControllers.put(`/order-item-tax-update/:uid`, async (req, res) => {
+// delete
+OrderItemTaxControllers.delete(`/order-item-tax-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const pricelist = new ServicesOrderItemTax({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-OrderItemTaxControllers.delete(`/order-item-tax-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const pricelist = new ServicesOrderItemTax({ unique_id: uid });
-
-    const hapus = await pricelist.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await pricelist.delete();
     }
 
     res.status(200).json({

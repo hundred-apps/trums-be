@@ -28,7 +28,7 @@ CanvassingVendorTaxControllers.post(`/canvassing-vendor-tax-create`, VerifyToken
 });
 
 // read
-CanvassingVendorTaxControllers.get(`/canvassing-vendor-tax-read/:uid?`, async (req, res) => {
+CanvassingVendorTaxControllers.get(`/canvassing-vendor-tax-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -74,46 +74,15 @@ CanvassingVendorTaxControllers.get(`/canvassing-vendor-tax-read/:uid?`, async (r
   }
 });
 
-// update
-CanvassingVendorTaxControllers.put(`/canvassing-vendor-tax-update/:uid`, async (req, res) => {
+// delete
+CanvassingVendorTaxControllers.delete(`/canvassing-vendor-tax-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const e of data) {
+      const canvassing_vendor_tax = new ServicesCanvassingVendorTax({ unique_id: e });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-CanvassingVendorTaxControllers.delete(`/canvassing-vendor-tax-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-
-    const canvassing_vendor_tax = new ServicesCanvassingVendorTax({ unique_id: uid });
-
-    const hapus = await canvassing_vendor_tax.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await canvassing_vendor_tax.delete();
     }
 
     res.status(200).json({

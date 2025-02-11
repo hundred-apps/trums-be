@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesPricelistVariantType } from "../../services/sales/PricelistVariantType";
+import { VerifyToken } from "../../libs/jwt";
 
 const PricelistVariantTypeControllers = express.Router();
 
 // create
-PricelistVariantTypeControllers.post(`/pricelist-variant-type-create`, async (req, res) => {
+PricelistVariantTypeControllers.post(`/pricelist-variant-type-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ PricelistVariantTypeControllers.post(`/pricelist-variant-type-create`, async (re
 });
 
 // read
-PricelistVariantTypeControllers.get(`/pricelist-variant-type-read/:uid?`, async (req, res) => {
+PricelistVariantTypeControllers.get(`/pricelist-variant-type-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -73,45 +74,15 @@ PricelistVariantTypeControllers.get(`/pricelist-variant-type-read/:uid?`, async 
   }
 });
 
-// update
-PricelistVariantTypeControllers.put(`/pricelist-variant-type-update/:uid`, async (req, res) => {
+// delete
+PricelistVariantTypeControllers.delete(`/pricelist-variant-type-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const pricelist = new ServicesPricelistVariantType({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-PricelistVariantTypeControllers.delete(`/pricelist-variant-type-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const pricelist = new ServicesPricelistVariantType({ unique_id: uid });
-
-    const hapus = await pricelist.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await pricelist.delete();
     }
 
     res.status(200).json({

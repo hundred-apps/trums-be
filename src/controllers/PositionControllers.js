@@ -33,7 +33,7 @@ PositionControllers.post(`/position-create`, VerifyToken(), async (req, res) => 
 });
 
 // read
-PositionControllers.get(`/position-read/:uid?`, async (req, res) => {
+PositionControllers.get(`/position-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const position = new ServicesPosition({ unique_id: uid });
@@ -69,33 +69,8 @@ PositionControllers.get(`/position-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-PositionControllers.put(`/position-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-PositionControllers.delete(`/position-delete`, async (req, res) => {
+PositionControllers.delete(`/position-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

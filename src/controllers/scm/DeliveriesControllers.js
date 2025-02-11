@@ -28,7 +28,7 @@ DeliveriesControllers.post(`/deliveries-create`, VerifyToken(), async (req, res)
 });
 
 // read
-DeliveriesControllers.get(`/deliveries-read/:uid?`, async (req, res) => {
+DeliveriesControllers.get(`/deliveries-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -74,45 +74,14 @@ DeliveriesControllers.get(`/deliveries-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-DeliveriesControllers.put(`/deliveries-update/:uid`, async (req, res) => {
+// delete
+DeliveriesControllers.delete(`/deliveries-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-DeliveriesControllers.delete(`/deliveries-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const deliveries = new ServicesDeliveries({ unique_id: uid });
-
-    const hapus = await deliveries.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+    for (const uid of data) {
+      const deliveries = new ServicesDeliveries({ unique_id: uid });
+      const hapus = await deliveries.delete();
     }
 
     res.status(200).json({

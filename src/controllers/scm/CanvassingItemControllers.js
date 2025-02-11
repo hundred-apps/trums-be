@@ -32,7 +32,7 @@ CanvassingItemControllers.post(`/canvassing-item-create`, VerifyToken(), async (
 });
 
 // read
-CanvassingItemControllers.get(`/canvassing-item-read/:uid?`, async (req, res) => {
+CanvassingItemControllers.get(`/canvassing-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -78,46 +78,15 @@ CanvassingItemControllers.get(`/canvassing-item-read/:uid?`, async (req, res) =>
   }
 });
 
-// update
-CanvassingItemControllers.put(`/canvassing-item-update/:uid`, async (req, res) => {
+// delete
+CanvassingItemControllers.delete(`/canvassing-item-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const e of data) {
+      const canvassing_item = new ServicesCanvassingItem({ unique_id: e });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-CanvassingItemControllers.delete(`/canvassing-item-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-
-    const canvassing_item = new ServicesCanvassingItem({ unique_id: uid });
-
-    const hapus = await canvassing_item.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await canvassing_item.delete();
     }
 
     res.status(200).json({

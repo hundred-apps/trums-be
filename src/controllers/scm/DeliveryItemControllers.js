@@ -32,7 +32,7 @@ DeliveryItemControllers.post(`/delivery-item-create`, VerifyToken(), async (req,
 });
 
 // read
-DeliveryItemControllers.get(`/delivery-item-read/:uid?`, async (req, res) => {
+DeliveryItemControllers.get(`/delivery-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -78,46 +78,15 @@ DeliveryItemControllers.get(`/delivery-item-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-DeliveryItemControllers.put(`/delivery-item-update/:uid`, async (req, res) => {
+// delete
+DeliveryItemControllers.delete(`/delivery-item-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const delivery_item = new ServicesDeliveryItem({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-DeliveryItemControllers.delete(`/delivery-item-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-
-    const delivery_item = new ServicesDeliveryItem({ unique_id: uid });
-
-    const hapus = await delivery_item.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await delivery_item.delete();
     }
 
     res.status(200).json({

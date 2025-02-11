@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesMaintenancesTeam } from "../../services/maintenances_management/MaintenancesTeam";
+import { VerifyToken } from "../../libs/jwt";
 
 const MaintenancesTeamControllers = express.Router();
 
 // create
-MaintenancesTeamControllers.post(`/maintenances-team-create`, async (req, res) => {
+MaintenancesTeamControllers.post(`/maintenances-team-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ MaintenancesTeamControllers.post(`/maintenances-team-create`, async (req, res) =
 });
 
 // read
-MaintenancesTeamControllers.get(`/maintenances-team-read/:uid?`, async (req, res) => {
+MaintenancesTeamControllers.get(`/maintenances-team-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const inspection = new ServicesMaintenancesTeam({ unique_id: uid });
@@ -63,45 +64,15 @@ MaintenancesTeamControllers.get(`/maintenances-team-read/:uid?`, async (req, res
   }
 });
 
-// update
-MaintenancesTeamControllers.put(`/maintenances-team-update/:uid`, async (req, res) => {
+// delete
+MaintenancesTeamControllers.delete(`/maintenances-team-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const inspection = new ServicesMaintenancesTeam({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-MaintenancesTeamControllers.delete(`/maintenances-team-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const inspection = new ServicesMaintenancesTeam({ unique_id: uid });
-
-    const hapus = await inspection.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await inspection.delete();
     }
 
     res.status(200).json({

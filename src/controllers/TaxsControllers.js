@@ -32,7 +32,7 @@ TaxsControllers.post(`/taxs-create`, VerifyToken(), async (req, res) => {
 });
 
 // read
-TaxsControllers.get(`/taxs-read/:uid?`, async (req, res) => {
+TaxsControllers.get(`/taxs-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -78,44 +78,15 @@ TaxsControllers.get(`/taxs-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-TaxsControllers.put(`/taxs-update/:uid`, async (req, res) => {
+// delete
+TaxsControllers.delete(`/taxs-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const taxs = await new ServiceTaxs({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-TaxsControllers.delete(`/taxs-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const taxs = await new ServiceTaxs({ unique_id: uid });
-
-    const hapus = await taxs.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await taxs.delete();
     }
 
     res.status(200).json({

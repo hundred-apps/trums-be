@@ -1,12 +1,8 @@
 import express from "express";
-import DepartementsModel from "../models/DepartementsModel";
 import { ServicesDepartements } from "../services/human_capital/Departements";
-import CekUserAgent from "../libs/CekUserAgent";
 import { VerifyToken } from "../libs/jwt";
 
 const DepartementsControllers = express.Router();
-
-const model = DepartementsModel;
 
 // create
 DepartementsControllers.post(`/departement-create`, VerifyToken(), async (req, res) => {
@@ -33,7 +29,7 @@ DepartementsControllers.post(`/departement-create`, VerifyToken(), async (req, r
 });
 
 // read
-DepartementsControllers.get(`/departement-read/:uid?`, async (req, res) => {
+DepartementsControllers.get(`/departement-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const departement = new ServicesDepartements({ unique_id: uid });
@@ -69,33 +65,8 @@ DepartementsControllers.get(`/departement-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-DepartementsControllers.put(`/departement-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-DepartementsControllers.delete(`/departement-delete`, async (req, res) => {
+DepartementsControllers.delete(`/departement-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

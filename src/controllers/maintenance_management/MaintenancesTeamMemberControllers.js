@@ -1,10 +1,11 @@
 import express from "express";
 import { ServicesMaintenancesTeamMember } from "../../services/maintenances_management/MaintenancesTeamMember";
+import { VerifyToken } from "../../libs/jwt";
 
 const MaintenancesTeamMemberControllers = express.Router();
 
 // create
-MaintenancesTeamMemberControllers.post(`/maintenances-team-member-create`, async (req, res) => {
+MaintenancesTeamMemberControllers.post(`/maintenances-team-member-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -27,7 +28,7 @@ MaintenancesTeamMemberControllers.post(`/maintenances-team-member-create`, async
 });
 
 // read
-MaintenancesTeamMemberControllers.get(`/maintenances-team-member-read/:uid?`, async (req, res) => {
+MaintenancesTeamMemberControllers.get(`/maintenances-team-member-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const maintenances_team_member = new ServicesMaintenancesTeamMember({ unique_id: uid });
@@ -63,45 +64,15 @@ MaintenancesTeamMemberControllers.get(`/maintenances-team-member-read/:uid?`, as
   }
 });
 
-// update
-MaintenancesTeamMemberControllers.put(`/maintenances-team-member-update/:uid`, async (req, res) => {
+// delete
+MaintenancesTeamMemberControllers.delete(`/maintenances-team-member-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const maintenances_team_member = new ServicesMaintenancesTeamMember({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// delete
-MaintenancesTeamMemberControllers.delete(`/maintenances-team-member-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const maintenances_team_member = new ServicesMaintenancesTeamMember({ unique_id: uid });
-
-    const hapus = await maintenances_team_member.delete();
-
-    if (!hapus.success) {
-      res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-      return;
+      const hapus = await maintenances_team_member.delete();
     }
 
     res.status(200).json({
