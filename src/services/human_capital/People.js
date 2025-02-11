@@ -189,7 +189,7 @@ export class ServicesPeople {
     if (photo) {
       const previousData = await this.getGid();
 
-      const fileHandler = new FileHandler({ file: photo, createdBy: dataWithoutPhoto.unique_id });
+      const fileHandler = new FileHandler({ file: photo });
 
       // Upload new file
       const newFile = await fileHandler.upload(tx);
