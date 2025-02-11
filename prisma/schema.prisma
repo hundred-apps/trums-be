@@ -550,7 +550,7 @@ model deliveries {
   to_name         String?
   to_version      String?
   address_id      String?
-  address_version String?
+  address_version Int?
   status          status?
   scheduled_date  Int?
   source_document String?
