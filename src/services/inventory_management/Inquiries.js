@@ -124,7 +124,7 @@ export class ServicesInquiries {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     let { item_request, ...dataInquiries } = this;
@@ -141,57 +141,57 @@ export class ServicesInquiries {
       dataInquiries.unique_code = Ucode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // Upsert inquiries
-      let result = await tx.inquiries.upsert({
-        where: { unique_id: dataInquiries.unique_id },
-        update: { ...dataInquiries, updated_at: generateDate },
-        create: { ...dataInquiries, created_at: generateDate, updated_at: generateDate },
-        include: { item_request: true, people: true },
-      });
-
-      if (!result) throw new Error(`Failed to upsert ${result}`);
-
-      // handle item request
-      if (item_request?.length >= 1) {
-        for (const e of this.item_request) {
-          e.inquiry_id = dataInquiries.unique_id;
-          e.created_by = this.created_by;
-
-          if (e.catalogue_name) {
-            e.catalogue_name = e.catalogue_name;
-          }
-
-          if (e.unit_name) {
-            e.unit_name = e.unit_name;
-          }
-
-          await new ServicesItemRequest(e).upsert(tx);
-        }
-      }
-
-      // Insert log
-      const logData = {
-        dataLog: this,
-        reference: "inquiries",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(logData).create(tx.logs);
-      if (!log.success) throw new Error(log.message);
-
-      return tx.inquiries.findUnique({
-        where: { unique_id: result.unique_id },
-        include: { item_request: true, people: true },
-      });
+    // const upsert = await ps.$transaction(async (tx) => {
+    // Upsert inquiries
+    let result = await tx.inquiries.upsert({
+      where: { unique_id: dataInquiries.unique_id },
+      update: { ...dataInquiries, updated_at: generateDate },
+      create: { ...dataInquiries, created_at: generateDate, updated_at: generateDate },
+      include: { item_request: true, people: true },
     });
+
+    if (!result) throw new Error(`Failed to upsert ${result}`);
+
+    // handle item request
+    if (item_request?.length >= 1) {
+      for (const e of this.item_request) {
+        e.inquiry_id = dataInquiries.unique_id;
+        e.created_by = this.created_by;
+
+        if (e.catalogue_name) {
+          e.catalogue_name = e.catalogue_name;
+        }
+
+        if (e.unit_name) {
+          e.unit_name = e.unit_name;
+        }
+
+        await new ServicesItemRequest(e).upsert(tx);
+      }
+    }
+
+    // Insert log
+    const logData = {
+      dataLog: this,
+      reference: "inquiries",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(logData).create(tx.logs);
+    if (!log.success) throw new Error(log.message);
+
+    const find = await tx.inquiries.findUnique({
+      where: { unique_id: result.unique_id },
+      include: { item_request: true, people: true },
+    });
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: find,
     };
   }
 

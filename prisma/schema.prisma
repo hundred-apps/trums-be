@@ -845,11 +845,11 @@ model inquiries {
   priority     priority?
   description  String?
   created_at   Int
-  created_by   String
+  created_by   String?
   updated_at   Int
   version      Int                @default(0)
 
-  people       people         @relation(fields: [created_by], references: [unique_id])
+  people       people?        @relation(fields: [created_by], references: [unique_id])
   location     catalogues?    @relation(fields: [location_id], references: [unique_id])
   item_request item_request[]
 }
@@ -1420,6 +1420,7 @@ enum status_po {
 }
 
 enum status {
+  proses
   draft
   waiting
   approve

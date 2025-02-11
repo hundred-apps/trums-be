@@ -3,6 +3,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventoryMovementItem } from "./InventoryMovementItem";
 
 const model = InventoriyMovementModel;
@@ -100,12 +101,24 @@ export class ServicesInventoryMovement {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
-      for (const e of movement_item) {
-        e.movement_id = data.unique_id;
-        e.created_by = data.created_by;
+      if (this.reference === "inquiry") {
+        const dataInq = {
+          unique_id: this.reference_id,
+          status: this.status,
+        };
 
-        const inven_movement_item = await new ServicesInventoryMovementItem(e);
-        await inven_movement_item.upsert(tx);
+        const inq = await new ServicesInquiries(dataInq);
+        await inq.upsert(tx);
+      }
+
+      if (movement_item) {
+        for (const e of movement_item) {
+          e.movement_id = data.unique_id;
+          e.created_by = data.created_by;
+
+          const inven_movement_item = await new ServicesInventoryMovementItem(e);
+          await inven_movement_item.upsert(tx);
+        }
       }
 
       // insert log
