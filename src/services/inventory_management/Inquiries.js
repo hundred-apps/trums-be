@@ -20,6 +20,7 @@ export class ServicesInquiries {
   priority = "";
   description = "";
   catalogue_id = "";
+  location_id = "";
   catalogue_name = "";
   created_by = "";
   item_request = [];
@@ -75,7 +76,11 @@ export class ServicesInquiries {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
-        item_request: true,
+        item_request: {
+          include: {
+            inventory: true,
+          },
+        },
         people: true,
       },
     });

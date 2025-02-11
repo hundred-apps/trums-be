@@ -117,8 +117,6 @@ export class ServicesItemRequest {
       this.catalogue_id = await create.unique_id;
       this.catalogue_name = await create.name;
       this.catalogue_version = await create.version;
-
-      delete this.sn;
     }
 
     // Handle unit insertion

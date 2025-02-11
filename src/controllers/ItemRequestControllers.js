@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesItemRequest } from "../services/ItemRequest";
 import { VerifyToken } from "../libs/jwt";
+import ps from "../models/PrismaModel";
 
 const ItemRequestControllers = express.Router();
 
@@ -12,8 +13,9 @@ ItemRequestControllers.post(`/item-request-create`, VerifyToken(), async (req, r
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const item_request = new ServicesItemRequest(data);
-
-    const upsert = await item_request.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await item_request.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

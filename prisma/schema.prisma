@@ -182,6 +182,7 @@ model catalogues {
   bill_item             bill_item[]
   invoice_item          invoice_item[]
   order_item            order_item[]
+  inquiries             inquiries?
 }
 
 model files {
@@ -273,6 +274,7 @@ model item_request {
   catalogue_name      String?
   inventory_id        String?
   catalogue_version   Int?
+  sn                  String?
   unit_id             String?
   unit_name           String?
   description         String?
@@ -838,6 +840,7 @@ model inquiries {
   date         Int?
   reference    reference_inquiry?
   reference_id String?
+  location_id  String?            @unique
   status       status?
   priority     priority?
   description  String?
@@ -847,6 +850,7 @@ model inquiries {
   version      Int                @default(0)
 
   people       people         @relation(fields: [created_by], references: [unique_id])
+  location     catalogues?    @relation(fields: [location_id], references: [unique_id])
   item_request item_request[]
 }
 
