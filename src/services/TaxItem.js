@@ -4,6 +4,7 @@ import ps from "../models/PrismaModel";
 import TaxItemModel from "../models/TaxItemModel";
 import TaxsModel from "../models/TaxsModel";
 import { ServiceTaxs } from "./Taxs";
+import { HandleVersion } from "../libs/HandleVersion";
 
 const model = TaxItemModel;
 
@@ -76,6 +77,8 @@ export class ServiceTaxsItem {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
@@ -128,7 +131,7 @@ export class ServiceTaxsItem {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         created_by: this.created_by,
-        version: 0,
+        version: +newVersion,
       };
 
       const log = await new HandleLog(dataLog);

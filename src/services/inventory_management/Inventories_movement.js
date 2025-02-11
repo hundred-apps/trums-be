@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -65,6 +66,8 @@ export class ServicesInventoryMovement {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const { movement_item, ...data } = await this;
+    const newVersion = await HandleVersion(existingData);
+    data.version = +newVersion;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -112,7 +115,7 @@ export class ServicesInventoryMovement {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         created_by: data.created_by,
-        version: 0,
+        version: +newVersion,
       };
 
       const log = await new HandleLog(dataLog);

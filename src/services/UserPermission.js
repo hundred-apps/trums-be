@@ -74,7 +74,7 @@ export class ServiceUserPermissions {
           reference_id: result.unique_code,
           dataLog: obj,
           action: "add",
-          version: 0,
+          version: 1,
           user_id: this.created_by,
         };
 

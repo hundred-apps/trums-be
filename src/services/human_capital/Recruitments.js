@@ -1,5 +1,6 @@
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import RecruitmentsModel from "../../models/RecruitmentsModel";
 import { FileHandler } from "../File";
@@ -79,7 +80,9 @@ export class ServiceRecuirtments {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
     const { file, ...dataWithoutFile } = this;
+    dataWithoutFile.version = +newVersion;
 
     if (!dataWithoutFile.unique_id) {
       const uid = await GenerateString();
@@ -132,7 +135,7 @@ export class ServiceRecuirtments {
         dataLog: dataWithoutFile,
         action: existingData ? "update" : "add",
         created_by: this.created_by,
-        version: 0,
+        version: +newVersion,
       };
 
       const logHandler = new HandleLog(dataLog);

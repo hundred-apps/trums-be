@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
 import CataloguesModel from "../models/CataloguesModel";
 import ItemRequestModel from "../models/ItemRequestModel";
 import ps from "../models/PrismaModel";
@@ -93,6 +94,8 @@ export class ServicesItemRequest {
   async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
 
     if (!this.unique_id) {
       const uid = await GenerateString();
@@ -152,6 +155,7 @@ export class ServicesItemRequest {
       action: existingData ? "update" : "add",
       createdBy: this.created_by,
       transaction: tx.logs,
+      newVersion,
     });
 
     // return result;
@@ -219,14 +223,14 @@ export class ServicesItemRequest {
   }
 
   //  insert log
-  async insertLog({ data, reference, referenceId, action, createdBy, transaction }) {
+  async insertLog({ data, reference, referenceId, action, createdBy, transaction, newVersion }) {
     const dataLog = {
       dataLog: data,
       reference: reference,
       reference_id: referenceId,
       action: action,
       created_by: createdBy,
-      version: 0,
+      version: +newVersion,
     };
 
     const log = new HandleLog(dataLog);

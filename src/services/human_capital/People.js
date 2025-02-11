@@ -6,6 +6,7 @@ import {
   GenerateUniqueCode,
   HashPassword,
 } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
 import { FileHandler } from "../File";
@@ -152,7 +153,11 @@ export class ServicesPeople {
   async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.getGid();
+    const newVersion = await HandleVersion(existingData);
+
     let { photo, ...dataWithoutPhoto } = this;
+
+    dataWithoutPhoto.version = +newVersion;
 
     if (!existingData.unique_id || !dataWithoutPhoto.unique_id) {
       dataWithoutPhoto.unique_id = await GenerateMd5(`${this.gid}`);
@@ -230,8 +235,8 @@ export class ServicesPeople {
       reference: "people",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: dataWithoutPhoto.created_by,
-      version: 0,
+      // created_by: dataWithoutPhoto.created_by,
+      version: +newVersion,
     };
 
     const logResult = await new HandleLog(peopleLog).create(tx.logs);

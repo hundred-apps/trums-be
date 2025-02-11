@@ -828,6 +828,7 @@ model inventories {
   inspection_item         inspection_item?
   item_request            item_request[]
   pricelist               pricelist?
+  maintenances            maintenances?
 }
 
 model inquiries {
@@ -956,9 +957,12 @@ model maintenances {
   created_by         String
   updated_at         Int
   version            Int                @default(0)
+  inventory_id       String?            @unique
+  invetory_version   Int?
 
   people          people           @relation(fields: [created_by], references: [unique_id])
   inspection_item inspection_item? @relation(fields: [inspection_item_id], references: [unique_id])
+  inventory       inventories?     @relation(fields: [inventory_id], references: [unique_id])
 }
 
 model maintenance_team {

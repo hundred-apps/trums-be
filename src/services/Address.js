@@ -91,9 +91,18 @@ export class ServiceAddress {
     };
   }
 
+  async #newVersion() {
+    const existingData = await this.get();
+
+    const newVersion = existingData ? existingData.version + 1 : 1;
+    return newVersion;
+  }
+
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await this.#newVersion();
+    this.version = +newVersion;
 
     if (!this.unique_id) {
       const uid = await GenerateString();
@@ -141,7 +150,7 @@ export class ServiceAddress {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         created_by: this.created_by,
-        version: 0,
+        version: +newVersion,
       };
 
       const log = await new HandleLog(dataLog);
