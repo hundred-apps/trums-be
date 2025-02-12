@@ -63,7 +63,10 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
   try {
     const { gid } = await req.params;
-    const people = new ServicesPeople({ unique_id: gid });
+
+    var data = (await Number.isInteger(+gid)) ? { gid: +gid } : { unique_id: gid };
+
+    const people = new ServicesPeople(data);
 
     var result;
 

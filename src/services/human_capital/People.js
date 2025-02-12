@@ -90,12 +90,15 @@ export class ServicesPeople {
   }
 
   async getGid() {
-    if (!this.unique_id) {
-      return false;
-    }
     let where;
 
-    this.gid ? (where = { gid: +this.gid }) : (where = { unique_id: this.unique_id });
+    if (this.gid) {
+      where = { gid: +this.gid };
+    } else if (this.unique_id) {
+      where = { unique_id: this.unique_id };
+    } else {
+      return false;
+    }
 
     const existingData = await model.findUnique({
       where: where,
