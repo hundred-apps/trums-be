@@ -51,7 +51,6 @@ export class ServicesPeople {
 
       data.position_name = data.position ? data.position.name : null;
       delete data.position;
-      delete data.departement_id;
 
       return data;
     }
