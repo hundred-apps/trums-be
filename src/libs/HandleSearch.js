@@ -10,6 +10,7 @@ import PeopleModel from "../models/PeopleModel";
 import PositionModel from "../models/PositionModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import UnitsModel from "../models/UnitsModel";
+import { ServicesPeople } from "../services/human_capital/People";
 import { ServicesInquiries } from "../services/inventory_management/Inquiries";
 
 export const handleColumn = async (column, matchType = "contains") => {
@@ -366,6 +367,12 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         skip: +skip,
         take: +limit,
       });
+
+      const user = await new ServicesPeople();
+
+      for (const element of result) {
+        await user.processData(element);
+      }
 
       total = await PeopleModel.count({
         where: searchConditions,
