@@ -61,6 +61,7 @@ export class ServicesPeople {
     const data = await model.findMany({
       include: {
         parent_people: true,
+        departement: true,
         position: true,
         photo: true,
         user_permissions: {
