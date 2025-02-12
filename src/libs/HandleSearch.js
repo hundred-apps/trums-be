@@ -184,6 +184,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       break;
 
     case "inquiries":
+      var dataColumn = await handleColumn(column);
+
       searchConditions = {
         ...dataColumn,
         OR: [
@@ -199,6 +201,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           },
         ],
       };
+
+      console.log(JSON.stringify(searchConditions, null, 2));
 
       result = await InquiriesModel.findMany({
         where: searchConditions,

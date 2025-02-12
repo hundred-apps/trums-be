@@ -22,7 +22,7 @@ export class ServicesPeople {
   phone = "";
   password = "";
   gender = "";
-  departement_id = 0;
+  departement_id = "";
   postion_id = 0;
   gid = 0;
   photo = {};
@@ -59,7 +59,7 @@ export class ServicesPeople {
   }
 
   async getAll() {
-    return await model.findMany({
+    const data = await model.findMany({
       include: {
         parent_people: true,
         position: true,
@@ -77,21 +77,20 @@ export class ServicesPeople {
             },
           },
         },
-        // catalogues: true,
-        // contacts: true,
-        // contacts_internal: true,
-        // departement: true,
-        // inventories: true,
-        // inquiries: true,
-        // inspections: true,
-        // inspection_item: true,
-        // inventory_movement: true,
-        // purchase_order: true,
       },
     });
+
+    for (const element of data) {
+      this.processData(element);
+    }
+
+    return data;
   }
 
   async getGid() {
+    if (!this.unique_id) {
+      return false;
+    }
     let where;
 
     this.gid ? (where = { gid: +this.gid }) : (where = { unique_id: this.unique_id });
