@@ -46,8 +46,10 @@ describe("Catalogues API", () => {
     // expect(res.body[0]).toHaveProperty("name", "Catalogue 1");
   });
 
-  it("should delete a catalogue", async () => {
-    const res = await request(app).delete(`/api/catalogues-delete/${catalogueId}`);
+  it("should delete multiple catalogues", async () => {
+    const data = ["1", "2", "3"];
+    const res = await request(app).delete("/api/catalogues-delete").send(data); // Kirim array dalam body request
+
     expect(res.statusCode).toBe(200);
   });
 

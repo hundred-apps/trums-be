@@ -52,6 +52,11 @@ export class ServicesInventoryMovement {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: {
+        address: true,
+        delivery: true,
+        inventory_movement_item: true,
+      },
     });
 
     return !existingData ? false : existingData;
