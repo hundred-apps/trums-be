@@ -100,6 +100,7 @@ export class ServicesPeople {
     const existingData = await model.findUnique({
       where: where,
       include: {
+        contacts: true,
         departement: true,
         parent_people: true,
         position: true,
