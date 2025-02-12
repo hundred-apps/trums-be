@@ -359,6 +359,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         where: searchConditions,
         orderBy: order,
         include: {
+          contacts: true,
           address: true,
           companies: true,
           departement: true,

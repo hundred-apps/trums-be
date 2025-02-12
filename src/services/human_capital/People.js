@@ -77,6 +77,8 @@ export class ServicesPeople {
             },
           },
         },
+        contacts: true,
+        address: true,
       },
     });
 
