@@ -2,6 +2,7 @@ import express from "express";
 import ContactModel from "../models/ContactModel";
 import { ServiceContact } from "../services/Contact";
 import { VerifyToken } from "../libs/jwt";
+import ps from "../models/PrismaModel";
 
 const ContactControllers = express.Router();
 
@@ -16,7 +17,10 @@ ContactControllers.post(`/contact-create`, VerifyToken(), async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const contact = await new ServiceContact(data);
-    const upsert = await contact.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await contact.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

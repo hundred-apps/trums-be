@@ -9,6 +9,7 @@ import {
 import { HandleVersion } from "../../libs/HandleVersion";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
+import { ServiceContact } from "../Contact";
 import { FileHandler } from "../File";
 import { HandleLog } from "../Log";
 
@@ -26,6 +27,7 @@ export class ServicesPeople {
   postion_id = 0;
   gid = 0;
   photo = {};
+  contacts = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -160,7 +162,7 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     const newVersion = await HandleVersion(existingData);
 
-    let { photo, ...dataWithoutPhoto } = this;
+    let { photo, contacts, ...dataWithoutPhoto } = this;
 
     dataWithoutPhoto.version = +newVersion;
 
@@ -234,6 +236,28 @@ export class ServicesPeople {
       },
     });
 
+    if (contacts) {
+      contacts = await JSON.parse(contacts);
+      for (const element of contacts) {
+        const data = {
+          unique_id: element,
+          internal_id: result.unique_id,
+        };
+
+        const contacts = await new ServiceContact(data);
+
+        const findContacts = await contacts.get();
+
+        if (!findContacts) {
+          throw new Error("contact tidak ditemukan");
+        }
+
+        const insertContact = await contacts.upsert(tx);
+
+        if (!insertContact.success) throw new Error(insertContact.message);
+      }
+    }
+
     // Log for upsert
     const peopleLog = {
       dataLog: this,
@@ -248,8 +272,6 @@ export class ServicesPeople {
     if (!logResult.success) throw new Error(logResult.message);
 
     var result = await this.processData(result);
-
-    // });
 
     const token = await SignJwt({ app: "trums", user: result });
 
