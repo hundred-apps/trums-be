@@ -191,7 +191,6 @@ export class ServicesPeople {
       whereCondition = { unique_id: dataWithoutPhoto.unique_id };
     }
 
-    // const upsert = await ps.$transaction(async (tx) => {
     // Handle file operations
     if (photo) {
       const previousData = await this.getGid();
@@ -236,8 +235,9 @@ export class ServicesPeople {
       },
     });
 
+    // handle contact
     if (contacts) {
-      contacts = await JSON.parse(contacts);
+      // contacts = await JSON.parse(contacts);
       for (const element of contacts) {
         const data = {
           unique_id: element,
@@ -245,7 +245,6 @@ export class ServicesPeople {
         };
 
         const contacts = await new ServiceContact(data);
-
         const findContacts = await contacts.get();
 
         if (!findContacts) {
@@ -253,7 +252,6 @@ export class ServicesPeople {
         }
 
         const insertContact = await contacts.upsert(tx);
-
         if (!insertContact.success) throw new Error(insertContact.message);
       }
     }
