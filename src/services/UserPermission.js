@@ -75,7 +75,7 @@ export class ServiceUserPermissions {
           dataLog: obj,
           action: "add",
           version: 1,
-          user_id: this.created_by,
+          created_by: this.created_by,
         };
 
         const Loghandle = new HandleLog(dataLog);

@@ -247,10 +247,11 @@ model contacts {
   updated_at  Int
   version     Int      @default(0)
 
-  people          people?          @relation(fields: [created_by], references: [unique_id])
-  people_internal people?          @relation("internal", fields: [internal_id], references: [unique_id])
-  address         address[]
-  purchase_order  purchase_order[]
+  people              people?               @relation(fields: [created_by], references: [unique_id])
+  people_internal     people?               @relation("internal", fields: [internal_id], references: [unique_id])
+  address             address[]
+  purchase_order      purchase_order[]
+  purchase_order_item purchase_order_item[]
 }
 
 model units {
@@ -696,6 +697,7 @@ model canvassing_vendor {
   people                people                  @relation(fields: [created_by], references: [unique_id])
   canvassing_item       canvassing_item?        @relation(fields: [canvassing_item_id], references: [unique_id])
   canvassing_vendor_tax canvassing_vendor_tax[]
+  purchase_order_item   purchase_order_item[]
 }
 
 model canvassing_vendor_tax {
@@ -751,12 +753,12 @@ model purchase_order_item {
   id                     Int                 @id @default(autoincrement())
   unique_id              String              @unique @db.VarChar(255)
   order_id               String?
-  vendor_id              Int?
+  vendor_id              String?
   vendor_version         Int?
-  canvassing_vendor_id   Int?
+  canvassing_vendor_id   String?
   catalogue_id           String?
   catalogue_name         String?
-  catalogue_version      Int
+  catalogue_version      Int?
   quantity               Float?
   unit_price             Float?
   total_price            Float?
@@ -776,9 +778,12 @@ model purchase_order_item {
   created_by             String
   updated_at             Int
 
-  purchase_order          purchase_order?           @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
-  catalogue               catalogues?               @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
-  people                  people                    @relation(fields: [created_by], references: [unique_id])
+  purchase_order    purchase_order?    @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
+  catalogue         catalogues?        @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
+  people            people             @relation(fields: [created_by], references: [unique_id])
+  vendor            contacts?          @relation(fields: [vendor_id], references: [unique_id])
+  canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id])
+
   bill_item               bill_item[]
   purchase_order_item_tax purchase_order_item_tax[]
 }

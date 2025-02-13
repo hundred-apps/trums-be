@@ -9,10 +9,10 @@ const model = PurchaseOrderItemModel;
 export class HandlePurchaseOrderItem {
   unique_id = "";
   order_id = 0;
-  vendor_id = 0;
+  vendor_id = "";
   vendor_version = 0;
-  canvassing_vendor_id = 0;
-  catalogue_id = 0;
+  canvassing_vendor_id = "";
+  catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 0;
   quantity = "";
@@ -29,7 +29,7 @@ export class HandlePurchaseOrderItem {
   delivery_cost = "";
   sourcing_document = "";
   additional_information = "";
-  user_id = 0;
+  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -54,7 +54,37 @@ export class HandlePurchaseOrderItem {
     }
     const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
 
+    if (!existingData) {
+      return existingData;
+    }
+
     return existingData;
+  }
+
+  async getAll() {
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
+
+    // Dapatkan total data yang memenuhi filter
+    const totalData = await model.count({
+      where: filter,
+    });
+
+    const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
+      include: {
+        catalogue: true,
+      },
+    });
+
+    return {
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: get,
+    };
   }
 
   async newVersion() {
@@ -64,11 +94,31 @@ export class HandlePurchaseOrderItem {
     return newVersion;
   }
 
+  async delete() {
+    const cek = await this.get();
+
+    if (!cek) {
+      return {
+        success: false,
+        message: "data tidak ditemukan",
+      };
+    }
+
+    const hapus = await model.delete({
+      where: {
+        unique_id: this.unique_id,
+      },
+    });
+
+    return {
+      success: true,
+      message: cek,
+    };
+  }
+
   async upsert(tx) {
     try {
-      const unique_id_po_item = await GenerateMd5(`${this.order_id}-${this.unique_id}-${this}`);
       const timestamp = await GenerateDate();
-      // Mencari data berdasarkan where clause
       const read = await this.get();
       const newVersion = await HandleVersion(read);
       this.version = +newVersion;
@@ -76,12 +126,11 @@ export class HandlePurchaseOrderItem {
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)
       const result = await tx.purchase_order_item.upsert({
         where: {
-          unique_id: unique_id_po_item,
+          unique_id: this.unique_id,
         },
         update: { ...this, updated_at: timestamp },
         create: {
           ...this,
-          unique_id: unique_id_po_item,
 
           created_at: timestamp,
           updated_at: timestamp,
@@ -94,7 +143,7 @@ export class HandlePurchaseOrderItem {
         dataLog: this,
         action: read ? "update" : "add",
         version: newVersion,
-        user_id: this.user_id,
+        created_by: this.created_by,
       };
 
       const Loghandle = new HandleLog(dataChange);
