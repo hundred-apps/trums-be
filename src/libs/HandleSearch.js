@@ -22,6 +22,10 @@ export const handleColumn = async (column, matchType = "contains") => {
     AND: column
       .flatMap((item) =>
         Object.entries(item).map(([key, value]) => {
+          if (value === null) {
+            return { [key]: value };
+          }
+
           if (Array.isArray(value) && value.length > 0) {
             // Jika value berupa array object seperti [{ unique_id: "..." }]
             if (typeof value[0] === "object" && value[0] !== null) {
@@ -70,6 +74,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         ],
       };
 
+      console.log(JSON.stringify(searchConditions, null, 2));
+
       // TODO:: Asli
       result = await CataloguesModel.findMany({
         where: searchConditions,
@@ -95,7 +101,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       break;
 
     case "contacts":
-      var dataColumn = await handleColumn(column);
+      var dataColumn = await handleColumn(column, "some");
 
       searchConditions = {
         ...dataColumn,
