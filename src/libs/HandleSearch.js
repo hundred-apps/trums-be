@@ -203,8 +203,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         ],
       };
 
-      console.log(JSON.stringify(searchConditions, null, 2));
-
       result = await InquiriesModel.findMany({
         where: searchConditions,
         orderBy: order,

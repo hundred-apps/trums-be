@@ -8,7 +8,7 @@ const model = PurchaseOrderItemModel;
 
 export class HandlePurchaseOrderItem {
   unique_id = "";
-  order_id = 0;
+  order_id = "";
   vendor_id = "";
   vendor_version = 0;
   canvassing_vendor_id = "";

@@ -185,6 +185,10 @@ export class HandlePurchaseOrder {
 
       const po_item = new HandlePurchaseOrderItem(dataForItem);
       const insert = await po_item.upsert(tx);
+
+      if (!insert.success) {
+        throw new Error(insert.message);
+      }
     }
     delete this.item;
   }
