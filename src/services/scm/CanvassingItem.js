@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import CanvassingItemModel from "../../models/scm/CanvassingItemModel";
 import { HandleLog } from "../Log";
@@ -75,6 +76,8 @@ export class ServicesCanvassingItem {
   async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
 
     if (!this.unique_id) {
       const uid = await GenerateString();
@@ -113,7 +116,7 @@ export class ServicesCanvassingItem {
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
       created_by: this.created_by,
-      version: 0,
+      version: +newVersion,
     };
 
     const log = await new HandleLog(dataLog);

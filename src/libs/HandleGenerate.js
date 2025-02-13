@@ -38,6 +38,6 @@ export const ComparePassword = (pass, dbPass) => {
 };
 
 export const GenerateUniqueCode = async (tag) => {
-  const randomNumber = Math.floor(10000 + Math.random() * 90000); // 4 digit angka acak
+  const randomNumber = Math.floor(10000000 + Math.random() * 90000000); // 8 digit angka acak
   return `${tag} ${randomNumber}`;
 };

@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import OrderItemTaxModel from "../../models/sales/OrderItemTaxModel";
 import { HandleLog } from "../Log";
@@ -75,6 +76,8 @@ export class ServicesOrderItemTax {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
@@ -113,7 +116,7 @@ export class ServicesOrderItemTax {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         created_by: this.created_by,
-        version: 0,
+        version: +newVersion,
       };
 
       const log = await new HandleLog(dataLog);

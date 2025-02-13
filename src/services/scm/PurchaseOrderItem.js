@@ -1,5 +1,6 @@
-import { GenerateDate, GenerateMd5 } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString } from "../../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../../libs/HandleObject";
+import { HandleVersion } from "../../libs/HandleVersion";
 import PurchaseOrderItemModel from "../../models/PurchaseOrderItemModel";
 import { HandleLog } from "../Log";
 
@@ -47,6 +48,10 @@ export class HandlePurchaseOrderItem {
   }
 
   async get() {
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
     const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
 
     return existingData;
@@ -59,24 +64,25 @@ export class HandlePurchaseOrderItem {
     return newVersion;
   }
 
-  async upsert() {
+  async upsert(tx) {
     try {
       const unique_id_po_item = await GenerateMd5(`${this.order_id}-${this.unique_id}-${this}`);
       const timestamp = await GenerateDate();
       // Mencari data berdasarkan where clause
       const read = await this.get();
-      const newVersion = await this.newVersion();
+      const newVersion = await HandleVersion(read);
+      this.version = +newVersion;
 
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)
-      const result = await model.upsert({
+      const result = await tx.purchase_order_item.upsert({
         where: {
           unique_id: unique_id_po_item,
         },
-        update: { ...this, version: newVersion, updated_at: timestamp },
+        update: { ...this, updated_at: timestamp },
         create: {
           ...this,
           unique_id: unique_id_po_item,
-          version: newVersion,
+
           created_at: timestamp,
           updated_at: timestamp,
         },
@@ -93,7 +99,7 @@ export class HandlePurchaseOrderItem {
 
       const Loghandle = new HandleLog(dataChange);
 
-      const insertLog = await Loghandle.create();
+      const insertLog = await Loghandle.create(tx.logs);
       if (!insertLog.success) {
         return { success: false, message: insertLog };
       }

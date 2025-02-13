@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
 import MenuModel from "../models/MenuModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -60,7 +61,9 @@ export class ServicesMenu {
   }
 
   async upsert() {
-    const newVersion = await this.#newVersion();
+    const cekData = await this.get();
+    const newVersion = await HandleVersion(cekData);
+    this.version = +newVersion;
     const generateDate = await GenerateDate();
 
     const date = await GenerateDate();
@@ -71,8 +74,6 @@ export class ServicesMenu {
     }
 
     const result = await ps.$transaction(async (prisma) => {
-      const cekData = await this.get();
-
       // Upsert data
       const result = await prisma.menus.upsert({
         where: {
@@ -144,12 +145,5 @@ export class ServicesMenu {
       success: true,
       message: "berhasil hapus",
     };
-  }
-
-  async #newVersion() {
-    const existingData = await this.get();
-
-    const newVersion = existingData ? existingData.version + 1 : 1;
-    return newVersion;
   }
 }

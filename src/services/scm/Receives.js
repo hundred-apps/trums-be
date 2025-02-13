@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import ReceivesModel from "../../models/scm/ReceivesModel";
 import { HandleLog } from "../Log";
 import { ServicesReceiveItem } from "../sales/ReceiveItem";
@@ -82,6 +83,8 @@ export class ServicesReceives {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     let { receive_item, ...data } = this;
+    const newVersion = await HandleVersion(existingData);
+    data.version = +newVersion;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -135,7 +138,7 @@ export class ServicesReceives {
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
       created_by: this.created_by,
-      version: 0,
+      version: +newVersion,
     };
 
     const log = await new HandleLog(dataLog);

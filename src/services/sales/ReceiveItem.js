@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import ReceiveItemModel from "../../models/scm/ReceiveItemModel";
 import { HandleLog } from "../Log";
 
@@ -65,6 +66,9 @@ export class ServicesReceiveItem {
   async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
+
     if (!this.unique_id) {
       this.unique_id = await GenerateString();
     }
@@ -96,7 +100,7 @@ export class ServicesReceiveItem {
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
       created_by: this.created_by,
-      version: 0,
+      version: +newVersion,
     };
 
     const log = await new HandleLog(dataLog);

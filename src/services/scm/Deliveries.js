@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import DeliveriesModel from "../../models/scm/DeliveriesModel";
 import { HandleLog } from "../Log";
@@ -87,6 +88,8 @@ export class ServicesDeliveries {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const { delivery_items, ...dataWithoutItem } = this;
+    const newVersion = await HandleVersion(existingData);
+    dataWithoutItem.version = +newVersion;
 
     if (!dataWithoutItem.unique_id) {
       const uid = await GenerateString();
@@ -138,7 +141,7 @@ export class ServicesDeliveries {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         created_by: dataWithoutItem.created_by,
-        version: 0,
+        version: +newVersion,
       };
 
       const log = await new HandleLog(dataLog);

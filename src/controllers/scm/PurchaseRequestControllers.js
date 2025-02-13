@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicePurchaseRequest } from "../../services/scm/PurchaseRequest";
 import { VerifyToken } from "../../libs/jwt";
+import ps from "../../models/PrismaModel";
 
 const PurchaseRequestControllers = express.Router();
 
@@ -13,7 +14,9 @@ PurchaseRequestControllers.post(`/purchase-request-create`, VerifyToken(), async
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const pr = new ServicePurchaseRequest(data);
-    const upsert = await pr.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await pr.upsert(tx);
+    });
 
     if (!upsert.success) {
       return res.status(500).json({

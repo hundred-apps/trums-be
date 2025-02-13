@@ -2,6 +2,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/Handle
 import { HandleLog } from "./Log";
 import CompaniesModel from "../models/CompaniesModel";
 import ps from "../models/PrismaModel";
+import { HandleVersion } from "../libs/HandleVersion";
 
 const model = CompaniesModel;
 
@@ -71,7 +72,8 @@ export class ServiceCompanies {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const newVersion = await this.#newVersion();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
 
     if (!this.unique_id) {
       const uid = await GenerateString();
@@ -162,12 +164,5 @@ export class ServiceCompanies {
       success: true,
       message: "berhasil hapus",
     };
-  }
-
-  async #newVersion() {
-    const existingData = await this.get();
-
-    const newVersion = existingData ? existingData.version + 1 : 1;
-    return newVersion;
   }
 }

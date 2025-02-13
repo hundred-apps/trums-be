@@ -2,6 +2,7 @@ import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import OfferItemVendorModel from "../models/OfferItemModel";
+import { HandleVersion } from "../libs/HandleVersion";
 
 const model = OfferItemVendorModel;
 
@@ -80,7 +81,8 @@ export class ServiceOfferItemVendor {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const newVersion = await this.#newVersion();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
@@ -96,13 +98,11 @@ export class ServiceOfferItemVendor {
         update: {
           ...this,
           updated_at: generateDate,
-          version: newVersion,
         },
         create: {
           ...this,
           created_at: generateDate,
           updated_at: generateDate,
-          version: newVersion,
         },
       });
 
@@ -166,12 +166,5 @@ export class ServiceOfferItemVendor {
       success: true,
       message: "berhasil hapus",
     };
-  }
-
-  async #newVersion() {
-    const existingData = await this.get();
-
-    const newVersion = existingData ? existingData.version + 1 : 1;
-    return newVersion;
   }
 }

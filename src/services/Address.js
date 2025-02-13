@@ -1,4 +1,5 @@
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
 import AddressModel from "../models/AddressModel";
 import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
@@ -91,17 +92,10 @@ export class ServiceAddress {
     };
   }
 
-  async #newVersion() {
-    const existingData = await this.get();
-
-    const newVersion = existingData ? existingData.version + 1 : 1;
-    return newVersion;
-  }
-
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const newVersion = await this.#newVersion();
+    const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
     if (!this.unique_id) {

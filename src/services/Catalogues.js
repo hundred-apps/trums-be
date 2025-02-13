@@ -1,5 +1,6 @@
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
 import CataloguesModel from "../models/CataloguesModel";
 import { HandleLog } from "./Log";
 
@@ -89,8 +90,8 @@ export class CatalogueExample {
   }
 
   async upsert(prisma) {
-    const newVersion = await this.#newVersion();
     const cekData = await this.get();
+    const newVersion = await HandleVersion(cekData);
     const generateDate = await GenerateDate();
     const { files, ...dataWithoutFiles } = this;
 
@@ -246,12 +247,5 @@ export class CatalogueExample {
       success: true,
       message: hapus,
     };
-  }
-
-  async #newVersion() {
-    const existingData = await this.get();
-
-    const newVersion = existingData ? existingData.version + 1 : 1;
-    return newVersion;
   }
 }

@@ -201,11 +201,4 @@ export class ServiceTaxsItem {
       message: "berhasil hapus",
     };
   }
-
-  async #newVersion() {
-    const existingData = await this.get();
-
-    const newVersion = existingData ? existingData.version + 1 : 1;
-    return newVersion;
-  }
 }
