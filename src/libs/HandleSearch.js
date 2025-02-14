@@ -13,49 +13,60 @@ import UnitsModel from "../models/UnitsModel";
 import { ServicesPeople } from "../services/human_capital/People";
 import { ServicesInquiries } from "../services/inventory_management/Inquiries";
 
-export const handleColumn = async (column, matchType = "contains") => {
-  if (!Array.isArray(column) || column.length === 0) {
-    return {};
+function handleColumn(column) {
+  if (!Array.isArray(column) || column.length === 0) return [];
+
+  const firstItem = column[0]; // Ambil objek pertama dalam array
+  let transformedArray = [];
+
+  for (const key in firstItem) {
+    if (Array.isArray(firstItem[key]) && firstItem[key].length > 0) {
+      // Jika array berisi objek (relasi seperti location, catalogue, dll.)
+      if (typeof firstItem[key][0] === "object") {
+        firstItem[key].forEach((obj) => {
+          for (const subKey in obj) {
+            if (Array.isArray(obj[subKey])) {
+              transformedArray.push({
+                [key]: { [subKey]: { in: obj[subKey] } },
+              });
+            }
+          }
+        });
+      }
+      // Jika array berisi nilai langsung (bukan objek)
+      else {
+        transformedArray.push({ [key]: { in: firstItem[key] } });
+      }
+    }
   }
 
-  const dataColumn = {
-    AND: column
-      .flatMap((item) =>
-        Object.entries(item).map(([key, value]) => {
-          if (value === null) {
-            return { [key]: value };
-          }
+  return transformedArray;
+}
 
-          if (Array.isArray(value) && value.length > 0) {
-            // Jika value berupa array object seperti [{ unique_id: "..." }]
-            if (typeof value[0] === "object" && value[0] !== null) {
-              const fieldKey = Object.keys(value[0])[0]; // Ambil key pertama
-              const fieldValues = value.map((subItem) => subItem[fieldKey]); // Ambil semua nilai
+function buildOrConditions(fields, keyword) {
+  return fields.flatMap((field) => {
+    const keys = field.split(".");
 
-              return {
-                [key]: {
-                  some:
-                    matchType === "some" ? { [fieldKey]: { contains: fieldValues[0] } } : { contains: fieldValues[0] },
-                },
-              };
-            }
+    // Deteksi apakah ada "some" dalam path
+    const someIndex = keys.indexOf("some");
+    const isOneToMany = someIndex !== -1;
 
-            // Jika value berupa array string seperti ["place"]
-            return {
-              [key]: {
-                in: value,
-              },
-            };
-          }
+    // Bangun struktur query berdasarkan apakah field termasuk one-to-many atau bukan
+    const conditionContains = isOneToMany
+      ? { [keys[someIndex - 1]]: { some: { [keys[someIndex + 1]]: { contains: keyword } } } }
+      : keys.length > 1
+      ? { [keys[0]]: { [keys[1]]: { contains: keyword } } }
+      : { [field]: { contains: keyword } };
 
-          return null; // Abaikan jika value tidak valid
-        })
-      )
-      .filter(Boolean), // Hapus nilai null
-  };
+    // const conditionNull = isOneToMany
+    //   ? { [keys[someIndex - 1]]: { some: { [keys[someIndex + 1]]: null } } }
+    //   : keys.length > 1
+    //   ? { [keys[0]]: { [keys[1]]: null } }
+    //   : { [field]: null };
 
-  return dataColumn;
-};
+    return [conditionContains];
+  });
+}
 
 export const search = async (table, keyword = "", column = null, sort, skip, limit) => {
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
@@ -63,18 +74,17 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
   switch (table) {
     case "catalogues":
-      var dataColumn = await handleColumn(column, "some");
+      var dataColumn = await handleColumn(column);
+
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(["name", "unique_code", "brand.name"], keyword);
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [
-          { name: { contains: keyword } },
-          { unique_code: { contains: keyword } },
-          { brand: { name: { contains: keyword } } },
-        ],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
-
-      console.log(JSON.stringify(searchConditions, null, 2));
 
       // TODO:: Asli
       result = await CataloguesModel.findMany({
@@ -102,41 +112,14 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "contacts":
       var dataColumn = await handleColumn(column, "some");
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(["name", "email", "phone", "website", "title", "tags"], keyword);
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [
-          {
-            name: {
-              contains: keyword,
-            },
-          },
-          {
-            email: {
-              contains: keyword,
-            },
-          },
-          {
-            phone: {
-              contains: keyword,
-            },
-          },
-          {
-            website: {
-              contains: keyword,
-            },
-          },
-          {
-            title: {
-              contains: keyword,
-            },
-          },
-          {
-            tags: {
-              contains: keyword,
-            },
-          },
-        ],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await ContactModel.findMany({
@@ -161,15 +144,17 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     case "inventories":
       var dataColumn = await handleColumn(column);
 
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(
+          ["unique_code", "unit_name", "unit.name", "catalogue.name", "location.name"],
+          keyword
+        );
+      }
+
       searchConditions = {
-        ...dataColumn,
-        OR: [
-          { unique_code: { contains: keyword } },
-          { unit_name: { contains: keyword } },
-          { unit: { name: { contains: keyword } } },
-          { catalogue: { name: { contains: keyword } } },
-          { location: { name: { contains: keyword } } },
-        ],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InventoriesModel.findMany({
@@ -192,21 +177,14 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "inquiries":
       var dataColumn = await handleColumn(column);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(["description", "item_request.some.catalogue_name", "location.name"], keyword);
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [
-          { description: { contains: keyword } },
-          {
-            item_request: {
-              some: {
-                catalogue_name: {
-                  contains: keyword,
-                },
-              },
-            },
-          },
-        ],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InquiriesModel.findMany({
@@ -232,30 +210,14 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "inventory_movement":
       var dataColumn = await handleColumn(column);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(["from_name", "to_name", "address.some.address_name"], keyword);
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [
-          {
-            from_name: {
-              contains: keyword,
-            },
-          },
-
-          {
-            to_name: {
-              contains: keyword,
-            },
-          },
-
-          {
-            address: {
-              address_name: {
-                contains: keyword,
-              },
-            },
-          },
-        ],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InventoriyMovementModel.findMany({
@@ -278,66 +240,29 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "inventory_movement_item":
       var dataColumn = await handleColumn(column);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(
+          [
+            "quantity",
+            "inventory_movement.from_name",
+            "inventory_movement.to_name",
+            "inventory_movement.address.some.address_name",
+          ],
+          keyword
+        );
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [
-          {
-            from_name: {
-              contains: keyword,
-            },
-          },
-
-          {
-            to_name: {
-              contains: keyword,
-            },
-          },
-
-          {
-            address: {
-              address_name: {
-                contains: keyword,
-              },
-            },
-          },
-        ],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InventoriyMovementItemModel.findMany({
-        where: {
-          OR: [
-            {
-              inventory_movement: {
-                OR: [
-                  {
-                    from_name: {
-                      contains: keyword,
-                    },
-                  },
-
-                  {
-                    to_name: {
-                      contains: keyword,
-                    },
-                  },
-
-                  {
-                    address: {
-                      address_name: {
-                        contains: keyword,
-                      },
-                    },
-                  },
-                ],
-              },
-            },
-          ],
-        },
+        where: searchConditions,
         orderBy: order,
         include: {
-          inventory_movement_item: true,
-          address: true,
+          inventory_movement: true,
         },
         skip: +skip,
         take: +limit,
@@ -353,10 +278,17 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // HUMAN CAPITAL
     case "people":
       var dataColumn = await handleColumn(column);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(
+          ["name", "email", "phone", "position.name", "address.some.address_name", "departement.name"],
+          keyword
+        );
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [{ name: { contains: keyword } }, { email: { contains: keyword } }, { phone: { contains: keyword } }],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await PeopleModel.findMany({
@@ -387,10 +319,14 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "positions":
       var dataColumn = await handleColumn(column);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(["name"], keyword);
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [{ name: { contains: keyword } }],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await PositionModel.findMany({
@@ -412,10 +348,14 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "departements":
       var dataColumn = await handleColumn(column);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(["name"], keyword);
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [{ name: { contains: keyword } }],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await DepartementsModel.findMany({
@@ -437,10 +377,17 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "units":
       var dataColumn = await handleColumn(column);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = buildOrConditions(
+          ["name", "inventories.some.unit_name", "item_request.some.catalogue_name"],
+          keyword
+        );
+      }
 
       searchConditions = {
-        ...dataColumn,
-        OR: [{ name: { contains: keyword } }],
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await UnitsModel.findMany({
