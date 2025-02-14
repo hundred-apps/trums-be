@@ -23,8 +23,15 @@ function handleColumn(column) {
     if (Array.isArray(firstItem[key]) && firstItem[key].length > 0) {
       const values = firstItem[key];
 
-      // Jika array mengandung "null" (string), ubah jadi OR untuk menangani Prisma null
-      if (values.includes("null")) {
+      // Cek apakah semua nilai adalah boolean (true/false)
+      const isBooleanArray = values.every((v) => v === true || v === false);
+
+      if (isBooleanArray) {
+        transformedArray.push({
+          OR: values.map((value) => ({ [key]: { equals: value } })),
+        });
+      } else if (values.includes("null")) {
+        // Jika ada "null", tambahkan kondisi OR untuk Prisma
         transformedArray.push({
           OR: [
             { [key]: { in: values.filter((v) => v !== "null") } }, // Filter tanpa "null"
