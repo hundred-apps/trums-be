@@ -213,7 +213,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
-        orConditions = buildOrConditions(["from_name", "to_name", "address.some.address_name"], keyword);
+        orConditions = buildOrConditions(["from_name", "to_name", "address.address_name"], keyword);
       }
 
       searchConditions = {
