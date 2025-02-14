@@ -21,21 +21,18 @@ function handleColumn(column) {
 
   for (const key in firstItem) {
     if (Array.isArray(firstItem[key]) && firstItem[key].length > 0) {
-      // Jika array berisi objek (relasi seperti location, catalogue, dll.)
-      if (typeof firstItem[key][0] === "object") {
-        firstItem[key].forEach((obj) => {
-          for (const subKey in obj) {
-            if (Array.isArray(obj[subKey])) {
-              transformedArray.push({
-                [key]: { [subKey]: { in: obj[subKey] } },
-              });
-            }
-          }
+      const values = firstItem[key];
+
+      // Jika array mengandung "null" (string), ubah jadi OR untuk menangani Prisma null
+      if (values.includes("null")) {
+        transformedArray.push({
+          OR: [
+            { [key]: { in: values.filter((v) => v !== "null") } }, // Filter tanpa "null"
+            { [key]: null },
+          ],
         });
-      }
-      // Jika array berisi nilai langsung (bukan objek)
-      else {
-        transformedArray.push({ [key]: { in: firstItem[key] } });
+      } else {
+        transformedArray.push({ [key]: { in: values } });
       }
     }
   }
