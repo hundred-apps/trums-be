@@ -166,7 +166,7 @@ export class ServicesPeople {
 
     dataWithoutPhoto.version = +newVersion;
 
-    if (!existingData.unique_id || !dataWithoutPhoto.unique_id) {
+    if (!dataWithoutPhoto.unique_id && !existingData.unique_id) {
       dataWithoutPhoto.unique_id = await GenerateMd5(`${this.gid}`);
     }
 

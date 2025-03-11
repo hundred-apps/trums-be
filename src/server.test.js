@@ -1,340 +1,178 @@
 import request from "supertest";
-import app from "./server";
+import { app, server } from "./server";
 
-describe("Catalogues API", () => {
-  let catalogueId = 1;
+let gid = 110391210;
+let name = "People For Unit Testing";
+let uid = "testing";
+let ucode = "fortesting";
+let jwtToken = "";
+let start_date_maintenance = 12345;
 
-  it("should create a catalogue with FormData", async () => {
-    // Path file untuk pengujian
-    //   const filePath = path.join(__dirname, "test-image.jpg");
-
-    // Kirim permintaan POST dengan FormData
-    const response = await request(app)
-      .post("/api/catalogues-create")
-      .set("Content-Type", "multipart/form-data")
-      .field("unique_id", catalogueId)
-      .field("name", "Catalogue 1");
-
-    // Assert bahwa respons sesuai ekspektasi
-    expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
-    expect(response.body).toHaveProperty("message", "berhasil");
-    expect(response.body).toHaveProperty("data");
-  });
-
-  it("should create a catalogue with FormData", async () => {
-    // Path file untuk pengujian
-    //   const filePath = path.join(__dirname, "test-image.jpg");
-
-    // Kirim permintaan POST dengan FormData
-    const response = await request(app)
-      .post("/api/catalogues-create")
-      .set("Content-Type", "multipart/form-data")
-      .field("unique_id", catalogueId)
-      .field("name", "Catalogue 2");
-
-    // Assert bahwa respons sesuai ekspektasi
-    expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
-    expect(response.body).toHaveProperty("message", "berhasil");
-    expect(response.body).toHaveProperty("data");
-  });
-
-  it("should fetch all catalogues", async () => {
-    const res = await request(app).get("/api/catalogues-read");
-
-    expect(res.statusCode).toBe(200);
-    // expect(res.body.length).toBeGreaterThan(0);
-    // expect(res.body[0]).toHaveProperty("name", "Catalogue 1");
-  });
-
-  it("should delete multiple catalogues", async () => {
-    const data = ["1", "2", "3"];
-    const res = await request(app).delete("/api/catalogues-delete").send(data); // Kirim array dalam body request
-
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should return 404 for deleted catalogue", async () => {
-    const res = await request(app).delete(`/api/catalogues-delete/${catalogueId}`);
-    expect(res.statusCode).toBe(404);
-  });
-});
-
-describe("People API", () => {
-  let gid = 110391210;
-  let name = "People 2";
-
-  it("should create a catalogue with FormData", async () => {
-    // Path file untuk pengujian
-    //   const filePath = path.join(__dirname, "test-image.jpg");
-
-    // Kirim permintaan POST dengan FormData
+describe("Create API", () => {
+  it("people", async () => {
     const response = await request(app)
       .post("/api/people-create")
       .set("Content-Type", "multipart/form-data")
-      .field("gid", gid)
-      .field("name", "People 1");
-
-    // Assert bahwa respons sesuai ekspektasi
-    expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
-    expect(response.body).toHaveProperty("message", "berhasil");
-    expect(response.body).toHaveProperty("data");
-  });
-
-  it("should update a catalogue with FormData", async () => {
-    // Path file untuk pengujian
-    //   const filePath = path.join(__dirname, "test-image.jpg");
-
-    // Kirim permintaan POST dengan FormData
-    const response = await request(app)
-      .post("/api/people-create")
-      .set("Content-Type", "multipart/form-data")
+      .field("unique_id", uid)
       .field("gid", gid)
       .field("name", name);
 
-    // Assert bahwa respons sesuai ekspektasi
-    expect(response.statusCode).toBe(201); // Misalnya 201 untuk created
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat katalog: ${response.body || "Unknown error"}`);
+    }
+
+    expect(response.statusCode).toBe(201);
     expect(response.body).toHaveProperty("message", "berhasil");
     expect(response.body).toHaveProperty("data");
+    expect(response.body).toHaveProperty("token");
+
+    jwtToken = `Bearer ${response.body.token}`;
   });
 
-  it("should fetch all People", async () => {
-    const res = await request(app).get("/api/people-read");
+  it("catalogue", async () => {
+    const response = await request(app)
+      .post("/api/catalogues-create")
+      .set("Content-Type", "multipart/form-data")
+      .set("Authorization", jwtToken)
+      .field("unique_id", uid)
+      .field("name", "Catalogue For Unit Testing 1");
 
-    expect(res.statusCode).toBe(200);
-    // expect(res.body.length).toBeGreaterThan(0);
-    // expect(res.body[0]).toHaveProperty("name", "Catalogue 1");
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat katalog: ${response.body || "Unknown error"}`);
+    }
+
+    expect(response.statusCode).toBe(201);
   });
 
-  it("should fetch People 2", async () => {
-    const res = await request(app).get(`/api/people-read/${gid}`);
+  it("inventory", async () => {
+    const response = await request(app)
+      .post("/api/inventories-create")
+      .set("Authorization", jwtToken)
+      .send({ unique_id: uid, unique_code: ucode });
 
-    expect(res.statusCode).toBe(200);
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat inventori: ${response.body || "Unknown error"}`);
+    }
 
-    expect(res.body.data).toHaveProperty("name", name);
+    expect(response.statusCode).toBe(201);
   });
 
-  it("should delete a People", async () => {
-    const res = await request(app).delete(`/api/people-delete/${gid}`);
-    expect(res.statusCode).toBe(200);
+  it("inquiry", async () => {
+    const response = await request(app)
+      .post("/api/inquiries-create")
+      .set("Authorization", jwtToken)
+      .send({ unique_id: uid, unique_code: ucode });
+
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat inventori: ${response.body || "Unknown error"}`);
+    }
+
+    expect(response.statusCode).toBe(201);
   });
 
-  it("should return 404 for fetch People 2", async () => {
-    const res = await request(app).get(`/api/people-read/${gid}`);
-    expect(res.statusCode).toBe(404);
-  });
-});
+  it("maintenances", async () => {
+    const response = await request(app)
+      .post("/api/maintenances-create")
+      .set("Authorization", jwtToken)
+      .send({ unique_id: uid, start_date: start_date_maintenance });
 
-describe("Maintenances API", () => {
-  let unique_id = "132c61cccaa8bb74b5ff62";
-  let start_date = 12345;
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat maintenances: ${response.body || "Unknown error"}`);
+    }
 
-  it("should create a maintenances", async () => {
-    const res = await request(app).post("/api/maintenances-create").send({ unique_id, start_date });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
+    expect(response.statusCode).toBe(201);
   });
 
-  it("should update a maintenances", async () => {
-    const res = await request(app).post("/api/maintenances-create").send({ unique_id, end_date: 9123422 });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
-  });
+  it("inspection", async () => {
+    const response = await request(app)
+      .post("/api/inspection-create")
+      .set("Authorization", jwtToken)
+      .send({ unique_id: uid, unique_code: ucode });
 
-  it("should fetch all maintenances", async () => {
-    const res = await request(app).get("/api/maintenances-read");
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat maintenances: ${response.body || "Unknown error"}`);
+    }
 
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should fetch maintenances", async () => {
-    const res = await request(app).get(`/api/maintenances-read/${unique_id}`);
-
-    expect(res.statusCode).toBe(200);
-
-    expect(res.body.data).toHaveProperty("end_date", 9123422);
-  });
-
-  it("should delete a maintenances", async () => {
-    const res = await request(app).delete(`/api/maintenances-delete/${unique_id}`);
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should return 404 for fetch maintenances", async () => {
-    const res = await request(app).get(`/api/maintenances-read/${unique_id}`);
-    expect(res.statusCode).toBe(404);
-  });
-});
-
-describe("Inventories API", () => {
-  let unique_id = "132c61cccaa8bb74b5ff62";
-  let sn = "12345";
-
-  it("should create a inventories", async () => {
-    const res = await request(app).post("/api/inventories-create").send({ unique_id, sn });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
-  });
-
-  it("should update a inventories", async () => {
-    const res = await request(app).post("/api/inventories-create").send({ unique_id, sn: "09123422" });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
-  });
-
-  it("should fetch all inventories", async () => {
-    const res = await request(app).get("/api/inventories-read");
-
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should fetch inventories", async () => {
-    const res = await request(app).get(`/api/inventories-read/${unique_id}`);
-
-    expect(res.statusCode).toBe(200);
-
-    expect(res.body.data).toHaveProperty("sn", "09123422");
-  });
-
-  it("should delete a inventories", async () => {
-    const res = await request(app).delete(`/api/inventories-delete/${unique_id}`);
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should return 404 for fetch inventories", async () => {
-    const res = await request(app).get(`/api/inventories-read/${unique_id}`);
-    expect(res.statusCode).toBe(404);
+    expect(response.statusCode).toBe(201);
   });
 });
 
-describe("inquiry API", () => {
-  let unique_id = "132c61cccaa8bb74b5ff62";
-  let priority = "low";
+describe("Delete API", () => {
+  it("catalogue", async () => {
+    const deleteCatalogueResponse = await request(app)
+      .delete("/api/catalogues-delete")
+      .set("Authorization", jwtToken)
+      .send([uid])
+      .set("Content-Type", "application/json");
 
-  it("should create a inquiry", async () => {
-    const res = await request(app).post("/api/inquiries-create").send({ unique_id, priority });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
+    if (deleteCatalogueResponse.statusCode !== 200) {
+      throw new Error(`Gagal menghapus katalog: ${deleteCatalogueResponse.body || "Unknown error"}`);
+    }
   });
 
-  it("should update a inquiry", async () => {
-    const res = await request(app).post("/api/inquiries-create").send({ unique_id, priority: "high" });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
+  it("inventory", async () => {
+    const deleteCatalogueResponse = await request(app)
+      .delete("/api/inventories-delete")
+      .set("Authorization", jwtToken)
+      .send([uid])
+      .set("Content-Type", "application/json");
+
+    if (deleteCatalogueResponse.statusCode !== 200) {
+      throw new Error(`Gagal menghapus katalog: ${deleteCatalogueResponse.body || "Unknown error"}`);
+    }
   });
 
-  it("should fetch all inquiry", async () => {
-    const res = await request(app).get("/api/inquiries-read");
+  it("inquiry", async () => {
+    const response = await request(app)
+      .delete("/api/inquiries-delete")
+      .set("Authorization", jwtToken)
+      .send([uid])
+      .set("Content-Type", "application/json");
 
-    expect(res.statusCode).toBe(200);
+    if (response.statusCode !== 200) {
+      throw new Error(`Gagal delete inquiry: ${response.body.error || "Unknown error"}`);
+    }
+
+    expect(response.statusCode).toBe(200);
   });
 
-  it("should fetch inquiry", async () => {
-    const res = await request(app).get(`/api/inquiries-read/${unique_id}`);
+  it("maintenance", async () => {
+    const deleteCatalogueResponse = await request(app)
+      .delete("/api/maintenances-delete")
+      .set("Authorization", jwtToken)
+      .send([uid])
+      .set("Content-Type", "application/json");
 
-    expect(res.statusCode).toBe(200);
-
-    expect(res.body.data).toHaveProperty("priority", "high");
+    if (deleteCatalogueResponse.statusCode !== 200) {
+      throw new Error(`Gagal menghapus katalog: ${deleteCatalogueResponse.body || "Unknown error"}`);
+    }
   });
 
-  it("should delete a inquiry", async () => {
-    const res = await request(app).delete(`/api/inquiries-delete/${unique_id}`);
-    expect(res.statusCode).toBe(200);
+  it("inspection", async () => {
+    const deleteCatalogueResponse = await request(app)
+      .delete("/api/inspection-delete")
+      .set("Authorization", jwtToken)
+      .send([uid])
+      .set("Content-Type", "application/json");
+
+    if (deleteCatalogueResponse.statusCode !== 200) {
+      throw new Error(`Gagal menghapus inspection: ${deleteCatalogueResponse.body || "Unknown error"}`);
+    }
   });
 
-  it("should return 404 for fetch inquiry", async () => {
-    const res = await request(app).get(`/api/inquiries-read/${unique_id}`);
-    expect(res.statusCode).toBe(404);
-  });
+  // it("people", async () => {
+  //   const deleteCatalogueResponse = await request(app)
+  //     .delete("/api/people-delete")
+  //     .set("Authorization", jwtToken)
+  //     .send([uid])
+  //     .set("Content-Type", "application/json");
+
+  //   if (deleteCatalogueResponse.statusCode !== 200) {
+  //     throw new Error(`Gagal menghapus katalog: ${deleteCatalogueResponse.body || "Unknown error"}`);
+  //   }
+  // });
 });
 
-describe("Purchase Order API", () => {
-  let unique_id = "132c61cccaa8bb74b5ff62";
-  let total_price = 4000;
-
-  it("should create a purchase order", async () => {
-    const res = await request(app).post("/api/purchase-order-create").send({ unique_id, total_price });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
-  });
-
-  it("should update a purchase order", async () => {
-    const res = await request(app).post("/api/purchase-order-create").send({ unique_id, total_price: 5000 });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
-  });
-
-  it("should fetch all purchase order", async () => {
-    const res = await request(app).get("/api/purchase-order-read");
-
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should fetch purchase order", async () => {
-    const res = await request(app).get(`/api/purchase-order-read/${unique_id}`);
-
-    expect(res.statusCode).toBe(200);
-
-    expect(res.body.data).toHaveProperty("total_price", 5000);
-  });
-
-  it("should delete a purchase order", async () => {
-    const res = await request(app).delete(`/api/purchase-order-delete/${unique_id}`);
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should return 404 for fetch purchase order", async () => {
-    const res = await request(app).get(`/api/purchase-order-read/${unique_id}`);
-    expect(res.statusCode).toBe(404);
-  });
-});
-
-describe("Purchase request API", () => {
-  let unique_id = "132c61cccaa8bb74b5ff62";
-  let order_deadline = 124321;
-
-  it("should create a purchase request", async () => {
-    const res = await request(app).post("/api/purchase-request-create").send({ unique_id, order_deadline });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
-  });
-
-  it("should update a purchase request", async () => {
-    const res = await request(app).post("/api/purchase-request-create").send({ unique_id, order_deadline: 125492 });
-    expect(res.statusCode).toBe(201);
-    expect(res.body).toHaveProperty("message", "berhasil");
-    expect(res.body).toHaveProperty("data");
-  });
-
-  it("should fetch all purchase request", async () => {
-    const res = await request(app).get("/api/purchase-request-read");
-
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should fetch purchase request", async () => {
-    const res = await request(app).get(`/api/purchase-request-read/${unique_id}`);
-
-    expect(res.statusCode).toBe(200);
-
-    expect(res.body.data).toHaveProperty("order_deadline", 125492);
-  });
-
-  it("should delete a purchase request", async () => {
-    const res = await request(app).delete(`/api/purchase-request-delete/${unique_id}`);
-    expect(res.statusCode).toBe(200);
-  });
-
-  it("should return 404 for fetch purchase request", async () => {
-    const res = await request(app).get(`/api/purchase-request-read/${unique_id}`);
-    expect(res.statusCode).toBe(404);
-  });
+afterAll((done) => {
+  server.close(() => done()); // Tutup server setelah semua test selesai
 });

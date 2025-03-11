@@ -1,11 +1,10 @@
 import express from "express";
-import AddressModel from "../models/AddressModel";
 import { ServiceAddress } from "../services/Address";
 import { VerifyToken } from "../libs/jwt";
+import UploadFile from "../libs/HandleUpload";
+import { uploadFiles } from "../libs/UploadFiles";
 
 const AddressControllers = express.Router();
-
-const model = AddressModel;
 
 // create
 AddressControllers.post(`/address-create`, VerifyToken(), async (req, res) => {
@@ -22,6 +21,27 @@ AddressControllers.post(`/address-create`, VerifyToken(), async (req, res) => {
       success: true,
       message: "berhasil",
       data: upsert.message,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+AddressControllers.post(`/test-upload`, UploadFile.any("files"), async (req, res) => {
+  try {
+    var data = await req.body;
+    const files = await req.files;
+
+    if (files || files.length >= 1) {
+      const result = await uploadFiles(files);
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "berhasil",
     });
   } catch (error) {
     res.status(500).json({

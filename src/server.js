@@ -63,7 +63,7 @@ import PurchaseOrderItemTaxControllers from "./controllers/scm/PurchaseOrderItem
 import PurchaseOrderItemControllers from "./controllers/scm/PurchaseOrderItemControllers";
 
 LoadEnv();
-const app = express();
+export const app = express();
 const PORT = process.env.PORT || 8000;
 
 //MIDDLEWARE
@@ -134,10 +134,6 @@ app.use("/api", PurchaseOrderItemTaxControllers);
 app.use("/api", PurchaseOrderItemControllers);
 
 //LISTENER
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`
-    SERVER RUNNING TO PORT ${PORT}
-    `);
+export const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`SERVER RUNNING TO PORT ${PORT}`);
 });
-
-export default app;
