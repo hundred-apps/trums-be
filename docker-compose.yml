@@ -7,7 +7,7 @@ services:
     ports:
       - "7007:9002"
     environment:
-      DATABASE_URL: "mysql://root:rootpassword@db:3306/trums"
+      DATABASE_URL: "mysql://root:rootpassword@db_trums:3306/trums"
     depends_on:
       db_trums:
         condition: service_healthy
