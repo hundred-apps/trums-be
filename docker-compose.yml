@@ -14,13 +14,13 @@ services:
 
   db_trums:
     image: mysql:latest
-    container_name: db_trums
+    container_name: crud-terbaru
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: trums
     ports:
-      - "3407:3306"
+      - "3408:3306"
     volumes:
       - mysql_data_terbaru:/var/lib/mysql
     healthcheck:
