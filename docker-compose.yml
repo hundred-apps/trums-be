@@ -9,8 +9,8 @@ services:
     environment:
       DATABASE_URL: "mysql://root:rootpassword@db:3306/trums"
     networks:
-      - crud_network
+      - develop_network
 
 networks:
-  crud_network:
+  develop_network:
     external: true
