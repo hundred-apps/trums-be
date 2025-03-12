@@ -7,26 +7,10 @@ services:
     ports:
       - "7007:9002"
     environment:
-      DATABASE_URL: "mysql://root:rootpassword@db_trums:3306/trums"
-    # depends_on:
-    #   db_trums:
-    #     condition: service_healthy
+      DATABASE_URL: "mysql://root:rootpassword@db:3306/trums"
+    networks:
+      - crud_network
 
-  # db_trums:
-  #   image: mysql:latest
-  #   container_name: crud-terbaru
-  #   restart: always
-  #   environment:
-  #     MYSQL_ROOT_PASSWORD: rootpassword
-  #     MYSQL_DATABASE: trums
-  #   ports:
-  #     - "3408:3306"
-  #   volumes:
-  #     - mysql_data_terbaru:/var/lib/mysql
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -prootpassword || exit 1"]
-  #     interval: 10s
-  #     retries: 5
-  #     start_period: 30s
-# volumes:
-#   mysql_data_terbaru:
+networks:
+  crud_network:
+    external: true
