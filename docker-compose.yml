@@ -5,7 +5,7 @@ services:
     build: .
     container_name: "trums-be"
     ports:
-      - "7003:9002"
+      - "7002:9002"
     environment:
       DATABASE_URL: "mysql://root:rootpassword@db:3306/trums"
     networks:
