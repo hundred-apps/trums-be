@@ -20,7 +20,7 @@ services:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: trums
     ports:
-      - "3408:3306"
+      - "3407:3306"
     volumes:
       - mysql_data_terbaru:/var/lib/mysql
     healthcheck:
