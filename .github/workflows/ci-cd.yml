@@ -51,7 +51,9 @@ jobs:
 
       - name: Run Tests
         run: |
-          npm test | tee test.log || {
+          npm test | tee test.log
+          TEST_EXIT_CODE=${PIPESTATUS[0]}
+          if [ $TEST_EXIT_CODE -ne 0 ]; then
             DATE_NOW=$(date -d '+7 hours' '+%d %B %Y %H:%M')
             COMMIT_HASH=$(git log -1 --pretty=format:'%h')
             COMMIT_MESSAGE=$(git log -1 --pretty=format:'%s')
@@ -59,8 +61,8 @@ jobs:
             curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
             -d "text=🔥 Build %26 Deploy : Crud Terbaru App %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A$DATE_NOW%0A%0A❌ Test Gagal!%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
-            exit 1;
-          }
+            exit 1
+          fi
 
       - name: Login to Docker Hub
         run: |
@@ -81,7 +83,7 @@ jobs:
             COMMIT_AUTHOR=$(git log -1 --pretty=format:'%an <%ae>')
             curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
-            -d "text=🔥 Build %26 Deploy : Crud Terbaru %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build0A%0A✅ Test%0A%0A❌ Deploy%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
+            -d "text=🔥 Build %26 Deploy : Crud Terbaru %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A✅ Test%0A%0A❌ Deploy%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
             exit 1;
           }
 
