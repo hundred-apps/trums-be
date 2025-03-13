@@ -30,6 +30,7 @@ jobs:
 
       - name: Build
         run: |
+          PROJECT_NAME=$(node -p "require('./package.json').name" 2>/dev/null || basename "$PWD")
           npm run build | tee build.log || {
             DATE_NOW=$(date -d '+7 hours' '+%d %B %Y %H:%M')
             COMMIT_HASH=$(git log -1 --pretty=format:'%h')
@@ -37,7 +38,7 @@ jobs:
             COMMIT_AUTHOR=$(git log -1 --pretty=format:'%an <%ae>')
             curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
-            -d "text=🔥 Build %26 Deploy : Trums BE App %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A$DATE_NOW%0A%0A❌ Build Gagal!%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
+            -d "text=🔥 Build %26 Deploy : $PROJECT_NAME %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A$DATE_NOW%0A%0A❌ Build Gagal!%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
             exit 1;
           }
 
@@ -58,6 +59,7 @@ jobs:
 
       - name: Run Tests
         run: |
+          PROJECT_NAME=$(node -p "require('./package.json').name" 2>/dev/null || basename "$PWD")
           npm test | tee test.log
           TEST_EXIT_CODE=${PIPESTATUS[0]}
           if [ $TEST_EXIT_CODE -ne 0 ]; then
@@ -67,7 +69,7 @@ jobs:
             COMMIT_AUTHOR=$(git log -1 --pretty=format:'%an <%ae>')
             curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
-            -d "text=🔥 Build %26 Deploy : Trums BE %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A❌ Test%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
+            -d "text=🔥 Build %26 Deploy : $PROJECT_NAME %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A❌ Test%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
             exit 1
           fi
 
@@ -80,6 +82,7 @@ jobs:
 
       - name: Build Docker Image
         run: |
+          PROJECT_NAME=$(node -p "require('./package.json').name" 2>/dev/null || basename "$PWD")
           docker compose up --build -d || {
             DATE_NOW=$(date -d '+7 hours' '+%d %B %Y %H:%M')
             COMMIT_HASH=$(git log -1 --pretty=format:'%h')
@@ -87,7 +90,7 @@ jobs:
             COMMIT_AUTHOR=$(git log -1 --pretty=format:'%an <%ae>')
             curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
             -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
-            -d "text=🔥 Build %26 Deploy : Trums BE %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A✅ Test%0A%0A❌ Deploy%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
+            -d "text=🔥 Build %26 Deploy : $PROJECT_NAME %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A✅ Test%0A%0A❌ Deploy%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
             exit 1;
           }
 
@@ -96,10 +99,11 @@ jobs:
 
       - name: Kirim Notifikasi Telegram (End)
         run: |
+          PROJECT_NAME=$(node -p "require('./package.json').name" 2>/dev/null || basename "$PWD")
           DATE_NOW=$(date -d '+7 hours' '+%d %B %Y %H:%M')
           COMMIT_HASH=$(git log -1 --pretty=format:'%h')
           COMMIT_MESSAGE=$(git log -1 --pretty=format:'%s')
           COMMIT_AUTHOR=$(git log -1 --pretty=format:'%an <%ae>')
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
           -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
-          -d "text=🎉 Build %26 Deploy : Trums BE %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A✅ Test%0A%0A✅ Deploy%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
+          -d "text=🎉 Build %26 Deploy : $PROJECT_NAME %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A✅ Test%0A%0A✅ Deploy%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
