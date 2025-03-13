@@ -47,6 +47,9 @@ jobs:
           name: build-log
           path: build.log
 
+      - name: Buat file .env.development dari Secrets
+        run: printf "%s" "${{ secrets.ENV_DEVELOPMENT }}" > .env.development
+
       - name: Buat file .env.production dari Secrets
         run: printf "%s" "${{ secrets.ENV_PRODUCTION }}" > .env.production
 

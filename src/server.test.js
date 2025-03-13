@@ -1,5 +1,8 @@
 import request from "supertest";
 import { app, server } from "./server";
+import LoadEnv from "./libs/LoadEnv";
+
+LoadEnv();
 
 let gid = 110391210;
 let name = "People For Unit Testing";
