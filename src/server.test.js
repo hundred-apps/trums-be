@@ -76,7 +76,7 @@ describe("Create API", () => {
   it("maintenances", async () => {
     const response = await request(app)
       .post("/api/maintenances-create")
-      .set("Authorization", jwtToken)
+      // .set("Authorization", jwtToken)
       .send({ unique_id: uid, start_date: start_date_maintenance });
 
     if (response.statusCode !== 201) {
