@@ -53,8 +53,8 @@ jobs:
       - name: Buat file .env.production dari Secrets
         run: printf "%s" "${{ secrets.ENV_PRODUCTION }}" > .env.production
 
-      - name: push database
-        run: npm run push:prod
+      - name: push database develop
+        run: npm run push:dev
 
       - name: Run Tests
         run: |
@@ -70,6 +70,9 @@ jobs:
             -d "text=🔥 Build %26 Deploy : Crud Terbaru %0A%0A📝 Commit: $COMMIT_MESSAGE%0A%0A👤 Author: $COMMIT_AUTHOR%0A%0A✅ Build%0A%0A❌ Test%0A%0A$DATE_NOW%0A%0A🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧 🚧";
             exit 1
           fi
+
+      - name: push database production
+        run: npm run push:prod
 
       - name: Login to Docker Hub
         run: |
