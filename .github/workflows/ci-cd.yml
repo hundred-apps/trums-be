@@ -73,9 +73,6 @@ jobs:
             exit 1
           fi
 
-      - name: push database production
-        run: npm run push:prod
-
       - name: Login to Docker Hub
         run: |
           echo "${{ secrets.DOCKER_TOKEN }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
