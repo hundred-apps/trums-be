@@ -6,8 +6,7 @@ on:
       - main
 
 jobs:
-  # INSTALL
-  install:
+  build-and-test:
     runs-on: self-hosted
     steps:
       - name: Checkout Repository
@@ -20,7 +19,6 @@ jobs:
           cache: "npm"
 
       - name: Cache Dependencies
-        id: cache-npm
         uses: actions/cache@v4
         with:
           path: ~/.npm
@@ -29,22 +27,7 @@ jobs:
             ${{ runner.os }}-node-
 
       - name: Install Dependencies
-        if: steps.cache-npm.outputs.cache-hit != 'true'
         run: npm ci
-
-  # BUILD
-  build:
-    runs-on: self-hosted
-    needs: install
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18
-          cache: "npm"
 
       - name: Build
         run: |
@@ -72,22 +55,8 @@ jobs:
       - name: Buat file .env.production dari Secrets
         run: printf "%s" "${{ secrets.ENV_PRODUCTION }}" > .env.production
 
-      - name: Push database develop
+      - name: push database develop
         run: npm run push:dev
-
-  # TEST
-  test:
-    runs-on: self-hosted
-    needs: build
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 18
-          cache: "npm"
 
       - name: Run Tests
         run: |
