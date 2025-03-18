@@ -12,6 +12,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Cache Node.js
+        uses: actions/cache@v4
+        with:
+          path: ~/.nvm
+          key: ${{ runner.os }}-node-18
+          restore-keys: |
+            ${{ runner.os }}-node-
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -55,7 +63,7 @@ jobs:
       - name: Buat file .env.production dari Secrets
         run: printf "%s" "${{ secrets.ENV_PRODUCTION }}" > .env.production
 
-      - name: push database develop
+      - name: Push database develop
         run: npm run push:dev
 
       - name: Run Tests
