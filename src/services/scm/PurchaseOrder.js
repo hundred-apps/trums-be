@@ -101,7 +101,6 @@ export class HandlePurchaseOrder {
 
       const upsert = await ps.$transaction(async (tx) => {
         // insert po
-
         const upsertResult = await this.#upsertMainData(tx, dataWithoutItem, newVersion, timestamp);
 
         // jika ada item insert po item
@@ -176,6 +175,7 @@ export class HandlePurchaseOrder {
       const dataForItem = {
         order_id: orderId,
         catalogue_id: e.item_id,
+        catalogue_name: e.item_name,
         catalogue_version: e.item_version,
         total_price: e.total_price,
         unit_price: e.unit_price,
@@ -240,43 +240,45 @@ export class HandlePurchaseOrder {
       const po_item = e.purchase_order_item;
 
       for (const item of po_item) {
-        const changeItem = item.catalogue;
+        if (item.catalogue_id) {
+          // const changeItem = item.catalogue;
 
-        const log = await modelLog.findMany({
-          where: {
-            reference_id: item.catalogue_id.toString(),
-            reference: "catalogue",
-            version: {
-              lte: item.catalogue_version,
+          const log = await modelLog.findMany({
+            where: {
+              reference_id: item.catalogue_id?.toString(),
+              reference: "catalogue",
+              version: {
+                lte: item.catalogue_version,
+              },
             },
-          },
-          select: {
-            key: true,
-            value: true,
-            version: true,
-            reference: true,
-            reference_id: true,
-          },
-        });
+            select: {
+              key: true,
+              value: true,
+              version: true,
+              reference: true,
+              reference_id: true,
+            },
+          });
 
-        for (const v of log) {
-          if (typeof changeItem[v.key] === "number") {
-            // Cek apakah value memiliki desimal (berarti float)
-            changeItem[v.key] = v.value.includes(".") ? parseFloat(v.value) : parseInt(v.value);
-          } else {
-            changeItem[v.key] = v.value;
-          }
+          // for (const v of log) {
+          //   if (typeof changeItem[v.key] === "number") {
+          //     // Cek apakah value memiliki desimal (berarti float)
+          //     changeItem[v.key] = v.value.includes(".") ? parseFloat(v.value) : parseInt(v.value);
+          //   } else {
+          //     changeItem[v.key] = v.value;
+          //   }
+          // }
+
+          resultItem.push({
+            po_id: e.unique_id,
+            item_id: item.catalogue_id,
+            item_version: item.catalogue_version,
+            ...item.catalogue,
+            quantity: item.quantity,
+            total_price: item.total_price,
+            unit_price: item.unit_price,
+          });
         }
-
-        resultItem.push({
-          po_id: e.unique_id,
-          item_id: item.catalogue_id,
-          item_version: item.catalogue_version,
-          ...item.catalogue,
-          quantity: item.quantity,
-          total_price: item.total_price,
-          unit_price: item.unit_price,
-        });
       }
     }
 

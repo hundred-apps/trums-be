@@ -2,6 +2,7 @@ import { GenerateDate, GenerateMd5, GenerateString } from "../../libs/HandleGene
 import { convertToKeyValueArray } from "../../libs/HandleObject";
 import { HandleVersion } from "../../libs/HandleVersion";
 import PurchaseOrderItemModel from "../../models/PurchaseOrderItemModel";
+import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
 
 const model = PurchaseOrderItemModel;
@@ -123,6 +124,18 @@ export class HandlePurchaseOrderItem {
       const newVersion = await HandleVersion(read);
       this.version = +newVersion;
 
+      // handle catalogue
+      const dataCatalogue = {
+        unique_id: this.catalogue_id,
+        name: this.catalogue_name,
+        version: this.catalogue_version,
+      };
+      const catalogue = await new CatalogueExample(dataCatalogue);
+      const find = await catalogue.get({ unique_id: this.catalogue_id });
+      if (!find) {
+        const createCatalogue = await catalogue.upsert(tx);
+      }
+
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)
       const result = await tx.purchase_order_item.upsert({
         where: {
@@ -131,7 +144,6 @@ export class HandlePurchaseOrderItem {
         update: { ...this, updated_at: timestamp },
         create: {
           ...this,
-
           created_at: timestamp,
           updated_at: timestamp,
         },
