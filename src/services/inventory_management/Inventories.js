@@ -113,27 +113,21 @@ export class ServicesInventories {
     const upsert = await ps.$transaction(async (tx) => {
       try {
         // Handle catalogue insertion
-        if (!this.catalogue_id) {
-          if (this.catalogue_name) {
-            const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
-            this.catalogue_id = catalogue.unique_id;
-          }
+        if (this.catalogue_name) {
+          const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+          this.catalogue_id = await catalogue.unique_id;
         }
 
         // Handle location
-        if (!this.location_id) {
-          if (this.location_name) {
-            const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-            this.location_id = location.unique_id;
-          }
+        if (this.location_name) {
+          const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+          this.location_id = await location.unique_id;
         }
 
         // Handle unit insertion
-        if (!this.unit_id) {
-          if (this.unit_name) {
-            const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
-            this.unit_id = unit.unique_id;
-          }
+        if (this.unit_name) {
+          const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
+          this.unit_id = unit.unique_id;
         }
 
         delete this.catalogue_name;
@@ -206,48 +200,35 @@ export class ServicesInventories {
 
   // handle catalogue
   async handleCatalogue(tx, catalogueName, createdBy, type = "item") {
-    const date = await GenerateDate();
-    // const find = await CataloguesModel.findMany();
-    // const existingCatalogue = find.find((e) => e.name?.trim().toLowerCase() === catalogueName?.trim().toLowerCase());
-
-    // if (existingCatalogue) {
-    //   return existingCatalogue.unique_id;
-    // } else {
-    const uCode = await GenerateUniqueCode("CATALOGUE");
-
     const dataCatalogue = {
-      unique_code: uCode,
       name: catalogueName,
       type: type,
       created_by: createdBy,
     };
 
+    dataCatalogue.unique_id = type === "item" ? this.catalogue_id : this.location_id;
+
     const catalogue = await new CatalogueExample(dataCatalogue);
     const upsert = await catalogue.upsert(tx);
 
     return upsert.message;
-    // }
   }
 
   // handle unit
   async handleUnit(tx, unitName, createdBy) {
-    const date = await GenerateDate();
-    // const find = await UnitsModel.findMany();
-    // const existingUnit = find.find((e) => e.name?.trim().toLowerCase() === unitName?.trim().toLowerCase());
-
-    // if (existingUnit) {
-    //   return existingUnit.unique_id;
-    // } else {
     const dataUnit = {
       name: unitName,
       created_by: createdBy,
     };
 
+    if (this.unit_id) {
+      dataUnit.unique_id = this.unit_id;
+    }
+
     const unit = await new ServicesUnits(dataUnit);
     const upsert = await unit.upsert(tx);
 
     return upsert.message;
-    // }
   }
 
   //  insert log
