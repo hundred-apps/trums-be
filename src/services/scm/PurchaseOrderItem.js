@@ -1,5 +1,4 @@
-import { GenerateDate, GenerateMd5, GenerateString } from "../../libs/HandleGenerate";
-import { convertToKeyValueArray } from "../../libs/HandleObject";
+import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import PurchaseOrderItemModel from "../../models/PurchaseOrderItemModel";
 import { CatalogueExample } from "../Catalogues";
@@ -125,15 +124,26 @@ export class HandlePurchaseOrderItem {
       this.version = +newVersion;
 
       // handle catalogue
-      const dataCatalogue = {
-        unique_id: this.catalogue_id,
-        name: this.catalogue_name,
-        version: this.catalogue_version,
-      };
-      const catalogue = await new CatalogueExample(dataCatalogue);
-      const find = await catalogue.get({ unique_id: this.catalogue_id });
-      if (!find) {
-        const createCatalogue = await catalogue.upsert(tx);
+      if (this.catalogue_name || this.catalogue_id) {
+        const dataCatalogue = {
+          unique_id: this.catalogue_id ?? undefined,
+          name: this.catalogue_name,
+          version: this.catalogue_version,
+        };
+
+        const catalogue = await new CatalogueExample(dataCatalogue);
+
+        const find = await catalogue.get({ unique_id: this.catalogue_id });
+        if (!find) {
+          const createCatalogue = await catalogue.upsert(tx);
+          this.catalogue_id = await createCatalogue.message.unique_id;
+        } else {
+          this.catalogue_id = await find.unique_id;
+        }
+
+        const price = this.unit_price * this.quantity;
+
+        this.total_price = price;
       }
 
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)

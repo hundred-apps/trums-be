@@ -6,6 +6,7 @@ import { HandlePurchaseOrderItem } from "./PurchaseOrderItem";
 import ps from "../../models/PrismaModel";
 import { ServicesNotification } from "../../libs/handleNotification";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { ServiceContact } from "../Contact";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -82,84 +83,93 @@ export class HandlePurchaseOrder {
     };
   }
 
+  getTotalPrice() {
+    return this.item.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
+  }
+
   async upsert() {
     try {
-      const { item, ...dataWithoutItem } = this;
+      const { item, ...data } = this;
       const timestamp = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
 
-      if (!dataWithoutItem.unique_id) {
-        const uid = await GenerateString();
-        dataWithoutItem.unique_id = uid;
+      if (item) {
+        data.total_price = await this.getTotalPrice();
       }
 
-      if (!dataWithoutItem.unique_code && !existingData.unique_code) {
-        const Ucode = await GenerateUniqueCode("PO");
-        dataWithoutItem.unique_code = Ucode;
-      }
+      data.unique_id = data.unique_id || (await GenerateString());
+      data.unique_code = data.unique_code || existingData.unique_code || (await GenerateUniqueCode("PO"));
 
       const upsert = await ps.$transaction(async (tx) => {
-        // insert po
-        const upsertResult = await this.#upsertMainData(tx, dataWithoutItem, newVersion, timestamp);
+        // handle vendor
+        if (data.vendor_name) await this.#handleVendor(tx, data, item);
 
-        // jika ada item insert po item
-        if (item) await this.#upsertItems(tx, upsertResult.unique_id);
+        // handle po
+        const upsertResult = await this.#upsertMainData(tx, data, newVersion, timestamp);
 
-        // insert log
-        existingData ? delete dataWithoutItem.created_by : null;
-        const dataLog = {
-          dataLog: dataWithoutItem,
+        // handle item
+        if (item) {
+          const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, item);
+        }
+
+        if (!existingData) delete data.created_by;
+
+        await this.#createLog(tx, {
+          dataLog: data,
           reference: "purchase_order",
-          reference_id: dataWithoutItem.unique_id,
+          reference_id: data.unique_id,
           action: existingData ? "update" : "add",
           created_by: this.created_by,
           version: +newVersion,
-        };
+        });
 
-        const log = await this.#createLog(tx, dataLog);
-
-        return await tx.purchase_order.findUnique({
-          where: {
-            unique_id: this.unique_id,
-          },
-          include: {
-            purchase_order_item: true,
-          },
+        return tx.purchase_order.findUnique({
+          where: { unique_id: data.unique_id },
+          include: { purchase_order_item: true },
         });
       });
 
-      const dataNotif = {
-        title: {
-          id: "Purchase Order",
-          en: "Purchase Order",
-        },
+      await this.#sendNotif({
+        title: { id: "Purchase Order", en: "Purchase Order" },
         body: {
-          id: !existingData ? "Pesanan berhasil dibuat" : "Pesanan berhasil diubah",
-          en: !existingData ? "Order successfully created" : "Order successfully edited",
+          id: existingData ? "Pesanan berhasil diubah" : "Pesanan berhasil dibuat",
+          en: existingData ? "Order successfully edited" : "Order successfully created",
         },
         payload: upsert,
-        member: [
-          {
-            lang: "id",
-            fcm_token:
-              "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhcHBfbmFtZSI6Imdvb2Rqb2JfbGl0ZSIsInVzZXJfaWQiOjI0NCwicGxhdGZvcm0iOiJhbmRyb2lkIiwiZmNtX3Rva2VuIjoiZGlZM0psWktTZU9yamtOWGlOQVQ1ejpBUEE5MWJIUTFfeUQxTFBQX3pHVGRrbEJ3eDlzaUVDeDZVaE1oM01JOTBqb3ZiUThvbzJFYVpER2RyUVN0X05NSWF3aDFzMHl3TURmenZKdG5FYURwLUc1N0Q3dUM3Ny1QYTU1c0lubWhZNUtYYWpNNFAzR0tsdElsWHZ6emFvNmlZSHlfSVZRU0RQNiIsImlkZW50aWZpZXIiOiJPU00xLjE4MDIwMS4wMDciLCJpYXQiOjE3MjczMjg5MTUsImV4cCI6MTcyNzkzMzcxNX0.bvN4YrWCs-78z6Pjj1pPn2ab9fVfJ-csaEr_nBqwOC8",
-          },
-        ],
-      };
+        member: [{ lang: "id", fcm_token: "TOKEN_FCM" }],
+      });
 
-      const notif = await this.#sendNotif(dataNotif);
-
-      return {
-        success: true,
-        message: upsert,
-      };
+      return { success: true, message: upsert };
     } catch (error) {
-      return {
-        success: false,
-        message: error.message || "An error occurred",
-      };
+      return { success: false, message: error.message || "An error occurred" };
     }
+  }
+
+  async #handleVendor(tx, data, item) {
+    const contactData = {
+      unique_id: data.vendor_id ?? null,
+      name: data.vendor_name,
+      email: data.vendor_email ?? null,
+      phone: data.vendor_phone ?? null,
+      version: data.vendor_version,
+    };
+
+    const contact = new ServiceContact(contactData);
+    const existingContact = await contact.get({ unique_id: contactData.unique_id });
+
+    if (!existingContact) {
+      const newContact = await contact.upsert(tx);
+      data.vendor_id = newContact.message.unique_id;
+      item.vendor_id = newContact.message.unique_id;
+      item.vendor_version = newContact.message.version;
+    } else {
+      data.vendor_id = existingContact.unique_id;
+      item.vendor_id = existingContact.unique_id;
+      item.vendor_version = existingContact.version;
+    }
+
+    delete data.vendor_name;
   }
 
   async #upsertMainData(tx, data, version, timestamp) {
@@ -170,14 +180,17 @@ export class HandlePurchaseOrder {
     });
   }
 
-  async #upsertItems(tx, orderId) {
-    for (const e of this.item) {
+  async #upsertItems(tx, orderId, item) {
+    var result = [];
+    for (const e of item) {
       const dataForItem = {
         order_id: orderId,
         catalogue_id: e.item_id,
         catalogue_name: e.item_name,
         catalogue_version: e.item_version,
-        total_price: e.total_price,
+        vendor_id: item.vendor_id,
+        vendor_name: item.vendor_name,
+        vendor_version: item.vendor_version,
         unit_price: e.unit_price,
         quantity: e.quantity,
         created_by: this.created_by,
@@ -189,8 +202,12 @@ export class HandlePurchaseOrder {
       if (!insert.success) {
         throw new Error(insert.message);
       }
+
+      result.push(insert.message);
     }
     delete this.item;
+
+    return result;
   }
 
   async #createLog(tx, data) {
