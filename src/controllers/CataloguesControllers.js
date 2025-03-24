@@ -4,11 +4,9 @@ import UploadFile from "../libs/HandleUpload";
 import CekUserAgent from "../libs/CekUserAgent";
 import { GenerateString } from "../libs/HandleGenerate";
 import CataloguesModel from "../models/CataloguesModel";
-import { search } from "../libs/HandleSearch";
 import ps from "../models/PrismaModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import { VerifyToken } from "../libs/jwt";
-import ProcessSync from "../libs/ReadSync";
 
 const CataloguesControllers = express.Router();
 
