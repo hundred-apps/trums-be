@@ -61,7 +61,7 @@ import CanvassingVendorControllers from "./controllers/scm/CanvassingVendorContr
 import CanvassingVendorTaxControllers from "./controllers/scm/CanvassingVendorTaxControllers";
 import PurchaseOrderItemTaxControllers from "./controllers/scm/PurchaseOrderItemTaxControllers";
 import PurchaseOrderItemControllers from "./controllers/scm/PurchaseOrderItemControllers";
-import LogsControllers from "./controllers/LogsControllers";
+// import LogsControllers from "./controllers/LogsControllers";
 import SearchControllers from "./controllers/SearchControllers";
 
 LoadEnv();
@@ -135,7 +135,7 @@ app.use("/api", CanvassingVendorTaxControllers);
 app.use("/api", PurchaseOrderItemTaxControllers);
 app.use("/api", PurchaseOrderItemControllers);
 app.use("/api", SearchControllers);
-app.use("/api", LogsControllers);
+// app.use("/api", LogsControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {
