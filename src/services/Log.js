@@ -20,6 +20,24 @@ export class HandleLog {
     }
   }
 
+  async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
+    const existingData = await model.findUnique({
+      where: { unique_id: this.unique_id },
+    });
+
+    return !existingData ? false : existingData;
+  }
+
+  async getAll() {
+    const get = await model.findMany();
+
+    return get;
+  }
+
   #set(data) {
     Object.keys(this).forEach((key) => {
       if (!(key in data)) {

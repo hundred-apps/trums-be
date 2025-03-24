@@ -1,6 +1,7 @@
 import express from "express";
 import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
 import { VerifyToken } from "../libs/jwt";
+import ProcessSync from "../libs/ReadSync";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -62,6 +63,10 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, VerifyToken(), async 
           success: false,
           message: result.message,
         });
+      }
+
+      for (const e of result.message.purchase_order_item) {
+        const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
       }
 
       result = result.message;
