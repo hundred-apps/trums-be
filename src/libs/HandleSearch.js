@@ -457,10 +457,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
-        orConditions = handleKeyword(
-          ["vendor_name", "address.address_name", "purchase_order_item.some.catalogue_name"],
-          keyword
-        );
+        orConditions = handleKeyword(["vendor_name"], keyword);
       }
 
       searchConditions = {
@@ -482,6 +479,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       total = await PurchaseOrder.count({
         where: searchConditions,
       });
+      break;
 
     case "purchase_request":
       isOneToMany = ["item_request"];
