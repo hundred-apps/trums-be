@@ -1,6 +1,7 @@
 import express from "express";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
 import { ServiceInvoiceItem } from "../../services/finance_management/InvoiceItem";
+import ProcessSync from "../../libs/ReadSync";
 
 const InvoiceItemControllers = express.Router();
 
@@ -14,8 +15,8 @@ InvoiceItemControllers.post(`/invoice-item-create`, async (req, res) => {
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const bills = await new ServiceInvoiceItem(data);
-    const upsert = await bills.upsert();
+    const invoice_item = await new ServiceInvoiceItem(data);
+    const upsert = await invoice_item.upsert();
 
     res.status(201).json({
       success: true,
@@ -45,10 +46,10 @@ InvoiceItemControllers.get(`/invoice-item-read/:uid?`, async (req, res) => {
     };
 
     var result;
-    const bills = await new ServiceInvoiceItem(data);
+    const invoice_item = await new ServiceInvoiceItem(data);
 
     if (uid) {
-      const find = await bills.get();
+      const find = await invoice_item.get();
 
       if (!find) {
         res.status(200).json({
@@ -58,9 +59,11 @@ InvoiceItemControllers.get(`/invoice-item-read/:uid?`, async (req, res) => {
         return;
       }
 
+      const sync = await ProcessSync("catalogue", find.catalogue_id, find.catalogue_version, find);
+
       result = find;
     } else {
-      const find = await bills.getAll();
+      const find = await invoice_item.getAll();
       result = find;
     }
 
@@ -106,9 +109,9 @@ InvoiceItemControllers.put(`/invoice-item-update/:uid`, async (req, res) => {
 InvoiceItemControllers.delete(`/invoice-item-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
-    const bills = await new ServiceInvoiceItem({ unique_id: uid });
+    const invoice_item = await new ServiceInvoiceItem({ unique_id: uid });
 
-    const hapus = await bills.delete();
+    const hapus = await invoice_item.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

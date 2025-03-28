@@ -94,6 +94,13 @@ PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, VerifyToken(), a
     const { page = 1, limit = 10 } = req.query;
     const filter = req.body;
 
+    if (parseInt(limit) > 100) {
+      return res.status(403).json({
+        success: false,
+        message: "max limit 100",
+      });
+    }
+
     const data = {
       unique_id: uid,
       page,
@@ -104,6 +111,13 @@ PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, VerifyToken(), a
     const find = new HandlePurchaseOrder(data);
 
     const result = await find.readSync();
+
+    if (!result.success) {
+      return res.status(404).json({
+        success: false,
+        message: result.message,
+      });
+    }
 
     res.status(200).json({
       success: true,

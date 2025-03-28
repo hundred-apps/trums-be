@@ -1,6 +1,7 @@
 import express from "express";
 import BillItemModel from "../../models/finance_management/BillItemModel";
 import { ServiceBillItem } from "../../services/finance_management/BillItem";
+import ProcessSync from "../../libs/ReadSync";
 
 const BillItemControllers = express.Router();
 
@@ -57,6 +58,8 @@ BillItemControllers.get(`/bill-item-read/:uid?`, async (req, res) => {
         });
         return;
       }
+
+      const sync = await ProcessSync("catalogue", find.catalogue_id, find.catalogue_version, find);
 
       result = find;
     } else {

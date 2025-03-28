@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesItemRequest } from "../services/ItemRequest";
 import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
+import ProcessSync from "../libs/ReadSync";
 
 const ItemRequestControllers = express.Router();
 
@@ -57,6 +58,8 @@ ItemRequestControllers.get(`/item-request-read/:uid?`, VerifyToken(), async (req
         });
         return;
       }
+
+      const sync = await ProcessSync("catalogue", find.catalogue_id, find.catalogue_version, find);
 
       result = find;
     } else {

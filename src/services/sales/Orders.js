@@ -52,7 +52,11 @@ export class ServicesOrders {
       include: {
         people: true,
         invoices: true,
-        order_item: true,
+        order_item: {
+          include: {
+            catalogue: true,
+          },
+        },
         payment_term: true,
       },
     });

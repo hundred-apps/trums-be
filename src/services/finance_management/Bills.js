@@ -58,6 +58,11 @@ export class ServiceBills {
       include: {
         address: true,
         payment_term: true,
+        bill_item: {
+          include: {
+            catalogue: true,
+          },
+        },
       },
     });
 

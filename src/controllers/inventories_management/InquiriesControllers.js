@@ -3,6 +3,7 @@ import CekUserAgent from "../../libs/CekUserAgent";
 import { ServicesInquiries } from "../../services/inventory_management/Inquiries";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
+import ProcessSync from "../../libs/ReadSync";
 
 const InquiriesControllers = express.Router();
 
@@ -58,6 +59,10 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
           message: "data tidak ditemukan",
         });
         return;
+      }
+
+      for (const e of find.item_request) {
+        const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
       }
 
       result = find;

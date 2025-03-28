@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesOrders } from "../../services/sales/Orders";
 import { VerifyToken } from "../../libs/jwt";
+import ProcessSync from "../../libs/ReadSync";
 
 const OrdersControllers = express.Router();
 
@@ -53,6 +54,10 @@ OrdersControllers.get(`/orders-read/:uid?`, VerifyToken(), async (req, res) => {
           message: "data tidak ditemukan",
         });
         return;
+      }
+
+      for (const e of find.order_item) {
+        const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
       }
 
       result = find;

@@ -45,7 +45,7 @@ export class ServicesOrderItem {
       where: { unique_id: this.unique_id },
       include: {
         people: true,
-        catalogues: true,
+        catalogue: true,
         orders: true,
         pricelist: true,
       },

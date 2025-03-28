@@ -1,6 +1,7 @@
 import express from "express";
 import BillsModel from "../../models/finance_management/BillsModel";
 import { ServiceBills } from "../../services/finance_management/Bills";
+import ProcessSync from "../../libs/ReadSync";
 
 const BillsControllers = express.Router();
 
@@ -56,6 +57,10 @@ BillsControllers.get(`/bills-read/:uid?`, async (req, res) => {
           message: "data tidak ditemukan",
         });
         return;
+      }
+
+      for (const e of find.bill_item) {
+        const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
       }
 
       result = find;

@@ -85,7 +85,7 @@ export const handleColumn = (column, oneToManyFields = []) => {
   return transformedArray;
 };
 
-export const buildOrConditions = (fields, keyword) => {
+export const handleKeyword = (fields, keyword) => {
   return fields.flatMap((field) => {
     const keys = field.split(".");
 

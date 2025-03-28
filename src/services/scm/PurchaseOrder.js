@@ -246,8 +246,9 @@ export class HandlePurchaseOrder {
 
     if (!read) {
       return {
-        success: true,
+        success: false,
         message: "No data found",
+        code: 404,
       };
     }
 
@@ -300,6 +301,7 @@ export class HandlePurchaseOrder {
     }
 
     return {
+      success: true,
       currentPage: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count

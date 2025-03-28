@@ -19,15 +19,15 @@ const ProcessSync = async (reference, reference_id, version, changeItem) => {
   });
 
   for (const v of log) {
-    if (typeof changeItem[v.key] === "number") {
-      // Cek apakah value memiliki desimal (berarti float)
-      changeItem[v.key] = v.value.includes(".") ? parseFloat(v.value) : parseInt(v.value);
+    // Cek apakah value berbentuk angka atau desimal
+    if (typeof changeItem[reference][v.key] === "number") {
+      changeItem[reference][v.key] = v.value.includes(".") ? parseFloat(v.value) : parseInt(v.value);
     } else {
-      changeItem[v.key] = v.value;
+      changeItem[reference][v.key] = v.value;
     }
-    changeItem["version"] = 10;
 
-    console.log(v);
+    // version diganti berdasarkan parameter
+    // changeItem[reference]["version"] = version;
   }
 
   return changeItem;

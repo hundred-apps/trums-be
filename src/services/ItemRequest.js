@@ -55,6 +55,7 @@ export class ServicesItemRequest {
             position: true,
           },
         },
+        catalogue: true,
       },
     });
 
@@ -114,9 +115,9 @@ export class ServicesItemRequest {
         tx
       );
 
-      this.catalogue_id = await create.unique_id;
-      this.catalogue_name = await create.name;
-      this.catalogue_version = await create.version;
+      this.catalogue_id = this.catalogue_id || (await create.unique_id);
+      this.catalogue_name = this.catalogue_name || (await create.name);
+      this.catalogue_version = this.catalogue_version || (await create.version);
     }
 
     // Handle unit insertion
@@ -209,6 +210,7 @@ export class ServicesItemRequest {
       return find.unique_id;
     } else {
       const dataUnit = {
+        unique_id: unitId,
         name: unitName,
         created_by: createdBy,
       };

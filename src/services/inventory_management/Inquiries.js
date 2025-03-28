@@ -79,6 +79,7 @@ export class ServicesInquiries {
         item_request: {
           include: {
             inventory: true,
+            catalogue: true,
           },
         },
         location: true,

@@ -552,7 +552,7 @@ model deliveries {
   to_version      String?
   address_id      String?
   address_version Int?
-  status          status?
+  status          status? @default(draft)
   scheduled_date  Int?
   source_document String?
   created_at      Int
@@ -643,7 +643,7 @@ model canvassing {
   unique_code     String?            @unique @db.VarChar(255)
   source_document String?
   description     String?            @db.Text
-  status          status_canvassing?
+  status          status_canvassing? @default(draft)
   version         Int?
   created_at      Int
   created_by      String
@@ -846,7 +846,7 @@ model inquiries {
   reference    reference_inquiry?
   reference_id String?
   location_id  String?
-  status       status?
+  status       status?            @default(draft)
   priority     priority?
   description  String?
   created_at   Int
@@ -872,7 +872,7 @@ model inventory_movement {
   to              String?
   to_name         String?                       @default("")
   to_version      Int?
-  status          status_inventories_movement?
+  status          status_inventories_movement?  @default(draft)
   address_id      String?                       @unique
   address_version Int?
   delivery_id     String?                       @unique
@@ -915,7 +915,7 @@ model inspections {
   inspection_name String?
   inspection_date Int?
   condition       String?
-  status          status_inspections?
+  status          status_inspections? @default(draft)
   created_at      Int
   created_by      String
   updated_at      Int
@@ -960,7 +960,7 @@ model maintenances {
   repeate_unit       warranty_unit?
   repeate_value      Int?
   priority           priority?
-  status             status?
+  status             status?            @default(draft)
   type               type_maintenances?
   created_at         Int
   created_by         String
@@ -1030,7 +1030,7 @@ model bills {
   payment_term_value  Float?
   payment_term_unit   String?
   payment_method      payment_method?
-  status              status?
+  status              status?         @default(draft)
   created_at          Int
   created_by          String
   updated_at          Int
@@ -1086,7 +1086,7 @@ model invoices {
   recipient_bank          Int?
   account_bank_name       String?
   account_bank_number     String?
-  status                  status?
+  status                  status?         @default(draft)
   created_at              Int
   created_by              String
   updated_at              Int
@@ -1253,7 +1253,7 @@ model orders {
   payment_term_value       String?
   payment_term_unit        String?
   total_amount             Float?          @default(0)
-  status                   status?
+  status                   status?         @default(draft)
   created_at               Int
   created_by               String
   updated_at               Int
@@ -1283,10 +1283,10 @@ model order_item {
   updated_at             Int
   version                Int     @default(0)
 
-  people     people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogues catalogues? @relation(fields: [catalogue_id], references: [unique_id])
-  orders     orders?     @relation(fields: [order_id], references: [unique_id])
-  pricelist  pricelist?  @relation(fields: [pricelist_id], references: [unique_id])
+  people    people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id])
+  orders    orders?     @relation(fields: [order_id], references: [unique_id])
+  pricelist pricelist?  @relation(fields: [pricelist_id], references: [unique_id])
 }
 
 model order_item_tax {
@@ -1334,7 +1334,7 @@ model contracts {
   client_version Int?
   start_date     Int?
   end_date       Int?
-  status         status_contracts?
+  status         status_contracts? @default(draft)
   document_path  String?
   created_at     Int
   created_by     String
