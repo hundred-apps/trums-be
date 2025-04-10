@@ -110,6 +110,7 @@ export class ServicesInventories {
       this.unique_code = Ucode;
     }
 
+    // handle quantity
     if (this.is_traceable && !existingData?.quantity && this.quantity == null) {
       this.quantity = 1;
     }
