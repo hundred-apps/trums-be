@@ -107,7 +107,7 @@ export class ServicesPeople {
       include: {
         contacts: true,
         departement: true,
-        parent_people: true,
+        // parent_people: true,
         position: true,
         photo: true,
         user_permissions: {
@@ -163,6 +163,17 @@ export class ServicesPeople {
     const newVersion = await HandleVersion(existingData);
 
     let { photo, contacts, ...dataWithoutPhoto } = this;
+
+    // handle hanya gid
+    if (Object.keys(dataWithoutPhoto).length === 1 && dataWithoutPhoto.gid && existingData) {
+      const token = await SignJwt({ app: "trums", user: existingData });
+
+      return {
+        success: true,
+        message: existingData,
+        token,
+      };
+    }
 
     dataWithoutPhoto.version = +newVersion;
 
@@ -221,7 +232,6 @@ export class ServicesPeople {
       },
       include: {
         photo: true,
-
         departement: {
           select: {
             name: true,

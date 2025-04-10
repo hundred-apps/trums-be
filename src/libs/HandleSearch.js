@@ -34,7 +34,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         "inquiries",
       ];
       var dataColumn = await handleColumn(column, isOneToMany);
-
       var orConditions = [];
 
       if (keyword) {
@@ -105,7 +104,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "units":
       isOneToMany = ["inventories", "item_request"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
@@ -138,7 +136,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "item_request":
       isOneToMany = ["canvassing_item"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
@@ -177,7 +174,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     case "inventories":
       isOneToMany = ["inventory_movement_item", "item_request"];
       var dataColumn = await handleColumn(column, isOneToMany);
-
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -211,7 +207,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "inquiries":
       isOneToMany = ["item_request"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = [];
 
@@ -315,7 +310,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // HUMAN CAPITAL
     case "people":
       isOneToMany = ["companies", "contacts", "maintenances"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
@@ -358,7 +352,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "positions":
       isOneToMany = ["people"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
@@ -389,7 +382,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "departements":
       isOneToMany = ["people"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
@@ -421,7 +413,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // MAINTENANCE
     case "inspections":
       isOneToMany = ["inspection_item"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
@@ -452,7 +443,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // SCM
     case "purchase_order":
       isOneToMany = ["purchase_order_item"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
@@ -483,7 +473,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "purchase_request":
       isOneToMany = ["item_request"];
-
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 

@@ -110,6 +110,10 @@ export class ServicesInventories {
       this.unique_code = Ucode;
     }
 
+    if (this.is_traceable && !existingData?.quantity && this.quantity == null) {
+      this.quantity = 1;
+    }
+
     const upsert = await ps.$transaction(async (tx) => {
       try {
         // Handle catalogue insertion

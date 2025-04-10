@@ -44,7 +44,6 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
       message: "berhasil",
       data: create.message,
       token: create.token,
-      request: data,
     });
   } catch (error) {
     if (file) {
