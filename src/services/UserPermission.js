@@ -113,7 +113,7 @@ export class ServiceUserPermissions {
       };
     }
 
-    const hapus = await model.post({
+    const hapus = await model.delete({
       where: {
         unique_code: this.unique_code,
       },

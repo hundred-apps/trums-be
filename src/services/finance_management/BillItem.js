@@ -161,7 +161,7 @@ export class ServiceBillItem {
       };
     }
 
-    const hapus = await model.post({
+    const hapus = await model.delete({
       where: {
         unique_id: this.unique_id,
       },

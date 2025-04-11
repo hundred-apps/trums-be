@@ -129,7 +129,7 @@ export class ServicesFiles {
       };
     }
 
-    const hapus = await model.post({
+    const hapus = await model.delete({
       where: {
         unique_id: this.unique_id,
       },
@@ -157,7 +157,7 @@ export class ServicesFiles {
       };
     }
 
-    const hapus = await FilesCatalogueModel.post({
+    const hapus = await FilesCataloguemodel.delete({
       where: {
         unique_id: this.unique_id,
       },

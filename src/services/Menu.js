@@ -135,7 +135,7 @@ export class ServicesMenu {
       };
     }
 
-    const hapus = await model.post({
+    const hapus = await model.delete({
       where: {
         unique_id: find.unique_id,
       },
