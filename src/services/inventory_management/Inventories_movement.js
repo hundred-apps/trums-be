@@ -56,7 +56,11 @@ export class ServicesInventoryMovement {
       include: {
         address: true,
         delivery: true,
-        inventory_movement_item: true,
+        inventory_movement_item: {
+          include: {
+            inventory: true,
+          },
+        },
       },
     });
 
@@ -169,7 +173,11 @@ export class ServicesInventoryMovement {
           unique_id: data.unique_id,
         },
         include: {
-          inventory_movement_item: true,
+          inventory_movement_item: {
+            include: {
+              inventory: true,
+            },
+          },
         },
       });
 
