@@ -2,6 +2,7 @@ import express from "express";
 import CekUserAgent from "../../libs/CekUserAgent";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
 import { VerifyToken } from "../../libs/jwt";
+import ps from "../../models/PrismaModel";
 
 const InventoriesControllers = express.Router();
 
@@ -14,7 +15,10 @@ InventoriesControllers.post(`/inventories-create`, VerifyToken(), async (req, re
     data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
     const inventory = new ServicesInventories(data);
-    const upsert = await inventory.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await inventory.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

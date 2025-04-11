@@ -4,6 +4,7 @@ import InventoriyMovementModel from "../../models/inventory_management/Inventori
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 import { ServicesInquiries } from "./Inquiries";
+import { ServicesInventories } from "./Inventories";
 import { ServicesInventoryMovementItem } from "./InventoryMovementItem";
 
 const model = InventoriyMovementModel;
@@ -120,9 +121,28 @@ export class ServicesInventoryMovement {
         for (const e of movement_item) {
           e.movement_id = data.unique_id;
           e.created_by = data.created_by;
+          e.quantity = e.quantity || 1;
 
           const inven_movement_item = await new ServicesInventoryMovementItem(e);
-          await inven_movement_item.upsert(tx);
+          const updateInvenMoveItem = await inven_movement_item.upsert(tx);
+
+          if (!updateInvenMoveItem) {
+            throw new Error(`Failed to update inventories  ${result}`);
+          }
+
+          const dataInventories = {
+            unique_id: e.inventory_id,
+            quantity: e.quantity,
+            created_by: this.created_by,
+          };
+
+          const Inventories = await new ServicesInventories(dataInventories);
+
+          const updateInventories = await Inventories.update_quantity(tx, this.type);
+
+          if (!updateInventories) {
+            throw new Error(`Failed to update inventories  ${result}`);
+          }
         }
       }
 

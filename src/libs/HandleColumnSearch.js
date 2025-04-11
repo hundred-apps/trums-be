@@ -1,43 +1,88 @@
 export const handleColumn = (column, oneToManyFields = []) => {
   if (!Array.isArray(column) || column.length === 0) return [];
 
-  const [firstItem] = column;
-  return Object.entries(firstItem).reduce((result, [key, values]) => {
-    if (!Array.isArray(values) || values.length === 0) return result;
+  const firstItem = column[0];
+  const transformedArray = [];
+
+  for (const key in firstItem) {
+    const values = firstItem[key];
+    if (!Array.isArray(values) || values.length === 0) continue;
 
     const isRelation = oneToManyFields.includes(key);
-    const createCondition = (condition) => (isRelation ? { [key]: { some: condition } } : condition);
 
     // Handle boolean array
     if (values.every((v) => typeof v === "boolean")) {
-      return [
-        ...result,
-        createCondition({
-          OR: values.map((v) => ({ equals: v })),
-        }),
-      ];
+      if (isRelation) {
+        transformedArray.push({
+          [key]: {
+            some: {
+              OR: values.map((v) => ({ equals: v })),
+            },
+          },
+        });
+      } else {
+        transformedArray.push({
+          OR: values.map((v) => ({ [key]: { equals: v } })),
+        });
+      }
+      continue;
     }
 
     // Handle null values
     if (values.includes("null")) {
       const nonNullValues = values.filter((v) => v !== "null");
-      return [
-        ...result,
-        createCondition({
-          OR: [{ in: nonNullValues }, { equals: null }],
-        }),
-      ];
+      if (isRelation) {
+        transformedArray.push({
+          [key]: {
+            some: {
+              OR: [{ in: nonNullValues }, { equals: null }],
+            },
+          },
+        });
+      } else {
+        transformedArray.push({
+          OR: [{ [key]: { in: nonNullValues } }, { [key]: { equals: null } }],
+        });
+      }
+      continue;
     }
 
     // Handle object or primitive values
     if (typeof values[0] === "object" && values[0] !== null) {
-      const nestedConditions = Object.fromEntries(Object.entries(values[0]).map(([k, v]) => [k, { in: v }]));
-      return [...result, createCondition(nestedConditions)];
-    }
+      const nestedConditions = {};
+      for (const [nestedKey, nestedValues] of Object.entries(values[0])) {
+        nestedConditions[nestedKey] = { in: nestedValues };
+      }
 
-    // Default case
-    return [...result, createCondition({ in: values })];
-  }, []);
+      if (isRelation) {
+        transformedArray.push({
+          [key]: {
+            some: nestedConditions,
+          },
+        });
+      } else {
+        transformedArray.push({
+          [key]: nestedConditions,
+        });
+      }
+    } else {
+      if (isRelation) {
+        transformedArray.push({
+          [key]: {
+            some: {
+              in: values,
+            },
+          },
+        });
+      } else {
+        transformedArray.push({
+          [key]: { in: values },
+        });
+      }
+    }
+  }
+
+  return transformedArray;
 };
 
 export const handleKeyword = (fields, keyword) => {

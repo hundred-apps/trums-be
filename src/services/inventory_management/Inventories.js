@@ -94,7 +94,7 @@ export class ServicesInventories {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -115,91 +115,162 @@ export class ServicesInventories {
       this.quantity = 1;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      try {
-        // Handle catalogue insertion
-        if (this.catalogue_name) {
-          const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
-          this.catalogue_id = await catalogue.unique_id;
-        }
+    // const upsert = await ps.$transaction(async (tx) => {
+    //   try {
+    // Handle catalogue insertion
+    if (this.catalogue_name) {
+      const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+      this.catalogue_id = await catalogue.unique_id;
+    }
 
-        // Handle location
-        if (this.location_name) {
-          const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-          this.location_id = await location.unique_id;
-        }
+    // Handle location
+    if (this.location_name) {
+      const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+      this.location_id = await location.unique_id;
+    }
 
-        // Handle unit insertion
-        if (this.unit_name) {
-          const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
-          this.unit_id = unit.unique_id;
-        }
+    // Handle unit insertion
+    if (this.unit_name) {
+      const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
+      this.unit_id = unit.unique_id;
+    }
 
-        delete this.catalogue_name;
-        delete this.location_name;
+    delete this.catalogue_name;
+    delete this.location_name;
 
-        if (this.catalogue_id && this.location_id && this.is_traceable === false) {
-          const find = await tx.inventories.findFirst({
-            where: {
-              AND: [
-                { catalogue_id: { contains: this.catalogue_id } },
-                { location_id: { contains: this.location_id } },
-                { is_traceable: false },
-              ],
-            },
-          });
-          if (find) {
-            this.unique_id = find.unique_id;
-            this.unique_code = find.unique_code;
-            this.quantity = find.quantity + this.quantity;
-          }
-        }
-
-        // Insert or update inventories
-        const result = await tx.inventories.upsert({
-          where: {
-            unique_id: this.unique_id,
-          },
-          update: {
-            ...this,
-            updated_at: generateDate,
-          },
-          create: {
-            ...this,
-            created_at: generateDate,
-            updated_at: generateDate,
-          },
-          include: {
-            catalogue: true,
-            unit: true,
-            location: true,
-          },
-        });
-
-        if (!result.unique_id) {
-          throw new Error(`Failed to upsert ${result}`);
-        }
-
-        // Insert log
-        await this.insertLog({
-          data: this,
-          reference: "inventories",
-          referenceId: result.unique_id,
-          action: existingData ? "update" : "add",
-          createdBy: this.created_by,
-          transaction: tx.logs,
-          newVersion,
-        });
-
-        return result;
-      } catch (error) {
-        throw new Error(`Failed to upsert ${error}`);
+    if (this.catalogue_id && this.location_id && this.is_traceable === false) {
+      const find = await tx.inventories.findFirst({
+        where: {
+          AND: [
+            { catalogue_id: { contains: this.catalogue_id } },
+            { location_id: { contains: this.location_id } },
+            { is_traceable: false },
+          ],
+        },
+      });
+      if (find) {
+        this.unique_id = find.unique_id;
+        this.unique_code = find.unique_code;
+        this.quantity = find.quantity + this.quantity;
       }
+    }
+
+    // Insert or update inventories
+    const result = await tx.inventories.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+      include: {
+        catalogue: true,
+        unit: true,
+        location: true,
+      },
+    });
+
+    if (!result.unique_id) {
+      throw new Error(`Failed to upsert ${result}`);
+    }
+
+    // Insert log
+    await this.insertLog({
+      data: this,
+      reference: "inventories",
+      referenceId: result.unique_id,
+      action: existingData ? "update" : "add",
+      createdBy: this.created_by,
+      transaction: tx.logs,
+      newVersion,
+    });
+
+    // return result;
+    // } catch (error) {
+    //   throw new Error(`Failed to upsert ${error}`);
+    // }
+    // });
+
+    return {
+      success: true,
+      message: result,
+    };
+  }
+
+  async update_quantity(tx, type) {
+    // Validate input type
+    if (!["in", "out"].includes(type)) {
+      throw new Error("Update quantity failed: type must be 'in' or 'out'");
+    }
+
+    // Prepare data
+    const generateDate = await GenerateDate();
+    const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+
+    // Check if data exists
+    if (!existingData) {
+      throw new Error(`Inventory data not found: ${existingData}`);
+    }
+
+    // Calculate new quantity
+    let newQuantity;
+    if (type === "in") {
+      newQuantity = existingData.quantity + this.quantity;
+    } else {
+      // type === "out" validation
+      if (existingData.quantity === 0) {
+        throw new Error("Item cannot be taken out because stock is empty");
+      }
+
+      if (existingData.quantity < this.quantity) {
+        throw new Error(
+          `Insufficient stock: requested ${this.quantity} units, but only ${existingData.quantity} units available.`
+        );
+      }
+
+      newQuantity = existingData.quantity - this.quantity;
+    }
+
+    // Update inventory
+    const result = await tx.inventories.update({
+      where: { unique_id: this.unique_id },
+      data: {
+        quantity: newQuantity,
+        version: +newVersion,
+        updated_at: generateDate,
+      },
+      include: {
+        catalogue: true,
+        unit: true,
+        location: true,
+      },
+    });
+
+    if (!result.unique_id) {
+      throw new Error(`Failed to update inventory: ${result}`);
+    }
+
+    // Insert log
+    await this.insertLog({
+      data: this,
+      reference: "inventories",
+      referenceId: result.unique_id,
+      action: existingData ? "update" : "add",
+      createdBy: this.created_by,
+      transaction: tx.logs,
+      newVersion,
     });
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 
@@ -285,47 +356,4 @@ export class ServicesInventories {
       message: "berhasil hapus",
     };
   }
-
-  // async newUpsert(data) {
-  //   try {
-  //     const date = await GenerateDate();
-
-  //     await ps.$transaction(async (tx) => {
-  //       for (const item of data) {
-  //         const existingData = await this.get({ unique_id: item.unique_id });
-
-  //         if (!existingData || !existingData.unique_code) {
-  //           const Ucode = await GenerateUniqueCode("INVENTORY");
-  //           item.unique_code = Ucode;
-  //         }
-
-  //         // Insert or update inventories
-  //         const result = await tx.inventories.upsert({
-  //           where: {
-  //             unique_id: item.unique_id,
-  //           },
-  //           update: {
-  //             ...item,
-  //             updated_at: date,
-  //           },
-  //           create: {
-  //             ...item,
-  //             created_at: date,
-  //             updated_at: date,
-  //           },
-  //           include: {
-  //             catalogue: true,
-  //             unit: true,
-  //             location: true,
-  //           },
-  //         });
-
-  //         // Simulasi error jika sn adalah 1
-  //         if (!result) {
-  //           throw new Error("Simulated error on second iteration");
-  //         }
-  //       }
-  //     });
-  //   } catch (error) {}
-  // }
 }
