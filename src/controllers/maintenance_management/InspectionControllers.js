@@ -81,7 +81,7 @@ InspectionControllers.post(`/inspection-delete`, VerifyToken(), async (req, res)
     for (const e of data) {
       const inspection = new ServicesInspection({ unique_id: e });
 
-      const hapus = await inspection.post();
+      const hapus = await inspection.delete();
     }
 
     res.status(200).json({

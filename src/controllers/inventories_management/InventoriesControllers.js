@@ -88,7 +88,7 @@ InventoriesControllers.post(`/inventories-delete`, VerifyToken(), async (req, re
     for (const e of data) {
       const inventories = new ServicesInventories({ unique_id: e });
 
-      const hapus = await inventories.post();
+      const hapus = await inventories.delete();
     }
 
     res.status(200).json({

@@ -123,7 +123,7 @@ FilesControllers.post(`/file-delete/:uid?`, async (req, res) => {
     } else {
       const file = await new ServicesFiles({ unique_id: uid });
 
-      const hapus = await file.post();
+      const hapus = await file.delete();
 
       if (!hapus.success) {
         return res.status(404).json({

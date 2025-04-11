@@ -92,7 +92,7 @@ InquiriesControllers.post(`/inquiries-delete`, VerifyToken(), async (req, res) =
     for (const e of data) {
       const inquiries = new ServicesInquiries({ unique_id: e });
 
-      const hapus = await inquiries.post();
+      const hapus = await inquiries.delete();
     }
 
     res.status(200).json({

@@ -140,7 +140,7 @@ PurchaseOrderControllers.post(`/purchase-order-delete`, VerifyToken(), async (re
     for (const uid of data) {
       const po = await new HandlePurchaseOrder({ unique_id: uid });
 
-      const hapus = await po.post();
+      const hapus = await po.delete();
     }
 
     res.status(200).json({

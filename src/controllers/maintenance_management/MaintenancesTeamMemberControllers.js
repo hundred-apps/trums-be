@@ -72,7 +72,7 @@ MaintenancesTeamMemberControllers.post(`/maintenances-team-member-delete`, Verif
     for (const uid of data) {
       const maintenances_team_member = new ServicesMaintenancesTeamMember({ unique_id: uid });
 
-      const hapus = await maintenances_team_member.post();
+      const hapus = await maintenances_team_member.delete();
     }
 
     res.status(200).json({

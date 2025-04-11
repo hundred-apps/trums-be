@@ -82,7 +82,7 @@ OrderItemTaxControllers.post(`/order-item-tax-delete`, VerifyToken(), async (req
     for (const uid of data) {
       const pricelist = new ServicesOrderItemTax({ unique_id: uid });
 
-      const hapus = await pricelist.post();
+      const hapus = await pricelist.delete();
     }
 
     res.status(200).json({

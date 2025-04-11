@@ -108,7 +108,7 @@ InvoiceControllers.post(`/invoice-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const invoice = await new ServiceInvoices({ unique_id: uid });
 
-    const hapus = await invoice.post();
+    const hapus = await invoice.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

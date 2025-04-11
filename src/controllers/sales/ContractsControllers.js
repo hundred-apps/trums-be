@@ -82,7 +82,7 @@ ContractsControllers.post(`/contracts-delete`, VerifyToken(), async (req, res) =
     for (const uid of data) {
       const contracts = new ServicesContacts({ unique_id: uid });
 
-      const hapus = await contracts.post();
+      const hapus = await contracts.delete();
     }
 
     res.status(200).json({

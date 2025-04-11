@@ -86,7 +86,7 @@ TaxsControllers.post(`/taxs-delete`, VerifyToken(), async (req, res) => {
     for (const uid of data) {
       const taxs = await new ServiceTaxs({ unique_id: uid });
 
-      const hapus = await taxs.post();
+      const hapus = await taxs.delete();
     }
 
     res.status(200).json({

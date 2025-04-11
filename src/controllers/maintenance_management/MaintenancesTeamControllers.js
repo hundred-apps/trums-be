@@ -72,7 +72,7 @@ MaintenancesTeamControllers.post(`/maintenances-team-delete`, VerifyToken(), asy
     for (const uid of data) {
       const inspection = new ServicesMaintenancesTeam({ unique_id: uid });
 
-      const hapus = await inspection.post();
+      const hapus = await inspection.delete();
     }
 
     res.status(200).json({

@@ -93,7 +93,7 @@ PurchaseOrderItemControllers.post(`/po-item-delete`, VerifyToken(), async (req, 
     for (const uid of data) {
       const po = await new HandlePurchaseOrderItem({ unique_id: uid });
 
-      const hapus = await po.post();
+      const hapus = await po.delete();
     }
 
     res.status(200).json({

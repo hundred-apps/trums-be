@@ -108,7 +108,7 @@ TaxItemControllers.post(`/tax-item-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const tax_item = await new ServiceTaxsItem({ unique_id: uid });
 
-    const hapus = await tax_item.post();
+    const hapus = await tax_item.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

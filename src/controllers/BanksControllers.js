@@ -108,7 +108,7 @@ BanksControllers.post(`/banks-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const banks = await new ServiceBanks({ unique_id: uid });
 
-    const hapus = await banks.post();
+    const hapus = await banks.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

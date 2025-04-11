@@ -92,7 +92,7 @@ PurchaseRequestControllers.post(`/purchase-request-delete`, VerifyToken(), async
     for (const uid of data) {
       const pr = await new ServicePurchaseRequest({ unique_id: uid });
 
-      const hapus = await pr.post();
+      const hapus = await pr.delete();
     }
 
     res.status(200).json({

@@ -108,7 +108,7 @@ PaymentControllers.post(`/payment-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const payment = await new ServicePayment({ unique_id: uid });
 
-    const hapus = await payment.post();
+    const hapus = await payment.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

@@ -82,7 +82,7 @@ CanvassingVendorControllers.post(`/canvassing-vendor-delete`, VerifyToken(), asy
     for (const e of data) {
       const CanvassingVendor = new ServicesCanvassingVendor({ unique_id: e });
 
-      const hapus = await CanvassingVendor.post();
+      const hapus = await CanvassingVendor.delete();
     }
 
     res.status(200).json({

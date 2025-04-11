@@ -86,7 +86,7 @@ DeliveryItemControllers.post(`/delivery-item-delete`, VerifyToken(), async (req,
     for (const uid of data) {
       const delivery_item = new ServicesDeliveryItem({ unique_id: uid });
 
-      const hapus = await delivery_item.post();
+      const hapus = await delivery_item.delete();
     }
 
     res.status(200).json({

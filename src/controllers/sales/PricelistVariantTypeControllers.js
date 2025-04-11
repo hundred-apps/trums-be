@@ -82,7 +82,7 @@ PricelistVariantTypeControllers.post(`/pricelist-variant-type-delete`, VerifyTok
     for (const uid of data) {
       const pricelist = new ServicesPricelistVariantType({ unique_id: uid });
 
-      const hapus = await pricelist.post();
+      const hapus = await pricelist.delete();
     }
 
     res.status(200).json({

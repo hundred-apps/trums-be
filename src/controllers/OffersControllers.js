@@ -86,7 +86,7 @@ OffersControllers.post(`/offers-delete`, VerifyToken(), async (req, res) => {
     for (const uid of data) {
       const offers = await new ServiceOffers({ unique_id: uid });
 
-      const hapus = await offers.post();
+      const hapus = await offers.delete();
     }
 
     res.status(200).json({

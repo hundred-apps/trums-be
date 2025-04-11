@@ -89,7 +89,7 @@ ContactControllers.post(`/contact-delete`, VerifyToken(), async (req, res) => {
 
     for (const e of data) {
       const contact = await new ServiceContact({ unique_id: e });
-      const hapus = await contact.post();
+      const hapus = await contact.delete();
     }
 
     res.status(200).json({

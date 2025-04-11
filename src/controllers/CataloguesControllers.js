@@ -238,7 +238,7 @@ CataloguesControllers.post(`/catalogues-delete`, VerifyToken(), async (req, res)
     for (const e of data) {
       const catalogue = new CatalogueExample({ unique_id: e });
 
-      const hapus = await catalogue.post();
+      const hapus = await catalogue.delete();
     }
 
     res.status(200).json({

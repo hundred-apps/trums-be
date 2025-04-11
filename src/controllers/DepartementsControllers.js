@@ -73,7 +73,7 @@ DepartementsControllers.post(`/departement-delete`, VerifyToken(), async (req, r
     for (const e of data) {
       const departement = new ServicesDepartements({ unique_id: e });
 
-      const hapus = await departement.post();
+      const hapus = await departement.delete();
     }
 
     res.status(200).json({

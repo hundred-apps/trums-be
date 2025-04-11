@@ -82,7 +82,7 @@ ProjectsControllers.post(`/projects-delete`, VerifyToken(), async (req, res) => 
     for (const uid of data) {
       const pricelist = new ServicesProjects({ unique_id: uid });
 
-      const hapus = await pricelist.post();
+      const hapus = await pricelist.delete();
     }
 
     res.status(200).json({

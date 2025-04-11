@@ -90,7 +90,7 @@ MaintenancesControllers.post(`/maintenances-delete`, VerifyToken(), async (req, 
     for (const uid of data) {
       const inspection = new ServicesMaintenances({ unique_id: uid });
 
-      const hapus = await inspection.post();
+      const hapus = await inspection.delete();
     }
 
     res.status(200).json({

@@ -77,7 +77,7 @@ PositionControllers.post(`/position-delete`, VerifyToken(), async (req, res) => 
     for (const e of data) {
       const position = new ServicesPosition({ unique_id: e });
 
-      const hapus = await position.post();
+      const hapus = await position.delete();
     }
 
     res.status(200).json({

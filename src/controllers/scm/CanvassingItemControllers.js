@@ -86,7 +86,7 @@ CanvassingItemControllers.post(`/canvassing-item-delete`, VerifyToken(), async (
     for (const e of data) {
       const canvassing_item = new ServicesCanvassingItem({ unique_id: e });
 
-      const hapus = await canvassing_item.post();
+      const hapus = await canvassing_item.delete();
     }
 
     res.status(200).json({

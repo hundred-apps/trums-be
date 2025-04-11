@@ -86,7 +86,7 @@ CompaniesControllers.post(`/companies-delete`, VerifyToken(), async (req, res) =
     for (const uid of data) {
       const companies = await new ServiceCompanies({ unique_id: uid });
 
-      const hapus = await companies.post();
+      const hapus = await companies.delete();
     }
 
     res.status(200).json({

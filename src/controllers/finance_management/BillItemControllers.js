@@ -111,7 +111,7 @@ BillItemControllers.post(`/bill-item-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const bill_item = await new ServiceBillItem({ unique_id: uid });
 
-    const hapus = await bill_item.post();
+    const hapus = await bill_item.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

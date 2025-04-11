@@ -88,7 +88,7 @@ ItemRequestControllers.post(`/item-request-delete`, VerifyToken(), async (req, r
     for (const uid of data) {
       const item_request = new ServicesItemRequest({ unique_id: uid });
 
-      const hapus = await item_request.post();
+      const hapus = await item_request.delete();
     }
 
     res.status(200).json({

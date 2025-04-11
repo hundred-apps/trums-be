@@ -89,7 +89,7 @@ UnitsControllers.post(`/unit-delete`, VerifyToken(), async (req, res) => {
     for (const uid of data) {
       const units = new ServicesUnits({ unique_id: uid });
 
-      const hapus = await units.post();
+      const hapus = await units.delete();
     }
 
     res.status(200).json({

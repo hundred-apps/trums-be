@@ -81,7 +81,7 @@ PurchaseOrderItemTaxControllers.post(`/po-item-tax-delete`, VerifyToken(), async
 
     for (const uid of data) {
       const po_item_tax = new ServicesPurchaseOrderItemTaxs({ unique_id: uid });
-      const hapus = await po_item_tax.post();
+      const hapus = await po_item_tax.delete();
     }
 
     res.status(200).json({

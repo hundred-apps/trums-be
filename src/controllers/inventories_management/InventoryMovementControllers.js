@@ -73,7 +73,7 @@ InventoryMovementControllers.post(`/inventory-movement-delete`, VerifyToken(), a
     for (const e of data) {
       const inventoryMovement = new ServicesInventoryMovement({ unique_id: e });
 
-      const hapus = await inventoryMovement.post();
+      const hapus = await inventoryMovement.delete();
     }
 
     res.status(200).json({

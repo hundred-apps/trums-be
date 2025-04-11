@@ -82,7 +82,7 @@ PricelistVariantControllers.post(`/pricelist-variant-delete`, VerifyToken(), asy
     for (const uid of data) {
       const pricelist_variant = new ServicesPricelistVariant({ unique_id: uid });
 
-      const hapus = await pricelist_variant.post();
+      const hapus = await pricelist_variant.delete();
     }
 
     res.status(200).json({

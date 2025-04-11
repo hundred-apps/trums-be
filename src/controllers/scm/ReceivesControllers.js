@@ -85,7 +85,7 @@ ReceivesControllers.post(`/receives-delete`, VerifyToken(), async (req, res) => 
 
     for (const e of data) {
       const receives = await new ServicesReceives({ unique_id: e });
-      const hapus = await receives.post();
+      const hapus = await receives.delete();
     }
 
     res.status(200).json({

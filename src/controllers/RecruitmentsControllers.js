@@ -106,7 +106,7 @@ RecruitmentsControllers.post(`/recuirtment-delete`, VerifyToken(), async (req, r
 
     for (const e of data) {
       const recuirtment = await new ServiceRecuirtments({ unique_id: e });
-      const hapus = await recuirtment.post();
+      const hapus = await recuirtment.delete();
     }
 
     res.status(200).json({

@@ -86,7 +86,7 @@ BrandControllers.post(`/brands-delete`, VerifyToken(), async (req, res) => {
     for (const uid of data) {
       const contact = await new ServiceBrands({ unique_id: uid });
 
-      const hapus = await contact.post();
+      const hapus = await contact.delete();
     }
 
     res.status(200).json({

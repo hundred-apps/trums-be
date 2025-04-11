@@ -108,7 +108,7 @@ InvoiceTaxControllers.post(`/invoice-tax-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const invoice_tax = await new ServiceInvoiceTax({ unique_id: uid });
 
-    const hapus = await invoice_tax.post();
+    const hapus = await invoice_tax.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

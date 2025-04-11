@@ -210,7 +210,7 @@ PeopleControllers.post(`/people-delete`, async (req, res) => {
 
     for (const e of data) {
       const people = new ServicesPeople({ unique_id: e });
-      const hapus = await people.post();
+      const hapus = await people.delete();
     }
 
     res.status(200).json({

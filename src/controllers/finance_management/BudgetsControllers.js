@@ -108,7 +108,7 @@ BudgetControllers.post(`/budgets-delete/:uid`, async (req, res) => {
     const { uid } = await req.params;
     const budgets = await new ServiceBudgets({ unique_id: uid });
 
-    const hapus = await budgets.post();
+    const hapus = await budgets.delete();
 
     if (!hapus.success) {
       return res.status(404).json({

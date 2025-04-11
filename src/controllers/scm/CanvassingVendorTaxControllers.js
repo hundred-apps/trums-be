@@ -82,7 +82,7 @@ CanvassingVendorTaxControllers.post(`/canvassing-vendor-tax-delete`, VerifyToken
     for (const e of data) {
       const canvassing_vendor_tax = new ServicesCanvassingVendorTax({ unique_id: e });
 
-      const hapus = await canvassing_vendor_tax.post();
+      const hapus = await canvassing_vendor_tax.delete();
     }
 
     res.status(200).json({
