@@ -108,7 +108,7 @@ FilesControllers.put(`/file-update/:uid`, async (req, res) => {
 });
 
 // delete
-FilesControllers.delete(`/file-delete/:uid?`, async (req, res) => {
+FilesControllers.post(`/file-delete/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const { is_catalogue } = await req.query;
@@ -118,12 +118,12 @@ FilesControllers.delete(`/file-delete/:uid?`, async (req, res) => {
       for (const e of data.files) {
         const uid = { unique_id: e };
         const files = await new ServicesFiles(uid);
-        await files.deleteFileCatalogue();
+        await files.postFileCatalogue();
       }
     } else {
       const file = await new ServicesFiles({ unique_id: uid });
 
-      const hapus = await file.delete();
+      const hapus = await file.post();
 
       if (!hapus.success) {
         return res.status(404).json({

@@ -75,14 +75,14 @@ ProjectsControllers.get(`/projects-read/:uid?`, VerifyToken(), async (req, res) 
 });
 
 // delete
-ProjectsControllers.delete(`/projects-delete`, VerifyToken(), async (req, res) => {
+ProjectsControllers.post(`/projects-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const pricelist = new ServicesProjects({ unique_id: uid });
 
-      const hapus = await pricelist.delete();
+      const hapus = await pricelist.post();
     }
 
     res.status(200).json({

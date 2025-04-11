@@ -100,13 +100,13 @@ RecruitmentsControllers.get(`/recuirtment-read/:uid?`, VerifyToken(), async (req
 });
 
 // delete
-RecruitmentsControllers.delete(`/recuirtment-delete`, VerifyToken(), async (req, res) => {
+RecruitmentsControllers.post(`/recuirtment-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const recuirtment = await new ServiceRecuirtments({ unique_id: e });
-      const hapus = await recuirtment.delete();
+      const hapus = await recuirtment.post();
     }
 
     res.status(200).json({

@@ -104,13 +104,13 @@ ReceiveItemControllers.put(`/receive-item-update/:uid`, async (req, res) => {
 });
 
 // delete
-ReceiveItemControllers.delete(`/receive-item-delete`, VerifyToken(), async (req, res) => {
+ReceiveItemControllers.post(`/receive-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const receive_item = new ServicesReceiveItem({ unique_id: e });
-      const hapus = await receive_item.delete();
+      const hapus = await receive_item.post();
     }
 
     res.status(200).json({

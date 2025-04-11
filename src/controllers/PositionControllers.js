@@ -70,14 +70,14 @@ PositionControllers.get(`/position-read/:uid?`, VerifyToken(), async (req, res) 
 });
 
 // delete
-PositionControllers.delete(`/position-delete`, VerifyToken(), async (req, res) => {
+PositionControllers.post(`/position-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const position = new ServicesPosition({ unique_id: e });
 
-      const hapus = await position.delete();
+      const hapus = await position.post();
     }
 
     res.status(200).json({

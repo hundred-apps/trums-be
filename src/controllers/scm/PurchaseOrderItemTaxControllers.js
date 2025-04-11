@@ -75,13 +75,13 @@ PurchaseOrderItemTaxControllers.get(`/po-item-tax-read/:uid?`, VerifyToken(), as
 });
 
 // delete
-PurchaseOrderItemTaxControllers.delete(`/po-item-tax-delete`, VerifyToken(), async (req, res) => {
+PurchaseOrderItemTaxControllers.post(`/po-item-tax-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const po_item_tax = new ServicesPurchaseOrderItemTaxs({ unique_id: uid });
-      const hapus = await po_item_tax.delete();
+      const hapus = await po_item_tax.post();
     }
 
     res.status(200).json({

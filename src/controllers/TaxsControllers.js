@@ -79,14 +79,14 @@ TaxsControllers.get(`/taxs-read/:uid?`, VerifyToken(), async (req, res) => {
 });
 
 // delete
-TaxsControllers.delete(`/taxs-delete`, VerifyToken(), async (req, res) => {
+TaxsControllers.post(`/taxs-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const taxs = await new ServiceTaxs({ unique_id: uid });
 
-      const hapus = await taxs.delete();
+      const hapus = await taxs.post();
     }
 
     res.status(200).json({

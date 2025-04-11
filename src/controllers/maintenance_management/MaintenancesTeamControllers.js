@@ -65,14 +65,14 @@ MaintenancesTeamControllers.get(`/maintenances-team-read/:uid?`, VerifyToken(), 
 });
 
 // delete
-MaintenancesTeamControllers.delete(`/maintenances-team-delete`, VerifyToken(), async (req, res) => {
+MaintenancesTeamControllers.post(`/maintenances-team-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const inspection = new ServicesMaintenancesTeam({ unique_id: uid });
 
-      const hapus = await inspection.delete();
+      const hapus = await inspection.post();
     }
 
     res.status(200).json({

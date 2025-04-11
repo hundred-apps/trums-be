@@ -79,13 +79,13 @@ ReceivesControllers.get(`/receives-read/:uid?`, VerifyToken(), async (req, res) 
 });
 
 // delete
-ReceivesControllers.delete(`/receives-delete`, VerifyToken(), async (req, res) => {
+ReceivesControllers.post(`/receives-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const receives = await new ServicesReceives({ unique_id: e });
-      const hapus = await receives.delete();
+      const hapus = await receives.post();
     }
 
     res.status(200).json({

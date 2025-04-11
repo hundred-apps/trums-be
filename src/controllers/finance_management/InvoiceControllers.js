@@ -103,12 +103,12 @@ InvoiceControllers.put(`/invoice-update/:uid`, async (req, res) => {
 });
 
 // delete
-InvoiceControllers.delete(`/invoice-delete/:uid`, async (req, res) => {
+InvoiceControllers.post(`/invoice-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const invoice = await new ServiceInvoices({ unique_id: uid });
 
-    const hapus = await invoice.delete();
+    const hapus = await invoice.post();
 
     if (!hapus.success) {
       return res.status(404).json({

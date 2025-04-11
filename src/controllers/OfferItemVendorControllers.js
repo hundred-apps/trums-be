@@ -104,12 +104,12 @@ OfferItemVendorControllers.put(`/offer-item-vendor-update/:uid`, async (req, res
 });
 
 // delete
-OfferItemVendorControllers.delete(`/offer-item-vendor-delete/:uid`, async (req, res) => {
+OfferItemVendorControllers.post(`/offer-item-vendor-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const taxs = await new ServiceOfferItemVendor({ unique_id: uid });
 
-    const hapus = await taxs.delete();
+    const hapus = await taxs.post();
 
     if (!hapus.success) {
       return res.status(404).json({

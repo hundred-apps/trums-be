@@ -47,7 +47,7 @@ export class FileHandler {
       return false;
     }
 
-    const deleteImage = await tx.files.delete({
+    const deleteImage = await tx.files.post({
       where: { unique_id: previousFile.file_id },
     });
 

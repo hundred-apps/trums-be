@@ -79,14 +79,14 @@ DeliveryItemControllers.get(`/delivery-item-read/:uid?`, VerifyToken(), async (r
 });
 
 // delete
-DeliveryItemControllers.delete(`/delivery-item-delete`, VerifyToken(), async (req, res) => {
+DeliveryItemControllers.post(`/delivery-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const delivery_item = new ServicesDeliveryItem({ unique_id: uid });
 
-      const hapus = await delivery_item.delete();
+      const hapus = await delivery_item.post();
     }
 
     res.status(200).json({

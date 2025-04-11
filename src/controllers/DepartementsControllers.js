@@ -66,14 +66,14 @@ DepartementsControllers.get(`/departement-read/:uid?`, VerifyToken(), async (req
 });
 
 // delete
-DepartementsControllers.delete(`/departement-delete`, VerifyToken(), async (req, res) => {
+DepartementsControllers.post(`/departement-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const departement = new ServicesDepartements({ unique_id: e });
 
-      const hapus = await departement.delete();
+      const hapus = await departement.post();
     }
 
     res.status(200).json({

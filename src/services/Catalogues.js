@@ -228,7 +228,7 @@ export class CatalogueExample {
       };
     }
 
-    const hapus = await model.delete({
+    const hapus = await model.post({
       where: {
         unique_id: find.unique_id,
       },

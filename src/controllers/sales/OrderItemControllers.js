@@ -78,14 +78,14 @@ OrderItemControllers.get(`/order-item-read/:uid?`, VerifyToken(), async (req, re
 });
 
 // delete
-OrderItemControllers.delete(`/order-item-delete`, VerifyToken(), async (req, res) => {
+OrderItemControllers.post(`/order-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const order_item = new ServicesOrderItem({ unique_id: uid });
 
-      const hapus = await order_item.delete();
+      const hapus = await order_item.post();
     }
 
     res.status(200).json({

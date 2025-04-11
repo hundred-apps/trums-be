@@ -103,12 +103,12 @@ BudgetControllers.put(`/budgets-update/:uid`, async (req, res) => {
 });
 
 // delete
-BudgetControllers.delete(`/budgets-delete/:uid`, async (req, res) => {
+BudgetControllers.post(`/budgets-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const budgets = await new ServiceBudgets({ unique_id: uid });
 
-    const hapus = await budgets.delete();
+    const hapus = await budgets.post();
 
     if (!hapus.success) {
       return res.status(404).json({

@@ -90,12 +90,12 @@ PositionPermissionControllers.put(`/position-permission-update/:uid`, async (req
 });
 
 // delete
-PositionPermissionControllers.delete(`/position-permission-delete/:uid`, async (req, res) => {
+PositionPermissionControllers.post(`/position-permission-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const position_permission = new ServicePositionPermissions({ unique_id: uid });
 
-    const find = await position_permission.delete();
+    const find = await position_permission.post();
 
     if (!find.success) {
       res.status(200).json({

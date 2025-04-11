@@ -108,12 +108,12 @@ BillsControllers.put(`/bills-update/:uid`, async (req, res) => {
 });
 
 // delete
-BillsControllers.delete(`/bills-delete/:uid`, async (req, res) => {
+BillsControllers.post(`/bills-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const bills = await new ServiceBills({ unique_id: uid });
 
-    const hapus = await bills.delete();
+    const hapus = await bills.post();
 
     if (!hapus.success) {
       return res.status(404).json({

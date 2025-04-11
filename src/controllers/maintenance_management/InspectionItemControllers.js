@@ -65,14 +65,14 @@ InspectionItemControllers.get(`/inspection-item-read/:uid?`, VerifyToken(), asyn
 });
 
 // delete
-InspectionItemControllers.delete(`/inspection-item-delete`, VerifyToken(), async (req, res) => {
+InspectionItemControllers.post(`/inspection-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const inspection = new ServicesInspectionItem({ unique_id: uid });
 
-      const hapus = await inspection.delete();
+      const hapus = await inspection.post();
     }
 
     res.status(200).json({

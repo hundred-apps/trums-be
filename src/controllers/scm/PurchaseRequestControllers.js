@@ -85,14 +85,14 @@ PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, VerifyToken(), as
 });
 
 // delete
-PurchaseRequestControllers.delete(`/purchase-request-delete`, VerifyToken(), async (req, res) => {
+PurchaseRequestControllers.post(`/purchase-request-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const pr = await new ServicePurchaseRequest({ unique_id: uid });
 
-      const hapus = await pr.delete();
+      const hapus = await pr.post();
     }
 
     res.status(200).json({

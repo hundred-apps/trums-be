@@ -85,14 +85,14 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
 });
 
 // delete
-InquiriesControllers.delete(`/inquiries-delete`, VerifyToken(), async (req, res) => {
+InquiriesControllers.post(`/inquiries-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const inquiries = new ServicesInquiries({ unique_id: e });
 
-      const hapus = await inquiries.delete();
+      const hapus = await inquiries.post();
     }
 
     res.status(200).json({

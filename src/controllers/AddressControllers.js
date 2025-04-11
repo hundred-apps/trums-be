@@ -99,14 +99,14 @@ AddressControllers.get(`/address-read/:uid?`, VerifyToken(), async (req, res) =>
 });
 
 // delete
-AddressControllers.delete(`/address-delete`, VerifyToken(), async (req, res) => {
+AddressControllers.post(`/address-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const contact = await new ServiceAddress({ unique_id: uid });
 
-      const hapus = await contact.delete();
+      const hapus = await contact.post();
     }
 
     res.status(200).json({

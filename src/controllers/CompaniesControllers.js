@@ -79,14 +79,14 @@ CompaniesControllers.get(`/companies-read/:uid?`, VerifyToken(), async (req, res
 });
 
 // delete
-CompaniesControllers.delete(`/companies-delete`, VerifyToken(), async (req, res) => {
+CompaniesControllers.post(`/companies-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const companies = await new ServiceCompanies({ unique_id: uid });
 
-      const hapus = await companies.delete();
+      const hapus = await companies.post();
     }
 
     res.status(200).json({

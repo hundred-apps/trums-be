@@ -79,14 +79,14 @@ BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
 });
 
 // delete
-BrandControllers.delete(`/brands-delete`, VerifyToken(), async (req, res) => {
+BrandControllers.post(`/brands-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const contact = await new ServiceBrands({ unique_id: uid });
 
-      const hapus = await contact.delete();
+      const hapus = await contact.post();
     }
 
     res.status(200).json({

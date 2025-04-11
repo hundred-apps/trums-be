@@ -103,12 +103,12 @@ PaymentTermsControllers.put(`/payment-terms-update/:uid`, async (req, res) => {
 });
 
 // delete
-PaymentTermsControllers.delete(`/payment-terms-delete/:uid`, async (req, res) => {
+PaymentTermsControllers.post(`/payment-terms-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const paymentTerms = await new ServicePaymentTerms({ unique_id: uid });
 
-    const hapus = await paymentTerms.delete();
+    const hapus = await paymentTerms.post();
 
     if (!hapus.success) {
       return res.status(404).json({

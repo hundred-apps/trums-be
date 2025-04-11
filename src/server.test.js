@@ -103,7 +103,7 @@ describe("Create API", () => {
 describe("Delete API", () => {
   it("catalogue", async () => {
     const deleteCatalogueResponse = await request(app)
-      .delete("/api/catalogues-delete")
+      .post("/api/catalogues-delete")
       .set("Authorization", jwtToken)
       .send([uid])
       .set("Content-Type", "application/json");
@@ -115,7 +115,7 @@ describe("Delete API", () => {
 
   it("inventory", async () => {
     const deleteCatalogueResponse = await request(app)
-      .delete("/api/inventories-delete")
+      .post("/api/inventories-delete")
       .set("Authorization", jwtToken)
       .send([uid])
       .set("Content-Type", "application/json");
@@ -127,7 +127,7 @@ describe("Delete API", () => {
 
   it("inquiry", async () => {
     const response = await request(app)
-      .delete("/api/inquiries-delete")
+      .post("/api/inquiries-delete")
       .set("Authorization", jwtToken)
       .send([uid])
       .set("Content-Type", "application/json");
@@ -141,7 +141,7 @@ describe("Delete API", () => {
 
   it("maintenance", async () => {
     const deleteCatalogueResponse = await request(app)
-      .delete("/api/maintenances-delete")
+      .post("/api/maintenances-delete")
       .set("Authorization", jwtToken)
       .send([uid])
       .set("Content-Type", "application/json");
@@ -153,7 +153,7 @@ describe("Delete API", () => {
 
   it("inspection", async () => {
     const deleteCatalogueResponse = await request(app)
-      .delete("/api/inspection-delete")
+      .post("/api/inspection-delete")
       .set("Authorization", jwtToken)
       .send([uid])
       .set("Content-Type", "application/json");
@@ -165,7 +165,7 @@ describe("Delete API", () => {
 
   // it("people", async () => {
   //   const deleteCatalogueResponse = await request(app)
-  //     .delete("/api/people-delete")
+  //     .post("/api/people-delete")
   //     .set("Authorization", jwtToken)
   //     .send([uid])
   //     .set("Content-Type", "application/json");

@@ -83,13 +83,13 @@ ContactControllers.get(`/contact-read/:uid?`, VerifyToken(), async (req, res) =>
 });
 
 // delete
-ContactControllers.delete(`/contact-delete`, VerifyToken(), async (req, res) => {
+ContactControllers.post(`/contact-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const contact = await new ServiceContact({ unique_id: e });
-      const hapus = await contact.delete();
+      const hapus = await contact.post();
     }
 
     res.status(200).json({

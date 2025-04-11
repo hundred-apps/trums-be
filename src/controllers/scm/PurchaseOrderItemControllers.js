@@ -86,14 +86,14 @@ PurchaseOrderItemControllers.get(`/po-item-read/:uid?`, VerifyToken(), async (re
 });
 
 // delete
-PurchaseOrderItemControllers.delete(`/po-item-delete`, VerifyToken(), async (req, res) => {
+PurchaseOrderItemControllers.post(`/po-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const po = await new HandlePurchaseOrderItem({ unique_id: uid });
 
-      const hapus = await po.delete();
+      const hapus = await po.post();
     }
 
     res.status(200).json({

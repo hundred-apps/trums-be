@@ -75,14 +75,14 @@ CanvassingVendorTaxControllers.get(`/canvassing-vendor-tax-read/:uid?`, VerifyTo
 });
 
 // delete
-CanvassingVendorTaxControllers.delete(`/canvassing-vendor-tax-delete`, VerifyToken(), async (req, res) => {
+CanvassingVendorTaxControllers.post(`/canvassing-vendor-tax-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const canvassing_vendor_tax = new ServicesCanvassingVendorTax({ unique_id: e });
 
-      const hapus = await canvassing_vendor_tax.delete();
+      const hapus = await canvassing_vendor_tax.post();
     }
 
     res.status(200).json({

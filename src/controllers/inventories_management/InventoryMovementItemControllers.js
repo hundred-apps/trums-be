@@ -69,14 +69,14 @@ InventoryMovementItemControllers.get(`/inventory-movement-item-read/:uid?`, Veri
 });
 
 // delete
-InventoryMovementItemControllers.delete(`/inventory-movement-item-delete`, VerifyToken(), async (req, res) => {
+InventoryMovementItemControllers.post(`/inventory-movement-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const inventoryMovementItem = new ServicesInventoryMovementItem({ unique_id: e });
 
-      const hapus = await inventoryMovementItem.delete();
+      const hapus = await inventoryMovementItem.post();
     }
 
     res.status(200).json({

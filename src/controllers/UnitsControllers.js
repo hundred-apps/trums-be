@@ -82,14 +82,14 @@ UnitsControllers.get(`/unit-read/:uid?`, VerifyToken(), async (req, res) => {
 });
 
 // delete
-UnitsControllers.delete(`/unit-delete`, VerifyToken(), async (req, res) => {
+UnitsControllers.post(`/unit-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const units = new ServicesUnits({ unique_id: uid });
 
-      const hapus = await units.delete();
+      const hapus = await units.post();
     }
 
     res.status(200).json({

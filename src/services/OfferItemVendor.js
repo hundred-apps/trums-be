@@ -156,7 +156,7 @@ export class ServiceOfferItemVendor {
       };
     }
 
-    const hapus = await model.delete({
+    const hapus = await model.post({
       where: {
         unique_id: this.unique_id,
       },

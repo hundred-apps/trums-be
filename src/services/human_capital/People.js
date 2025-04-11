@@ -212,7 +212,7 @@ export class ServicesPeople {
       const newFile = await fileHandler.upload(tx);
 
       // Delete previous file
-      await fileHandler.deletePreviousFile(tx, previousData);
+      await fileHandler.postPreviousFile(tx, previousData);
 
       dataWithoutPhoto.file_id = newFile.unique_id;
       this.file_id = newFile.unique_id;
@@ -339,7 +339,7 @@ export class ServicesPeople {
       };
     }
 
-    const hapus = await model.delete({
+    const hapus = await model.post({
       where: {
         unique_id: find.unique_id,
       },

@@ -79,14 +79,14 @@ OffersControllers.get(`/offers-read/:uid?`, VerifyToken(), async (req, res) => {
 });
 
 // delete
-OffersControllers.delete(`/offers-delete`, VerifyToken(), async (req, res) => {
+OffersControllers.post(`/offers-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const offers = await new ServiceOffers({ unique_id: uid });
 
-      const hapus = await offers.delete();
+      const hapus = await offers.post();
     }
 
     res.status(200).json({

@@ -75,14 +75,14 @@ PricelistVariantControllers.get(`/pricelist-variant-read/:uid?`, VerifyToken(), 
 });
 
 // delete
-PricelistVariantControllers.delete(`/pricelist-variant-delete`, VerifyToken(), async (req, res) => {
+PricelistVariantControllers.post(`/pricelist-variant-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const pricelist_variant = new ServicesPricelistVariant({ unique_id: uid });
 
-      const hapus = await pricelist_variant.delete();
+      const hapus = await pricelist_variant.post();
     }
 
     res.status(200).json({

@@ -105,7 +105,7 @@ export class ServiceRecuirtments {
         const newFile = await fileHandler.upload(tx);
 
         // Delete previous file
-        await fileHandler.deletePreviousFile(tx, previousData);
+        await fileHandler.postPreviousFile(tx, previousData);
 
         dataWithoutFile.file_id = newFile.unique_id;
       }
@@ -173,7 +173,7 @@ export class ServiceRecuirtments {
       };
     }
 
-    const hapus = await model.delete({
+    const hapus = await model.post({
       where: {
         unique_id: this.unique_id,
       },

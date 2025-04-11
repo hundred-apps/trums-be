@@ -81,14 +81,14 @@ ItemRequestControllers.get(`/item-request-read/:uid?`, VerifyToken(), async (req
 });
 
 // delete
-ItemRequestControllers.delete(`/item-request-delete`, VerifyToken(), async (req, res) => {
+ItemRequestControllers.post(`/item-request-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const item_request = new ServicesItemRequest({ unique_id: uid });
 
-      const hapus = await item_request.delete();
+      const hapus = await item_request.post();
     }
 
     res.status(200).json({

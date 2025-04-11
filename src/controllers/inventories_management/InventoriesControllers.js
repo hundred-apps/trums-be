@@ -81,14 +81,14 @@ InventoriesControllers.get(`/inventories-read/:uid?`, VerifyToken(), async (req,
 });
 
 // delete
-InventoriesControllers.delete(`/inventories-delete`, VerifyToken(), async (req, res) => {
+InventoriesControllers.post(`/inventories-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const inventories = new ServicesInventories({ unique_id: e });
 
-      const hapus = await inventories.delete();
+      const hapus = await inventories.post();
     }
 
     res.status(200).json({

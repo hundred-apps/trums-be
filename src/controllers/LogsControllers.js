@@ -107,12 +107,12 @@ LogsControllers.put(`/logs-update/:uid`, async (req, res) => {
 });
 
 // delete
-LogsControllers.delete(`/logs-delete/:uid`, async (req, res) => {
+LogsControllers.post(`/logs-delete/:uid`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const logs = new HandleLog({ unique_id: uid });
 
-    const hapus = await logs.delete();
+    const hapus = await logs.post();
 
     if (!hapus.success) {
       return res.status(404).json({

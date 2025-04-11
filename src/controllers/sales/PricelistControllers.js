@@ -75,14 +75,14 @@ PricelistControllers.get(`/pricelist-read/:uid?`, VerifyToken(), async (req, res
 });
 
 // delete
-PricelistControllers.delete(`/pricelist-delete`, VerifyToken(), async (req, res) => {
+PricelistControllers.post(`/pricelist-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const uid of data) {
       const pricelist = new ServicesPricelist({ unique_id: uid });
 
-      const hapus = await pricelist.delete();
+      const hapus = await pricelist.post();
     }
 
     res.status(200).json({

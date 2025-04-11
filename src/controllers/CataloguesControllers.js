@@ -231,14 +231,14 @@ CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
 // });
 
 // delete
-CataloguesControllers.delete(`/catalogues-delete`, VerifyToken(), async (req, res) => {
+CataloguesControllers.post(`/catalogues-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
       const catalogue = new CatalogueExample({ unique_id: e });
 
-      const hapus = await catalogue.delete();
+      const hapus = await catalogue.post();
     }
 
     res.status(200).json({
