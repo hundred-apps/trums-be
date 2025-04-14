@@ -127,6 +127,7 @@ export class ServicesInventoryMovement {
           e.created_by = data.created_by;
           e.quantity = e.quantity || 1;
 
+          // update inventory movement item
           const inven_movement_item = await new ServicesInventoryMovementItem(e);
           const updateInvenMoveItem = await inven_movement_item.upsert(tx);
 
@@ -134,18 +135,20 @@ export class ServicesInventoryMovement {
             throw new Error(`Failed to update inventories  ${result}`);
           }
 
-          const dataInventories = {
-            unique_id: e.inventory_id,
-            quantity: e.quantity,
-            created_by: this.created_by,
-          };
+          // update quantity inventory
+          if (this.status === "delivery" || this.status === "done") {
+            const dataInventories = {
+              unique_id: e.inventory_id,
+              quantity: e.quantity,
+              created_by: this.created_by,
+            };
 
-          const Inventories = await new ServicesInventories(dataInventories);
+            const Inventories = await new ServicesInventories(dataInventories);
+            const updateInventories = await Inventories.update_quantity(tx, this.type);
 
-          const updateInventories = await Inventories.update_quantity(tx, this.type);
-
-          if (!updateInventories) {
-            throw new Error(`Failed to update inventories  ${result}`);
+            if (!updateInventories) {
+              throw new Error(`Failed to update inventories  ${result}`);
+            }
           }
         }
       }

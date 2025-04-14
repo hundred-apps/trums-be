@@ -236,12 +236,12 @@ export class ServicesInventories {
     } else {
       // type === "out" validation
       if (existingData.quantity === 0) {
-        throw new Error("Item cannot be taken out because stock is empty");
+        throw new Error("Stok kosong");
       }
 
       if (existingData.quantity < this.quantity) {
         throw new Error(
-          `Insufficient stock: requested ${this.quantity} units, but only ${existingData.quantity} units available.`
+          `Stok tidak mencukupi: diminta ${this.quantity} unit, tetapi hanya tersedia ${existingData.quantity} unit.`
         );
       }
 
