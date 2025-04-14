@@ -203,6 +203,16 @@ export class ServicesInventories {
     };
   }
 
+  /**
+   * update quantity tipe ('in' atau 'out')
+   *
+   * in = ditambah
+   * out = dikurang
+   *
+   * @param {import('@prisma/client').PrismaClient} tx - Prisma transaction instance
+   * @param {string} type - Tipe transaksi, bisa 'in' atau 'out'
+   * @returns {Promise<Array>} Daftar transaksi yang sesuai dengan tipe
+   */
   async update_quantity(tx, type) {
     // Validate input type
     if (!["in", "out"].includes(type)) {

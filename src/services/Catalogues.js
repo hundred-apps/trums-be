@@ -49,8 +49,16 @@ export class CatalogueExample {
       },
       include: {
         file_catalogues: true,
-        inventories_catalogue: true,
-        inventories_location: true,
+        inventories_catalogue: {
+          include: {
+            location: true,
+          },
+        },
+        inventories_location: {
+          include: {
+            catalogue: true,
+          },
+        },
         purchase_order_item: true,
         people: true,
       },
