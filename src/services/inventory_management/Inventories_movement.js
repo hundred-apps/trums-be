@@ -121,33 +121,40 @@ export class ServicesInventoryMovement {
         await inq.upsert(tx);
       }
 
-      if (movement_item) {
-        for (const e of movement_item) {
-          e.movement_id = data.unique_id;
-          e.created_by = data.created_by;
-          e.quantity = e.quantity || 1;
+      if (movement_item || this.status === "delivery" || this.status === "done") {
+        const itemsToProcess = movement_item || existingData.inventory_movement_item;
+        const isStatusUpdate = !movement_item && (this.status === "delivery" || this.status === "done");
 
-          // update inventory movement item
-          const inven_movement_item = await new ServicesInventoryMovementItem(e);
-          const updateInvenMoveItem = await inven_movement_item.upsert(tx);
+        for (const e of itemsToProcess) {
+          // Prepare movement item data if new items exist
+          if (movement_item) {
+            e.movement_id = data.unique_id;
+            e.created_by = data.created_by;
+            e.quantity = e.quantity || 1;
 
-          if (!updateInvenMoveItem) {
-            throw new Error(`Failed to update inventories  ${result}`);
+            const inven_movement_item = await new ServicesInventoryMovementItem(e);
+            const updateInvenMoveItem = await inven_movement_item.upsert(tx);
+
+            if (!updateInvenMoveItem) {
+              throw new Error(`Failed to update inventories ${result}`);
+            }
           }
 
-          // update quantity inventory
+          // Update inventory quantity for delivery/done status
           if (this.status === "delivery" || this.status === "done") {
-            const dataInventories = {
+            const inventoryData = {
               unique_id: e.inventory_id,
               quantity: e.quantity,
-              created_by: this.created_by,
+              created_by: isStatusUpdate ? this.created_by || existingData.created_by : this.created_by,
             };
 
-            const Inventories = await new ServicesInventories(dataInventories);
-            const updateInventories = await Inventories.update_quantity(tx, this.type);
+            const inventoryType = isStatusUpdate ? this.type || existingData.type : this.type;
+
+            const Inventories = await new ServicesInventories(inventoryData);
+            const updateInventories = await Inventories.update_quantity(tx, inventoryType);
 
             if (!updateInventories) {
-              throw new Error(`Failed to update inventories  ${result}`);
+              throw new Error(`Failed to update inventories ${result}`);
             }
           }
         }

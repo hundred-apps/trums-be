@@ -233,7 +233,7 @@ export class ServicesInventories {
     let newQuantity;
     if (type === "in") {
       newQuantity = existingData.quantity + this.quantity;
-    } else {
+    } else if (type === "out") {
       // type === "out" validation
       if (existingData.quantity === 0) {
         throw new Error("Stok kosong");
@@ -246,6 +246,8 @@ export class ServicesInventories {
       }
 
       newQuantity = existingData.quantity - this.quantity;
+    } else {
+      throw new Error(`type must in or out`);
     }
 
     // Update inventory
