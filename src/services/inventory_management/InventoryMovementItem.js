@@ -11,6 +11,8 @@ export class ServicesInventoryMovementItem {
   movement_id = "";
   inventory_id = "";
   quantity = 0;
+  cost = 0;
+  selling_price = 0;
   created_by = "";
 
   constructor(data) {
@@ -56,6 +58,10 @@ export class ServicesInventoryMovementItem {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (this.quantity) this.quantity = +this.quantity;
+    if (this.cost) this.cost = +this.cost;
+    if (this.selling_price) this.selling_price = +this.selling_price;
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

@@ -1,32 +1,40 @@
 import express from "express";
 import { ServicesInventoryMovement } from "../../services/inventory_management/Inventories_movement";
 import { VerifyToken } from "../../libs/jwt";
+import UploadFile from "../../libs/HandleUpload";
 
 const InventoryMovementControllers = express.Router();
 
 // create
-InventoryMovementControllers.post(`/inventory-movement-create`, VerifyToken(), async (req, res) => {
-  try {
-    var data = await req.body;
-    const { result_token } = await req;
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+InventoryMovementControllers.post(
+  `/inventory-movement-create`,
+  VerifyToken(),
+  UploadFile.any("files"),
+  async (req, res) => {
+    try {
+      var data = await req.body;
+      const files = await req.files;
+      const { result_token } = await req;
 
-    const inventory_movement = new ServicesInventoryMovement(data);
+      data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+      if (files) data = { ...data, files: files };
 
-    const upsert = await inventory_movement.upsert();
+      const inventory_movement = new ServicesInventoryMovement(data);
+      const upsert = await inventory_movement.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+      res.status(201).json({
+        success: true,
+        message: "berhasil",
+        data: upsert.message,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
-});
+);
 
 // read
 InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken(), async (req, res) => {

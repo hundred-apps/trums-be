@@ -17,7 +17,6 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
     const files = await req.files;
     const { result_token } = await req;
 
-    // Menambahkan created_by ke dalam data
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const find = await CataloguesModel.findMany();

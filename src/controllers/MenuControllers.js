@@ -108,7 +108,7 @@ MenuControllers.post(`/menu-delete/:uid`, async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "berhasil update",
+      message: "berhasil delete",
     });
   } catch (error) {
     res.status(500).json({

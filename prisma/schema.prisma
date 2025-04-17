@@ -50,10 +50,12 @@ model address {
 
   people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   contact            contacts?           @relation(fields: [contact_id], references: [unique_id])
+  villages           villages?           @relation(fields: [village_id], references: [id])
   Bills              bills[]
   deliveries         deliveries[]
   purchase_order     purchase_order[]
   inventory_movement inventory_movement?
+  coordinates        coordinates?
 }
 
 model taxs {
@@ -183,6 +185,7 @@ model catalogues {
   invoice_item          invoice_item[]
   order_item            order_item[]
   inquiries             inquiries[]
+  stok_opname           stok_opname[]
 }
 
 model files {
@@ -341,6 +344,72 @@ model payment_terms {
   orders   orders[]
 }
 
+model coordinates {
+  id         Int                  @id @default(autoincrement())
+  unique_id  String               @unique @db.VarChar(255)
+  address_id String               @unique
+  lat        Float?               @db.Double
+  lng        Float?               @db.Double
+  coordinate Unsupported("point")
+  created_at Int
+  created_by String?              @unique
+  updated_at Int
+
+  people  people?  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  address address? @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
+}
+
+model checklist {
+  unique_id    String               @id
+  checklist_id String?              @unique
+  name         String?
+  reference    reference_checklist?
+  reference_id String?
+
+  maintenance_checklist  maintenance_checklist?  @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
+  checklist_option_value checklist_option_value?
+}
+
+enum reference_checklist {
+  inspection
+  maintenance
+}
+
+model checklist_option_value {
+  unique_id    String  @id
+  checklist_id String? @unique
+  value        String?
+
+  checklist checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
+}
+
+model maintenance_checklist {
+  unique_id  String                      @id
+  name       String?
+  value_type type_maintenance_checklist?
+
+  maintenance_options maintenance_options[]
+  checklist           checklist?
+}
+
+enum type_maintenance_checklist {
+  text
+  option
+  select
+  multi_select
+  file
+}
+
+model maintenance_options {
+  unique_id    String  @id
+  checklist_id String?
+  value        String?
+
+  maintenance_checklist maintenance_checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
+}
+
+// PUBLIC END 
+
 // HUMAN CAPITAL 
 model people {
   id             Int     @id @default(autoincrement())
@@ -430,6 +499,8 @@ model people {
   canvassing_vendor       canvassing_vendor[]
   canvassing_vendor_tax   canvassing_vendor_tax[]
   purchase_order_item_tax purchase_order_item_tax[]
+  coordinates             coordinates?
+  stok_opname             stok_opname[]
 }
 
 model departements {
@@ -820,8 +891,9 @@ model inventories {
   sn           String?
   unit_id      String?
   unit_name    String?
-  quantity     Float?
-  cost         Float?
+  quantity     Float?   @db.Double
+  cost         Float?   @db.Double
+  sellin_price Float?   @db.Double
   created_at   Int
   created_by   String
   updated_at   Int
@@ -836,6 +908,7 @@ model inventories {
   item_request            item_request[]
   pricelist               pricelist?
   maintenances            maintenances?
+  stok_opname_item        stok_opname_item?
 }
 
 model inquiries {
@@ -878,31 +951,86 @@ model inventory_movement {
   delivery_id     String?                       @unique
   schedule_date   Int?
   source_document String?
-  created_at      Int
-  created_by      String
-  updated_at      Int
-  version         Int                           @default(0)
 
-  people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  address                 address?                  @relation(fields: [address_id], references: [unique_id])
-  delivery                deliveries?               @relation(fields: [delivery_id], references: [unique_id])
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int    @default(0)
+
+  people   people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  address  address?    @relation(fields: [address_id], references: [unique_id])
+  delivery deliveries? @relation(fields: [delivery_id], references: [unique_id])
+
   inventory_movement_item inventory_movement_item[]
+  files                   files_inventory_movement[]
+}
+
+model files_inventory_movement {
+  unique_id             String @id
+  inventory_movement_id String
+  filename              String
+  mime_type             String
+  image_path            String
+
+  //relasi
+  inventory_movement inventory_movement @relation(fields: [inventory_movement_id], references: [unique_id], onDelete: Cascade)
 }
 
 model inventory_movement_item {
-  id           Int     @id @default(autoincrement())
-  unique_id    String? @unique @db.VarChar(255)
-  movement_id  String?
-  inventory_id String?
-  quantity     Float?
-  created_at   Int
-  created_by   String
-  updated_at   Int
-  version      Int     @default(0)
+  id            Int     @id @default(autoincrement())
+  unique_id     String? @unique @db.VarChar(255)
+  movement_id   String?
+  inventory_id  String?
+  quantity      Float?
+  cost          Float?  @db.Double
+  selling_price Float?  @default(0) @db.Double
+  created_at    Int
+  created_by    String
+  updated_at    Int
+  version       Int     @default(0)
 
   people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
   inventory_movement inventory_movement? @relation(fields: [movement_id], references: [unique_id])
+}
+
+model stok_opname {
+  unique_id     String               @id
+  unique_code   String?
+  date          Int
+  location_id   String?
+  location_name String?
+  status        status_stock_opname?
+  note          String?
+  created_at    Int
+  created_by    String
+  updated_at    Int
+  version       Int
+
+  people            people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  location          catalogues?       @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  stock_opname_item stok_opname_item?
+}
+
+enum status_stock_opname {
+  progress
+  done
+}
+
+model stok_opname_item {
+  unique_id      String               @id
+  stok_opname_id String               @unique
+  inventory_id   String               @unique
+  stok_in        Float?               @default(0) @db.Double
+  stok_out       Float?               @default(0) @db.Double
+  real_stok      Float                @db.Double
+  sistem_stok    Float                @db.Double
+  difference     Float?               @default(0) @db.Double
+  status         status_stock_opname?
+  version        Int
+
+  stock_opname stok_opname? @relation(fields: [stok_opname_id], references: [unique_id], onDelete: Cascade)
+  inventories  inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
 }
 
 // INVENTORY MANAGEMENT END
@@ -1347,6 +1475,39 @@ model contracts {
 }
 
 // SALES END
+
+model districts {
+  id         String     @id @db.Char(7)
+  regency_id String?    @db.Char(4)
+  name       String?
+  kode_jne   String     @db.VarChar(10)
+  villages   villages[]
+
+  regencies regencies? @relation(fields: [regency_id], references: [id])
+}
+
+model regencies {
+  id          String      @id @db.Char(4)
+  province_id String?     @db.Char(4)
+  name        String?
+  districts   districts[]
+  province    provinces?  @relation(fields: [province_id], references: [id])
+}
+
+model provinces {
+  id        String      @id @db.Char(2)
+  name      String?
+  regencies regencies[]
+}
+
+model villages {
+  id          String  @id @db.Char(10)
+  district_id String? @db.Char(7)
+  name        String?
+
+  districts districts? @relation(fields: [district_id], references: [id])
+  address   address[]
+}
 
 enum reference_receives {
   po

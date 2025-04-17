@@ -3,6 +3,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesFilesInventoryMovement } from "./FilesInventoryMovement";
 import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
 import { ServicesInventoryMovementItem } from "./InventoryMovementItem";
@@ -29,6 +30,7 @@ export class ServicesInventoryMovement {
   source_document = "";
   created_by = "";
   inventory_movement_item = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -61,6 +63,7 @@ export class ServicesInventoryMovement {
             inventory: true,
           },
         },
+        files: true,
       },
     });
 
@@ -68,7 +71,11 @@ export class ServicesInventoryMovement {
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: {
+        files: true,
+      },
+    });
 
     return get;
   }
@@ -76,9 +83,14 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const { movement_item, ...data } = await this;
+    const { movement_item, files, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
+
+    if (data.from_version) data.from_version = +data.from_version;
+    if (data.to_version) data.to_version = +data.to_version;
+    if (data.address_version) data.address_version = +data.address_version;
+    if (data.schedule_date) data.schedule_date = +data.schedule_date;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -121,6 +133,22 @@ export class ServicesInventoryMovement {
         await inq.upsert(tx);
       }
 
+      // handle files
+      if (files?.length >= 1) {
+        for (const dataFIles of files) {
+          const dataFiles = {
+            inventory_movement_id: result.unique_id,
+            filename: dataFIles.filename,
+            mime_type: dataFIles.mimetype,
+            image_path: "/files",
+          };
+
+          const FilesInvenMove = new ServicesFilesInventoryMovement(dataFiles);
+          await FilesInvenMove.upsert(tx);
+        }
+      }
+
+      // update inventory_movement_item dan quantity
       if (movement_item || this.status === "delivery" || this.status === "done") {
         const itemsToProcess = movement_item || existingData.inventory_movement_item;
         const isStatusUpdate = !movement_item && (this.status === "delivery" || this.status === "done");
@@ -188,6 +216,7 @@ export class ServicesInventoryMovement {
               inventory: true,
             },
           },
+          files: true,
         },
       });
 
@@ -217,6 +246,13 @@ export class ServicesInventoryMovement {
         success: false,
         message: "data tidak ditemukan",
       };
+    }
+
+    if (find.files?.length >= 1) {
+      for (const dataFindFiles of find.files) {
+        const FilesInventoryMovement = new ServicesFilesInventoryMovement({ unique_id: dataFindFiles.unique_id });
+        await FilesInventoryMovement.delete();
+      }
     }
 
     const hapus = await model.delete({

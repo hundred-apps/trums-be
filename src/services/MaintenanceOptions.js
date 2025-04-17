@@ -1,0 +1,106 @@
+import { GenerateDate } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
+import MaintenanceOptionsModel from "../models/MaintenanceOptionsModel";
+import ps from "../models/PrismaModel";
+import { HandleLog } from "./Log";
+
+const model = MaintenanceOptionsModel;
+
+export class ServiceMaintenanceOptions {
+  checklist_id = 0;
+  value = "";
+
+  constructor(data) {
+    if (data !== null && data !== undefined) {
+      this.#set(data);
+    }
+  }
+
+  #set(data) {
+    Object.keys(this).forEach((key) => {
+      if (!(key in data)) {
+        delete this[key];
+      }
+    });
+    Object.assign(this, data);
+  }
+
+  async get() {
+    if (!this.id) return false;
+    const existingData = await model.findUnique({
+      where: { id: this.id },
+      include: { maintenance_checklist: true },
+    });
+    return !existingData ? false : existingData;
+  }
+
+  async getAll() {
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
+    const totalData = await model.count({ where: filter });
+    const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
+      include: { maintenance_checklist: true },
+    });
+    return {
+      currentPage: parseInt(page),
+      total_page: Math.ceil(totalData / limit),
+      total_data: totalData,
+      query: get,
+    };
+  }
+
+  async upsert() {
+    const generateDate = await GenerateDate();
+    const existingData = await this.get();
+    var result;
+
+    const upsert = await ps.$transaction(async (tx) => {
+      if (!existingData) {
+        const create = await tx.maintenance_options.create({
+          data: { ...this },
+        });
+        if (!create) throw new Error(`Failed to create`);
+        result = create;
+      } else {
+        const update = await tx.maintenance_options.update({
+          where: { id: this.id },
+          data: { ...this },
+        });
+        if (!update) throw new Error(`Failed to update`);
+        result = update;
+      }
+
+      const dataLog = {
+        dataLog: this,
+        reference: "maintenance_options",
+        reference_id: result.id,
+        action: existingData ? "update" : "add",
+        created_by: this.created_by,
+        version: 0,
+      };
+      const log = await new HandleLog(dataLog);
+      const insertLog = await log.create(tx.logs);
+      if (!insertLog.success) throw new Error(insertLog.message);
+      return result;
+    });
+    return { success: true, message: upsert };
+  }
+
+  async save() {
+    const result = await model.update({
+      where: { id: this.id },
+      data: { ...this },
+    });
+    this.#set(result);
+  }
+
+  async delete() {
+    const find = await this.get();
+    if (!find) return { success: false, message: "data tidak ditemukan" };
+    const hapus = await model.delete({ where: { id: this.id } });
+    return { success: true, message: "berhasil hapus" };
+  }
+}

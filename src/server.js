@@ -63,6 +63,12 @@ import PurchaseOrderItemTaxControllers from "./controllers/scm/PurchaseOrderItem
 import PurchaseOrderItemControllers from "./controllers/scm/PurchaseOrderItemControllers";
 // import LogsControllers from "./controllers/LogsControllers";
 import SearchControllers from "./controllers/SearchControllers";
+import MaintenanceChecklistControllers from "./controllers/MaintenanceChecklisControllers";
+import ChecklistControllers from "./controllers/ChecklistControllers";
+import ChecklistOptionValueControllers from "./controllers/ChecklistoptionValueControllers";
+import MaintenanceOptionControllers from "./controllers/MaintenanceOptionControllers";
+import StokOpnameControllers from "./controllers/inventories_management/StokOpnameControllers";
+import StokOpnameItemControllers from "./controllers/inventories_management/StokOpnameItemControllers";
 
 LoadEnv();
 export const app = express();
@@ -135,7 +141,12 @@ app.use("/api", CanvassingVendorTaxControllers);
 app.use("/api", PurchaseOrderItemTaxControllers);
 app.use("/api", PurchaseOrderItemControllers);
 app.use("/api", SearchControllers);
-// app.use("/api", LogsControllers);
+app.use("/api", MaintenanceChecklistControllers);
+app.use("/api", MaintenanceOptionControllers);
+app.use("/api", ChecklistControllers);
+app.use("/api", ChecklistOptionValueControllers);
+app.use("/api", StokOpnameControllers);
+app.use("/api", StokOpnameItemControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

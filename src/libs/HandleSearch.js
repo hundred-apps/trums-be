@@ -1,3 +1,4 @@
+import AddressModel from "../models/AddressModel";
 import CataloguesModel from "../models/CataloguesModel";
 import ContactModel from "../models/ContactModel";
 import DepartementsModel from "../models/DepartementsModel";
@@ -170,6 +171,49 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       });
       break;
 
+    case "address":
+      isOneToMany = ["bills", "deliveries", "purchase_order"];
+      var dataColumn = await handleColumn(column, isOneToMany);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = handleKeyword(
+          ["contact_name", "address_name", "street", "village", "city", "regency", "province", "country"],
+          keyword
+        );
+      }
+
+      searchConditions = {
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+      };
+
+      result = await AddressModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          villages: {
+            include: {
+              districts: {
+                include: {
+                  regencies: {
+                    include: {
+                      province: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await AddressModel.count({
+        where: searchConditions,
+      });
+      break;
+
     // INVENTORIES MANAGEMENT
     case "inventories":
       isOneToMany = ["inventory_movement_item", "item_request"];
@@ -263,6 +307,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
               inventory: true,
             },
           },
+          files: true,
         },
         skip: +skip,
         take: +limit,
