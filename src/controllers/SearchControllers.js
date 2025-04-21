@@ -1,6 +1,8 @@
 import express from "express";
 import { VerifyToken } from "../libs/jwt";
 import { search } from "../libs/HandleSearch";
+import DistrictModel from "../models/DistrictsModel";
+import VillageModel from "../models/VillageModel";
 
 const SearchControllers = express.Router();
 
@@ -30,10 +32,114 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
 
     res.status(200).json({
       success: true,
-      currentPage: +offset,
+      current_page: +offset,
       total_page: Math.ceil(HandleSearch.total / +limit),
       total_data: HandleSearch.total,
       data: HandleSearch.result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
+  try {
+    const { table, keyword, column, sort, limit, offset } = req.body;
+    const skip = (+offset - 1) * +limit;
+    const [desa, kota, ...provArr] = keyword.split(",");
+    const provinsi = provArr.join(" ") || "";
+
+    const AND = [];
+
+    if (kota) {
+      AND.push({
+        districts: {
+          regencies: {
+            name: { contains: kota },
+          },
+        },
+      });
+    }
+
+    if (provinsi) {
+      AND.push({
+        districts: {
+          regencies: {
+            province: { name: { contains: provinsi } },
+          },
+        },
+      });
+    }
+
+    const whereClause = {
+      OR: [
+        { name: { contains: desa } },
+        { districts: { name: { contains: desa } } },
+        {
+          districts: {
+            regencies: {
+              name: {
+                contains: desa,
+              },
+            },
+          },
+        },
+        {
+          districts: {
+            regencies: {
+              province: {
+                name: {
+                  contains: desa,
+                },
+              },
+            },
+          },
+        },
+      ],
+      AND,
+    };
+
+    const include = {
+      districts: {
+        include: {
+          regencies: { include: { province: true } },
+        },
+      },
+    };
+
+    const result = await VillageModel.findMany({
+      where: whereClause,
+      include,
+      skip: +skip,
+      take: +limit,
+    });
+
+    const formattedResult = result.map((data) => {
+      const locationString = [
+        data.district_id,
+        data.name,
+        data.districts?.name,
+        data.districts?.regencies?.name,
+        data.districts?.regencies?.province?.name,
+      ].join(", ");
+
+      return {
+        id: data.district_id,
+        name: locationString,
+      };
+    });
+
+    const total = await VillageModel.count({ where: whereClause });
+
+    res.status(200).json({
+      success: true,
+      current_page: +offset,
+      total_page: Math.ceil(total / +limit),
+      total_data: total,
+      data: formattedResult,
     });
   } catch (error) {
     res.status(500).json({

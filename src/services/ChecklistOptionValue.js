@@ -44,7 +44,7 @@ export class ServiceChecklistOptionValue {
       include: { checklist: true },
     });
     return {
-      currentPage: parseInt(page),
+      current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
       query: get,

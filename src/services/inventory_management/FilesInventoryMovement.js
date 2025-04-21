@@ -45,7 +45,7 @@ export class ServicesFilesInventoryMovement {
       take: parseInt(limit),
     });
     return {
-      currentPage: parseInt(page),
+      current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
       query: get,
@@ -92,10 +92,7 @@ export class ServicesFilesInventoryMovement {
   }
 
   async delete() {
-    console.log("woii");
-
     const find = await this.get();
-    console.log(find);
 
     if (!find) return { success: false, message: "data tidak ditemukan" };
 

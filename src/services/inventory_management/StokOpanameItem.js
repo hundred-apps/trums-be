@@ -51,7 +51,7 @@ export class ServiceStokOpnameItem {
       include: { inventories: true, stock_opname: true },
     });
     return {
-      currentPage: parseInt(page),
+      current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
       query: get,

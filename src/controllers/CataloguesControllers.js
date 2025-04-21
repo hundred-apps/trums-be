@@ -175,7 +175,7 @@ CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
     res.status(200).json({
       success: true,
       message: "Berhasil mengambil data",
-      currentPage: parsedOffset,
+      current_page: parsedOffset,
       total_page: totalPages,
       total_data: totalData,
       query: paginatedData,
@@ -216,7 +216,7 @@ CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
 
 //     res.status(200).json({
 //       success: true,
-//       currentPage: +offset,
+//       current_page: +offset,
 //       total_page: Math.ceil(HandleSearch.total / +limit),
 //       total_data: HandleSearch.total,
 //       data: HandleSearch.result,

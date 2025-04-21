@@ -59,7 +59,7 @@ export class ServiceBudgets {
     });
 
     return {
-      currentPage: parseInt(page),
+      current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count
       query: get,
