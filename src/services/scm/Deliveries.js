@@ -91,6 +91,11 @@ export class ServicesDeliveries {
     const newVersion = await HandleVersion(existingData);
     dataWithoutItem.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.to_name) throw new Error(`deliveries error : to_name harus di isi`);
+      if (!this.address_id) throw new Error(`deliveries error : address_id harus di isi`);
+    }
+
     if (!dataWithoutItem.unique_id) {
       const uid = await GenerateString();
       dataWithoutItem.unique_id = uid;

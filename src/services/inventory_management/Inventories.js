@@ -23,6 +23,7 @@ export class ServicesInventories {
   unit_name = "";
   quantity = 0;
   cost = 0;
+  selling_price = 0;
   created_by = "";
 
   constructor(data) {
@@ -99,6 +100,13 @@ export class ServicesInventories {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (!existingData) {
+      if (!this.catalogue_id) throw new Error(`inventory error : catalogue_id harus di isi`);
+      if (!this.location_id) throw new Error(`inventory error : location_id harus di isi`);
+      if (!this.unit_name) throw new Error(`inventory error : unit_name harus di isi`);
+      if (!this.selling_price) throw new Error(`inventory error : selling_price harus di isi`);
+    }
 
     if (!this.unique_id) {
       const uid = await GenerateString();

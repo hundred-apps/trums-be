@@ -59,6 +59,12 @@ export class ServicesInventoryMovementItem {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
+      if (!this.inventory_id) throw new Error(`inventory movement item error : inventory_id harus di isi`);
+      if (!this.cost) throw new Error(`inventory movement item error : cost harus di isi`);
+    }
+
     if (this.quantity) this.quantity = +this.quantity;
     if (this.cost) this.cost = +this.cost;
     if (this.selling_price) this.selling_price = +this.selling_price;
@@ -84,9 +90,7 @@ export class ServicesInventoryMovementItem {
       },
     });
 
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
+    if (!result) throw new Error(`Failed to upsert  ${result}`);
 
     // insert log
     const dataLog = {

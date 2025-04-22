@@ -885,22 +885,22 @@ model purchase_order_item_tax {
 
 // INVVENTORY MANAGEMENT
 model inventories {
-  id           Int      @id @default(autoincrement())
-  unique_id    String?  @unique @db.VarChar(255)
-  unique_code  String?  @unique @db.VarChar(255)
-  catalogue_id String?
-  location_id  String?
-  is_traceable Boolean?
-  sn           String?
-  unit_id      String?
-  unit_name    String?
-  quantity     Float?   @db.Double
-  cost         Float?   @db.Double
-  sellin_price Float?   @db.Double
-  created_at   Int
-  created_by   String
-  updated_at   Int
-  version      Int      @default(0)
+  id            Int      @id @default(autoincrement())
+  unique_id     String?  @unique @db.VarChar(255)
+  unique_code   String?  @unique @db.VarChar(255)
+  catalogue_id  String?
+  location_id   String?
+  is_traceable  Boolean?
+  sn            String?
+  unit_id       String?
+  unit_name     String?
+  quantity      Float?   @db.Double
+  cost          Float?   @db.Double
+  selling_price Float?   @db.Double
+  created_at    Int
+  created_by    String
+  updated_at    Int
+  version       Int      @default(0)
 
   people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue               catalogues?               @relation("catalogue", fields: [catalogue_id], references: [unique_id])

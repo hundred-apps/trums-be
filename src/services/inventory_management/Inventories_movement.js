@@ -87,6 +87,11 @@ export class ServicesInventoryMovement {
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.from_name) throw new Error(`inventory movement error : from_name harus di isi`);
+      if (!this.to_name) throw new Error(`inventory movement error : to_name harus di isi`);
+    }
+
     if (data.from_version) data.from_version = +data.from_version;
     if (data.to_version) data.to_version = +data.to_version;
     if (data.address_version) data.address_version = +data.address_version;
