@@ -186,6 +186,7 @@ model catalogues {
   order_item            order_item[]
   inquiries             inquiries[]
   stok_opname           stok_opname[]
+  pricelist             pricelist[]
 }
 
 model files {
@@ -255,6 +256,7 @@ model contacts {
   address             address[]
   purchase_order      purchase_order[]
   purchase_order_item purchase_order_item[]
+  pricelist           pricelist[]
 }
 
 model units {
@@ -501,6 +503,7 @@ model people {
   purchase_order_item_tax purchase_order_item_tax[]
   coordinates             coordinates?
   stok_opname             stok_opname[]
+  pricelists_item         pricelist_item[]
 }
 
 model departements {
@@ -906,9 +909,10 @@ model inventories {
   inventory_movement_item inventory_movement_item[]
   inspection_item         inspection_item?
   item_request            item_request[]
-  pricelist               pricelist?
   maintenances            maintenances?
   stok_opname_item        stok_opname_item?
+  pricelistId             Int?
+  pricelists_item         pricelist_item[]
 }
 
 model inquiries {
@@ -1245,11 +1249,11 @@ model invoice_item {
   updated_at             Int
   version                Int     @default(0)
 
-  people            people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue         catalogues?        @relation(fields: [catalogue_id], references: [unique_id])
-  pricelist         pricelist?         @relation(fields: [pricelist_id], references: [unique_id])
-  pricelist_variant pricelist_variant? @relation(fields: [pricelist_varian_id], references: [unique_id])
-  invoice_tax       invoice_tax[]
+  people         people          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id])
+  pricelist      pricelist?      @relation(fields: [pricelist_id], references: [unique_id])
+  pricelist_item pricelist_item? @relation(fields: [pricelist_varian_id], references: [unique_id])
+  invoice_tax    invoice_tax[]
 }
 
 model invoice_tax {
@@ -1312,21 +1316,45 @@ model budgets {
 
 // SALES
 model pricelist {
-  id            Int     @id @default(autoincrement())
-  unique_id     String? @unique @db.VarChar(255)
-  inventory_id  String? @unique
-  selling_price Float?  @default(1)
-  stock         Float?  @default(0)
-  created_at    Int
-  created_by    String
-  updated_at    Int
-  version       Int     @default(0)
+  id               Int     @id @default(autoincrement())
+  unique_id        String? @unique @db.VarChar(255)
+  location_id      String?
+  location_version Int?
+  starting_date    Int
+  contact_id       String?
+  contact_version  Int?
+  contact_name     String?
+  created_at       Int
+  created_by       String
+  updated_at       Int
+  version          Int     @default(0)
+
+  people         people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  contacts       contacts?        @relation(fields: [contact_id], references: [unique_id])
+  location       catalogues?      @relation(fields: [location_id], references: [unique_id])
+  invoice_item   invoice_item[]
+  pricelist_item pricelist_item[]
+}
+
+model pricelist_item {
+  id                Int     @id @default(autoincrement())
+  unique_id         String? @unique @db.VarChar(255)
+  pricelist_id      String
+  inventory_id      String
+  inventory_version Int
+  selling_price     Float?  @db.Double
+  stok              Float?  @db.Double
+  created_at        Int
+  created_by        String
+  updated_at        Int
+  version           Int     @default(0)
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventories       inventories?        @relation(fields: [inventory_id], references: [unique_id])
-  pricelist_variant pricelist_variant[]
-  invoice_item      invoice_item[]
+  pricelist         pricelist?          @relation(fields: [pricelist_id], references: [unique_id])
   order_item        order_item[]
+  invoice_item      invoice_item[]
+  pricelist_variant pricelist_variant[]
 }
 
 model pricelist_variant {
@@ -1337,16 +1365,15 @@ model pricelist_variant {
   pricelist_variant_name String?
   variant_value          String?
   selling_price          Float?
-  stock                  Int?
+  stok                   Int?
   created_at             Int
   created_by             String
   updated_at             Int
   version                Int     @default(0)
 
   people                 people                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  pricelist              pricelist?              @relation(fields: [pricelist_id], references: [unique_id])
+  pricelist_item         pricelist_item?         @relation(fields: [pricelist_id], references: [unique_id])
   pricelist_variant_type pricelist_variant_type? @relation(fields: [pricelist_variant_id], references: [unique_id])
-  invoice_item           invoice_item[]
 }
 
 model pricelist_variant_type {
@@ -1411,10 +1438,10 @@ model order_item {
   updated_at             Int
   version                Int     @default(0)
 
-  people    people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id])
-  orders    orders?     @relation(fields: [order_id], references: [unique_id])
-  pricelist pricelist?  @relation(fields: [pricelist_id], references: [unique_id])
+  people         people          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id])
+  orders         orders?         @relation(fields: [order_id], references: [unique_id])
+  pricelist_item pricelist_item? @relation(fields: [pricelist_id], references: [unique_id])
 }
 
 model order_item_tax {

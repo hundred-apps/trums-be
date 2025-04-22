@@ -3,15 +3,20 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import PricelistModel from "../../models/sales/PricelistModel";
 import { HandleLog } from "../Log";
+import { ServicePricelistItem } from "./PricelistItem";
 
 const model = PricelistModel;
 
 export class ServicesPricelist {
   unique_id = "";
-  inventory_id = "";
-  selling_price = 0;
-  stock = 0;
+  location_id = "";
+  location_version = "";
+  starting_date = 0;
+  contact_id = "";
+  contact_version = 0;
+  contact_name = "";
   created_by = "";
+  pricelist_item = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -37,11 +42,11 @@ export class ServicesPricelist {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
-        inventories: true,
         people: true,
+        contacts: true,
         invoice_item: true,
-        order_item: true,
-        pricelist_variant: true,
+        location: true,
+        pricelist_item: true,
       },
     });
 
@@ -62,11 +67,11 @@ export class ServicesPricelist {
       skip: parseInt(skip),
       take: parseInt(limit),
       include: {
-        inventories: true,
         people: true,
+        contacts: true,
         invoice_item: true,
-        order_item: true,
-        pricelist_variant: true,
+        location: true,
+        pricelist_item: true,
       },
     });
 
@@ -82,34 +87,41 @@ export class ServicesPricelist {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
+    const { pricelist_item, ...pricelist } = this;
     this.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!pricelist.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      pricelist.unique_id = generateId;
+    }
+
+    if (!pricelist.starting_date) {
+      pricelist.starting_date = generateDate;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries
       const result = await tx.pricelist.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: pricelist.unique_id,
         },
         update: {
-          ...this,
+          ...pricelist,
           updated_at: generateDate,
+          version: +newVersion,
         },
         create: {
-          ...this,
+          ...pricelist,
           created_at: generateDate,
           updated_at: generateDate,
+          version: +newVersion,
         },
         include: {
-          inventories: true,
           people: true,
+          contacts: true,
           invoice_item: true,
-          order_item: true,
-          pricelist_variant: true,
+          location: true,
+          pricelist_item: true,
         },
       });
 
@@ -117,13 +129,23 @@ export class ServicesPricelist {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      if (pricelist_item.length >= 1) {
+        for (const data of pricelist_item) {
+          data.pricelist_id = result.unique_id;
+          data.created_by = pricelist.created_by;
+
+          const item = new ServicePricelistItem(data);
+          const upsertItem = await item.upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: pricelist,
         reference: "pricelist",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: pricelist.created_by,
         version: +newVersion,
       };
 
@@ -135,7 +157,20 @@ export class ServicesPricelist {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      const find = await tx.pricelist.findUnique({
+        where: {
+          unique_id: result.unique_id,
+        },
+        include: {
+          people: true,
+          contacts: true,
+          invoice_item: true,
+          location: true,
+          pricelist_item: true,
+        },
+      });
+
+      return find;
     });
 
     return {

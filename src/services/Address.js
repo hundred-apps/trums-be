@@ -98,6 +98,13 @@ export class ServiceAddress {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.contact_id) throw new Error(`contact id harus di isi`);
+      if (!this.contact_name) throw new Error(`contact name harus di isi`);
+      if (!this.address_name) throw new Error(`address name harus di isi`);
+      if (!this.village_id) throw new Error(`village id harus di isi`);
+    }
+
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = uid;

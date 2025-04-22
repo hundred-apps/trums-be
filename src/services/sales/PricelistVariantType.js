@@ -77,6 +77,10 @@ export class ServicesPricelistVariantType {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.variant_name) throw new Error(`variant name harus di isi `);
+    }
+
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;

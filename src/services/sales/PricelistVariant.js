@@ -13,7 +13,7 @@ export class ServicesPricelistVariant {
   pricelist_variant_name = "";
   variant_value = "";
   selling_price = 0;
-  stock = 0;
+  stok = 0;
   created_by = "";
 
   constructor(data) {
@@ -41,8 +41,7 @@ export class ServicesPricelistVariant {
       where: { unique_id: this.unique_id },
       include: {
         people: true,
-        invoice_item: true,
-        pricelist: true,
+        pricelist_item: true,
         pricelist_variant_type: true,
       },
     });
@@ -65,8 +64,7 @@ export class ServicesPricelistVariant {
       take: parseInt(limit),
       include: {
         people: true,
-        invoice_item: true,
-        pricelist: true,
+        pricelist_item: true,
         pricelist_variant_type: true,
       },
     });
@@ -79,68 +77,74 @@ export class ServicesPricelistVariant {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (!existingData) {
+      if (!this.pricelist_id) throw new Error(`pricelist id harus di isi `);
+      if (!this.pricelist_variant_id) throw new Error(`variant id harus di isi `);
+      if (!this.pricelist_variant_name) throw new Error(`nama pricelist variant harus di isi `);
+      if (!this.variant_value) throw new Error(`variant value harus di isi `);
+      if (!this.selling_price) throw new Error(`selling price  harus di isi `);
+    }
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
-      const result = await tx.pricelist_variant.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-        include: {
-          people: true,
-          invoice_item: true,
-          pricelist: true,
-          pricelist_variant_type: true,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "pricelist_variant",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // const upsert = await ps.$transaction(async (tx) => {
+    // insert inquiries
+    const result = await tx.pricelist_variant.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+      include: {
+        people: true,
+        pricelist_item: true,
+        pricelist_variant_type: true,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "pricelist_variant",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 
