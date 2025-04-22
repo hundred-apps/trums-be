@@ -3,6 +3,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import PricelistVariantTypeModel from "../../models/sales/PricelistVariantTypeModel";
 import { HandleLog } from "../Log";
+import { ServicesPricelistVariant } from "./PricelistVariant";
 
 const model = PricelistVariantTypeModel;
 
@@ -11,6 +12,7 @@ export class ServicesPricelistVariantType {
   variant_name = "";
   description = "";
   created_by = "";
+  pricelist_variant = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -75,29 +77,31 @@ export class ServicesPricelistVariantType {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { pricelist_variant, ...dataVariantType } = this;
+
+    dataVariantType.version = +newVersion;
 
     if (!existingData) {
-      if (!this.variant_name) throw new Error(`variant name harus di isi `);
+      if (!dataVariantType.variant_name) throw new Error(`variant name harus di isi `);
     }
 
-    if (!this.unique_id) {
+    if (!dataVariantType.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      dataVariantType.unique_id = generateId;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries
       const result = await tx.pricelist_variant_type.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: dataVariantType.unique_id,
         },
         update: {
-          ...this,
+          ...dataVariantType,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...dataVariantType,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -107,17 +111,24 @@ export class ServicesPricelistVariantType {
         },
       });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+      if (!result) throw new Error(`Failed to upsert  ${result}`);
+
+      if (pricelist_variant.length >= 1) {
+        for (const dataVariant of pricelist_variant) {
+          dataVariant.pricelist_variant_type_id = result.unique_id;
+          dataVariant.created_by = dataVariantType.created_by;
+          const variant = await new ServicesPricelistVariant(dataVariant);
+          await variant.upsert(tx);
+        }
       }
 
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: dataVariantType,
         reference: "pricelist_variant_type",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: dataVariantType.created_by,
         version: +newVersion,
       };
 
@@ -129,7 +140,17 @@ export class ServicesPricelistVariantType {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      const find = await tx.pricelist_variant_type.findUnique({
+        where: {
+          unique_id: result.unique_id,
+        },
+        include: {
+          pricelist_variant: true,
+          people: true,
+        },
+      });
+
+      return find;
     });
 
     return {

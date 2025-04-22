@@ -100,6 +100,7 @@ export class ServicePricelistItem {
       for (const dataVariant of pricelist_variant) {
         dataVariant.pricelist_item_id = result.unique_id;
         dataVariant.created_by = dataItem.created_by;
+
         const variant = await new ServicesPricelistVariant(dataVariant);
         await variant.upsert(tx);
       }
