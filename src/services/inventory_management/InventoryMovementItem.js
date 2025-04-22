@@ -2,6 +2,7 @@ import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementItemModel from "../../models/inventory_management/InventoryMovementItemModel";
 import ps from "../../models/PrismaModel";
+import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 
 const model = InventoriyMovementItemModel;
@@ -13,6 +14,9 @@ export class ServicesInventoryMovementItem {
   quantity = 0;
   cost = 0;
   selling_price = 0;
+  contact_id = "";
+  contact_name = "";
+  contact_version = 0;
   created_by = "";
 
   constructor(data) {
@@ -72,6 +76,21 @@ export class ServicesInventoryMovementItem {
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;
+    }
+
+    if (this.contact_name) {
+      const dataContact = {
+        name: this.contact_name,
+        version: this.version,
+      };
+
+      if (!this.contact_id) {
+        const contact = await new ServiceContact(dataContact);
+        const upsertContact = await contact.upsert(tx);
+
+        this.contact_id = upsertContact.message.unique_id;
+        this.contact_version = this.contact_version || upsertContact.message.version;
+      }
     }
 
     // insert invetories

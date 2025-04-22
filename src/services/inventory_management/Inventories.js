@@ -5,6 +5,7 @@ import InventoriesModel from "../../models/inventory_management/InventoriesModel
 import ps from "../../models/PrismaModel";
 import UnitsModel from "../../models/UnitsModel";
 import { CatalogueExample } from "../Catalogues";
+import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 import { ServicesUnits } from "../Units";
 
@@ -24,6 +25,9 @@ export class ServicesInventories {
   quantity = 0;
   cost = 0;
   selling_price = 0;
+  contact_id = "";
+  contact_name = "";
+  contact_version = 0;
   created_by = "";
 
   constructor(data) {
@@ -163,6 +167,21 @@ export class ServicesInventories {
       }
     }
 
+    if (this.contact_name) {
+      const dataContact = {
+        name: this.contact_name,
+        version: this.version,
+      };
+
+      if (!this.contact_id) {
+        const contact = await new ServiceContact(dataContact);
+        const upsertContact = await contact.upsert(tx);
+
+        this.contact_id = upsertContact.message.unique_id;
+        this.contact_version = this.contact_version || upsertContact.message.version;
+      }
+    }
+
     // Insert or update inventories
     const result = await tx.inventories.upsert({
       where: {
@@ -184,9 +203,7 @@ export class ServicesInventories {
       },
     });
 
-    if (!result.unique_id) {
-      throw new Error(`Failed to upsert ${result}`);
-    }
+    if (!result.unique_id) throw new Error(`Failed to upsert ${result}`);
 
     // Insert log
     await this.insertLog({
@@ -224,7 +241,7 @@ export class ServicesInventories {
   async update_quantity(tx, type) {
     // Validate input type
     if (!["in", "out"].includes(type)) {
-      throw new Error("Update quantity failed: type must be 'in' or 'out'");
+      throw new Error("inventory movement error : type must be 'in' or 'out'");
     }
 
     // Prepare data

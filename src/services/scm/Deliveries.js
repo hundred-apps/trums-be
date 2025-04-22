@@ -84,7 +84,7 @@ export class ServicesDeliveries {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const { delivery_items, ...dataWithoutItem } = this;
@@ -108,70 +108,69 @@ export class ServicesDeliveries {
       dataWithoutItem.unique_code = uCode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert inspections
-      const result = await tx.deliveries.upsert({
-        where: {
-          unique_id: dataWithoutItem.unique_id,
-        },
-        update: {
-          ...dataWithoutItem,
-          updated_at: generateDate,
-        },
-        create: {
-          ...dataWithoutItem,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert ${result}`);
-      }
-
-      // handle delivery items
-      if (delivery_items?.length >= 1) {
-        for (const e of this.delivery_items) {
-          e.delivery_id = dataWithoutItem.unique_id;
-          e.created_by = dataWithoutItem.created_by;
-
-          await new ServicesDeliveryItem(e).upsert(tx);
-        }
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: dataWithoutItem,
-        reference: "deliveries",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: dataWithoutItem.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      const find = await tx.deliveries.findUnique({
-        where: {
-          unique_id: result.unique_id,
-        },
-        include: {
-          delivery_item: true,
-          address: true,
-        },
-      });
-
-      return find;
+    // const upsert = await ps.$transaction(async (tx) => {
+    // insert inspections
+    const result = await tx.deliveries.upsert({
+      where: {
+        unique_id: dataWithoutItem.unique_id,
+      },
+      update: {
+        ...dataWithoutItem,
+        updated_at: generateDate,
+      },
+      create: {
+        ...dataWithoutItem,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert ${result}`);
+    }
+
+    // handle delivery items
+    if (delivery_items?.length >= 1) {
+      for (const e of this.delivery_items) {
+        e.delivery_id = dataWithoutItem.unique_id;
+        e.created_by = dataWithoutItem.created_by;
+
+        await new ServicesDeliveryItem(e).upsert(tx);
+      }
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: dataWithoutItem,
+      reference: "deliveries",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: dataWithoutItem.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    const find = await tx.deliveries.findUnique({
+      where: {
+        unique_id: result.unique_id,
+      },
+      include: {
+        delivery_item: true,
+        address: true,
+      },
+    });
+
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: find,
     };
   }
 

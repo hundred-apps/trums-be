@@ -3,6 +3,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesFilesInventoryMovement } from "./FilesInventoryMovement";
 import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
@@ -83,7 +84,7 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const { movement_item, files, ...data } = await this;
+    const { movement_item, files, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
 
@@ -191,6 +192,40 @@ export class ServicesInventoryMovement {
             }
           }
         }
+      }
+
+      // upsert delivery
+      if (this.status === "delivery") {
+        const dataDelivery = {
+          to: result.to,
+          to_name: result.to_name,
+          to_version: +result.to_version,
+          address_id: result.address_id,
+          address_version: +result.address_version,
+          status: "proses",
+          scheduled_date: +result.schedule_date,
+          created_by: result.created_by,
+          delivery_items: [
+            {
+              description: description,
+              quantity: movement_item?.length,
+            },
+          ],
+        };
+
+        const delivery = await new ServicesDeliveries(dataDelivery);
+        const upsertDelivery = await delivery.upsert(tx);
+
+        await tx.inventory_movement.update({
+          where: {
+            unique_id: result.unique_id,
+          },
+          data: {
+            delivery_id: await upsertDelivery.message.unique_id,
+          },
+        });
+
+        data.delivery_id = await upsertDelivery.message.unique_id;
       }
 
       // insert log

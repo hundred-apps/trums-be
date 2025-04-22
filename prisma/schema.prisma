@@ -31,22 +31,24 @@ model brands {
 }
 
 model address {
-  id           Int     @id @default(autoincrement())
-  unique_id    String  @unique
-  contact_id   String?
-  contact_name String?
-  address_name String?
-  street       String? @db.Text()
-  village_id   String?
-  village      String?
-  city         String?
-  regency      String?
-  province     String?
-  country      String?
-  created_at   Int
-  created_by   String
-  updated_at   Int
-  version      Int     @default(0)
+  id              Int     @id @default(autoincrement())
+  unique_id       String  @unique
+  contact_id      String?
+  contact_name    String?
+  contact_version Int?
+  address_name    String?
+  street          String? @db.Text()
+  village_id      String?
+  village         String?
+  city            String?
+  regency         String?
+  province        String?
+  country         String?
+  codepos         Int?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+  version         Int     @default(0)
 
   people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   contact            contacts?           @relation(fields: [contact_id], references: [unique_id])
@@ -251,12 +253,14 @@ model contacts {
   updated_at  Int
   version     Int      @default(0)
 
-  people              people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_internal     people?               @relation("internal", fields: [internal_id], references: [unique_id])
-  address             address[]
-  purchase_order      purchase_order[]
-  purchase_order_item purchase_order_item[]
-  pricelist           pricelist[]
+  people                  people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people_internal         people?                  @relation("internal", fields: [internal_id], references: [unique_id])
+  address                 address[]
+  purchase_order          purchase_order[]
+  purchase_order_item     purchase_order_item[]
+  pricelist               pricelist[]
+  inventories             inventories?
+  inventory_movement_item inventory_movement_item?
 }
 
 model units {
@@ -491,7 +495,6 @@ model people {
   contracts_created       contracts[]               @relation("created")
   contracts_client        contracts[]               @relation("client")
   deliveries              deliveries[]              @relation("created")
-  deliveries_to           deliveries[]              @relation("people_to")
   delivery_item           delivery_items[]
   receives                receives[]                @relation("created")
   receives_from           receives[]                @relation("people_from")
@@ -623,7 +626,7 @@ model deliveries {
   unique_code     String? @unique @db.VarChar(255)
   to              String?
   to_name         String?
-  to_version      String?
+  to_version      Int?
   address_id      String?
   address_version Int?
   status          status? @default(draft)
@@ -635,7 +638,6 @@ model deliveries {
   version         Int     @default(0)
 
   people             people              @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_to          people?             @relation("people_to", fields: [to], references: [unique_id])
   address            address?            @relation(fields: [address_id], references: [unique_id])
   delivery_item      delivery_items[]
   inventory_movement inventory_movement?
@@ -885,27 +887,32 @@ model purchase_order_item_tax {
 
 // INVVENTORY MANAGEMENT
 model inventories {
-  id            Int      @id @default(autoincrement())
-  unique_id     String?  @unique @db.VarChar(255)
-  unique_code   String?  @unique @db.VarChar(255)
-  catalogue_id  String?
-  location_id   String?
-  is_traceable  Boolean?
-  sn            String?
-  unit_id       String?
-  unit_name     String?
-  quantity      Float?   @db.Double
-  cost          Float?   @db.Double
-  selling_price Float?   @db.Double
-  created_at    Int
-  created_by    String
-  updated_at    Int
-  version       Int      @default(0)
+  id              Int      @id @default(autoincrement())
+  unique_id       String?  @unique @db.VarChar(255)
+  unique_code     String?  @unique @db.VarChar(255)
+  catalogue_id    String?
+  location_id     String?
+  is_traceable    Boolean?
+  sn              String?
+  unit_id         String?
+  unit_name       String?
+  quantity        Float?   @db.Double
+  cost            Float?   @db.Double
+  selling_price   Float?   @db.Double
+  contact_id      String?  @unique
+  contact_name    String?
+  contact_version Int?
+
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int    @default(0)
 
   people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue               catalogues?               @relation("catalogue", fields: [catalogue_id], references: [unique_id])
   location                catalogues?               @relation("location", fields: [location_id], references: [unique_id])
   unit                    units?                    @relation(fields: [unit_id], references: [unique_id])
+  contact                 contacts?                 @relation(fields: [contact_id], references: [unique_id])
   inventory_movement_item inventory_movement_item[]
   inspection_item         inspection_item?
   item_request            item_request[]
@@ -937,22 +944,23 @@ model inquiries {
 }
 
 model inventory_movement {
-  id              Int                           @id @default(autoincrement())
-  unique_id       String?                       @unique @db.VarChar(255)
-  unique_code     String?                       @unique @db.VarChar(255)
-  type            type_movement?
-  reference       reference_inventory_movement?
-  reference_id    String?
-  from            String?
-  from_name       String?                       @default("")
-  from_version    Int?
-  to              String?
-  to_name         String?                       @default("")
-  to_version      Int?
-  status          status_inventories_movement?  @default(draft)
-  address_id      String?                       @unique
+  id           Int                           @id @default(autoincrement())
+  unique_id    String?                       @unique @db.VarChar(255)
+  unique_code  String?                       @unique @db.VarChar(255)
+  type         type_movement?
+  reference    reference_inventory_movement?
+  reference_id String?
+  from         String?
+  from_name    String?                       @default("")
+  from_version Int?
+  to           String?
+  to_name      String?                       @default("")
+  to_version   Int?
+
+  status          status_inventories_movement? @default(draft)
+  address_id      String?                      @unique
   address_version Int?
-  delivery_id     String?                       @unique
+  delivery_id     String?                      @unique
   schedule_date   Int?
   source_document String?
 
@@ -981,21 +989,26 @@ model files_inventory_movement {
 }
 
 model inventory_movement_item {
-  id            Int     @id @default(autoincrement())
-  unique_id     String? @unique @db.VarChar(255)
-  movement_id   String?
-  inventory_id  String?
-  quantity      Float?
-  cost          Float?  @db.Double
-  selling_price Float?  @default(0) @db.Double
-  created_at    Int
-  created_by    String
-  updated_at    Int
-  version       Int     @default(0)
+  id              Int     @id @default(autoincrement())
+  unique_id       String? @unique @db.VarChar(255)
+  movement_id     String?
+  inventory_id    String?
+  quantity        Float?
+  cost            Float?  @db.Double
+  selling_price   Float?  @default(0) @db.Double
+  contact_id      String? @unique
+  contact_name    String?
+  contact_version Int?
+
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int    @default(0)
 
   people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
   inventory_movement inventory_movement? @relation(fields: [movement_id], references: [unique_id])
+  contacts           contacts?           @relation(fields: [contact_id], references: [unique_id])
 }
 
 model stok_opname {

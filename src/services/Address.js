@@ -12,6 +12,7 @@ export class ServiceAddress {
   unique_id = "";
   contact_id = "";
   contact_name = "";
+  contact_version = 0;
   address_name = "";
   street = "";
   village_id = "";
@@ -116,12 +117,13 @@ export class ServiceAddress {
         if (this.contact_name) {
           const contact = await this.handleContact(this.contact_name, this.created_by);
           this.contact_id = contact.unique_id;
-          this.contact_id = contact.unique_id;
+          this.contact_version = this.contact_version || contact.version;
         }
       } else {
         const contact = await this.GetContact();
         this.contact_id = contact.unique_id;
         this.contact_name = contact.name;
+        this.contact_version = this.contact_version || contact.version;
       }
 
       // insert inquiries

@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesDeliveries } from "../../services/scm/Deliveries";
 import { VerifyToken } from "../../libs/jwt";
+import ps from "../../models/PrismaModel";
 
 const DeliveriesControllers = express.Router();
 
@@ -12,7 +13,9 @@ DeliveriesControllers.post(`/deliveries-create`, VerifyToken(), async (req, res)
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const deliveries = new ServicesDeliveries(data);
-    const upsert = await deliveries.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await deliveries.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
