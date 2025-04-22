@@ -11,7 +11,7 @@ export class ServicesInspectionItem {
   inspection_id = "";
   inventory_id = "";
   pic = "";
-  condition_item = "";
+  condition = "";
   created_by = "";
 
   constructor(data) {
@@ -53,6 +53,13 @@ export class ServicesInspectionItem {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (!existingData) {
+      if (!this.inspection_id) throw new Error(`inspection item error : inspection_id harus di isi`);
+      if (!this.inventory_id) throw new Error(`inspection item error : inventory_id harus di isi`);
+      if (!this.pic) throw new Error(`inspection item error : pic harus di isi`);
+      if (!this.condition) throw new Error(`inspection item error : condition harus di isi`);
+    }
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

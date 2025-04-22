@@ -8,8 +8,8 @@ const model = PricelistVariantModel;
 
 export class ServicesPricelistVariant {
   unique_id = "";
-  pricelist_variant_id = "";
-  pricelist_id = "";
+  pricelist_variant_type_id = "";
+  pricelist_item_id = "";
   pricelist_variant_name = "";
   variant_value = "";
   selling_price = 0;
@@ -84,11 +84,13 @@ export class ServicesPricelistVariant {
     this.version = +newVersion;
 
     if (!existingData) {
-      if (!this.pricelist_id) throw new Error(`pricelist id harus di isi `);
-      if (!this.pricelist_variant_id) throw new Error(`variant id harus di isi `);
-      if (!this.pricelist_variant_name) throw new Error(`nama pricelist variant harus di isi `);
-      if (!this.variant_value) throw new Error(`variant value harus di isi `);
-      if (!this.selling_price) throw new Error(`selling price  harus di isi `);
+      if (!this.pricelist_item_id) throw new Error(`pricelist variant error : pricelist item id harus di isi `);
+      if (!this.pricelist_variant_type_id)
+        throw new Error(`pricelist variant error : pricelist variant type id harus di isi `);
+      if (!this.pricelist_variant_name)
+        throw new Error(`pricelist variant error : nama pricelist variant harus di isi `);
+      if (!this.variant_value) throw new Error(`pricelist variant error : variant value harus di isi `);
+      if (!this.selling_price) throw new Error(`pricelist variant error : selling price  harus di isi `);
     }
 
     if (!this.unique_id) {

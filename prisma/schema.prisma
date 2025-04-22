@@ -1358,22 +1358,22 @@ model pricelist_item {
 }
 
 model pricelist_variant {
-  id                     Int     @id @default(autoincrement())
-  unique_id              String? @unique @db.VarChar(255)
-  pricelist_variant_id   String?
-  pricelist_id           String?
-  pricelist_variant_name String?
-  variant_value          String?
-  selling_price          Float?
-  stok                   Int?
-  created_at             Int
-  created_by             String
-  updated_at             Int
-  version                Int     @default(0)
+  id                        Int     @id @default(autoincrement())
+  unique_id                 String? @unique @db.VarChar(255)
+  pricelist_variant_type_id String?
+  pricelist_item_id         String?
+  pricelist_variant_name    String?
+  variant_value             String?
+  selling_price             Float?
+  stok                      Int?
+  created_at                Int
+  created_by                String
+  updated_at                Int
+  version                   Int     @default(0)
 
   people                 people                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  pricelist_item         pricelist_item?         @relation(fields: [pricelist_id], references: [unique_id])
-  pricelist_variant_type pricelist_variant_type? @relation(fields: [pricelist_variant_id], references: [unique_id])
+  pricelist_item         pricelist_item?         @relation(fields: [pricelist_item_id], references: [unique_id])
+  pricelist_variant_type pricelist_variant_type? @relation(fields: [pricelist_variant_type_id], references: [unique_id])
 }
 
 model pricelist_variant_type {

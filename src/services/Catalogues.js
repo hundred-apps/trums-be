@@ -103,6 +103,10 @@ export class CatalogueExample {
     const generateDate = await GenerateDate();
     const { files, ...dataWithoutFiles } = this;
 
+    if (!cekData) {
+      if (!dataWithoutFiles.name) throw new Error(`catalogue error : name harus di isi`);
+    }
+
     if (!dataWithoutFiles.unique_id) {
       const uid = await GenerateString();
       dataWithoutFiles.unique_id = uid;

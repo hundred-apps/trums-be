@@ -76,6 +76,10 @@ export class ServicesUnits {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.name) throw new Error(`unit error : name harus di isi`);
+    }
+
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;
