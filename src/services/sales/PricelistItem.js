@@ -3,6 +3,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import PricelistItemModel from "../../models/sales/PricelistItemModel";
 import { HandleLog } from "../Log";
+import { ServicesPricelistVariant } from "./PricelistVariant";
 
 const model = PricelistItemModel;
 
@@ -14,6 +15,7 @@ export class ServicePricelistItem {
   selling_price = 0;
   stok = 0;
   created_by = "";
+  pricelist_variant = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -75,34 +77,61 @@ export class ServicePricelistItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { pricelist_variant, ...dataItem } = this;
+    dataItem.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!existingData) {
+      if (!dataItem.inventory_id) throw new Error(`price list item error : inventory id harus di isi`);
+    }
+
+    if (!dataItem.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      dataItem.unique_id = generateId;
     }
     // const upsert = await ps.$transaction(async (tx) => {
     const result = await tx.pricelist_item.upsert({
-      where: { unique_id: this.unique_id },
-      update: { ...this, updated_at: generateDate },
-      create: { ...this, created_at: generateDate, updated_at: generateDate },
+      where: { unique_id: dataItem.unique_id },
+      update: { ...dataItem, updated_at: generateDate },
+      create: { ...dataItem, created_at: generateDate, updated_at: generateDate },
     });
     if (!result) throw new Error(`Failed to upsert result`);
 
+    if (pricelist_variant.length >= 1) {
+      for (const dataVariant of pricelist_variant) {
+        dataVariant.pricelist_item_id = result.unique_id;
+        dataVariant.created_by = dataItem.created_by;
+        const variant = await new ServicesPricelistVariant(dataVariant);
+        await variant.upsert(tx);
+      }
+    }
+
     const dataLog = {
-      dataLog: this,
+      dataLog: dataItem,
       reference: "pricelist_item",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: dataItem.created_by,
       version: +newVersion,
     };
     const log = await new HandleLog(dataLog);
     const insertLog = await log.create(tx.logs);
     if (!insertLog.success) throw new Error(insertLog.message);
 
+    const find = await tx.pricelist_item.findUnique({
+      where: {
+        unique_id: result.unique_id,
+      },
+      include: {
+        inventories: true,
+        invoice_item: true,
+        order_item: true,
+        pricelist: true,
+        pricelist_variant: true,
+      },
+    });
+
     // });
-    return { success: true, message: result };
+    return { success: true, message: find };
   }
 
   async save() {
