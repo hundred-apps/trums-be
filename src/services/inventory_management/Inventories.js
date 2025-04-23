@@ -173,12 +173,18 @@ export class ServicesInventories {
         version: this.version,
       };
 
+      if (this.contact_id) dataContact.unique_id = this.contact_id;
+      const contact = await new ServiceContact(dataContact);
+
       if (!this.contact_id) {
-        const contact = await new ServiceContact(dataContact);
         const upsertContact = await contact.upsert(tx);
 
         this.contact_id = upsertContact.message.unique_id;
-        this.contact_version = this.contact_version || upsertContact.message.version;
+        this.contact_version = +upsertContact.message.version;
+      } else {
+        const find = await contact.get(tx);
+
+        this.contact_version = +find.version;
       }
     }
 
