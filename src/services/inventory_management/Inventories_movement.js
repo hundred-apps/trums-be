@@ -2,6 +2,8 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
+import { CatalogueExample } from "../Catalogues";
+import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesFilesInventoryMovement } from "./FilesInventoryMovement";
@@ -17,6 +19,7 @@ export class ServicesInventoryMovement {
   type = ""; //enum
   reference = ""; //enum
   reference_id = "";
+  reference_from = ""; //enum
   from = "";
   from_name = "";
   from_version = "";
@@ -68,6 +71,20 @@ export class ServicesInventoryMovement {
         files: true,
       },
     });
+
+    // if (existingData.reference_to) {
+    //   if (existingData.reference_to === "catalogue") {
+    //     const catalogue = new CatalogueExample({ unique_id: this.unique_id });
+    //     const findCatalogue = await catalogue.get();
+
+    //     existingData.catalogue = findCatalogue;
+    //   } else if (existingData.reference_to === "contact") {
+    //     const Contact = new ServiceContact({ unique_id: this.unique_id });
+    //     const findContact = await Contact.get();
+
+    //     existingData.contact = findContact;
+    //   }
+    // }
 
     return !existingData ? false : existingData;
   }
