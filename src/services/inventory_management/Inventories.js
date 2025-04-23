@@ -167,8 +167,9 @@ export class ServicesInventories {
       }
     }
 
-    if (this.contact_name) {
+    if (this.contact_id) {
       const dataContact = {
+        unique_id: this.contact_id,
         name: this.contact_name,
         version: this.version,
       };
@@ -176,16 +177,12 @@ export class ServicesInventories {
       if (this.contact_id) dataContact.unique_id = this.contact_id;
       const contact = await new ServiceContact(dataContact);
 
-      if (!this.contact_id) {
-        const upsertContact = await contact.upsert(tx);
+      const find = await contact.get(tx);
 
-        this.contact_id = upsertContact.message.unique_id;
-        this.contact_version = +upsertContact.message.version;
-      } else {
-        const find = await contact.get(tx);
+      if (!find) throw new Error(`contact tidak ditemukan`);
 
-        this.contact_version = +find.version;
-      }
+      this.contact_name = find.name;
+      this.contact_version = +find.version;
     }
 
     // Insert or update inventories
