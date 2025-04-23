@@ -104,6 +104,15 @@ export class ServicesInventoryMovement {
   async getAll() {
     const get = await model.findMany({
       include: {
+        inventory_movement_item: {
+          include: {
+            inventory: {
+              include: {
+                catalogue: true,
+              },
+            },
+          },
+        },
         files: true,
       },
     });
