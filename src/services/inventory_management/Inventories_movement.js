@@ -221,6 +221,9 @@ export class ServicesInventoryMovement {
             e.movement_id = data.unique_id;
             e.created_by = data.created_by;
             e.quantity = e.quantity || 0;
+            e.location_id = this.to;
+            e.location_name = this.to_name;
+
             if (this.reference_to === "catalogue") e.location_name = this.to_name;
 
             const inven_movement_item = await new ServicesInventoryMovementItem(e);
