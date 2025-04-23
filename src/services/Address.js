@@ -4,6 +4,7 @@ import AddressModel from "../models/AddressModel";
 import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
 import { ServiceContact } from "./Contact";
+import { ServiceCoordinates } from "./Coordinates";
 import { HandleLog } from "./Log";
 
 const model = AddressModel;
@@ -21,6 +22,8 @@ export class ServiceAddress {
   regency = "";
   province = "";
   country = "";
+  lat = 0;
+  lng = 0;
   created_by = "";
 
   constructor(data) {
@@ -97,6 +100,7 @@ export class ServiceAddress {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
+    var lat, lng;
     this.version = +newVersion;
 
     if (!existingData) {
@@ -110,6 +114,12 @@ export class ServiceAddress {
       const uid = await GenerateString();
       this.unique_id = uid;
     }
+
+    if (this.lat) lat = this.lat;
+    if (this.lng) lng = this.lng;
+
+    delete this.lat;
+    delete this.lng;
 
     const upsert = await ps.$transaction(async (tx) => {
       // Handle contact insertion
@@ -142,8 +152,18 @@ export class ServiceAddress {
         },
       });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+      if (!result) throw new Error(`Failed to upsert  ${result}`);
+
+      if (lat && lng) {
+        const dataCoordinate = {
+          address_id: result.unique_id,
+          lat: lat,
+          lng: lng,
+          created_by: this.created_by,
+        };
+
+        const handleCoordinate = await new ServiceCoordinates(dataCoordinate);
+        await handleCoordinate.upsert(tx);
       }
 
       // insert log
@@ -164,7 +184,17 @@ export class ServiceAddress {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      const find = await tx.address.findUnique({
+        where: {
+          unique_id: result.unique_id,
+        },
+        include: {
+          villages: true,
+          coordinates: true,
+        },
+      });
+
+      return find;
     });
 
     return {

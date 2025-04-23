@@ -70,6 +70,7 @@ import MaintenanceOptionControllers from "./controllers/MaintenanceOptionControl
 import StokOpnameControllers from "./controllers/inventories_management/StokOpnameControllers";
 import StokOpnameItemControllers from "./controllers/inventories_management/StokOpnameItemControllers";
 import PricelistItemControllers from "./controllers/sales/PricelistItemControllers";
+import CoordinatesControllers from "./controllers/CoordinatesControllers";
 
 LoadEnv();
 export const app = express();
@@ -149,6 +150,7 @@ app.use("/api", ChecklistOptionValueControllers);
 app.use("/api", StokOpnameControllers);
 app.use("/api", StokOpnameItemControllers);
 app.use("/api", PricelistItemControllers);
+app.use("/api", CoordinatesControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

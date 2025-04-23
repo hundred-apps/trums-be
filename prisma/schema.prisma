@@ -351,14 +351,14 @@ model payment_terms {
 }
 
 model coordinates {
-  id         Int                  @id @default(autoincrement())
-  unique_id  String               @unique @db.VarChar(255)
-  address_id String               @unique
-  lat        Float?               @db.Double
-  lng        Float?               @db.Double
-  coordinate Unsupported("point")
+  id         Int                   @id @default(autoincrement())
+  unique_id  String                @unique @db.VarChar(255)
+  address_id String                @unique
+  lat        Float?                @db.Double
+  lng        Float?                @db.Double
+  coordinate Unsupported("point")?
   created_at Int
-  created_by String?              @unique
+  created_by String
   updated_at Int
 
   people  people?  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
@@ -504,7 +504,7 @@ model people {
   canvassing_vendor       canvassing_vendor[]
   canvassing_vendor_tax   canvassing_vendor_tax[]
   purchase_order_item_tax purchase_order_item_tax[]
-  coordinates             coordinates?
+  coordinates             coordinates[]
   stok_opname             stok_opname[]
   pricelists_item         pricelist_item[]
 }
