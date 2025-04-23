@@ -1002,6 +1002,7 @@ model inventory_movement_item {
   quantity        Float?
   cost            Float?  @db.Double
   selling_price   Float?  @default(0) @db.Double
+  sn              String?
   contact_id      String? @unique
   contact_name    String?
   contact_version Int?

@@ -14,6 +14,7 @@ export class ServicesInventoryMovementItem {
   quantity = 0;
   cost = 0;
   selling_price = 0;
+  sn = "";
   contact_id = "";
   contact_name = "";
   contact_version = 0;
