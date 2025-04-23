@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../libs/HandleObject";
 import LogModel from "../models/LogModel";
 
@@ -50,6 +50,7 @@ export class HandleLog {
 
   async create(prisma) {
     try {
+      const UniqueString = await GenerateString();
       const timestamp = await GenerateDate();
       const dataForLog = convertToKeyValueArray(this.dataLog);
 
@@ -59,7 +60,7 @@ export class HandleLog {
         } else if (!e.value || !e.key) continue;
 
         const generateId = await GenerateMd5(
-          `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${timestamp}`
+          `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`
         );
 
         const create = await prisma.create({
