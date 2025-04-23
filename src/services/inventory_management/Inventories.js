@@ -71,6 +71,31 @@ export class ServicesInventories {
     return !existingData ? false : existingData;
   }
 
+  async GetWithContactId() {
+    if (!this.contact_id) {
+      return false;
+    }
+
+    const existingData = await model.findMany({
+      where: { contact_id: this.contact_id },
+      include: {
+        catalogue: true,
+        unit: true,
+        inspection_item: true,
+        inventory_movement_item: true,
+        location: true,
+        people: true,
+        item_request: true,
+        contact: true,
+        maintenances: true,
+        pricelists_item: true,
+        stok_opname_item: true,
+      },
+    });
+
+    return !existingData ? false : existingData;
+  }
+
   async getAll() {
     const { page, limit, filter } = await this;
     const skip = (page - 1) * limit;

@@ -37,15 +37,18 @@ InventoriesControllers.post(`/inventories-create`, VerifyToken(), async (req, re
 InventoriesControllers.get(`/inventories-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
+    const { contact } = await req.query;
     const { page = 1, limit = 10 } = await req.query;
     const filter = await req.body;
 
     const data = {
-      unique_id: uid,
       page,
       limit,
       filter,
     };
+
+    if (uid) data.unique_id = uid;
+    if (contact) data.contact_id = contact;
 
     const inventories = new ServicesInventories(data);
     var result;
@@ -54,6 +57,18 @@ InventoriesControllers.get(`/inventories-read/:uid?`, VerifyToken(), async (req,
       const find = await inventories.get();
 
       if (!find) {
+        res.status(404).json({
+          success: false,
+          message: "data tidak ditemukan",
+        });
+        return;
+      }
+
+      result = find;
+    } else if (contact) {
+      const find = await inventories.GetWithContactId();
+
+      if (find.length === 0) {
         res.status(404).json({
           success: false,
           message: "data tidak ditemukan",
