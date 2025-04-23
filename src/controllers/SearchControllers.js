@@ -119,7 +119,7 @@ SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
 
     const formattedResult = result.map((data) => {
       const locationString = [
-        data.district_id,
+        data.id,
         data.name,
         data.districts?.name,
         data.districts?.regencies?.name,
@@ -127,7 +127,7 @@ SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
       ].join(", ");
 
       return {
-        id: data.district_id,
+        id: data.id,
         name: locationString,
       };
     });
