@@ -135,11 +135,10 @@ export class ServicesInventories {
     this.version = +newVersion;
 
     if (!existingData) {
-      // if (!this.catalogue_id) throw new Error(`inventory error : catalogue_id harus di isi`);
-      // if (!this.location_id) throw new Error(`inventory error : location_id harus di isi`);
       if (!this.unit_name) throw new Error(`inventory error : unit_name harus di isi`);
-      if (!this.selling_price) throw new Error(`inventory error : selling_price harus di isi`);
     }
+
+    if (this.selling_price) this.selling_price = +this.selling_price;
 
     if (!this.unique_id) {
       const uid = await GenerateString();

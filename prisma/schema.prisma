@@ -898,7 +898,7 @@ model inventories {
   unit_name       String?
   quantity        Float?   @db.Double
   cost            Float?   @db.Double
-  selling_price   Float?   @db.Double
+  selling_price   Float?   @default(0) @db.Double
   contact_id      String?
   contact_name    String?
   contact_version Int?
