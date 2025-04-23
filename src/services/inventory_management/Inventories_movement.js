@@ -236,16 +236,20 @@ export class ServicesInventoryMovement {
             const inventoryData = {
               unique_id: e.inventory_id,
               quantity: e.quantity,
-              created_by: isStatusUpdate ? this.created_by || existingData.created_by : this.created_by,
+              created_by: this.created_by,
             };
 
             const inventoryType = isStatusUpdate ? this.type || existingData.type : this.type;
 
             const Inventories = await new ServicesInventories(inventoryData);
-            const updateInventories = await Inventories.update_quantity(tx, inventoryType);
+            const findInventory = await Inventories.get();
 
-            if (!updateInventories) {
-              throw new Error(`Failed to update inventories ${result}`);
+            if (findInventory) {
+              const updateInventories = await Inventories.update_quantity(tx, inventoryType);
+
+              if (!updateInventories) {
+                throw new Error(`Failed to update inventories ${result}`);
+              }
             }
           }
         }

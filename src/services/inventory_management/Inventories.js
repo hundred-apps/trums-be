@@ -254,7 +254,7 @@ export class ServicesInventories {
 
     // Check if data exists
     if (!existingData) {
-      throw new Error(`Inventory data not found: ${existingData}`);
+      throw new Error(`Inventory not found `);
     }
 
     // Calculate new quantity
