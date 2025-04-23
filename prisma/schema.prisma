@@ -944,23 +944,23 @@ model inquiries {
 }
 
 model inventory_movement {
-  id           Int                           @id @default(autoincrement())
-  unique_id    String?                       @unique @db.VarChar(255)
-  unique_code  String?                       @unique @db.VarChar(255)
-  type         type_movement?
-  reference    reference_inventory_movement?
-  reference_id String?
-  from         String?
-  from_name    String?                       @default("")
-  from_version Int?
-  to           String?
-  to_name      String?                       @default("")
-  to_version   Int?
-
-  status          status_inventories_movement? @default(draft)
-  address_id      String?                      @unique
+  id              Int                              @id @default(autoincrement())
+  unique_id       String?                          @unique @db.VarChar(255)
+  unique_code     String?                          @unique @db.VarChar(255)
+  type            type_movement?
+  reference       reference_inventory_movement?
+  reference_id    String?
+  from            String?
+  from_name       String?                          @default("")
+  from_version    Int?
+  reference_to    reference_to_inventory_movement?
+  to              String?
+  to_name         String?                          @default("")
+  to_version      Int?
+  status          status_inventories_movement?     @default(draft)
+  address_id      String?                          @unique
   address_version Int?
-  delivery_id     String?                      @unique
+  delivery_id     String?                          @unique
   schedule_date   Int?
   source_document String?
 
@@ -975,6 +975,11 @@ model inventory_movement {
 
   inventory_movement_item inventory_movement_item[]
   files                   files_inventory_movement[]
+}
+
+enum reference_to_inventory_movement {
+  contact
+  catalogue
 }
 
 model files_inventory_movement {

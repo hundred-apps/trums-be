@@ -129,7 +129,7 @@ export class ServicesPricelist {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
-      if (pricelist_item.length >= 1) {
+      if (pricelist_item?.length >= 1) {
         for (const data of pricelist_item) {
           data.pricelist_id = result.unique_id;
           data.created_by = pricelist.created_by;

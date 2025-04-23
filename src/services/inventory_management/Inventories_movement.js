@@ -20,6 +20,7 @@ export class ServicesInventoryMovement {
   from = "";
   from_name = "";
   from_version = "";
+  reference_to = ""; //enum
   to = "";
   to_name = "";
   to_version = "";

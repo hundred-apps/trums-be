@@ -96,7 +96,7 @@ export class ServicePricelistItem {
     });
     if (!result) throw new Error(`Failed to upsert result`);
 
-    if (pricelist_variant.length >= 1) {
+    if (pricelist_variant?.length >= 1) {
       for (const dataVariant of pricelist_variant) {
         dataVariant.pricelist_item_id = result.unique_id;
         dataVariant.created_by = dataItem.created_by;
