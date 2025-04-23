@@ -44,13 +44,21 @@ export class ServicesInventoryMovement {
   }
 
   #set(data) {
+    // Hapus properti yang tidak ada di data
     Object.keys(this).forEach((key) => {
       if (!(key in data)) {
-        delete this[key]; // Hapus properti yang tidak ada di data
+        delete this[key];
       }
     });
 
-    Object.assign(this, data); // Salin properti dari data ke instance
+    // Salin properti dari data ke instance, dan hapus jika null atau ""
+    Object.keys(data).forEach((key) => {
+      if (data[key] === null || data[key] === "") {
+        delete this[key]; // Hapus jika null atau string kosong
+      } else {
+        this[key] = data[key]; // Assign nilai yang valid
+      }
+    });
   }
 
   async get() {
@@ -105,6 +113,8 @@ export class ServicesInventoryMovement {
     const { movement_item, files, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
+
+    console.log(data);
 
     if (!existingData) {
       if (!this.from_name) throw new Error(`inventory movement error : from_name harus di isi`);
@@ -182,7 +192,7 @@ export class ServicesInventoryMovement {
           if (movement_item) {
             e.movement_id = data.unique_id;
             e.created_by = data.created_by;
-            e.quantity = e.quantity || 1;
+            e.quantity = e.quantity || 0;
 
             const inven_movement_item = await new ServicesInventoryMovementItem(e);
             const updateInvenMoveItem = await inven_movement_item.upsert(tx);
