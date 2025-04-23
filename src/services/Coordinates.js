@@ -73,6 +73,12 @@ export class ServiceCoordinates {
       this.unique_id = generateId;
     }
 
+    console.log({
+      lat: this.lat,
+      lng: this.lng,
+      updated_at: Math.floor(Date.now() / 1000), // UNIX timestamp
+    });
+
     const result = await tx.coordinates.upsert({
       where: { unique_id: this.unique_id },
       update: {
