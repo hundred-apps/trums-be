@@ -4,11 +4,18 @@ import InventoriyMovementItemModel from "../../models/inventory_management/Inven
 import ps from "../../models/PrismaModel";
 import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
+import { ServicesInventories } from "./Inventories";
 
 const model = InventoriyMovementItemModel;
 
 export class ServicesInventoryMovementItem {
   unique_id = "";
+  name = ""; // untuk catalogue name
+  catalogue_id = "";
+  unit_id = ""; //untuk unit di inventory
+  unit_name = ""; //untuk unit di inventory
+  location_id = ""; // untuk location di inventory
+  location_name = ""; // untuk location di inventory
   movement_id = "";
   inventory_id = "";
   quantity = 0;
@@ -18,6 +25,7 @@ export class ServicesInventoryMovementItem {
   contact_id = "";
   contact_name = "";
   contact_version = 0;
+  is_traceable = false;
   created_by = "";
 
   constructor(data) {
@@ -70,7 +78,6 @@ export class ServicesInventoryMovementItem {
 
     if (!existingData) {
       if (!this.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
-      if (!this.inventory_id) throw new Error(`inventory movement item error : inventory_id harus di isi`);
       if (!this.cost) throw new Error(`inventory movement item error : cost harus di isi`);
     }
 
@@ -90,7 +97,6 @@ export class ServicesInventoryMovementItem {
         version: this.version,
       };
 
-      if (this.contact_id) dataContact.unique_id = this.contact_id;
       const contact = await new ServiceContact(dataContact);
 
       const find = await contact.get(tx);
@@ -100,6 +106,41 @@ export class ServicesInventoryMovementItem {
       this.contact_name = find.name;
       this.contact_version = +find.version;
     }
+
+    // handle inventory
+    // if (!this.inventory_id) {
+    const dataInventories = {
+      unique_id: this.inventory_id,
+      catalogue_name: this.name,
+      location_name: this.location_name,
+      is_traceable: this.is_traceable,
+      sn: this.sn,
+      quantity: this.quantity,
+      cost: this.cost,
+      selling_price: this.selling_price,
+      contact_id: this.contact_id,
+      contact_name: this.contact_name,
+      contact_version: this.contact_version,
+      unit_name: this.unit_name,
+      created_by: this.created_by,
+    };
+
+    if (this.unit_id) dataInventories.unit_id = this.unit_id;
+    if (this.catalogue_id) dataInventories.catalogue_id = this.catalogue_id;
+    if (this.location_id) dataInventories.location_id = this.location_id;
+
+    const inventory = await new ServicesInventories(dataInventories);
+    const findInventory = await inventory.get();
+
+    if (!findInventory) await inventory.upsert(tx);
+    // }
+    delete this.is_traceable;
+    delete this.name;
+    delete this.catalogue_id;
+    delete this.unit_id;
+    delete this.unit_name;
+    delete this.location_id;
+    delete this.location_name;
 
     // insert invetories
     const result = await tx.inventory_movement_item.upsert({

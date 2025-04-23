@@ -84,19 +84,36 @@ export class ServicesInventoryMovement {
       },
     });
 
-    // if (existingData.reference_to) {
-    //   if (existingData.reference_to === "catalogue") {
-    //     const catalogue = new CatalogueExample({ unique_id: this.unique_id });
-    //     const findCatalogue = await catalogue.get();
+    if (existingData.reference_to) {
+      if (existingData.reference_to === "catalogue") {
+        const catalogue = new CatalogueExample({ unique_id: existingData.to });
+        const findCatalogue = await catalogue.get();
 
-    //     existingData.catalogue = findCatalogue;
-    //   } else if (existingData.reference_to === "contact") {
-    //     const Contact = new ServiceContact({ unique_id: this.unique_id });
-    //     const findContact = await Contact.get();
+        if (findCatalogue) existingData.catalogue = findCatalogue;
+      } else if (existingData.reference_to === "contact") {
+        const Contact = new ServiceContact({ unique_id: to });
+        const findContact = await Contact.get();
 
-    //     existingData.contact = findContact;
-    //   }
-    // }
+        if (findContact) existingData.catalogue = findContact;
+        existingData.contact = findContact;
+      }
+    }
+
+    if (existingData.reference_from) {
+      if (existingData.reference_from === "catalogue") {
+        const catalogue = new CatalogueExample({ unique_id: existingData.from });
+        const findCatalogue = await catalogue.get();
+
+        if (findCatalogue) existingData.catalogue = findCatalogue;
+        existingData.catalogue = findCatalogue;
+      } else if (existingData.reference_from === "contact") {
+        const Contact = new ServiceContact({ unique_id: from });
+        const findContact = await Contact.get();
+
+        if (findContact) existingData.catalogue = findContact;
+        existingData.contact = findContact;
+      }
+    }
 
     return !existingData ? false : existingData;
   }
@@ -126,8 +143,6 @@ export class ServicesInventoryMovement {
     const { movement_item, files, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
-
-    console.log(data);
 
     if (!existingData) {
       if (!this.from_name) throw new Error(`inventory movement error : from_name harus di isi`);
@@ -206,6 +221,7 @@ export class ServicesInventoryMovement {
             e.movement_id = data.unique_id;
             e.created_by = data.created_by;
             e.quantity = e.quantity || 0;
+            if (this.reference_to === "catalogue") e.location_name = this.to_name;
 
             const inven_movement_item = await new ServicesInventoryMovementItem(e);
             const updateInvenMoveItem = await inven_movement_item.upsert(tx);
