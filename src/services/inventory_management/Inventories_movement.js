@@ -86,32 +86,40 @@ export class ServicesInventoryMovement {
 
     if (existingData.reference_to) {
       if (existingData.reference_to === "catalogue") {
-        const catalogue = new CatalogueExample({ unique_id: existingData.to });
-        const findCatalogue = await catalogue.get();
+        if (existingData.to) {
+          const catalogue = new CatalogueExample({ unique_id: existingData.to });
+          const findCatalogue = await catalogue.get();
 
-        if (findCatalogue) existingData.catalogue = findCatalogue;
+          if (findCatalogue) existingData.catalogue = findCatalogue;
+        }
       } else if (existingData.reference_to === "contact") {
-        const Contact = new ServiceContact({ unique_id: to });
-        const findContact = await Contact.get();
+        if (existingData.to) {
+          const Contact = new ServiceContact({ unique_id: to });
+          const findContact = await Contact.get();
 
-        if (findContact) existingData.catalogue = findContact;
-        existingData.contact = findContact;
+          if (findContact) existingData.catalogue = findContact;
+          existingData.contact = findContact;
+        }
       }
     }
 
     if (existingData.reference_from) {
       if (existingData.reference_from === "catalogue") {
-        const catalogue = new CatalogueExample({ unique_id: existingData.from });
-        const findCatalogue = await catalogue.get();
+        if (existingData.from) {
+          const catalogue = new CatalogueExample({ unique_id: existingData.from });
+          const findCatalogue = await catalogue.get();
 
-        if (findCatalogue) existingData.catalogue = findCatalogue;
-        existingData.catalogue = findCatalogue;
+          if (findCatalogue) existingData.catalogue = findCatalogue;
+          existingData.catalogue = findCatalogue;
+        }
       } else if (existingData.reference_from === "contact") {
-        const Contact = new ServiceContact({ unique_id: from });
-        const findContact = await Contact.get();
+        if (existingData.from) {
+          const Contact = new ServiceContact({ unique_id: from });
+          const findContact = await Contact.get();
 
-        if (findContact) existingData.catalogue = findContact;
-        existingData.contact = findContact;
+          if (findContact) existingData.catalogue = findContact;
+          existingData.contact = findContact;
+        }
       }
     }
 
