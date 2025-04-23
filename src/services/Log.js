@@ -50,14 +50,15 @@ export class HandleLog {
 
   async create(prisma) {
     try {
-      const UniqueString = await GenerateString();
-      const timestamp = await GenerateDate();
       const dataForLog = convertToKeyValueArray(this.dataLog);
 
       for (const e of dataForLog) {
         if (this.action === "update") {
           if (e.key === "id" || e.key === "gid" || e.key === "unique_id" || e.key === "created_by") continue;
         } else if (!e.value || !e.key) continue;
+
+        const UniqueString = await GenerateString();
+        const timestamp = await GenerateDate();
 
         const generateId = await GenerateMd5(
           `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`
