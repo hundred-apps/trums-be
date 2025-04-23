@@ -158,7 +158,11 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           canvassing_item: true,
           catalogue: true,
           unit: true,
-          inventory: true,
+          inventory: {
+            include: {
+              catalogue: true,
+            },
+          },
           inquiry: true,
           purchase_request: true,
         },
@@ -304,7 +308,11 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           delivery: true,
           inventory_movement_item: {
             include: {
-              inventory: true,
+              inventory: {
+                include: {
+                  catalogue: true,
+                },
+              },
             },
           },
           files: true,
@@ -344,7 +352,11 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         orderBy: order,
         include: {
           inventory_movement: true,
-          inventory: true,
+          inventory: {
+            include: {
+              catalogue: true,
+            },
+          },
         },
         skip: +skip,
         take: +limit,

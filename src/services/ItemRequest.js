@@ -78,7 +78,11 @@ export class ServicesItemRequest {
       include: {
         catalogue: true,
         inquiry: true,
-        inventory: true,
+        inventory: {
+          include: {
+            catalogue: true,
+          },
+        },
         purchase_request: true,
         unit: true,
       },

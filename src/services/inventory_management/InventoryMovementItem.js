@@ -45,7 +45,11 @@ export class ServicesInventoryMovementItem {
       where: { unique_id: this.unique_id },
       include: {
         inventory_movement: true,
-        inventory: true,
+        inventory: {
+          include: {
+            catalogue: true,
+          },
+        },
       },
     });
 

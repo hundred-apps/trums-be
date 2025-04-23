@@ -73,7 +73,11 @@ export class ServicesInventoryMovement {
         delivery: true,
         inventory_movement_item: {
           include: {
-            inventory: true,
+            inventory: {
+              include: {
+                catalogue: true,
+              },
+            },
           },
         },
         files: true,
@@ -281,7 +285,11 @@ export class ServicesInventoryMovement {
         include: {
           inventory_movement_item: {
             include: {
-              inventory: true,
+              inventory: {
+                include: {
+                  catalogue: true,
+                },
+              },
             },
           },
           files: true,
