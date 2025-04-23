@@ -50,13 +50,13 @@ model address {
   updated_at      Int
   version         Int     @default(0)
 
-  people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  contact            contacts?           @relation(fields: [contact_id], references: [unique_id])
-  villages           villages?           @relation(fields: [village_id], references: [id])
+  people             people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  contact            contacts?            @relation(fields: [contact_id], references: [unique_id])
+  villages           villages?            @relation(fields: [village_id], references: [id])
   Bills              bills[]
   deliveries         deliveries[]
   purchase_order     purchase_order[]
-  inventory_movement inventory_movement?
+  inventory_movement inventory_movement[]
   coordinates        coordinates?
 }
 
@@ -253,14 +253,14 @@ model contacts {
   updated_at  Int
   version     Int      @default(0)
 
-  people                  people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_internal         people?                  @relation("internal", fields: [internal_id], references: [unique_id])
+  people                  people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people_internal         people?                   @relation("internal", fields: [internal_id], references: [unique_id])
   address                 address[]
   purchase_order          purchase_order[]
   purchase_order_item     purchase_order_item[]
   pricelist               pricelist[]
-  inventories             inventories?
-  inventory_movement_item inventory_movement_item?
+  inventories             inventories[]
+  inventory_movement_item inventory_movement_item[]
 }
 
 model units {
@@ -899,7 +899,7 @@ model inventories {
   quantity        Float?   @db.Double
   cost            Float?   @db.Double
   selling_price   Float?   @db.Double
-  contact_id      String?  @unique
+  contact_id      String?
   contact_name    String?
   contact_version Int?
 
@@ -959,7 +959,7 @@ model inventory_movement {
   to_name         String?                          @default("")
   to_version      Int?
   status          status_inventories_movement?     @default(draft)
-  address_id      String?                          @unique
+  address_id      String?
   address_version Int?
   delivery_id     String?                          @unique
   schedule_date   Int?
@@ -1003,7 +1003,7 @@ model inventory_movement_item {
   cost            Float?  @db.Double
   selling_price   Float?  @default(0) @db.Double
   sn              String?
-  contact_id      String? @unique
+  contact_id      String?
   contact_name    String?
   contact_version Int?
 

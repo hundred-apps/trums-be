@@ -11,6 +11,7 @@ import InspectionModel from "../models/maintenances/InspectionModel";
 import PeopleModel from "../models/PeopleModel";
 import PositionModel from "../models/PositionModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
+import PricelistModel from "../models/sales/PricelistModel";
 import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
 import UnitsModel from "../models/UnitsModel";
 import { ServicesPeople } from "../services/human_capital/People";
@@ -561,6 +562,39 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       });
       break;
     // SCM END
+
+    // SALES
+    case "pricelist":
+      isOneToMany = ["invoice_item", pricelist_item];
+      var dataColumn = await handleColumn(column, isOneToMany);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = handleKeyword(["contact_name", "location.name"], keyword);
+      }
+
+      searchConditions = {
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+      };
+
+      result = await PricelistModel.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          location: true,
+          contacts: true,
+          invoice_item: true,
+          pricelist_item: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await PricelistModel.count({
+        where: searchConditions,
+      });
+      break;
+    // SALES END
     default:
       return false;
   }

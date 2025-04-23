@@ -61,6 +61,10 @@ export class ServicesInventories {
         location: true,
         people: true,
         item_request: true,
+        contact: true,
+        maintenances: true,
+        pricelists_item: true,
+        stok_opname_item: true,
       },
     });
 
