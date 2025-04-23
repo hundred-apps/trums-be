@@ -114,7 +114,7 @@ export class ServicesInventoryMovement {
         }
       } else if (existingData.reference_from === "contact") {
         if (existingData.from) {
-          const Contact = new ServiceContact({ unique_id: from });
+          const Contact = new ServiceContact({ unique_id: existingData.from });
           const findContact = await Contact.get();
 
           if (findContact) existingData.catalogue = findContact;
