@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import CoordinatesModel from "../models/CoordinatesModel";
 import ps from "../models/PrismaModel";
@@ -9,8 +9,8 @@ const model = CoordinatesModel;
 export class ServiceCoordinates {
   unique_id = "";
   address_id = "";
-  lat = 0;
-  lng = 0;
+  lat = "";
+  lng = "";
   coordinate = 0;
 
   constructor(data) {
@@ -58,7 +58,6 @@ export class ServiceCoordinates {
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
@@ -97,8 +96,6 @@ export class ServiceCoordinates {
           SET coordinate = POINT(${this.lng}, ${this.lat})
           WHERE unique_id = ${this.unique_id}
         `;
-
-    this.coordinate = `POINT(${this.lng}, ${this.lat})`;
 
     const dataLog = {
       dataLog: this,

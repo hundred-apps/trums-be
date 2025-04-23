@@ -354,8 +354,8 @@ model coordinates {
   id         Int                   @id @default(autoincrement())
   unique_id  String                @unique @db.VarChar(255)
   address_id String                @unique
-  lat        Float?                @db.Double
-  lng        Float?                @db.Double
+  lat        String?
+  lng        String?
   coordinate Unsupported("point")?
   created_at Int
   created_by String
