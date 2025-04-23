@@ -84,6 +84,7 @@ export class ServicesInventoryMovementItem {
     if (this.quantity) this.quantity = +this.quantity;
     if (this.cost) this.cost = +this.cost;
     if (this.selling_price) this.selling_price = +this.selling_price;
+    if (this.is_traceable) this.is_traceable = JSON.parse(this.is_traceable);
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
