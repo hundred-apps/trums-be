@@ -918,7 +918,6 @@ model inventories {
   item_request            item_request[]
   maintenances            maintenances?
   stok_opname_item        stok_opname_item?
-  pricelistId             Int?
   pricelists_item         pricelist_item[]
 }
 
