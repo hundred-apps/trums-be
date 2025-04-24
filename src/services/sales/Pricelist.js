@@ -140,10 +140,6 @@ export class ServicesPricelist {
       whereClause.OR = orConditions;
     }
 
-    // console.log(JSON.stringify(whereClause, null, 2));
-
-    console.log(JSON.stringify(whereClause, null, 2));
-
     const existingData = await model.findMany({
       where: whereClause,
       include: {
