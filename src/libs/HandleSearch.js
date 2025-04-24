@@ -565,7 +565,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     // SALES
     case "pricelist":
-      isOneToMany = ["invoice_item", pricelist_item];
+      isOneToMany = ["invoice_item", "pricelist_item"];
       var dataColumn = await handleColumn(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
