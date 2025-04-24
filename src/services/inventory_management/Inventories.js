@@ -332,9 +332,10 @@ export class ServicesInventories {
     const find = await catalogue.get();
     if (!find) {
       const upsert = await catalogue.upsert(tx);
+      return upsert.message;
+    } else {
+      return find;
     }
-
-    return upsert.message;
   }
 
   // handle unit
