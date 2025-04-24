@@ -584,7 +584,15 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           location: true,
           contacts: true,
           invoice_item: true,
-          pricelist_item: true,
+          pricelist_item: {
+            include: {
+              inventories: {
+                include: {
+                  catalogue: true,
+                },
+              },
+            },
+          },
         },
         skip: +skip,
         take: +limit,
