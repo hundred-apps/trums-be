@@ -131,18 +131,18 @@ export class ServicesInventories {
       this.quantity = 1;
     }
 
-    // const upsert = await ps.$transaction(async (tx) => {
-    //   try {
-    // Handle catalogue insertion
-    if (!this.catalogue_id) {
-      const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
-      this.catalogue_id = await catalogue.unique_id;
-    }
+    if (!existingData) {
+      // Handle catalogue insertion
+      if (!this.catalogue_id) {
+        const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+        this.catalogue_id = await catalogue.unique_id;
+      }
 
-    // Handle location
-    if (!this.location_id) {
-      const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-      this.location_id = await location.unique_id;
+      // Handle location
+      if (!this.location_id) {
+        const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+        this.location_id = await location.unique_id;
+      }
     }
 
     // Handle unit insertion
@@ -330,6 +330,7 @@ export class ServicesInventories {
 
     const catalogue = await new CatalogueExample(dataCatalogue);
     const find = await catalogue.get();
+
     if (!find) {
       const upsert = await catalogue.upsert(tx);
       return upsert.message;
