@@ -1,3 +1,4 @@
+import { handleKeyword } from "../../libs/HandleColumnSearch";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
@@ -62,41 +63,90 @@ export class ServicesPricelist {
   }
 
   async GetWithContact(keyword) {
-    if (!this.contact_id) {
+    if (!this.contact_id && !this.location_id) {
       return false;
     }
+    var orConditions, Andhandle;
+    var result = [];
 
-    const existingData = await model.findMany({
-      where: {
-        contact_id: this.contact_id,
-        AND: [
-          {
-            contact_name: {
-              contains: keyword,
-            },
-          },
-          {
-            pricelist_item: {
-              some: {
-                inventories: {
-                  sn: keyword,
+    let whereClause = { AND: [] };
+
+    if (this.contact_id) {
+      whereClause.AND.push({ contact_id: this.contact_id });
+    }
+
+    if (this.location_id) {
+      whereClause.AND.push({ location_id: this.location_id });
+    }
+
+    // Jika tidak ada kondisi, hapus properti AND
+    if (whereClause.AND.length === 0) {
+      delete whereClause.AND;
+    }
+
+    if (keyword) {
+      const orConditions = [
+        {
+          pricelist_item: {
+            some: {
+              inventories: {
+                sn: {
+                  contains: keyword,
                 },
               },
             },
           },
-          {
-            pricelist_item: {
-              some: {
-                inventories: {
-                  catalogue: {
-                    name: keyword,
+        },
+        {
+          pricelist_item: {
+            some: {
+              inventories: {
+                unit_name: {
+                  contains: keyword,
+                },
+              },
+            },
+          },
+        },
+        {
+          pricelist_item: {
+            some: {
+              inventories: {
+                catalogue: {
+                  name: {
+                    contains: keyword,
                   },
                 },
               },
             },
           },
-        ],
-      },
+        },
+        // {
+        //   pricelist_item: {
+        //     some: {
+        //       inventories: {
+        //         catalogue: {
+        //           type: {
+        //             contains: keyword,
+        //           },
+        //         },
+        //       },
+        //     },
+        //   },
+        // },
+      ];
+
+      // Tambahkan OR ke whereClause
+      whereClause.OR = orConditions;
+    }
+
+    // console.log(JSON.stringify(whereClause, null, 2));
+
+    console.log(JSON.stringify(whereClause, null, 2));
+
+    const existingData = await model.findMany({
+      where: whereClause,
+
       include: {
         pricelist_item: {
           include: {
@@ -114,7 +164,23 @@ export class ServicesPricelist {
       },
     });
 
-    return !existingData ? false : existingData;
+    if (existingData.length >= 1) {
+      for (const data of existingData) {
+        for (const item of data.pricelist_item) {
+          result.push({ ...item.inventories, pricelist_item: item });
+        }
+      }
+
+      for (const dataResult of result) {
+        delete dataResult.pricelist_item.inventories;
+      }
+
+      return result;
+    } else {
+      return false;
+    }
+
+    // return !existingData ? false : existingData;
   }
 
   async getAll() {
