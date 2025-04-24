@@ -242,7 +242,7 @@ export class ServicesInventoryMovement {
             }
           }
 
-          // Update inventory quantity for delivery/done status
+          // Update quantity inventory for delivery/done status
           if (this.status === "delivery" || this.status === "done") {
             const inventoryData = {
               quantity: e.quantity,
