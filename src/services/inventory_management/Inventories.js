@@ -134,17 +134,15 @@ export class ServicesInventories {
     // const upsert = await ps.$transaction(async (tx) => {
     //   try {
     // Handle catalogue insertion
-    if (!existingData) {
-      if (this.catalogue_name) {
-        const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
-        this.catalogue_id = await catalogue.unique_id;
-      }
+    if (this.catalogue_name) {
+      const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+      this.catalogue_id = await catalogue.unique_id;
+    }
 
-      // Handle location
-      if (this.location_name) {
-        const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-        this.location_id = await location.unique_id;
-      }
+    // Handle location
+    if (this.location_name) {
+      const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+      this.location_id = await location.unique_id;
     }
 
     // Handle unit insertion
