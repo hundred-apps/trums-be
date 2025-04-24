@@ -118,13 +118,13 @@ export class ServicesInventoryMovementItem {
       quantity: this.quantity,
       cost: this.cost,
       selling_price: this.selling_price,
-      contact_id: this.contact_id,
-      contact_name: this.contact_name,
-      contact_version: this.contact_version,
       unit_name: this.unit_name,
       created_by: this.created_by,
     };
 
+    if (this.contact_id) dataInventories.contact_id = this.contact_id;
+    if (this.contact_name) dataInventories.contact_name = this.contact_name;
+    if (this.contact_version) dataInventories.contact_version = this.contact_version;
     if (this.inventory_id) dataInventories.unique_id = this.inventory_id;
     if (this.unit_id) dataInventories.unit_id = this.unit_id;
     if (this.catalogue_id) dataInventories.catalogue_id = this.catalogue_id;

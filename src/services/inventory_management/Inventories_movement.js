@@ -247,10 +247,11 @@ export class ServicesInventoryMovement {
             const inventoryData = {
               quantity: e.quantity,
               created_by: this.created_by,
-              contact_id: e.contact_id,
-              contact_name: e.contact_name,
-              contact_version: e.contact_version,
             };
+
+            if (e.contact_id) inventoryData.contact_id = e.contact_id;
+            if (e.contact_name) inventoryData.contact_name = e.contact_name;
+            if (e.contact_version) inventoryData.contact_version = e.contact_version;
 
             if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
             const inventoryType = isStatusUpdate ? this.type || existingData.type : this.type;
