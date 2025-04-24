@@ -570,15 +570,15 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
-        orConditions = handleKeyword(
+        orConditions = await handleKeyword(
           [
             "contact_name",
             "location.name",
             "pricelist_item.some.inventories.sn",
             "pricelist_item.some.inventories.unit_name",
-            "pricelist_item.some.inventories.catalogue.name",
-            "pricelist_item.some.inventories.catalogue.type",
-            "pricelist_item.some.inventories.catalogue.brand.name",
+            // "pricelist_item.some.inventories.catalogue.name",
+            // "pricelist_item.some.inventories.catalogue.type",
+            // "pricelist_item.some.inventories.catalogue.brand.name",
           ],
           keyword
         );
@@ -588,8 +588,24 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
+      console.log(JSON.stringify(searchConditions, null, 2));
+
       result = await PricelistModel.findMany({
         where: searchConditions,
+        // {
+        //   pricelist_item:{
+        //     some:{
+        //       inventories:{
+        //         catalogue:{
+        //           name:{
+        //             contains : ""
+        //           }
+        //         }
+        //       }
+        //     }
+        //   }
+        // },
+
         orderBy: order,
         include: {
           location: true,
