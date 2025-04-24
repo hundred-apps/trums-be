@@ -146,13 +146,13 @@ export class ServicesPricelist {
 
     const existingData = await model.findMany({
       where: whereClause,
-
       include: {
         pricelist_item: {
           include: {
             inventories: {
               include: {
                 catalogue: true,
+                unit: true,
               },
             },
           },
