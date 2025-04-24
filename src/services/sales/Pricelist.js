@@ -46,7 +46,71 @@ export class ServicesPricelist {
         contacts: true,
         invoice_item: true,
         location: true,
-        pricelist_item: true,
+        pricelist_item: {
+          include: {
+            inventories: {
+              include: {
+                catalogue: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return !existingData ? false : existingData;
+  }
+
+  async GetWithContact(keyword) {
+    if (!this.contact_id) {
+      return false;
+    }
+
+    const existingData = await model.findMany({
+      where: {
+        contact_id: this.contact_id,
+        AND: [
+          {
+            contact_name: {
+              contains: keyword,
+            },
+          },
+          {
+            pricelist_item: {
+              some: {
+                inventories: {
+                  sn: keyword,
+                },
+              },
+            },
+          },
+          {
+            pricelist_item: {
+              some: {
+                inventories: {
+                  catalogue: {
+                    name: keyword,
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        pricelist_item: {
+          include: {
+            inventories: {
+              include: {
+                catalogue: true,
+              },
+            },
+          },
+        },
+        people: true,
+        contacts: true,
+        invoice_item: true,
+        location: true,
       },
     });
 
@@ -71,7 +135,15 @@ export class ServicesPricelist {
         contacts: true,
         invoice_item: true,
         location: true,
-        pricelist_item: true,
+        pricelist_item: {
+          include: {
+            inventories: {
+              include: {
+                catalogue: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -200,7 +272,7 @@ export class ServicesPricelist {
 
     const hapus = await model.delete({
       where: {
-        unique_id: this.unique_id,
+        unique_id: find.unique_id,
       },
     });
 

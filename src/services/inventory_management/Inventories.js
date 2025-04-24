@@ -71,31 +71,6 @@ export class ServicesInventories {
     return !existingData ? false : existingData;
   }
 
-  async GetWithContactId() {
-    if (!this.contact_id) {
-      return false;
-    }
-
-    const existingData = await model.findMany({
-      where: { contact_id: this.contact_id },
-      include: {
-        catalogue: true,
-        unit: true,
-        inspection_item: true,
-        inventory_movement_item: true,
-        location: true,
-        people: true,
-        item_request: true,
-        contact: true,
-        maintenances: true,
-        pricelists_item: true,
-        stok_opname_item: true,
-      },
-    });
-
-    return !existingData ? false : existingData;
-  }
-
   async getAll() {
     const { page, limit, filter } = await this;
     const skip = (page - 1) * limit;
@@ -139,6 +114,7 @@ export class ServicesInventories {
     }
 
     if (this.selling_price) this.selling_price = +this.selling_price;
+    if (this.quantity) this.quantity = +this.quantity;
 
     if (!this.unique_id) {
       const uid = await GenerateString();
@@ -288,20 +264,20 @@ export class ServicesInventories {
     // Calculate new quantity
     let newQuantity;
     if (type === "in") {
-      newQuantity = existingData.quantity + this.quantity;
+      newQuantity = +existingData.quantity + +this.quantity;
     } else if (type === "out") {
       // type === "out" validation
-      if (existingData.quantity === 0) {
+      if (+existingData.quantity === 0) {
         throw new Error("Stok kosong");
       }
 
-      if (existingData.quantity < this.quantity) {
+      if (+existingData.quantity < +this.quantity) {
         throw new Error(
-          `Stok tidak mencukupi: diminta ${this.quantity} unit, tetapi hanya tersedia ${existingData.quantity} unit.`
+          `Stok tidak mencukupi: diminta ${+this.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`
         );
       }
 
-      newQuantity = existingData.quantity - this.quantity;
+      newQuantity = +existingData.quantity - +this.quantity;
     } else {
       throw new Error(`type must in or out`);
     }
@@ -310,7 +286,7 @@ export class ServicesInventories {
     const result = await tx.inventories.update({
       where: { unique_id: this.unique_id },
       data: {
-        quantity: newQuantity,
+        quantity: +newQuantity,
         version: +newVersion,
         updated_at: generateDate,
       },

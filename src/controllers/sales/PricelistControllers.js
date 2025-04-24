@@ -31,15 +31,17 @@ PricelistControllers.post(`/pricelist-create`, VerifyToken(), async (req, res) =
 PricelistControllers.get(`/pricelist-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
+    const { contact } = await req.query;
     const { page = 1, limit = 10 } = req.query;
-    const filter = req.body;
+    const { keyword } = req.body;
 
     const data = {
-      unique_id: uid,
       page,
       limit,
-      filter,
     };
+
+    if (uid) data.unique_id = uid;
+    if (contact) data.contact_id = contact;
 
     const pricelist = new ServicesPricelist(data);
     var result;
@@ -48,6 +50,18 @@ PricelistControllers.get(`/pricelist-read/:uid?`, VerifyToken(), async (req, res
       const find = await pricelist.get();
 
       if (!find) {
+        res.status(404).json({
+          success: false,
+          message: "data tidak ditemukan",
+        });
+        return;
+      }
+
+      result = find;
+    } else if (contact) {
+      const find = await pricelist.GetWithContact(keyword);
+
+      if (!find.length === 0) {
         res.status(404).json({
           success: false,
           message: "data tidak ditemukan",

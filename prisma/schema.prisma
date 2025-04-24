@@ -1271,7 +1271,7 @@ model invoice_item {
 
   people         people          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id])
-  pricelist      pricelist?      @relation(fields: [pricelist_id], references: [unique_id])
+  pricelist      pricelist?      @relation(fields: [pricelist_id], references: [unique_id], onDelete: SetNull)
   pricelist_item pricelist_item? @relation(fields: [pricelist_varian_id], references: [unique_id])
   invoice_tax    invoice_tax[]
 }
@@ -1371,7 +1371,7 @@ model pricelist_item {
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventories       inventories?        @relation(fields: [inventory_id], references: [unique_id])
-  pricelist         pricelist?          @relation(fields: [pricelist_id], references: [unique_id])
+  pricelist         pricelist?          @relation(fields: [pricelist_id], references: [unique_id], onDelete: Cascade)
   order_item        order_item[]
   invoice_item      invoice_item[]
   pricelist_variant pricelist_variant[]

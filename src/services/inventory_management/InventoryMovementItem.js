@@ -111,7 +111,6 @@ export class ServicesInventoryMovementItem {
     // handle inventory
     // if (!this.inventory_id) {
     const dataInventories = {
-      unique_id: this.inventory_id,
       catalogue_name: this.name,
       location_name: this.location_name,
       is_traceable: this.is_traceable,
@@ -126,14 +125,13 @@ export class ServicesInventoryMovementItem {
       created_by: this.created_by,
     };
 
+    if (this.inventory_id) dataInventories.unique_id = this.inventory_id;
     if (this.unit_id) dataInventories.unit_id = this.unit_id;
     if (this.catalogue_id) dataInventories.catalogue_id = this.catalogue_id;
     if (this.location_id) dataInventories.location_id = this.location_id;
 
     const inventory = await new ServicesInventories(dataInventories);
-    const findInventory = await inventory.get();
-
-    if (!findInventory) await inventory.upsert(tx);
+    const createInventories = await inventory.upsert(tx);
     // }
     delete this.is_traceable;
     delete this.name;
@@ -142,6 +140,8 @@ export class ServicesInventoryMovementItem {
     delete this.unit_name;
     delete this.location_id;
     delete this.location_name;
+
+    this.inventory_id = this.inventory_id || createInventories.message.unique_id;
 
     // insert invetories
     const result = await tx.inventory_movement_item.upsert({

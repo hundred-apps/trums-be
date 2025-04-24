@@ -34,7 +34,7 @@ export class ServicesInventoryMovement {
   schedule_date = "";
   source_document = "";
   created_by = "";
-  inventory_movement_item = [];
+  movement_item = [];
   files = [];
 
   constructor(data) {
@@ -219,7 +219,7 @@ export class ServicesInventoryMovement {
       }
 
       // update inventory_movement_item dan quantity
-      if (movement_item || this.status === "delivery" || this.status === "done") {
+      if (movement_item) {
         const itemsToProcess = movement_item || existingData.inventory_movement_item;
         const isStatusUpdate = !movement_item && (this.status === "delivery" || this.status === "done");
 
@@ -245,11 +245,14 @@ export class ServicesInventoryMovement {
           // Update inventory quantity for delivery/done status
           if (this.status === "delivery" || this.status === "done") {
             const inventoryData = {
-              unique_id: e.inventory_id,
               quantity: e.quantity,
               created_by: this.created_by,
+              contact_id: e.contact_id,
+              contact_name: e.contact_name,
+              contact_version: e.contact_version,
             };
 
+            if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
             const inventoryType = isStatusUpdate ? this.type || existingData.type : this.type;
 
             const Inventories = await new ServicesInventories(inventoryData);
