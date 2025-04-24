@@ -127,8 +127,11 @@ export class ServicesInventoryMovementItem {
     if (this.contact_version) dataInventories.contact_version = this.contact_version;
     if (this.inventory_id) dataInventories.unique_id = this.inventory_id;
     if (this.unit_id) dataInventories.unit_id = this.unit_id;
+
     if (this.catalogue_id) dataInventories.catalogue_id = this.catalogue_id;
     if (this.location_id) dataInventories.location_id = this.location_id;
+
+    console.log(dataInventories);
 
     const inventory = await new ServicesInventories(dataInventories);
     const createInventories = await inventory.upsert(tx);
