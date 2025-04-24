@@ -570,7 +570,18 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
-        orConditions = handleKeyword(["contact_name", "location.name"], keyword);
+        orConditions = handleKeyword(
+          [
+            "contact_name",
+            "location.name",
+            "pricelist_item.some.inventories.sn",
+            "pricelist_item.some.inventories.unit_name",
+            "pricelist_item.some.inventories.catalogue.name",
+            "pricelist_item.some.inventories.catalogue.type",
+            "pricelist_item.some.inventories.catalogue.brand.name",
+          ],
+          keyword
+        );
       }
 
       searchConditions = {
