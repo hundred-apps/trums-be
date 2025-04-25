@@ -123,9 +123,9 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     const groupedByContact = {};
 
     for (const element of find) {
-      for (const dataMovementItem of element.inventory_movement_item) {
-        const contactId = element.to;
+      const contactId = element.to;
 
+      for (const dataMovementItem of element.inventory_movement_item) {
         // Jika contact_id belum ada dalam groupedByContact, buat entry baru
         if (!groupedByContact[contactId]) {
           groupedByContact[contactId] = {
