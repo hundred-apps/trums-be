@@ -3,6 +3,7 @@ import { ServicesInventoryMovement } from "../../services/inventory_management/I
 import { VerifyToken } from "../../libs/jwt";
 import UploadFile from "../../libs/HandleUpload";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
+import { ServiceTransactionRecaps } from "../../services/TransactionRecaps";
 
 const InventoryMovementControllers = express.Router();
 
@@ -75,7 +76,7 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken()
 });
 
 // read
-InventoryMovementControllers.get(`/inventory-movement`, VerifyToken(), async (req, res) => {
+InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (req, res) => {
   try {
     const { contact_id, start_date, end_date } = await req.body;
     var where = { created_at: {} };
@@ -151,6 +152,28 @@ InventoryMovementControllers.get(`/inventory-movement`, VerifyToken(), async (re
     for (const contactId in groupedByContact) {
       result.push(groupedByContact[contactId]);
     }
+
+    // for (const dataResult of result) {
+    //   const data = {
+    //     contact_id: dataResult.contact_id,
+    //     contact_name: dataResult.contact_name,
+    //     contact_version: dataResult.contact_version,
+    //     recaps_item: [
+    //       {
+    //         quantity: dataResult.inventory_movement_items.quantity,
+    //         selling_price: dataResult.inventory_movement_items.selling_price,
+    //         inventory_id: dataResult.inventory_movement_items.inventory_id,
+    //         inventory_name: dataResult.inventory_movement_items.inventory_name,
+    //         location_id: dataResult.inventory_movement_items.location_id,
+    //         location_name: dataResult.inventory_movement_items.location_name,
+    //         transaction_date: dataResult.inventory_movement_items.transaction_date,
+    //         inventory_movement_id: dataResult.inventory_movement_items.unique_id,
+    //       },
+    //     ],
+    //   };
+
+    //   const TransRecaps = await new ServiceTransactionRecaps(data)
+    // }
 
     res.status(200).json({
       success: true,
