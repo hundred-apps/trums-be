@@ -23,8 +23,8 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 
       const dataPhoto = {
         unique_id: file.filename.split(".")[0],
-        // reference_id: "",
         filename: file.filename,
+        filename_original: file.originalname,
         mime_type: file.mimetype,
         image_path: "/files",
         created_at: generateDate,

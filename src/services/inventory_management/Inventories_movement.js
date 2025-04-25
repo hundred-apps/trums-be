@@ -36,6 +36,7 @@ export class ServicesInventoryMovement {
   created_by = "";
   movement_item = [];
   files = [];
+  note = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -209,6 +210,7 @@ export class ServicesInventoryMovement {
           const dataFiles = {
             inventory_movement_id: result.unique_id,
             filename: dataFIles.filename,
+            filename_original: dataFIles.originalname,
             mime_type: dataFIles.mimetype,
             image_path: "/files",
           };

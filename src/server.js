@@ -71,6 +71,8 @@ import StokOpnameControllers from "./controllers/inventories_management/StokOpna
 import StokOpnameItemControllers from "./controllers/inventories_management/StokOpnameItemControllers";
 import PricelistItemControllers from "./controllers/sales/PricelistItemControllers";
 import CoordinatesControllers from "./controllers/CoordinatesControllers";
+import TransactionRecapsControllers from "./controllers/TransactionRecapsControllers";
+import TransactionRecapsItemControllers from "./controllers/TransactionRecapsItemControllers";
 
 LoadEnv();
 export const app = express();
@@ -151,6 +153,8 @@ app.use("/api", StokOpnameControllers);
 app.use("/api", StokOpnameItemControllers);
 app.use("/api", PricelistItemControllers);
 app.use("/api", CoordinatesControllers);
+app.use("/api", TransactionRecapsControllers);
+app.use("/api", TransactionRecapsItemControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

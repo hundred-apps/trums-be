@@ -10,6 +10,7 @@ const model = FilesModel;
 export class ServicesFiles {
   unique_id = "";
   filename = "";
+  filename_original = "";
   mime_type = "";
   image_path = "";
 

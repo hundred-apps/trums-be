@@ -176,28 +176,30 @@ model catalogues {
   purchase_order_item purchase_order_item[]
   file_catalogues     file_catalogues[]
 
-  people                people?             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  brand                 brands?             @relation(fields: [brand_id], references: [unique_id])
-  inventories_catalogue inventories[]       @relation("catalogue")
-  inventories_location  inventories[]       @relation("location")
-  item_request          item_request[]
-  tax_item              tax_item[]
-  offer_item_vendor     offer_item_vendor[]
-  bill_item             bill_item[]
-  invoice_item          invoice_item[]
-  order_item            order_item[]
-  inquiries             inquiries[]
-  stok_opname           stok_opname[]
-  pricelist             pricelist[]
+  people                  people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  brand                   brands?                   @relation(fields: [brand_id], references: [unique_id])
+  inventories_catalogue   inventories[]             @relation("catalogue")
+  inventories_location    inventories[]             @relation("location")
+  item_request            item_request[]
+  tax_item                tax_item[]
+  offer_item_vendor       offer_item_vendor[]
+  bill_item               bill_item[]
+  invoice_item            invoice_item[]
+  order_item              order_item[]
+  inquiries               inquiries[]
+  stok_opname             stok_opname[]
+  pricelist               pricelist[]
+  transaction_recaps_item transaction_recaps_item[]
 }
 
 model files {
-  id         Int    @id @default(autoincrement())
-  unique_id  String @unique
-  filename   String
-  mime_type  String
-  image_path String
-  created_at Int
+  id                Int     @id @default(autoincrement())
+  unique_id         String  @unique
+  filename          String
+  filename_original String?
+  mime_type         String
+  image_path        String
+  created_at        Int
 
   //relasi
   people       people?
@@ -261,6 +263,7 @@ model contacts {
   pricelist               pricelist[]
   inventories             inventories[]
   inventory_movement_item inventory_movement_item[]
+  transaction_recaps      transaction_recaps[]
 }
 
 model units {
@@ -414,6 +417,39 @@ model maintenance_options {
   maintenance_checklist maintenance_checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
 }
 
+model transaction_recaps {
+  unique_id       String  @id @unique
+  unique_code     String? @unique
+  contact_id      String?
+  contact_name    String?
+  contact_version String?
+  created_at      Int
+  created_by      String
+  updated_at      Int
+
+  people                  people?                   @relation(fields: [created_by], references: [unique_id])
+  contacts                contacts?                 @relation(fields: [contact_id], references: [unique_id])
+  transaction_recaps_item transaction_recaps_item[]
+}
+
+model transaction_recaps_item {
+  unique_id             String  @id
+  recap_id              String?
+  quantity              Float?
+  selling_price         Float?  @db.Double
+  inventory_id          String?
+  inventory_name        String?
+  location_id           String?
+  location_name         String?
+  transaction_date      Int?
+  inventory_movement_id String?
+
+  transaction_recaps transaction_recaps? @relation(fields: [recap_id], references: [unique_id])
+  inventory_movement inventory_movement? @relation(fields: [inventory_movement_id], references: [unique_id])
+  location           catalogues?         @relation(fields: [location_id], references: [unique_id])
+  inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
+}
+
 // PUBLIC END 
 
 // HUMAN CAPITAL 
@@ -507,6 +543,7 @@ model people {
   coordinates             coordinates[]
   stok_opname             stok_opname[]
   pricelists_item         pricelist_item[]
+  transaction_recap       transaction_recaps[]
 }
 
 model departements {
@@ -919,6 +956,7 @@ model inventories {
   maintenances            maintenances?
   stok_opname_item        stok_opname_item?
   pricelists_item         pricelist_item[]
+  transaction_recaps_item transaction_recaps_item[]
 }
 
 model inquiries {
@@ -963,6 +1001,7 @@ model inventory_movement {
   delivery_id     String?                          @unique
   schedule_date   Int?
   source_document String?
+  note            String?                          @db.Text
 
   created_at Int
   created_by String
@@ -975,6 +1014,7 @@ model inventory_movement {
 
   inventory_movement_item inventory_movement_item[]
   files                   files_inventory_movement[]
+  transaction_recaps_item transaction_recaps_item[]
 }
 
 enum reference_to_inventory_movement {
@@ -983,9 +1023,10 @@ enum reference_to_inventory_movement {
 }
 
 model files_inventory_movement {
-  unique_id             String @id
+  unique_id             String  @id
   inventory_movement_id String
   filename              String
+  filename_original     String?
   mime_type             String
   image_path            String
 

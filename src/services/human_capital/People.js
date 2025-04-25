@@ -165,7 +165,7 @@ export class ServicesPeople {
     let { photo, contacts, ...dataWithoutPhoto } = this;
 
     // handle hanya gid
-    if (Object.keys(dataWithoutPhoto).length === 1 && dataWithoutPhoto.gid && existingData) {
+    if (Object.keys(this).length === 1 && this.gid && existingData) {
       const token = await SignJwt({ app: "trums", user: existingData });
 
       return {
@@ -212,7 +212,7 @@ export class ServicesPeople {
       const newFile = await fileHandler.upload(tx);
 
       // Delete previous file
-      await fileHandler.postPreviousFile(tx, previousData);
+      await fileHandler.deletePreviousFile(tx, previousData);
 
       dataWithoutPhoto.file_id = newFile.unique_id;
       this.file_id = newFile.unique_id;
@@ -232,6 +232,7 @@ export class ServicesPeople {
       },
       include: {
         photo: true,
+        contacts: true,
         departement: {
           select: {
             name: true,

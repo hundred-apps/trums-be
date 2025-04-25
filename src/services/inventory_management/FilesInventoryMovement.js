@@ -9,6 +9,7 @@ export class ServicesFilesInventoryMovement {
   unique_id = "";
   inventory_movement_id = "";
   filename = "";
+  filename_original = "";
   mime_type = "";
   image_path = "";
 

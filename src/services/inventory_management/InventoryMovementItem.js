@@ -1,7 +1,6 @@
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementItemModel from "../../models/inventory_management/InventoryMovementItemModel";
-import ps from "../../models/PrismaModel";
 import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 import { ServicesInventories } from "./Inventories";
@@ -109,7 +108,6 @@ export class ServicesInventoryMovementItem {
     }
 
     // handle inventory
-    // if (!this.inventory_id) {
     const dataInventories = {
       catalogue_name: this.name,
       location_name: this.location_name,
@@ -131,11 +129,9 @@ export class ServicesInventoryMovementItem {
     if (this.catalogue_id) dataInventories.catalogue_id = this.catalogue_id;
     if (this.location_id) dataInventories.location_id = this.location_id;
 
-    console.log(dataInventories);
-
     const inventory = await new ServicesInventories(dataInventories);
     const createInventories = await inventory.upsert(tx);
-    // }
+
     delete this.is_traceable;
     delete this.name;
     delete this.catalogue_id;

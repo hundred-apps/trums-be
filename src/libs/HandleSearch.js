@@ -588,8 +588,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
-      console.log(JSON.stringify(searchConditions, null, 2));
-
       result = await PricelistModel.findMany({
         where: searchConditions,
         // {

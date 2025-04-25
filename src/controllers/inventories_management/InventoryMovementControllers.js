@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesInventoryMovement } from "../../services/inventory_management/Inventories_movement";
 import { VerifyToken } from "../../libs/jwt";
 import UploadFile from "../../libs/HandleUpload";
+import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 
 const InventoryMovementControllers = express.Router();
 
@@ -58,6 +59,97 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken()
     } else {
       const find = await inventories.getAll();
       result = find;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// read
+InventoryMovementControllers.get(`/inventory-movement`, VerifyToken(), async (req, res) => {
+  try {
+    const { contact_id, start_date, end_date } = await req.body;
+    var where = { created_at: {} };
+
+    if (start_date) where.created_at.gte = start_date;
+    if (end_date) where.created_at.lte = end_date;
+    if (contact_id) {
+      where.inventory_movement_item = {
+        some: {
+          contact_id: {
+            in: contact_id,
+          },
+        },
+      };
+    }
+
+    const find = await InventoriyMovementModel.findMany({
+      where: where,
+      include: {
+        inventory_movement_item: {
+          include: {
+            inventory: {
+              include: {
+                catalogue: true,
+                location: true,
+              },
+            },
+          },
+        },
+        files: true,
+      },
+    });
+
+    const result = [];
+
+    // Pertama, buat objek untuk mengelompokkan data berdasarkan contact_id
+    const groupedByContact = {};
+
+    for (const element of find) {
+      for (const dataMovementItem of element.inventory_movement_item) {
+        const contactId = dataMovementItem.contact_id;
+
+        // Jika contact_id belum ada dalam groupedByContact, buat entry baru
+        if (!groupedByContact[contactId]) {
+          groupedByContact[contactId] = {
+            contact_id: contactId,
+            contact_name: dataMovementItem.contact_name,
+            contact_version: dataMovementItem.contact_version,
+            inventory_movement_items: [], // Array untuk menampung semua item dengan contact_id yang sama
+            files: [...element.files], // Salin file dari element pertama
+          };
+        } else {
+          // Jika contact_id sudah ada, gabungkan files (jika perlu)
+          groupedByContact[contactId].files.push(...element.files);
+        }
+
+        // Tambahkan inventory_movement_item ke array yang sesuai
+        groupedByContact[contactId].inventory_movement_items.push({
+          unique_id: dataMovementItem?.unique_id,
+          inventory_movement_id: dataMovementItem?.movement_id,
+          quantity: dataMovementItem?.quantity,
+          selling_price: dataMovementItem?.selling_price,
+          inventory_id: dataMovementItem?.inventory_id,
+          inventory_name: dataMovementItem.inventory?.catalogue?.name,
+          location_id: dataMovementItem.inventory?.location_id,
+          location_name: dataMovementItem.inventory?.location?.name,
+          transaction_date: dataMovementItem.created_at,
+        });
+      }
+    }
+
+    // Konversi objek groupedByContact menjadi array result
+    for (const contactId in groupedByContact) {
+      result.push(groupedByContact[contactId]);
     }
 
     res.status(200).json({
