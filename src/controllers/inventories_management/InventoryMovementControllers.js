@@ -130,8 +130,8 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
         if (!groupedByContact[contactId]) {
           groupedByContact[contactId] = {
             contact_id: contactId,
-            contact_name: dataMovementItem.contact_name,
-            contact_version: dataMovementItem.contact_version,
+            contact_name: element.to_name,
+            contact_version: element.to_version,
             inventory_movement_items: [], // Array untuk menampung semua item dengan contact_id yang sama
             files: [...element.files], // Salin file dari element pertama
           };
