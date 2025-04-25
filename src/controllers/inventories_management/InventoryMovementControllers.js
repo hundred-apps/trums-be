@@ -110,6 +110,13 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
       },
     });
 
+    // if (find.length === 0) {
+    //   return res.status(404).json({
+    //     success: false,
+    //     message: "data tidak ditemukan",
+    //   });
+    // }
+
     const result = [];
 
     // Pertama, buat objek untuk mengelompokkan data berdasarkan contact_id
@@ -117,7 +124,7 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
 
     for (const element of find) {
       for (const dataMovementItem of element.inventory_movement_item) {
-        const contactId = dataMovementItem.contact_id;
+        const contactId = element.to;
 
         // Jika contact_id belum ada dalam groupedByContact, buat entry baru
         if (!groupedByContact[contactId]) {
@@ -153,6 +160,7 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
       result.push(groupedByContact[contactId]);
     }
 
+    // upsert ke recaps
     // for (const dataResult of result) {
     //   const data = {
     //     contact_id: dataResult.contact_id,
@@ -167,12 +175,14 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     //         location_id: dataResult.inventory_movement_items.location_id,
     //         location_name: dataResult.inventory_movement_items.location_name,
     //         transaction_date: dataResult.inventory_movement_items.transaction_date,
-    //         inventory_movement_id: dataResult.inventory_movement_items.unique_id,
+    //         inventory_movement_id: dataResult.inventory_movement_items.inventory_movement_id,
     //       },
     //     ],
     //   };
 
-    //   const TransRecaps = await new ServiceTransactionRecaps(data)
+    //   const TransRecaps = await new ServiceTransactionRecaps(data);
+
+    //   await TransRecaps.upsert();
     // }
 
     res.status(200).json({
