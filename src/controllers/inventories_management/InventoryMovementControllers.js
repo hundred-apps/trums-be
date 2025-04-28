@@ -94,7 +94,7 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     // }
 
     const find = await InventoriyMovementModel.findMany({
-      where: where,
+      where: { ...where, reference_to: "contact" },
       include: {
         inventory_movement_item: {
           include: {
@@ -110,10 +110,15 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
       },
     });
 
+    if (find.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "data tidak ditemukan",
+      });
+    }
+
     const result = Object.values(
       find.reduce((grouped, element) => {
-        if (element.reference_to !== "contact") return grouped;
-
         const { to: contactId, to_name, to_version, files, inventory_movement_item } = element;
 
         inventory_movement_item.forEach((item) => {
@@ -147,40 +152,6 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
         return grouped;
       }, {})
     );
-
-    // upsert ke recaps
-    // for (const dataResult of result) {
-    //   const data = {
-    //     contact_id: dataResult.contact_id,
-    //     contact_name: dataResult.contact_name,
-    //     contact_version: dataResult.contact_version,
-    //     recaps_item: dataResult.inventory_movement_items,
-    //     // [
-    //     //   {
-    //     //     quantity: dataResult.inventory_movement_items.quantity,
-    //     //     selling_price: dataResult.inventory_movement_items.selling_price,
-    //     //     inventory_id: dataResult.inventory_movement_items.inventory_id,
-    //     //     inventory_name: dataResult.inventory_movement_items.inventory_name,
-    //     //     location_id: dataResult.inventory_movement_items.location_id,
-    //     //     location_name: dataResult.inventory_movement_items.location_name,
-    //     //     transaction_date: dataResult.inventory_movement_items.transaction_date,
-    //     //     inventory_movement_id: dataResult.inventory_movement_items.inventory_movement_id,
-    //     //   },
-    //     // ],
-    //   };
-
-    //   console.log(data);
-
-    //   // const TransRecaps = await new ServiceTransactionRecaps(data);
-    //   // await TransRecaps.upsert();
-    // }
-
-    if (result.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-    }
 
     res.status(200).json({
       success: true,
