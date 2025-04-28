@@ -13,6 +13,8 @@ import PositionModel from "../models/PositionModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import PricelistModel from "../models/sales/PricelistModel";
 import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
+import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
+import TransactionRecaps from "../models/TransactionRecapsModel";
 import UnitsModel from "../models/UnitsModel";
 import { ServicesPeople } from "../services/human_capital/People";
 import { ServicesInquiries } from "../services/inventory_management/Inquiries";
@@ -215,6 +217,82 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       });
 
       total = await AddressModel.count({
+        where: searchConditions,
+      });
+      break;
+
+    case "transaction_recaps":
+      isOneToMany = ["transaction_recaps_item"];
+      var dataColumn = await handleColumn(column, isOneToMany);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = handleKeyword(
+          ["contact_name", "transaction_recaps_item.some.location_name", "transaction_recaps_item.some.inventory_name"],
+          keyword
+        );
+      }
+
+      searchConditions = {
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+      };
+
+      result = await TransactionRecaps.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          contacts: true,
+          transaction_recaps_item: {
+            include: {
+              inventory: true,
+              location: true,
+              inventory_movement: true,
+            },
+          },
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await TransactionRecaps.count({
+        where: searchConditions,
+      });
+      break;
+
+    case "transaction_recaps_item":
+      isOneToMany = [];
+      var dataColumn = await handleColumn(column, isOneToMany);
+      var orConditions = []; // Pastikan orConditions selalu terdefinisi
+
+      if (keyword) {
+        orConditions = handleKeyword(
+          ["inventory_name", "location_name", "inventory.contact_name", "inventory.unit_name"],
+          keyword
+        );
+      }
+
+      searchConditions = {
+        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+      };
+
+      result = await TransactionRecapsItemsModels.findMany({
+        where: searchConditions,
+        orderBy: order,
+        include: {
+          inventory: {
+            include: {
+              catalogue: true,
+            },
+          },
+          inventory_movement: true,
+          location: true,
+          transaction_recaps: true,
+        },
+        skip: +skip,
+        take: +limit,
+      });
+
+      total = await TransactionRecapsItemsModels.count({
         where: searchConditions,
       });
       break;

@@ -2,6 +2,7 @@ import express from "express";
 import { VerifyToken } from "../libs/jwt";
 import { ServiceTransactionRecaps } from "../services/TransactionRecaps";
 import { ServiceTransactionRecapsItems } from "../services/TransactionRecapsItem";
+import ps from "../models/PrismaModel";
 
 const TransactionRecapsItemControllers = express.Router();
 
@@ -11,7 +12,10 @@ TransactionRecapsItemControllers.post(`/transaction-recaps-item-create`, VerifyT
     var data = await req.body;
 
     const TransRecapsItem = await new ServiceTransactionRecapsItems(data);
-    const upsert = await TransRecapsItem.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await TransRecapsItem.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
