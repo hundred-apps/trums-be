@@ -110,13 +110,6 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
       },
     });
 
-    if (find.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
-    }
-
     const result = [];
 
     // Pertama, buat objek untuk mengelompokkan data berdasarkan contact_id
@@ -125,7 +118,7 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     for (const element of find) {
       const contactId = element.to;
 
-      if (element.reference_from === "contact") {
+      if (element.reference_to === "contact") {
         for (const dataMovementItem of element.inventory_movement_item) {
           // Jika contact_id belum ada dalam groupedByContact, buat entry baru
           if (!groupedByContact[contactId]) {
@@ -190,6 +183,13 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     //   // const TransRecaps = await new ServiceTransactionRecaps(data);
     //   // await TransRecaps.upsert();
     // }
+
+    if (result.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "data tidak ditemukan",
+      });
+    }
 
     res.status(200).json({
       success: true,
