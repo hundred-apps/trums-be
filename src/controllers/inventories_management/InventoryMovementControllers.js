@@ -83,15 +83,15 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
 
     if (start_date) where.created_at.gte = start_date;
     if (end_date) where.created_at.lte = end_date;
-    if (contact_id) {
-      where.inventory_movement_item = {
-        some: {
-          contact_id: {
-            in: contact_id,
-          },
-        },
-      };
-    }
+    // if (contact_id) {
+    //   where.inventory_movement_item = {
+    //     some: {
+    //       contact_id: {
+    //         in: contact_id,
+    //       },
+    //     },
+    //   };
+    // }
 
     const find = await InventoriyMovementModel.findMany({
       where: where,
@@ -110,52 +110,43 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
       },
     });
 
-    const result = [];
+    const result = Object.values(
+      find.reduce((grouped, element) => {
+        if (element.reference_to !== "contact") return grouped;
 
-    // Pertama, buat objek untuk mengelompokkan data berdasarkan contact_id
-    const groupedByContact = {};
+        const { to: contactId, to_name, to_version, files, inventory_movement_item } = element;
 
-    for (const element of find) {
-      const contactId = element.to;
-
-      if (element.reference_to === "contact") {
-        for (const dataMovementItem of element.inventory_movement_item) {
-          // Jika contact_id belum ada dalam groupedByContact, buat entry baru
-          if (!groupedByContact[contactId]) {
-            groupedByContact[contactId] = {
+        inventory_movement_item.forEach((item) => {
+          if (!grouped[contactId]) {
+            grouped[contactId] = {
               contact_id: contactId,
-              contact_name: element.to_name,
-              contact_version: element.to_version,
-              inventory_movement_items: [], // Array untuk menampung semua item dengan contact_id yang sama
-              files: [...element.files], // Salin file dari element pertama
+              contact_name: to_name,
+              contact_version: to_version,
+              inventory_movement_items: [],
+              files: [...files],
             };
           } else {
-            // Jika contact_id sudah ada, gabungkan files (jika perlu)
-            groupedByContact[contactId].files.push(...element.files);
+            grouped[contactId].files.push(...files);
           }
 
-          // Tambahkan inventory_movement_item ke array yang sesuai
-          groupedByContact[contactId].inventory_movement_items.push({
-            unique_id: dataMovementItem?.unique_id,
-            inventory_movement_id: dataMovementItem?.movement_id,
-            quantity: dataMovementItem?.quantity,
-            selling_price: dataMovementItem?.selling_price,
-            sn: dataMovementItem.inventory?.sn || null,
-            unit_name: dataMovementItem.inventory?.unit_name || null,
-            inventory_id: dataMovementItem?.inventory_id,
-            inventory_name: dataMovementItem.inventory?.catalogue?.name,
-            location_id: dataMovementItem.inventory?.location_id,
-            location_name: dataMovementItem.inventory?.location?.name,
-            transaction_date: dataMovementItem.created_at,
+          grouped[contactId].inventory_movement_items.push({
+            unique_id: item?.unique_id,
+            inventory_movement_id: item?.movement_id,
+            quantity: item?.quantity,
+            selling_price: item?.selling_price,
+            sn: item.inventory?.sn || null,
+            unit_name: item.inventory?.unit_name || null,
+            inventory_id: item?.inventory_id,
+            inventory_name: item.inventory?.catalogue?.name,
+            location_id: item.inventory?.location_id,
+            location_name: item.inventory?.location?.name,
+            transaction_date: item.created_at,
           });
-        }
-      }
-    }
+        });
 
-    // Konversi objek groupedByContact menjadi array result
-    for (const contactId in groupedByContact) {
-      result.push(groupedByContact[contactId]);
-    }
+        return grouped;
+      }, {})
+    );
 
     // upsert ke recaps
     // for (const dataResult of result) {
