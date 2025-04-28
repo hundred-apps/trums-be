@@ -110,12 +110,12 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
       },
     });
 
-    // if (find.length === 0) {
-    //   return res.status(404).json({
-    //     success: false,
-    //     message: "data tidak ditemukan",
-    //   });
-    // }
+    if (find.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "data tidak ditemukan",
+      });
+    }
 
     const result = [];
 
@@ -125,33 +125,37 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     for (const element of find) {
       const contactId = element.to;
 
-      for (const dataMovementItem of element.inventory_movement_item) {
-        // Jika contact_id belum ada dalam groupedByContact, buat entry baru
-        if (!groupedByContact[contactId]) {
-          groupedByContact[contactId] = {
-            contact_id: contactId,
-            contact_name: element.to_name,
-            contact_version: element.to_version,
-            inventory_movement_items: [], // Array untuk menampung semua item dengan contact_id yang sama
-            files: [...element.files], // Salin file dari element pertama
-          };
-        } else {
-          // Jika contact_id sudah ada, gabungkan files (jika perlu)
-          groupedByContact[contactId].files.push(...element.files);
-        }
+      if (element.reference_from === "contact") {
+        for (const dataMovementItem of element.inventory_movement_item) {
+          // Jika contact_id belum ada dalam groupedByContact, buat entry baru
+          if (!groupedByContact[contactId]) {
+            groupedByContact[contactId] = {
+              contact_id: contactId,
+              contact_name: element.to_name,
+              contact_version: element.to_version,
+              inventory_movement_items: [], // Array untuk menampung semua item dengan contact_id yang sama
+              files: [...element.files], // Salin file dari element pertama
+            };
+          } else {
+            // Jika contact_id sudah ada, gabungkan files (jika perlu)
+            groupedByContact[contactId].files.push(...element.files);
+          }
 
-        // Tambahkan inventory_movement_item ke array yang sesuai
-        groupedByContact[contactId].inventory_movement_items.push({
-          unique_id: dataMovementItem?.unique_id,
-          inventory_movement_id: dataMovementItem?.movement_id,
-          quantity: dataMovementItem?.quantity,
-          selling_price: dataMovementItem?.selling_price,
-          inventory_id: dataMovementItem?.inventory_id,
-          inventory_name: dataMovementItem.inventory?.catalogue?.name,
-          location_id: dataMovementItem.inventory?.location_id,
-          location_name: dataMovementItem.inventory?.location?.name,
-          transaction_date: dataMovementItem.created_at,
-        });
+          // Tambahkan inventory_movement_item ke array yang sesuai
+          groupedByContact[contactId].inventory_movement_items.push({
+            unique_id: dataMovementItem?.unique_id,
+            inventory_movement_id: dataMovementItem?.movement_id,
+            quantity: dataMovementItem?.quantity,
+            selling_price: dataMovementItem?.selling_price,
+            sn: dataMovementItem.inventory?.sn || null,
+            unit_name: dataMovementItem.inventory?.unit_name || null,
+            inventory_id: dataMovementItem?.inventory_id,
+            inventory_name: dataMovementItem.inventory?.catalogue?.name,
+            location_id: dataMovementItem.inventory?.location_id,
+            location_name: dataMovementItem.inventory?.location?.name,
+            transaction_date: dataMovementItem.created_at,
+          });
+        }
       }
     }
 
@@ -166,23 +170,25 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     //     contact_id: dataResult.contact_id,
     //     contact_name: dataResult.contact_name,
     //     contact_version: dataResult.contact_version,
-    //     recaps_item: [
-    //       {
-    //         quantity: dataResult.inventory_movement_items.quantity,
-    //         selling_price: dataResult.inventory_movement_items.selling_price,
-    //         inventory_id: dataResult.inventory_movement_items.inventory_id,
-    //         inventory_name: dataResult.inventory_movement_items.inventory_name,
-    //         location_id: dataResult.inventory_movement_items.location_id,
-    //         location_name: dataResult.inventory_movement_items.location_name,
-    //         transaction_date: dataResult.inventory_movement_items.transaction_date,
-    //         inventory_movement_id: dataResult.inventory_movement_items.inventory_movement_id,
-    //       },
-    //     ],
+    //     recaps_item: dataResult.inventory_movement_items,
+    //     // [
+    //     //   {
+    //     //     quantity: dataResult.inventory_movement_items.quantity,
+    //     //     selling_price: dataResult.inventory_movement_items.selling_price,
+    //     //     inventory_id: dataResult.inventory_movement_items.inventory_id,
+    //     //     inventory_name: dataResult.inventory_movement_items.inventory_name,
+    //     //     location_id: dataResult.inventory_movement_items.location_id,
+    //     //     location_name: dataResult.inventory_movement_items.location_name,
+    //     //     transaction_date: dataResult.inventory_movement_items.transaction_date,
+    //     //     inventory_movement_id: dataResult.inventory_movement_items.inventory_movement_id,
+    //     //   },
+    //     // ],
     //   };
 
-    //   const TransRecaps = await new ServiceTransactionRecaps(data);
+    //   console.log(data);
 
-    //   await TransRecaps.upsert();
+    //   // const TransRecaps = await new ServiceTransactionRecaps(data);
+    //   // await TransRecaps.upsert();
     // }
 
     res.status(200).json({

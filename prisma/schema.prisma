@@ -422,7 +422,7 @@ model transaction_recaps {
   unique_code     String? @unique
   contact_id      String?
   contact_name    String?
-  contact_version String?
+  contact_version Int?
   created_at      Int
   created_by      String
   updated_at      Int

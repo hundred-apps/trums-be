@@ -36,7 +36,7 @@ export class ServiceTransactionRecapsItems {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { tax_item: true },
+      include: { inventory: true, location: true, inventory_movement: true, transaction_recaps: true },
     });
     return !existingData ? false : existingData;
   }
@@ -49,7 +49,7 @@ export class ServiceTransactionRecapsItems {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { tax_item: true },
+      include: { inventory: true, location: true, inventory_movement: true, transaction_recaps: true },
     });
     return {
       currentPage: parseInt(page),
