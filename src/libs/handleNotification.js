@@ -10,7 +10,8 @@ export class ServicesNotification {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

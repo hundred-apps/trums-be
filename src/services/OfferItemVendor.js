@@ -3,6 +3,7 @@ import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import OfferItemVendorModel from "../models/OfferItemModel";
 import { HandleVersion } from "../libs/HandleVersion";
+import cleanObject from "../libs/CleanObject";
 
 const model = OfferItemVendorModel;
 
@@ -21,7 +22,8 @@ export class ServiceOfferItemVendor {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

@@ -1,5 +1,5 @@
+import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
-import { HandleVersion } from "../libs/HandleVersion";
 import ps from "../models/PrismaModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
 import { HandleLog } from "./Log";
@@ -18,7 +18,8 @@ export class ServiceTransactionRecaps {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

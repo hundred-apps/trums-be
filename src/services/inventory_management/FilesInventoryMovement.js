@@ -1,3 +1,4 @@
+import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateString } from "../../libs/HandleGenerate";
 import FilesInventoryMovement from "../../models/inventory_management/FilesInventoryMovementModel";
@@ -15,7 +16,8 @@ export class ServicesFilesInventoryMovement {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

@@ -1,3 +1,4 @@
+import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InspectionItemModel from "../../models/maintenances/InspectionItemModel";
@@ -16,7 +17,8 @@ export class ServicesInspectionItem {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

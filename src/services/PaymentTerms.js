@@ -3,6 +3,7 @@ import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import PaymentTermsModel from "../models/PaymentTerms";
 import { HandleVersion } from "../libs/HandleVersion";
+import cleanObject from "../libs/CleanObject";
 
 const model = PaymentTermsModel;
 
@@ -13,7 +14,8 @@ export class ServicePaymentTerms {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

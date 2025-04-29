@@ -1,5 +1,5 @@
-import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
-import ps from "../models/PrismaModel";
+import cleanObject from "../libs/CleanObject";
+import { GenerateString } from "../libs/HandleGenerate";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import { HandleLog } from "./Log";
 
@@ -19,7 +19,10 @@ export class ServiceTransactionRecapsItems {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      console.log(data);
+
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 
@@ -60,8 +63,8 @@ export class ServiceTransactionRecapsItems {
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
     const existingData = await this.get();
+    console.log("after ", this);
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
@@ -75,6 +78,7 @@ export class ServiceTransactionRecapsItems {
       create: { ...this },
     });
     if (!result) throw new Error(`Failed to upsert result`);
+
     const dataLog = {
       dataLog: this,
       reference: "transaction_recaps_item",

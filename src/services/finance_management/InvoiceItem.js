@@ -1,3 +1,4 @@
+import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
@@ -24,7 +25,8 @@ export class ServiceInvoiceItem {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

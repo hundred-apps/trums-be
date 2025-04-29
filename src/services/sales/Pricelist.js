@@ -1,3 +1,4 @@
+import cleanObject from "../../libs/CleanObject";
 import { handleKeyword } from "../../libs/HandleColumnSearch";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -21,7 +22,8 @@ export class ServicesPricelist {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

@@ -5,6 +5,7 @@ import TaxItemModel from "../models/TaxItemModel";
 import TaxsModel from "../models/TaxsModel";
 import { ServiceTaxs } from "./Taxs";
 import { HandleVersion } from "../libs/HandleVersion";
+import cleanObject from "../libs/CleanObject";
 
 const model = TaxItemModel;
 
@@ -17,7 +18,8 @@ export class ServiceTaxsItem {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

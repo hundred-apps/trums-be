@@ -5,6 +5,7 @@ import BankAccountsModel from "../models/BankAccountsModel";
 import BanksModel from "../models/BankModel";
 import { ServiceBanks } from "./Banks";
 import { HandleVersion } from "../libs/HandleVersion";
+import cleanObject from "../libs/CleanObject";
 
 const model = BankAccountsModel;
 
@@ -18,7 +19,8 @@ export class ServiceBankAccounts {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

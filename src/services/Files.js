@@ -1,3 +1,4 @@
+import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate } from "../libs/HandleGenerate";
 import FilesCatalogueModel from "../models/FilesCatalogueModel";
@@ -16,7 +17,8 @@ export class ServicesFiles {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

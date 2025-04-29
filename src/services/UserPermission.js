@@ -1,3 +1,4 @@
+import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import ps from "../models/PrismaModel";
 import UserPermissionModel from "../models/UserPermissionModel";
@@ -12,7 +13,8 @@ export class ServiceUserPermissions {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

@@ -7,6 +7,7 @@ import ps from "../../models/PrismaModel";
 import { ServicesNotification } from "../../libs/handleNotification";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { ServiceContact } from "../Contact";
+import cleanObject from "../../libs/CleanObject";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -33,7 +34,8 @@ export class HandlePurchaseOrder {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 

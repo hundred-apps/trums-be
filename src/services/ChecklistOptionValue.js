@@ -1,6 +1,6 @@
+import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import ChecklistOptionValueModel from "../models/ChecklistOptionValueModel";
-import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = ChecklistOptionValueModel;
@@ -11,7 +11,8 @@ export class ServiceChecklistOptionValue {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 
