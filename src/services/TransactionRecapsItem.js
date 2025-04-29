@@ -19,8 +19,6 @@ export class ServiceTransactionRecapsItems {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      console.log(data);
-
       const cleanData = cleanObject(data);
       this.#set(cleanData);
     }
@@ -64,7 +62,6 @@ export class ServiceTransactionRecapsItems {
 
   async upsert(tx) {
     const existingData = await this.get();
-    console.log("after ", this);
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
