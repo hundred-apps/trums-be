@@ -31,7 +31,7 @@ TransactionRecapsItemControllers.post(`/transaction-recaps-item-create`, VerifyT
 });
 
 // read
-TransactionRecapsItemControllers.get(`/transaction-recaps-item -read/:uid?`, VerifyToken(), async (req, res) => {
+TransactionRecapsItemControllers.get(`/transaction-recaps-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
