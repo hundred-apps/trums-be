@@ -372,7 +372,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       var orConditions = [];
 
       if (keyword) {
-        orConditions = handleKeyword(["from_name", "to_name", "address.address_name"], keyword);
+        orConditions = handleKeyword(["unique_code", "from_name", "to_name", "address.address_name"], keyword);
       }
 
       searchConditions = {
