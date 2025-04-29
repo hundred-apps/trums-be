@@ -444,7 +444,7 @@ model transaction_recaps_item {
   transaction_date      Int?
   inventory_movement_id String?
 
-  transaction_recaps transaction_recaps? @relation(fields: [recap_id], references: [unique_id])
+  transaction_recaps transaction_recaps? @relation(fields: [recap_id], references: [unique_id], onDelete: Cascade)
   inventory_movement inventory_movement? @relation(fields: [inventory_movement_id], references: [unique_id])
   location           catalogues?         @relation(fields: [location_id], references: [unique_id])
   inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
