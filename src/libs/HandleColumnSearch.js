@@ -109,11 +109,23 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
           if (Array.isArray(relValues) && relValues.includes("null")) {
             const nonNull = relValues.filter((v) => v !== "null");
             someCondition.OR = [
-              ...(nonNull.length > 0 ? [{ [relKey]: { in: nonNull } }] : []),
+              ...(nonNull.length > 0
+                ? [
+                    {
+                      [relKey]: {
+                        in: typeof nonNull[0] === "boolean" ? undefined : nonNull,
+                        equals: typeof nonNull[0] === "boolean" ? nonNull[0] : undefined,
+                      },
+                    },
+                  ]
+                : []),
               { [relKey]: { equals: null } },
             ];
           } else {
-            someCondition[relKey] = { in: relValues };
+            someCondition[relKey] = {
+              in: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? undefined : relValues,
+              equals: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? relValues[0] : undefined,
+            };
           }
         }
 
@@ -130,10 +142,23 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
           if (Array.isArray(relValues) && relValues.includes("null")) {
             const nonNull = relValues.filter((v) => v !== "null");
             directCondition[relKey] = {
-              OR: [...(nonNull.length > 0 ? [{ in: nonNull }] : []), { equals: null }],
+              OR: [
+                ...(nonNull.length > 0
+                  ? [
+                      {
+                        in: typeof nonNull[0] === "boolean" ? undefined : nonNull,
+                        equals: typeof nonNull[0] === "boolean" ? nonNull[0] : undefined,
+                      },
+                    ]
+                  : []),
+                { equals: null },
+              ],
             };
           } else {
-            directCondition[relKey] = { in: relValues };
+            directCondition[relKey] = {
+              in: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? undefined : relValues,
+              equals: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? relValues[0] : undefined,
+            };
           }
         }
 
@@ -146,14 +171,26 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
         const nonNullValues = value.filter((v) => v !== "null");
 
         newCondition.OR = [
-          ...(nonNullValues.length > 0 ? [{ [key]: { in: nonNullValues } }] : []),
+          ...(nonNullValues.length > 0
+            ? [
+                {
+                  [key]: {
+                    in: typeof nonNullValues[0] === "boolean" ? undefined : nonNullValues,
+                    equals: typeof nonNullValues[0] === "boolean" ? nonNullValues[0] : undefined,
+                  },
+                },
+              ]
+            : []),
           { [key]: { equals: null } },
         ];
       }
 
       // --- Normal non-relational array
       else if (Array.isArray(value)) {
-        newCondition[key] = { in: value };
+        newCondition[key] = {
+          in: typeof value[0] === "boolean" ? undefined : value,
+          equals: typeof value[0] === "boolean" ? value[0] : undefined,
+        };
       }
 
       // --- Scalar
