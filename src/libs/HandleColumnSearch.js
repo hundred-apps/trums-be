@@ -87,7 +87,7 @@ export const handleColumn = (column, oneToManyFields = []) => {
 };
 
 export const handleColumn2 = (column, oneToManyFields = []) => {
-  if (!Array.isArray(column) || column.length === 0) return [];
+  if (!Array.isArray(column) || column.length === 0) return false;
 
   const orConditions = {};
 

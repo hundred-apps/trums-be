@@ -119,8 +119,10 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await UnitsModel.findMany({
         where: searchConditions,
