@@ -137,7 +137,7 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
           }
         }
 
-        // 🟢 FIXED: langsung assign tanpa 'in'
+        // FIXED: langsung assign tanpa 'in'
         newCondition[key] = directCondition;
       }
 
