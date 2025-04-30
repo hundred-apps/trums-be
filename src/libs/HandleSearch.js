@@ -22,7 +22,7 @@ import { handleKeyword, handleColumn, handleColumn2 } from "./HandleColumnSearch
 
 export const search = async (table, keyword = "", column = null, sort, skip, limit) => {
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
-  let result, total, searchConditions, isOneToMany;
+  let result, total, searchConditions, isOneToMany, isOneToOne;
 
   switch (table) {
     case "catalogues":
@@ -37,7 +37,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
         "order_item",
         "inquiries",
       ];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "brand"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = [];
 
       if (keyword) {
@@ -45,8 +46,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await CataloguesModel.findMany({
         where: searchConditions,
@@ -77,7 +79,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "contacts":
       isOneToMany = ["address", "purchase_order", "purchase_order_item"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "brand"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -85,8 +89,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await ContactModel.findMany({
         where: searchConditions,
@@ -108,7 +113,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "units":
       isOneToMany = ["inventories", "item_request"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -121,7 +128,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       searchConditions = {
         AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
-
       if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await UnitsModel.findMany({
@@ -142,7 +148,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "item_request":
       isOneToMany = ["canvassing_item"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "catalogue", "inventory", "unit", "inquiry", "purchase_request"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -153,8 +161,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await ItemRequestModel.findMany({
         where: searchConditions,
@@ -182,7 +191,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "address":
       isOneToMany = ["bills", "deliveries", "purchase_order"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "contact", "villages", "coordinates"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -193,8 +204,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await AddressModel.findMany({
         where: searchConditions,
@@ -225,7 +237,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "transaction_recaps":
       isOneToMany = ["transaction_recaps_item"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "contacts"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -236,8 +250,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await TransactionRecaps.findMany({
         where: searchConditions,
@@ -263,7 +278,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "transaction_recaps_item":
       isOneToMany = [];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["transaction_recaps", "inventory_movement", "location", "inventory"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -274,8 +291,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await TransactionRecapsItemsModels.findMany({
         where: searchConditions,
@@ -302,7 +320,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // INVENTORIES MANAGEMENT
     case "inventories":
       isOneToMany = ["inventory_movement_item", "item_request"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["catalogue", "location", "unit", "contact", "inspection_item", "maintenances", "stok_opname_item"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -313,8 +332,10 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await InventoriesModel.findMany({
         where: searchConditions,
@@ -323,6 +344,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           catalogue: true,
           unit: true,
           location: true,
+          inventory_movement_item: true,
+          item_request: true,
         },
         skip: +skip,
         take: +limit,
@@ -336,7 +359,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "inquiries":
       isOneToMany = ["item_request"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "location"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = [];
 
       if (keyword) {
@@ -344,8 +369,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await InquiriesModel.findMany({
         where: searchConditions,
@@ -370,7 +396,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "inventory_movement":
       isOneToMany = ["inventory_movement_item"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "address", "delivery"];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = [];
 
       if (keyword) {
@@ -378,8 +406,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await InventoriyMovementModel.findMany({
         where: searchConditions,
@@ -409,7 +438,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       break;
 
     case "inventory_movement_item":
-      var dataColumn = await handleColumn2(column);
+      isOneToMany = [];
+      isOneToOne = ["people", "inventory", "inventory_movement", "contacts"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -425,8 +456,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await InventoriyMovementItemModel.findMany({
         where: searchConditions,
@@ -453,7 +485,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // HUMAN CAPITAL
     case "people":
       isOneToMany = ["companies", "contacts", "maintenances"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = [];
+
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -464,8 +498,10 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await PeopleModel.findMany({
         where: searchConditions,
@@ -495,7 +531,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "positions":
       isOneToMany = ["people"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["created"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -503,8 +540,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await PositionModel.findMany({
         where: searchConditions,
@@ -525,7 +563,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "departements":
       isOneToMany = ["people"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne: ["created"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -533,8 +572,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await DepartementsModel.findMany({
         where: searchConditions,
@@ -556,7 +596,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // MAINTENANCE
     case "inspections":
       isOneToMany = ["inspection_item"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -564,8 +605,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await InspectionModel.findMany({
         where: searchConditions,
@@ -586,7 +628,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // SCM
     case "purchase_order":
       isOneToMany = ["purchase_order_item"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "vendor", "address"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -594,8 +637,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await PurchaseOrder.findMany({
         where: searchConditions,
@@ -616,7 +660,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
     case "purchase_request":
       isOneToMany = ["item_request"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -624,8 +669,9 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await PurchaseRequestModel.findMany({
         where: searchConditions,
@@ -646,7 +692,8 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // SALES
     case "pricelist":
       isOneToMany = ["invoice_item", "pricelist_item"];
-      var dataColumn = await handleColumn2(column, isOneToMany);
+      isOneToOne = ["people", "contacts", "location"];
+      var dataColumn = await handleColumn2(column, isOneToMany, isOneToOne);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -665,24 +712,12 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
+      if (dataColumn) searchConditions.AND.push(dataColumn);
 
       result = await PricelistModel.findMany({
         where: searchConditions,
-        // {
-        //   pricelist_item:{
-        //     some:{
-        //       inventories:{
-        //         catalogue:{
-        //           name:{
-        //             contains : ""
-        //           }
-        //         }
-        //       }
-        //     }
-        //   }
-        // },
 
         orderBy: order,
         include: {

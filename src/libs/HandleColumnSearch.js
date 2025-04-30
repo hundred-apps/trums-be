@@ -86,7 +86,7 @@ export const handleColumn = (column, oneToManyFields = []) => {
   return transformedArray;
 };
 
-export const handleColumn2 = (column, oneToManyFields = []) => {
+export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = []) => {
   if (!Array.isArray(column) || column.length === 0) return false;
 
   const orConditions = {};
@@ -96,10 +96,11 @@ export const handleColumn2 = (column, oneToManyFields = []) => {
 
     for (const key in condition) {
       const value = condition[key];
-      const isRelation = oneToManyFields.includes(key);
+      const isOneToMany = oneToManyFields.includes(key);
+      const isOneToOne = oneToOneFields.includes(key);
 
-      // --- CASE: Value is object relasi seperti { location_id: [...] }
-      if (isRelation && typeof value === "object" && !Array.isArray(value) && value !== null) {
+      // --- One-to-Many
+      if (isOneToMany && typeof value === "object" && !Array.isArray(value) && value !== null) {
         const someCondition = {};
 
         for (const relKey in value) {
@@ -119,7 +120,28 @@ export const handleColumn2 = (column, oneToManyFields = []) => {
         newCondition[key] = { some: someCondition };
       }
 
-      // --- CASE: Non-relation with "null"
+      // --- One-to-One (FIXED HERE)
+      else if (isOneToOne && typeof value === "object" && !Array.isArray(value) && value !== null) {
+        const directCondition = {};
+
+        for (const relKey in value) {
+          const relValues = value[relKey];
+
+          if (Array.isArray(relValues) && relValues.includes("null")) {
+            const nonNull = relValues.filter((v) => v !== "null");
+            directCondition[relKey] = {
+              OR: [...(nonNull.length > 0 ? [{ in: nonNull }] : []), { equals: null }],
+            };
+          } else {
+            directCondition[relKey] = { in: relValues };
+          }
+        }
+
+        // 🟢 FIXED: langsung assign tanpa 'in'
+        newCondition[key] = directCondition;
+      }
+
+      // --- Non-relation with "null"
       else if (Array.isArray(value) && value.includes("null")) {
         const nonNullValues = value.filter((v) => v !== "null");
 
@@ -129,12 +151,12 @@ export const handleColumn2 = (column, oneToManyFields = []) => {
         ];
       }
 
-      // --- CASE: Non-relation normal array
+      // --- Normal non-relational array
       else if (Array.isArray(value)) {
         newCondition[key] = { in: value };
       }
 
-      // --- CASE: Scalar value
+      // --- Scalar
       else {
         newCondition[key] = value;
       }
@@ -144,6 +166,7 @@ export const handleColumn2 = (column, oneToManyFields = []) => {
   });
 
   orConditions.OR = newColumn;
+
   return orConditions;
 };
 
