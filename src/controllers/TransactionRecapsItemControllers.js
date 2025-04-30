@@ -1,6 +1,5 @@
 import express from "express";
 import { VerifyToken } from "../libs/jwt";
-import { ServiceTransactionRecaps } from "../services/TransactionRecaps";
 import { ServiceTransactionRecapsItems } from "../services/TransactionRecapsItem";
 import ps from "../models/PrismaModel";
 

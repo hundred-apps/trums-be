@@ -51,7 +51,7 @@ describe("Create API", () => {
     const response = await request(app)
       .post("/api/inventories-create")
       .set("Authorization", jwtToken)
-      .send({ unique_id: uid, unique_code: ucode });
+      .send({ unique_id: uid, unique_code: ucode, unit_id: "d1b918fadb193164748ff95440ec9173", unit_name: "set" });
 
     if (response.statusCode !== 201) {
       throw new Error(`Gagal memebuat inventori: ${response.body || "Unknown error"}`);

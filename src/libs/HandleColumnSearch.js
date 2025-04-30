@@ -50,6 +50,7 @@ export const handleColumn = (column, oneToManyFields = []) => {
     // Handle object or primitive values
     if (typeof values[0] === "object" && values[0] !== null) {
       const nestedConditions = {};
+
       for (const [nestedKey, nestedValues] of Object.entries(values[0])) {
         nestedConditions[nestedKey] = { in: nestedValues };
       }
@@ -83,6 +84,27 @@ export const handleColumn = (column, oneToManyFields = []) => {
   }
 
   return transformedArray;
+};
+
+export const handleColumn2 = (column) => {
+  var orConditions = {};
+
+  // Ubah setiap objek dalam array column
+  const newColumn = column.map((condition) => {
+    const newCondition = {};
+    for (const key in condition) {
+      if (Array.isArray(condition[key])) {
+        newCondition[key] = { in: condition[key] };
+      } else {
+        newCondition[key] = condition[key];
+      }
+    }
+    return newCondition;
+  });
+
+  orConditions.OR = newColumn;
+
+  return orConditions;
 };
 
 export const handleKeyword = (fields, keyword) => {

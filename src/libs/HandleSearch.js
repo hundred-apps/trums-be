@@ -18,7 +18,7 @@ import TransactionRecaps from "../models/TransactionRecapsModel";
 import UnitsModel from "../models/UnitsModel";
 import { ServicesPeople } from "../services/human_capital/People";
 import { ServicesInquiries } from "../services/inventory_management/Inquiries";
-import { handleKeyword, handleColumn } from "./HandleColumnSearch";
+import { handleKeyword, handleColumn, handleColumn2 } from "./HandleColumnSearch";
 
 export const search = async (table, keyword = "", column = null, sort, skip, limit) => {
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
@@ -300,7 +300,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
     // INVENTORIES MANAGEMENT
     case "inventories":
       isOneToMany = ["inventory_movement_item", "item_request"];
-      var dataColumn = await handleColumn(column, isOneToMany);
+      var dataColumn = await handleColumn2(column, isOneToMany);
       var orConditions = []; // Pastikan orConditions selalu terdefinisi
 
       if (keyword) {
@@ -311,7 +311,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InventoriesModel.findMany({
