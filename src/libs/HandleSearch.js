@@ -45,7 +45,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await CataloguesModel.findMany({
@@ -85,7 +85,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await ContactModel.findMany({
@@ -119,7 +119,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await UnitsModel.findMany({
@@ -151,7 +151,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await ItemRequestModel.findMany({
@@ -191,7 +191,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await AddressModel.findMany({
@@ -234,7 +234,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await TransactionRecaps.findMany({
@@ -272,7 +272,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await TransactionRecapsItemsModels.findMany({
@@ -342,7 +342,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InquiriesModel.findMany({
@@ -376,7 +376,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InventoriyMovementModel.findMany({
@@ -423,7 +423,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InventoriyMovementItemModel.findMany({
@@ -462,7 +462,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await PeopleModel.findMany({
@@ -501,7 +501,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await PositionModel.findMany({
@@ -531,7 +531,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await DepartementsModel.findMany({
@@ -562,7 +562,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await InspectionModel.findMany({
@@ -592,7 +592,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await PurchaseOrder.findMany({
@@ -622,7 +622,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await PurchaseRequestModel.findMany({
@@ -663,7 +663,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       }
 
       searchConditions = {
-        AND: [...dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
+        AND: [dataColumn, ...(orConditions.length ? [{ OR: orConditions }] : [])],
       };
 
       result = await PricelistModel.findMany({

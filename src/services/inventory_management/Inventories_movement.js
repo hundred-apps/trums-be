@@ -1,4 +1,5 @@
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
@@ -154,6 +155,7 @@ export class ServicesInventoryMovement {
     const { movement_item, files, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
+    let savedFiles = [];
 
     if (!existingData) {
       if (!this.from_name) throw new Error(`inventory movement error : from_name harus di isi`);
@@ -175,184 +177,195 @@ export class ServicesInventoryMovement {
       data.unique_code = Ucode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert invetories
-      const result = await tx.inventory_movement.upsert({
-        where: {
-          unique_id: data.unique_id,
-        },
-        update: {
-          ...data,
-          updated_at: generateDate,
-        },
-        create: {
-          ...data,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
+    try {
+      const upsert = await ps.$transaction(async (tx) => {
+        // insert invetories
+        const result = await tx.inventory_movement.upsert({
+          where: {
+            unique_id: data.unique_id,
+          },
+          update: {
+            ...data,
+            updated_at: generateDate,
+          },
+          create: {
+            ...data,
+            created_at: generateDate,
+            updated_at: generateDate,
+          },
+        });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
+        if (!result) {
+          throw new Error(`Failed to upsert  ${result}`);
+        }
 
-      if (this.reference === "inquiry") {
-        const dataInq = {
-          unique_id: this.reference_id,
-          status: this.status,
-        };
-
-        const inq = await new ServicesInquiries(dataInq);
-        await inq.upsert(tx);
-      }
-
-      // handle files
-      if (files?.length >= 1) {
-        for (const dataFIles of files) {
-          const dataFiles = {
-            inventory_movement_id: result.unique_id,
-            filename: dataFIles.filename,
-            filename_original: dataFIles.originalname,
-            mime_type: dataFIles.mimetype,
-            image_path: "/files",
+        if (this.reference === "inquiry") {
+          const dataInq = {
+            unique_id: this.reference_id,
+            status: this.status,
           };
 
-          const FilesInvenMove = new ServicesFilesInventoryMovement(dataFiles);
-          await FilesInvenMove.upsert(tx);
+          const inq = await new ServicesInquiries(dataInq);
+          await inq.upsert(tx);
         }
-      }
 
-      // update inventory_movement_item dan quantity
-      if (movement_item) {
-        const itemsToProcess = movement_item || existingData.inventory_movement_item;
-        const isStatusUpdate = !movement_item && (this.status === "delivery" || this.status === "done");
-
-        for (const e of itemsToProcess) {
-          // Prepare movement item data if new items exist
-          if (movement_item) {
-            e.movement_id = data.unique_id;
-            e.created_by = data.created_by;
-            e.quantity = e.quantity || 0;
-            if (!e.inventory_id && this.type === "in" && this.status === "done") {
-              e.location_id = this.to;
-              e.location_name = this.to_name;
-            }
-
-            if (this.reference_to === "catalogue") e.location_name = this.to_name;
-
-            const inven_movement_item = await new ServicesInventoryMovementItem(e);
-            const updateInvenMoveItem = await inven_movement_item.upsert(tx);
-
-            if (!updateInvenMoveItem) {
-              throw new Error(`Failed to update inventories ${result}`);
-            }
-          }
-
-          // Update quantity inventory for delivery/done status
-          if (this.status === "delivery" || this.status === "done") {
-            const inventoryData = {
-              quantity: e.quantity,
-              created_by: this.created_by,
+        // handle files
+        if (files?.length >= 1) {
+          for (const dataFIles of files) {
+            const dataFiles = {
+              inventory_movement_id: result.unique_id,
+              filename: dataFIles.filename,
+              filename_original: dataFIles.originalname,
+              mime_type: dataFIles.mimetype,
+              image_path: "/files",
             };
 
-            if (e.contact_id) inventoryData.contact_id = e.contact_id;
-            if (e.contact_name) inventoryData.contact_name = e.contact_name;
-            if (e.contact_version) inventoryData.contact_version = e.contact_version;
+            // simpan path untuk rollback jika error
+            savedFiles.push(dataFIles);
 
-            if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
-            const inventoryType = isStatusUpdate ? this.type || existingData.type : this.type;
+            const FilesInvenMove = new ServicesFilesInventoryMovement(dataFiles);
+            await FilesInvenMove.upsert(tx);
+          }
+        }
 
-            const Inventories = await new ServicesInventories(inventoryData);
-            const findInventory = await Inventories.get();
+        // update inventory_movement_item dan quantity
+        if (movement_item) {
+          const itemsToProcess = movement_item || existingData.inventory_movement_item;
+          const isStatusUpdate = !movement_item && (this.status === "delivery" || this.status === "done");
 
-            if (findInventory) {
-              const updateInventories = await Inventories.update_quantity(tx, inventoryType);
+          for (const e of itemsToProcess) {
+            // Prepare movement item data if new items exist
+            if (movement_item) {
+              e.movement_id = data.unique_id;
+              e.created_by = data.created_by;
+              e.quantity = e.quantity || 0;
+              if (!e.inventory_id && this.type === "in" && this.status === "done") {
+                e.location_id = this.to;
+                e.location_name = this.to_name;
+              }
 
-              if (!updateInventories) {
+              if (this.reference_to === "catalogue") e.location_name = this.to_name;
+
+              const inven_movement_item = await new ServicesInventoryMovementItem(e);
+              const updateInvenMoveItem = await inven_movement_item.upsert(tx);
+
+              if (!updateInvenMoveItem) {
                 throw new Error(`Failed to update inventories ${result}`);
+              }
+            }
+
+            // Update quantity inventory for delivery/done status
+            if (this.status === "delivery" || this.status === "done") {
+              const inventoryData = {
+                quantity: e.quantity,
+                created_by: this.created_by,
+              };
+
+              if (e.contact_id) inventoryData.contact_id = e.contact_id;
+              if (e.contact_name) inventoryData.contact_name = e.contact_name;
+              if (e.contact_version) inventoryData.contact_version = e.contact_version;
+
+              if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
+              const inventoryType = isStatusUpdate ? this.type || existingData.type : this.type;
+
+              const Inventories = await new ServicesInventories(inventoryData);
+              const findInventory = await Inventories.get();
+
+              if (findInventory) {
+                const updateInventories = await Inventories.update_quantity(tx, inventoryType);
+
+                if (!updateInventories) {
+                  throw new Error(`Failed to update inventories ${result}`);
+                }
               }
             }
           }
         }
-      }
 
-      // upsert delivery
-      if (this.status === "delivery") {
-        const dataDelivery = {
-          to: result.to,
-          to_name: result.to_name,
-          to_version: +result.to_version,
-          address_id: result.address_id,
-          address_version: +result.address_version,
-          status: "proses",
-          scheduled_date: +result.schedule_date,
-          created_by: result.created_by,
-          delivery_items: [
-            {
-              description: description,
-              quantity: movement_item?.length,
+        // upsert delivery
+        if (this.status === "delivery") {
+          const dataDelivery = {
+            to: result.to,
+            to_name: result.to_name,
+            to_version: +result.to_version,
+            address_id: result.address_id,
+            address_version: +result.address_version,
+            status: "proses",
+            scheduled_date: +result.schedule_date,
+            created_by: result.created_by,
+            delivery_items: [
+              {
+                description: description,
+                quantity: movement_item?.length,
+              },
+            ],
+          };
+
+          const delivery = await new ServicesDeliveries(dataDelivery);
+          const upsertDelivery = await delivery.upsert(tx);
+
+          await tx.inventory_movement.update({
+            where: {
+              unique_id: result.unique_id,
             },
-          ],
+            data: {
+              delivery_id: await upsertDelivery.message.unique_id,
+            },
+          });
+
+          data.delivery_id = await upsertDelivery.message.unique_id;
+        }
+
+        // insert log
+        const dataLog = {
+          dataLog: data,
+          reference: "inventory_movement",
+          reference_id: result.unique_id,
+          action: existingData ? "update" : "add",
+          created_by: data.created_by,
+          version: +newVersion,
         };
 
-        const delivery = await new ServicesDeliveries(dataDelivery);
-        const upsertDelivery = await delivery.upsert(tx);
+        const log = await new HandleLog(dataLog);
 
-        await tx.inventory_movement.update({
+        const insertLog = await log.create(tx.logs);
+
+        if (!insertLog.success) {
+          throw new Error(insertLog.message);
+        }
+
+        const find = await tx.inventory_movement.findUnique({
           where: {
-            unique_id: result.unique_id,
+            unique_id: data.unique_id,
           },
-          data: {
-            delivery_id: await upsertDelivery.message.unique_id,
-          },
-        });
-
-        data.delivery_id = await upsertDelivery.message.unique_id;
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: data,
-        reference: "inventory_movement",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: data.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      const find = await tx.inventory_movement.findUnique({
-        where: {
-          unique_id: data.unique_id,
-        },
-        include: {
-          inventory_movement_item: {
-            include: {
-              inventory: {
-                include: {
-                  catalogue: true,
+          include: {
+            inventory_movement_item: {
+              include: {
+                inventory: {
+                  include: {
+                    catalogue: true,
+                  },
                 },
               },
             },
+            files: true,
           },
-          files: true,
-        },
+        });
+
+        return find;
       });
 
-      return find;
-    });
+      return {
+        success: true,
+        message: upsert,
+      };
+    } catch (error) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
 
-    return {
-      success: true,
-      message: upsert,
-    };
+      throw new Error(`inventory movement error : Failed to upsert  ${error}`);
+    }
   }
 
   async save() {

@@ -169,7 +169,6 @@ export class ServicesPeople {
     // handle hanya gid
     if (Object.keys(this).length === 1 && this.gid && existingData) {
       const token = await SignJwt({ app: "trums", user: existingData });
-
       return {
         success: true,
         message: existingData,
@@ -192,105 +191,96 @@ export class ServicesPeople {
       this.password = await HashPassword(this.password);
     }
 
-    // ubah gid jadi int
     if (dataWithoutPhoto.gid) {
       dataWithoutPhoto.gid = +dataWithoutPhoto.gid;
     }
 
-    let whereCondition;
-    if (dataWithoutPhoto.gid) {
-      whereCondition = { gid: dataWithoutPhoto.gid };
-    } else {
-      whereCondition = { unique_id: dataWithoutPhoto.unique_id };
-    }
+    let whereCondition = dataWithoutPhoto.gid
+      ? { gid: dataWithoutPhoto.gid }
+      : { unique_id: dataWithoutPhoto.unique_id };
 
-    // Handle file operations
-    if (photo) {
-      const previousData = await this.getGid();
+    let uploadedFileId = null;
+    try {
+      // Upload file jika ada
+      if (photo) {
+        const previousData = await this.getGid();
+        const fileHandler = new FileHandler({ file: photo });
 
-      const fileHandler = new FileHandler({ file: photo });
+        // Upload file baru
+        const newFile = await fileHandler.upload(tx);
+        uploadedFileId = newFile; // simpan untuk rollback jika gagal
 
-      // Upload new file
-      const newFile = await fileHandler.upload(tx);
+        // Hapus file lama
+        await fileHandler.deletePreviousFile(tx, previousData);
 
-      // Delete previous file
-      await fileHandler.deletePreviousFile(tx, previousData);
-
-      dataWithoutPhoto.file_id = newFile.unique_id;
-      this.file_id = newFile.unique_id;
-
-      delete this.photo;
-    }
-
-    // Upsert people
-    var result = await tx.people.upsert({
-      where: whereCondition,
-      update: { ...dataWithoutPhoto, updated_at: generateDate },
-      create: {
-        ...dataWithoutPhoto,
-        created_at: generateDate,
-        updated_at: generateDate,
-        join_date: generateDate,
-      },
-      include: {
-        photo: true,
-        contacts: true,
-        departement: {
-          select: {
-            name: true,
-          },
-        },
-        position: {
-          select: {
-            name: true,
-          },
-        },
-      },
-    });
-
-    // handle contact
-    if (contacts) {
-      // contacts = await JSON.parse(contacts);
-      for (const element of contacts) {
-        const data = {
-          unique_id: element,
-          internal_id: result.unique_id,
-        };
-
-        const contacts = await new ServiceContact(data);
-        const findContacts = await contacts.get();
-
-        if (!findContacts) {
-          throw new Error("contact tidak ditemukan");
-        }
-
-        const insertContact = await contacts.upsert(tx);
-        if (!insertContact.success) throw new Error(insertContact.message);
+        dataWithoutPhoto.file_id = newFile.unique_id;
+        this.file_id = newFile.unique_id;
+        delete this.photo;
       }
+
+      // Upsert people
+      const result = await tx.people.upsert({
+        where: whereCondition,
+        update: { ...dataWithoutPhoto, updated_at: generateDate },
+        create: {
+          ...dataWithoutPhoto,
+          created_at: generateDate,
+          updated_at: generateDate,
+          join_date: generateDate,
+        },
+        include: {
+          photo: true,
+          contacts: true,
+          departement: { select: { name: true } },
+          position: { select: { name: true } },
+        },
+      });
+
+      // handle contact
+      if (contacts) {
+        for (const element of contacts) {
+          const data = {
+            unique_id: element,
+            internal_id: result.unique_id,
+          };
+
+          const contactService = new ServiceContact(data);
+          const found = await contactService.get();
+          if (!found) throw new Error("contact tidak ditemukan");
+
+          const inserted = await contactService.upsert(tx);
+          if (!inserted.success) throw new Error(inserted.message);
+        }
+      }
+
+      // Log perubahan
+      const peopleLog = {
+        dataLog: this,
+        reference: "people",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        version: +newVersion,
+      };
+
+      const logResult = await new HandleLog(peopleLog).create(tx.logs);
+      if (!logResult.success) throw new Error(logResult.message);
+
+      const finalResult = await this.processData(result);
+      const token = await SignJwt({ app: "trums", user: finalResult });
+
+      return {
+        success: true,
+        message: finalResult,
+        token,
+      };
+    } catch (error) {
+      // Jika file sudah diupload dan terjadi error, hapus file
+      if (uploadedFileId) {
+        await DeleteFiles(uploadedFileId.filename);
+      }
+
+      throw new Error(`people error : `, error);
     }
-
-    // Log for upsert
-    const peopleLog = {
-      dataLog: this,
-      reference: "people",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      // created_by: dataWithoutPhoto.created_by,
-      version: +newVersion,
-    };
-
-    const logResult = await new HandleLog(peopleLog).create(tx.logs);
-    if (!logResult.success) throw new Error(logResult.message);
-
-    var result = await this.processData(result);
-
-    const token = await SignJwt({ app: "trums", user: result });
-
-    return {
-      success: true,
-      message: result,
-      token,
-    };
   }
 
   async save() {
