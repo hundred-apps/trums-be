@@ -86,24 +86,64 @@ export const handleColumn = (column, oneToManyFields = []) => {
   return transformedArray;
 };
 
-export const handleColumn2 = (column) => {
-  var orConditions = {};
+export const handleColumn2 = (column, oneToManyFields = []) => {
+  if (!Array.isArray(column) || column.length === 0) return [];
 
-  // Ubah setiap objek dalam array column
+  const orConditions = {};
+
   const newColumn = column.map((condition) => {
     const newCondition = {};
+
     for (const key in condition) {
-      if (Array.isArray(condition[key])) {
-        newCondition[key] = { in: condition[key] };
-      } else {
-        newCondition[key] = condition[key];
+      const value = condition[key];
+      const isRelation = oneToManyFields.includes(key);
+
+      // --- CASE: Value is object relasi seperti { location_id: [...] }
+      if (isRelation && typeof value === "object" && !Array.isArray(value) && value !== null) {
+        const someCondition = {};
+
+        for (const relKey in value) {
+          const relValues = value[relKey];
+
+          if (Array.isArray(relValues) && relValues.includes("null")) {
+            const nonNull = relValues.filter((v) => v !== "null");
+            someCondition.OR = [
+              ...(nonNull.length > 0 ? [{ [relKey]: { in: nonNull } }] : []),
+              { [relKey]: { equals: null } },
+            ];
+          } else {
+            someCondition[relKey] = { in: relValues };
+          }
+        }
+
+        newCondition[key] = { some: someCondition };
+      }
+
+      // --- CASE: Non-relation with "null"
+      else if (Array.isArray(value) && value.includes("null")) {
+        const nonNullValues = value.filter((v) => v !== "null");
+
+        newCondition.OR = [
+          ...(nonNullValues.length > 0 ? [{ [key]: { in: nonNullValues } }] : []),
+          { [key]: { equals: null } },
+        ];
+      }
+
+      // --- CASE: Non-relation normal array
+      else if (Array.isArray(value)) {
+        newCondition[key] = { in: value };
+      }
+
+      // --- CASE: Scalar value
+      else {
+        newCondition[key] = value;
       }
     }
+
     return newCondition;
   });
 
   orConditions.OR = newColumn;
-
   return orConditions;
 };
 
