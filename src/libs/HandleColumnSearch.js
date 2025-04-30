@@ -96,6 +96,12 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
 
     for (const key in condition) {
       const value = condition[key];
+
+      // Skip jika value adalah array kosong, string kosong, atau array yang hanya berisi string kosong
+      if ((Array.isArray(value) && (value.length === 0 || (value.length === 1 && value[0] === ""))) || value === "") {
+        continue;
+      }
+
       const isOneToMany = oneToManyFields.includes(key);
       const isOneToOne = oneToOneFields.includes(key);
 
@@ -106,8 +112,16 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
         for (const relKey in value) {
           const relValues = value[relKey];
 
+          // Skip jika relValues adalah array kosong, string kosong, atau array yang hanya berisi string kosong
+          if (
+            (Array.isArray(relValues) && (relValues.length === 0 || (relValues.length === 1 && relValues[0] === ""))) ||
+            relValues === ""
+          ) {
+            continue;
+          }
+
           if (Array.isArray(relValues) && relValues.includes("null")) {
-            const nonNull = relValues.filter((v) => v !== "null");
+            const nonNull = relValues.filter((v) => v !== "null" && v !== "");
             someCondition.OR = [
               ...(nonNull.length > 0
                 ? [
@@ -122,25 +136,41 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
               { [relKey]: { equals: null } },
             ];
           } else {
+            // Filter out empty strings from array
+            const filteredValues = Array.isArray(relValues) ? relValues.filter((v) => v !== "") : relValues;
+            if (Array.isArray(filteredValues) && filteredValues.length === 0) continue;
+
             someCondition[relKey] = {
-              in: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? undefined : relValues,
-              equals: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? relValues[0] : undefined,
+              in: Array.isArray(filteredValues) && typeof filteredValues[0] === "boolean" ? undefined : filteredValues,
+              equals:
+                Array.isArray(filteredValues) && typeof filteredValues[0] === "boolean" ? filteredValues[0] : undefined,
             };
           }
         }
 
-        newCondition[key] = { some: someCondition };
+        // Hanya tambahkan some condition jika ada isi
+        if (Object.keys(someCondition).length > 0) {
+          newCondition[key] = { some: someCondition };
+        }
       }
 
-      // --- One-to-One (FIXED HERE)
+      // --- One-to-One
       else if (isOneToOne && typeof value === "object" && !Array.isArray(value) && value !== null) {
         const directCondition = {};
 
         for (const relKey in value) {
           const relValues = value[relKey];
 
+          // Skip jika relValues adalah array kosong, string kosong, atau array yang hanya berisi string kosong
+          if (
+            (Array.isArray(relValues) && (relValues.length === 0 || (relValues.length === 1 && relValues[0] === ""))) ||
+            relValues === ""
+          ) {
+            continue;
+          }
+
           if (Array.isArray(relValues) && relValues.includes("null")) {
-            const nonNull = relValues.filter((v) => v !== "null");
+            const nonNull = relValues.filter((v) => v !== "null" && v !== "");
             directCondition[relKey] = {
               OR: [
                 ...(nonNull.length > 0
@@ -155,20 +185,27 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
               ],
             };
           } else {
+            // Filter out empty strings from array
+            const filteredValues = Array.isArray(relValues) ? relValues.filter((v) => v !== "") : relValues;
+            if (Array.isArray(filteredValues) && filteredValues.length === 0) continue;
+
             directCondition[relKey] = {
-              in: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? undefined : relValues,
-              equals: Array.isArray(relValues) && typeof relValues[0] === "boolean" ? relValues[0] : undefined,
+              in: Array.isArray(filteredValues) && typeof filteredValues[0] === "boolean" ? undefined : filteredValues,
+              equals:
+                Array.isArray(filteredValues) && typeof filteredValues[0] === "boolean" ? filteredValues[0] : undefined,
             };
           }
         }
 
-        // FIXED: langsung assign tanpa 'in'
-        newCondition[key] = directCondition;
+        // Hanya tambahkan direct condition jika ada isi
+        if (Object.keys(directCondition).length > 0) {
+          newCondition[key] = directCondition;
+        }
       }
 
       // --- Non-relation with "null"
       else if (Array.isArray(value) && value.includes("null")) {
-        const nonNullValues = value.filter((v) => v !== "null");
+        const nonNullValues = value.filter((v) => v !== "null" && v !== "");
 
         newCondition.OR = [
           ...(nonNullValues.length > 0
@@ -187,14 +224,18 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
 
       // --- Normal non-relational array
       else if (Array.isArray(value)) {
+        // Filter out empty strings from array
+        const filteredValues = value.filter((v) => v !== "");
+        if (filteredValues.length === 0) continue;
+
         newCondition[key] = {
-          in: typeof value[0] === "boolean" ? undefined : value,
-          equals: typeof value[0] === "boolean" ? value[0] : undefined,
+          in: typeof filteredValues[0] === "boolean" ? undefined : filteredValues,
+          equals: typeof filteredValues[0] === "boolean" ? filteredValues[0] : undefined,
         };
       }
 
       // --- Scalar
-      else {
+      else if (value !== "") {
         newCondition[key] = value;
       }
     }
@@ -202,7 +243,12 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
     return newCondition;
   });
 
-  orConditions.OR = newColumn;
+  // Filter out empty conditions
+  const filteredColumn = newColumn.filter((condition) => Object.keys(condition).length > 0);
+
+  if (filteredColumn.length === 0) return false;
+
+  orConditions.OR = filteredColumn;
 
   return orConditions;
 };
