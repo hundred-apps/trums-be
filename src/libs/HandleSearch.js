@@ -704,7 +704,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
             "pricelist_item.some.inventories.sn",
             "pricelist_item.some.inventories.unit_name",
             // "pricelist_item.some.inventories.catalogue.name",
-            // "pricelist_item.some.inventories.catalogue.type",
             // "pricelist_item.some.inventories.catalogue.brand.name",
           ],
           keyword
