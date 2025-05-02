@@ -68,23 +68,17 @@ export class ServicesPricelist {
     if (!this.contact_id && !this.location_id) {
       return false;
     }
-    var orConditions, Andhandle;
+
     var result = [];
 
-    let whereClause = { AND: [] };
+    let whereClause = { OR: [] };
 
-    if (this.contact_id) {
-      whereClause.AND.push({ contact_id: this.contact_id });
-    }
+    if (this.contact_id) whereClause.OR.push({ contact_id: this.contact_id });
 
-    if (this.location_id) {
-      whereClause.AND.push({ location_id: this.location_id });
-    }
+    if (this.location_id) whereClause.OR.push({ location_id: this.location_id });
 
-    // Jika tidak ada kondisi, hapus properti AND
-    if (whereClause.AND.length === 0) {
-      delete whereClause.AND;
-    }
+    // // Jika tidak ada kondisi, hapus properti OR
+    // if (whereClause.OR.length === 0) delete whereClause.OR;
 
     if (keyword) {
       const orConditions = [
@@ -165,6 +159,8 @@ export class ServicesPricelist {
     if (existingData.length >= 1) {
       for (const data of existingData) {
         for (const item of data.pricelist_item) {
+          if (data.contact_id !== this.contact_id) item.selling_price = 0;
+
           result.push({ ...item.inventories, pricelist_item: item });
         }
       }
