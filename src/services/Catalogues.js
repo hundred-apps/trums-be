@@ -16,7 +16,7 @@ export class CatalogueExample {
   sn = "0";
   description = "";
   berat = 0;
-  volume = 0;
+  volume = "";
   version = 0;
   price = 0;
   files = [];
@@ -116,16 +116,10 @@ export class CatalogueExample {
 
     // Mengonversi beberapa field menjadi number jika ada
     if (dataWithoutFiles.brand_id) dataWithoutFiles.brand_id = +dataWithoutFiles.brand_id;
-    else delete dataWithoutFiles.brand_id;
-
-    if (dataWithoutFiles.volume) dataWithoutFiles.volume = +dataWithoutFiles.volume;
-    else delete dataWithoutFiles.volume;
 
     if (dataWithoutFiles.berat) dataWithoutFiles.berat = +dataWithoutFiles.berat;
-    else delete dataWithoutFiles.berat;
 
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
-    else delete dataWithoutFiles.is_asset;
 
     if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
       const Ucode = await GenerateUniqueCode("CATALOGUE");

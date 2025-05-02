@@ -166,7 +166,7 @@ model catalogues {
   sn                  String?
   description         String?               @db.Text
   berat               Float?                @db.Double
-  volume              Float?                @db.Double
+  volume              String?
   is_asset            Boolean?
   type                type_catalogue?
   version             Int

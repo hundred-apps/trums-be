@@ -2,7 +2,6 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
-import ps from "../../models/PrismaModel";
 import { ServiceContact } from "../Contact";
 import { ServicesItemRequest } from "../ItemRequest";
 import { HandleLog } from "../Log";
