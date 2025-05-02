@@ -192,8 +192,6 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
     }
   }
 
-  console.log(JSON.stringify(orConditions, null, 2));
-
   return orConditions.OR.length > 0 ? orConditions : false;
 };
 

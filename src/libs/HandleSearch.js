@@ -338,8 +338,6 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
       if (dataColumn) searchConditions.AND.push(dataColumn);
 
-      console.log(JSON.stringify(searchConditions, null, 2));
-
       result = await InventoriesModel.findMany({
         where: searchConditions,
         orderBy: order,
