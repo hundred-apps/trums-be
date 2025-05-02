@@ -158,18 +158,29 @@ export class ServicesPricelist {
 
     if (existingData.length >= 1) {
       for (const data of existingData) {
-        for (const item of data.pricelist_item) {
-          if (data.contact_id !== this.contact_id) item.selling_price = 0;
+        for (const data of existingData) {
+          for (const item of data.pricelist_item) {
+            if (data.contact_id !== this.contact_id) item.selling_price = 0;
 
-          result.push({ ...item.inventories, pricelist_item: item });
+            result.push({ ...item.inventories, pricelist_item: item });
+          }
         }
-      }
 
-      for (const dataResult of result) {
-        delete dataResult.pricelist_item.inventories;
-      }
+        // Ambil hanya data terakhir untuk setiap unique_id
+        const filteredResult = Object.values(
+          result.reduce((acc, item) => {
+            acc[item.unique_id] = item; // Menyimpan item terbaru untuk unique_id
+            return acc;
+          }, {})
+        );
 
-      return result;
+        // Hapus field inventories dari dalam pricelist_item
+        for (const dataResult of filteredResult) {
+          delete dataResult.pricelist_item.inventories;
+        }
+
+        return filteredResult;
+      }
     } else {
       return false;
     }
