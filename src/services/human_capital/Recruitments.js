@@ -96,58 +96,68 @@ export class ServiceRecuirtments {
       dataWithoutFile.unique_code = Ucode;
     }
 
+    let uploadedFileId = null;
+
     const upsert = await ps.$transaction(async (tx) => {
-      // Handle file operations
-      if (file) {
-        const previousData = await this.get();
+      try {
+        // Handle file operations
+        if (file) {
+          const previousData = await this.get();
 
-        const fileHandler = new FileHandler({ file, createdBy: this.created_by });
+          const fileHandler = new FileHandler({ file, createdBy: this.created_by });
 
-        // Upload new file
-        const newFile = await fileHandler.upload(tx);
+          // Upload new file
+          const newFile = await fileHandler.upload(tx);
+          uploadedFileId = previousData.file || false;
 
-        // Delete previous file
-        await fileHandler.postPreviousFile(tx, previousData);
+          // Delete previous file
+          await fileHandler.postPreviousFile(tx, previousData);
 
-        dataWithoutFile.file_id = newFile.unique_id;
+          dataWithoutFile.file_id = newFile.unique_id;
+        }
+
+        // Insert or update recruitment
+        const result = await tx.recruitments.upsert({
+          where: { unique_id: this.unique_id },
+          update: {
+            ...dataWithoutFile,
+            updated_at: generateDate,
+          },
+          create: {
+            ...dataWithoutFile,
+            unique_id: this.unique_id,
+            created_at: generateDate,
+            updated_at: generateDate,
+            application_date: generateDate,
+          },
+          include: {
+            file: true,
+          },
+        });
+
+        const dataLog = {
+          reference: "recuirtments",
+          reference_id: result.unique_id,
+          dataLog: dataWithoutFile,
+          action: existingData ? "update" : "add",
+          created_by: this.created_by,
+          version: +newVersion,
+        };
+
+        const logHandler = new HandleLog(dataLog);
+        const insertLog = await logHandler.create(tx.logs);
+
+        if (!insertLog.success) {
+          throw new Error(insertLog.message);
+        }
+
+        return result;
+      } catch (error) {
+        if (uploadedFileId) {
+          await DeleteFiles(uploadedFileId.filename);
+        }
+        throw error;
       }
-
-      // Insert or update recruitment
-      const result = await tx.recruitments.upsert({
-        where: { unique_id: this.unique_id },
-        update: {
-          ...dataWithoutFile,
-          updated_at: generateDate,
-        },
-        create: {
-          ...dataWithoutFile,
-          unique_id: this.unique_id,
-          created_at: generateDate,
-          updated_at: generateDate,
-          application_date: generateDate,
-        },
-        include: {
-          file: true,
-        },
-      });
-
-      const dataLog = {
-        reference: "recuirtments",
-        reference_id: result.unique_id,
-        dataLog: dataWithoutFile,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const logHandler = new HandleLog(dataLog);
-      const insertLog = await logHandler.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
     });
 
     return {

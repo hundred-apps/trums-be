@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import AddressModel from "../models/AddressModel";
 import CataloguesModel from "../models/CataloguesModel";
 import ContactModel from "../models/ContactModel";
@@ -23,49 +24,6 @@ import { handleKeyword, handleColumn, handleColumn2 } from "./HandleColumnSearch
 export const search = async (table, keyword = "", column = null, sort, skip, limit) => {
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
   let result, total, searchConditions, isOneToMany, isOneToOne;
-  const tableConfigs = {
-    catalogues: {
-      oneToMany: [
-        "inventories_catalogue",
-        "inventories_location",
-        "item_request",
-        "tax_item",
-        "offer_item_vendor",
-        "bill_item",
-        "invoice_item",
-        "order_item",
-        "inquiries",
-      ],
-      oneToOne: ["people", "brand"],
-      searchFields: ["name", "unique_code", "brand.name"],
-      model: CataloguesModel,
-      includes: {
-        brand: { select: { name: true } },
-        bill_item: true,
-        order_item: true,
-        purchase_order_item: true,
-        tax_item: true,
-        inventories_catalogue: true,
-        inventories_location: true,
-        invoice_item: true,
-        item_request: true,
-        offer_item_vendor: true,
-        file_catalogues: true,
-      },
-    },
-    contacts: {
-      oneToMany: ["address", "purchase_order", "purchase_order_item"],
-      oneToOne: ["people", "brand"],
-      searchFields: ["name", "email", "phone", "website", "title", "tags"],
-      model: ContactModel,
-      includes: {
-        people_internal: true,
-        address: true,
-        purchase_order: true,
-      },
-    },
-    // Add new tables here...
-  };
 
   switch (table) {
     case "catalogues":
@@ -792,4 +750,35 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
   }
 
   return { total, result };
+};
+
+export const handleTableSearch = async (table, column, keyword, sort, skip, limit) => {
+  const config = TableConfig[table];
+  let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
+
+  if (!config) throw new Error(`Table configuration not found for ${table}`);
+
+  const dataColumn = await handleColumn2(column, config.oneToMany, config.oneToOne);
+  let orConditions = [];
+
+  if (keyword) {
+    orConditions = handleKeyword(config.searchFields, keyword);
+  }
+
+  const searchConditions = {
+    AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
+  };
+  if (dataColumn) searchConditions.AND.push(dataColumn);
+
+  const result = await config.model.findMany({
+    where: searchConditions,
+    orderBy: order,
+    include: config.includes,
+    skip: +skip,
+    take: +limit,
+  });
+
+  const total = await config.model.count({ where: searchConditions });
+
+  return { result, total };
 };
