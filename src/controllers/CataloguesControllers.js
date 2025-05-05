@@ -188,47 +188,6 @@ CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
   }
 });
 
-// // SEARCH
-// CataloguesControllers.post(`/search`, VerifyToken(), async (req, res) => {
-//   try {
-//     const { result_token, body } = await req;
-
-//     // const cekAction = result_token.user_permissions.some((e) => e.permission.slug === `read_${body.table}`);
-
-//     // if (!cekAction) {
-//     //   return res.status(403).json({
-//     //     success: false,
-//     //     message: "not permitted",
-//     //   });
-//     // }
-
-//     const { table, keyword, column, sort, limit, offset } = req.body;
-//     const skip = (+offset - 1) * +limit;
-
-//     const HandleSearch = await search(table, keyword, column, sort, skip, +limit);
-
-//     if (!HandleSearch) {
-//       return res.status(500).json({
-//         success: false,
-//         message: "table not found",
-//       });
-//     }
-
-//     res.status(200).json({
-//       success: true,
-//       current_page: +offset,
-//       total_page: Math.ceil(HandleSearch.total / +limit),
-//       total_data: HandleSearch.total,
-//       data: HandleSearch.result,
-//     });
-//   } catch (error) {
-//     res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// });
-
 // delete
 CataloguesControllers.post(`/catalogues-delete`, VerifyToken(), async (req, res) => {
   try {

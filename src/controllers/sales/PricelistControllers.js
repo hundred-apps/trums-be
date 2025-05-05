@@ -60,7 +60,7 @@ PricelistControllers.post(`/pricelist-read/:uid?`, VerifyToken(), async (req, re
 
       result = find;
     } else if (contact || location) {
-      const find = await pricelist.GetWithContact(keyword);
+      const find = await pricelist.TestGetWithContact(keyword);
 
       if (!find) {
         res.status(404).json({

@@ -2,6 +2,7 @@ import cleanObject from "../../libs/CleanObject";
 import { handleKeyword } from "../../libs/HandleColumnSearch";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 import ps from "../../models/PrismaModel";
 import PricelistModel from "../../models/sales/PricelistModel";
 import { HandleLog } from "../Log";
@@ -77,9 +78,6 @@ export class ServicesPricelist {
 
     if (this.location_id) whereClause.OR.push({ location_id: this.location_id });
 
-    // // Jika tidak ada kondisi, hapus properti OR
-    // if (whereClause.OR.length === 0) delete whereClause.OR;
-
     if (keyword) {
       const orConditions = [
         {
@@ -117,19 +115,6 @@ export class ServicesPricelist {
             },
           },
         },
-        // {
-        //   pricelist_item: {
-        //     some: {
-        //       inventories: {
-        //         catalogue: {
-        //           type: {
-        //             contains: keyword,
-        //           },
-        //         },
-        //       },
-        //     },
-        //   },
-        // },
       ];
 
       // Tambahkan OR ke whereClause
@@ -186,6 +171,114 @@ export class ServicesPricelist {
     }
 
     // return !existingData ? false : existingData;
+  }
+
+  async TestGetWithContact(keyword) {
+    if (!this.contact_id && !this.location_id) {
+      return false;
+    }
+
+    var result = [];
+
+    let whereClause = { AND: [], OR: [] };
+
+    if (this.contact_id) {
+      whereClause.AND.push({
+        contact_id: {
+          contains: this.contact_id,
+        },
+      });
+      // whereClause.OR.push({
+      //   pricelists_item: {
+      //     some: {
+      //       pricelist: {
+      //         contact_id: this.contact_id,
+      //       },
+      //     },
+      //   },
+      // });
+    }
+
+    if (this.location_id) {
+      whereClause.OR.push({
+        location_id: {
+          contains: this.location_id,
+        },
+      });
+      // whereClause.OR.push({
+      //   pricelists_item: {
+      //     some: {
+      //       pricelist: {
+      //         location_id: {
+      //           contains: this.location_id,
+      //         },
+      //       },
+      //     },
+      //   },
+      // });
+    }
+
+    if (keyword) {
+      const orConditions = [
+        {
+          sn: {
+            contains: keyword,
+          },
+        },
+        {
+          unit_name: {
+            contains: keyword,
+          },
+        },
+        {
+          catalogue: {
+            name: {
+              contains: keyword,
+            },
+          },
+        },
+      ];
+
+      whereClause.OR.push(...orConditions);
+    } else {
+      delete whereClause.OR;
+    }
+
+    console.log(JSON.stringify(whereClause, null, 2));
+
+    const existingData = await InventoriesModel.findMany({
+      where: whereClause,
+      include: {
+        catalogue: true,
+        unit: true,
+        pricelists_item: {
+          include: {
+            pricelist: true,
+          },
+        },
+      },
+    });
+
+    if (existingData.length >= 1) {
+      for (const data of existingData) {
+        for (const item of data.pricelists_item) {
+          if (data.contact_id !== item.pricelist.contact_id) item.selling_price = 0;
+          result.push({ ...data });
+        }
+      }
+
+      // Filter data unik
+      const filteredResult = Object.values(
+        result.reduce((acc, item) => {
+          acc[item.unique_id] = item;
+          return acc;
+        }, {})
+      );
+
+      return filteredResult;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
