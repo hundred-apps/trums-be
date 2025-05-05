@@ -253,7 +253,7 @@ export class ServicesPricelist {
           const lastItem = data.pricelists_item[data.pricelists_item.length - 1];
           data.pricelists_item = lastItem;
 
-          if (data.contact_id !== data.pricelists_item.pricelist.contact_id) {
+          if (this.contact_id !== data.pricelists_item.pricelist.contact_id) {
             data.pricelists_item = {};
             data.selling_price = 0;
           }
