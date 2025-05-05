@@ -244,10 +244,8 @@ export class ServicesPricelist {
       delete whereClause.OR;
     }
 
-    console.log(JSON.stringify(whereClause, null, 2));
-
     const existingData = await InventoriesModel.findMany({
-      where: whereClause,
+      // where: whereClause,
       include: {
         catalogue: true,
         unit: true,
