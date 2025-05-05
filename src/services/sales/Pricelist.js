@@ -195,7 +195,7 @@ export class ServicesPricelist {
     // }
 
     if (this.location_id) {
-      whereClause.OR.push({
+      whereClause.AND.push({
         location_id: {
           contains: this.location_id,
         },
