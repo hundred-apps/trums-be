@@ -194,19 +194,13 @@ export class ServicesPricelist {
     //   });
     // }
 
-    // if (this.location_id) {
-    //   whereClause.OR.push({
-    //     pricelists_item: {
-    //       some: {
-    //         pricelist: {
-    //           location_id: {
-    //             contains: this.location_id,
-    //           },
-    //         },
-    //       },
-    //     },
-    //   });
-    // }
+    if (this.location_id) {
+      whereClause.OR.push({
+        location_id: {
+          contains: this.location_id,
+        },
+      });
+    }
 
     if (keyword) {
       const orConditions = [
