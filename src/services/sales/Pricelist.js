@@ -42,6 +42,7 @@ export class ServicesPricelist {
     if (!this.unique_id) {
       return false;
     }
+    var where = { unique_id: this.unique_id };
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
@@ -369,7 +370,15 @@ export class ServicesPricelist {
           contacts: true,
           invoice_item: true,
           location: true,
-          pricelist_item: true,
+          pricelist_item: {
+            include: {
+              inventories: {
+                include: {
+                  catalogue: true,
+                },
+              },
+            },
+          },
         },
       });
 
