@@ -182,41 +182,31 @@ export class ServicesPricelist {
 
     let whereClause = { AND: [], OR: [] };
 
-    if (this.contact_id) {
-      whereClause.AND.push({
-        contact_id: {
-          contains: this.contact_id,
-        },
-      });
-      // whereClause.AND.push({
-      //   pricelists_item: {
-      //     some: {
-      //       pricelist: {
-      //         contact_id: this.contact_id,
-      //       },
-      //     },
-      //   },
-      // });
-    }
+    // if (this.contact_id) {
+    //   whereClause.AND.push({
+    //     pricelists_item: {
+    //       some: {
+    //         pricelist: {
+    //           contact_id: this.contact_id,
+    //         },
+    //       },
+    //     },
+    //   });
+    // }
 
-    if (this.location_id) {
-      whereClause.OR.push({
-        location_id: {
-          contains: this.location_id,
-        },
-      });
-      // whereClause.OR.push({
-      //   pricelists_item: {
-      //     some: {
-      //       pricelist: {
-      //         location_id: {
-      //           contains: this.location_id,
-      //         },
-      //       },
-      //     },
-      //   },
-      // });
-    }
+    // if (this.location_id) {
+    //   whereClause.OR.push({
+    //     pricelists_item: {
+    //       some: {
+    //         pricelist: {
+    //           location_id: {
+    //             contains: this.location_id,
+    //           },
+    //         },
+    //       },
+    //     },
+    //   });
+    // }
 
     if (keyword) {
       const orConditions = [
@@ -245,7 +235,7 @@ export class ServicesPricelist {
     }
 
     const existingData = await InventoriesModel.findMany({
-      // where: whereClause,
+      where: whereClause,
       include: {
         catalogue: true,
         unit: true,
@@ -261,10 +251,12 @@ export class ServicesPricelist {
       for (const data of existingData) {
         if (data.pricelists_item.length >= 1) {
           const lastItem = data.pricelists_item[data.pricelists_item.length - 1];
-
           data.pricelists_item = lastItem;
 
-          if (data.contact_id !== data.pricelists_item.pricelist.contact_id) data.pricelists_item.selling_price = 0;
+          if (data.contact_id !== data.pricelists_item.pricelist.contact_id) {
+            data.pricelists_item = {};
+            data.selling_price = 0;
+          }
         } else {
           data.pricelists_item = {};
         }
