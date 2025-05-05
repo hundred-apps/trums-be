@@ -48,7 +48,7 @@ SearchControllers.post(`/search-test`, VerifyToken(), async (req, res) => {
 SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
   try {
     const { result_token, body } = await req;
-    const { table, keyword, column, sort, limit, offset } = req.body;
+    const { table, keyword, column, sort, limit, offset, filter } = req.body;
     const skip = (+offset - 1) * +limit;
     // const cekAction = result_token.user_permissions.some((e) => e.permission.slug === `read_${body.table}`);
 
@@ -59,7 +59,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     //   });
     // }
 
-    const HandleSearch = await handleTableSearch(table, column, keyword, sort, skip, +limit);
+    const HandleSearch = await handleTableSearch(table, column, keyword, sort, skip, +limit, filter);
 
     if (!HandleSearch) {
       return res.status(500).json({

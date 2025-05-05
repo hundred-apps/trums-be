@@ -750,7 +750,37 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
   return { total, result };
 };
 
-export const handleTableSearch = async (table, column, keyword, sort, skip, limit) => {
+function HandleFilter(input) {
+  const output = {};
+
+  for (const key in input) {
+    const value = input[key];
+
+    if (typeof value === "object" && value !== null) {
+      const result = {};
+
+      if ("min" in value) {
+        result.gte = value.min;
+      }
+
+      if ("max" in value) {
+        result.lte = value.max;
+      }
+
+      if ("min" in value && "max" in value && value.min > value.max) {
+        throw new Error(`min lebih besar dari max`);
+      }
+
+      output[key] = Object.keys(result).length > 0 ? result : value;
+    } else {
+      output[key] = value;
+    }
+  }
+
+  return output;
+}
+
+export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter) => {
   const config = TableConfig[table];
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
 
@@ -767,6 +797,11 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
   };
   if (dataColumn) searchConditions.AND.push(dataColumn);
+
+  if (filter) {
+    const newFilter = HandleFilter(filter);
+    searchConditions.AND.push(newFilter);
+  }
 
   const result = await config.model.findMany({
     where: searchConditions,

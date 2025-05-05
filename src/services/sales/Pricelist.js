@@ -178,21 +178,7 @@ export class ServicesPricelist {
       return false;
     }
 
-    var result = [];
-
     let whereClause = { AND: [], OR: [] };
-
-    // if (this.contact_id) {
-    //   whereClause.AND.push({
-    //     pricelists_item: {
-    //       some: {
-    //         pricelist: {
-    //           contact_id: this.contact_id,
-    //         },
-    //       },
-    //     },
-    //   });
-    // }
 
     if (this.location_id) {
       whereClause.AND.push({
@@ -255,14 +241,6 @@ export class ServicesPricelist {
           data.pricelists_item = {};
         }
       }
-
-      // Filter data unik
-      // const filteredResult = Object.values(
-      //   existingData.reduce((acc, item) => {
-      //     acc[item.unique_id] = item;
-      //     return acc;
-      //   }, {})
-      // );
 
       return existingData;
     } else {
