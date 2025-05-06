@@ -155,7 +155,7 @@ export class ServiceOffers {
         },
         include: {
           offer_item_vendor: true,
-          vendor: true,
+          contact: true,
         },
       });
     });
