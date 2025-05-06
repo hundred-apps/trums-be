@@ -184,6 +184,7 @@ export class CatalogueExample {
           unique_id: file.filename.split(".")[0],
           catalogue_id: catalogueId,
           filename: file.filename,
+          filename_original: file.originalname,
           mime_type: file.mimetype,
           image_path: "files",
           created_at: timestamp,

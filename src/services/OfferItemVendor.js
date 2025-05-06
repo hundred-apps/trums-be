@@ -1,6 +1,5 @@
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
-import ps from "../models/PrismaModel";
 import OfferItemVendorModel from "../models/OfferItemModel";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
@@ -17,7 +16,6 @@ export class ServiceOfferItemVendor {
   warranty_unit = "";
   discount = 0;
   discount_unit = "";
-  date = 0;
   version = 0;
   created_by = "";
 
@@ -90,8 +88,12 @@ export class ServiceOfferItemVendor {
     if (!existingData) {
       if (!this.catalogue_id) throw new Error(`offer item vendor error : catalogue_id harus di isi`);
       if (!this.offer_id) throw new Error(`offer item vendor error : offer_id harus di isi`);
-      if (!this.date) this.date = generateDate;
     }
+
+    if (this.quantity) this.quantity = +this.quantity;
+    if (this.price) this.price = +this.price;
+    if (this.warranty) this.warranty = +this.warranty;
+    if (this.discount) this.discount = +this.discount;
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

@@ -116,6 +116,7 @@ model offers {
   id                 Int            @id @default(autoincrement())
   unique_id          String         @unique
   contact_id         String?
+  contact_version    Int?
   sourcing_number    String?
   sourcing_document  String?
   warranty           Float?
@@ -127,6 +128,8 @@ model offers {
   delivery_cost      Float?
   order_deadline     Int?
   type               type_offers?
+  date               Int?
+  notes              String?        @db.Text
   version            Int?
   created_at         Int
   created_by         String
@@ -135,6 +138,20 @@ model offers {
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   contact           contacts?           @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
   offer_item_vendor offer_item_vendor[]
+  files             files_offers[]
+}
+
+model files_offers {
+  id                Int     @id @default(autoincrement())
+  unique_id         String? @unique
+  offer_id          String
+  filename          String
+  filename_original String
+  mime_type         String
+  image_path        String
+
+  //relasi
+  offers offers @relation(fields: [offer_id], references: [unique_id], onDelete: Cascade)
 }
 
 enum type_offers {
@@ -153,7 +170,6 @@ model offer_item_vendor {
   warranty_unit warranty_unit?
   discount      Float?
   discount_unit discount_unit?
-  date          Int?
   version       Int?
   created_at    Int
   created_by    String
@@ -215,13 +231,14 @@ model files {
 }
 
 model file_catalogues {
-  id           Int     @id @default(autoincrement())
-  unique_id    String? @unique
-  catalogue_id String
-  filename     String
-  mime_type    String
-  image_path   String
-  created_at   Int
+  id                Int     @id @default(autoincrement())
+  unique_id         String? @unique
+  catalogue_id      String
+  filename          String
+  filename_original String
+  mime_type         String
+  image_path        String
+  created_at        Int
 
   //relasi
   catalogues catalogues @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)

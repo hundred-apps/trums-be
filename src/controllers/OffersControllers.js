@@ -2,18 +2,21 @@ import express from "express";
 import OffersModel from "../models/OffersModel";
 import { ServiceOffers } from "../services/Offers";
 import { VerifyToken } from "../libs/jwt";
+import UploadFile from "../libs/HandleUpload";
 
 const OffersControllers = express.Router();
 
 const model = OffersModel;
 
 // create
-OffersControllers.post(`/offers-create`, VerifyToken(), async (req, res) => {
+OffersControllers.post(`/offers-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    if (files) data = { ...data, files: files };
 
     const taxs = await new ServiceOffers(data);
     const upsert = await taxs.upsert();

@@ -147,7 +147,7 @@ const TableConfig = {
   offers: {
     oneToMany: ["offer_item_vendor"],
     oneToOne: ["contact"],
-    searchFields: ["inventory_name", "location_name", "inventory.contact_name", "inventory.unit_name"],
+    searchFields: ["contact.name", "contact.email"],
     model: OffersModel,
     include: {
       offer_item_vendor: true,

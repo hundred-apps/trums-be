@@ -5,12 +5,15 @@ import OffersModel from "../models/OffersModel";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
 import { ServiceOfferItemVendor } from "./OfferItemVendor";
+import { DeleteFiles } from "../libs/DeleteFiles";
+import { ServicesFilesOffers } from "./FilesOffers";
 
 const model = OffersModel;
 
 export class ServiceOffers {
   unique_id = "";
   contact_id = "";
+  contact_version = "";
   sourcing_number = "";
   sourcing_document = "";
   warranty = 0;
@@ -22,9 +25,12 @@ export class ServiceOffers {
   delivery_cost = 0;
   order_deadline = 0;
   type = "";
+  date = 0;
+  notes = "";
   version = 0;
   created_by = "";
   offer_item_vendor = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -53,6 +59,7 @@ export class ServiceOffers {
       include: {
         offer_item_vendor: true,
         contact: true,
+        files: true,
       },
     });
 
@@ -75,6 +82,7 @@ export class ServiceOffers {
       include: {
         offer_item_vendor: true,
         contact: true,
+        files: true,
       },
     });
 
@@ -90,7 +98,8 @@ export class ServiceOffers {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { offer_item_vendor, ...dataOffers } = this;
+    let savedFiles = [];
+    const { offer_item_vendor, files, ...dataOffers } = this;
     dataOffers.version = +newVersion;
 
     if (!existingData) {
@@ -98,72 +107,106 @@ export class ServiceOffers {
       if (this.type) throw new Error(`offer error : type harus di isi`);
     }
 
+    if (dataOffers.warranty) dataOffers.warranty = +dataOffers.warranty;
+    if (dataOffers.discount) dataOffers.discount = +dataOffers.discount;
+    if (dataOffers.delivery_time) dataOffers.delivery_time = +dataOffers.delivery_time;
+    if (dataOffers.delivery_cost) dataOffers.delivery_cost = +dataOffers.delivery_cost;
+    if (dataOffers.order_deadline) dataOffers.order_deadline = +dataOffers.order_deadline;
+
     if (!dataOffers.unique_id) {
       const generateId = await GenerateString();
       dataOffers.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
-      const result = await tx.offers.upsert({
-        where: {
-          unique_id: dataOffers.unique_id,
-        },
-        update: {
-          ...dataOffers,
-          updated_at: generateDate,
-        },
-        create: {
-          ...dataOffers,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-      if (!result) throw new Error(`Failed to upsert  ${result}`);
+    try {
+      const upsert = await ps.$transaction(async (tx) => {
+        // insert inquiries
+        const result = await tx.offers.upsert({
+          where: {
+            unique_id: dataOffers.unique_id,
+          },
+          update: {
+            ...dataOffers,
+            updated_at: generateDate,
+          },
+          create: {
+            ...dataOffers,
+            created_at: generateDate,
+            updated_at: generateDate,
+          },
+        });
+        if (!result) throw new Error(`Failed to upsert  ${result}`);
 
-      if (offer_item_vendor) {
-        for (const dataItemVendor of offer_item_vendor) {
-          dataItemVendor.offer_id = result.unique_id;
-          dataItemVendor.created_by = result.created_by;
+        // handle files
+        if (files?.length >= 1) {
+          for (const dataFIles of files) {
+            const data = {
+              offer_id: result.unique_id,
+              filename: dataFIles.filename,
+              filename_original: dataFIles.originalname,
+              mime_type: dataFIles.mimetype,
+              image_path: "/files",
+            };
 
-          const ItemVendor = await new ServiceOfferItemVendor(dataItemVendor);
-          await ItemVendor.upsert(tx);
+            // simpan path untuk rollback jika error
+            savedFiles.push(data);
+
+            const FilesOffer = new ServicesFilesOffers(data);
+            await FilesOffer.upsert(tx);
+          }
         }
-      }
 
-      // insert log
-      const dataLog = {
-        dataLog: dataOffers,
-        reference: "offers",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: dataOffers.created_by,
-        version: +newVersion,
-      };
+        if (offer_item_vendor) {
+          for (const dataItemVendor of offer_item_vendor) {
+            dataItemVendor.offer_id = result.unique_id;
+            dataItemVendor.created_by = result.created_by;
 
-      const log = await new HandleLog(dataLog);
+            const ItemVendor = await new ServiceOfferItemVendor(dataItemVendor);
+            await ItemVendor.upsert(tx);
+          }
+        }
 
-      const insertLog = await log.create(tx.logs);
+        // insert log
+        const dataLog = {
+          dataLog: dataOffers,
+          reference: "offers",
+          reference_id: result.unique_id,
+          action: existingData ? "update" : "add",
+          created_by: dataOffers.created_by,
+          version: +newVersion,
+        };
 
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
+        const log = await new HandleLog(dataLog);
 
-      return tx.offers.findUnique({
-        where: {
-          unique_id: result.unique_id,
-        },
-        include: {
-          offer_item_vendor: true,
-          contact: true,
-        },
+        const insertLog = await log.create(tx.logs);
+
+        if (!insertLog.success) {
+          throw new Error(insertLog.message);
+        }
+
+        return tx.offers.findUnique({
+          where: {
+            unique_id: result.unique_id,
+          },
+          include: {
+            offer_item_vendor: true,
+            contact: true,
+            files: true,
+          },
+        });
       });
-    });
 
-    return {
-      success: true,
-      message: upsert,
-    };
+      return {
+        success: true,
+        message: upsert,
+      };
+    } catch (error) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+
+      throw new Error(`offers error : Failed to upsert  ${error}`);
+    }
   }
 
   async save() {
