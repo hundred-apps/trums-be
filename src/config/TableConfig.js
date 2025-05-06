@@ -302,6 +302,7 @@ const TableConfig = {
           },
         },
       },
+      pricelist_contact: true,
     },
   },
   // END SALES

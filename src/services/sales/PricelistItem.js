@@ -15,6 +15,7 @@ export class ServicePricelistItem {
   inventory_version = 0;
   selling_price = 0;
   stok = 0;
+  starting_date = 0;
   created_by = "";
   pricelist_variant = [];
 
@@ -105,6 +106,7 @@ export class ServicePricelistItem {
     dataItem.version = +newVersion;
 
     if (!existingData) {
+      if (!dataItem.starting_date) dataItem.starting_date = generateDate;
       if (!dataItem.inventory_id) throw new Error(`price list item error : inventory id harus di isi`);
       if (!dataItem.pricelist_id) throw new Error(`price list item error : pricelist id harus di isi`);
     }
@@ -113,7 +115,7 @@ export class ServicePricelistItem {
       const generateId = await GenerateString();
       dataItem.unique_id = generateId;
     }
-    // const upsert = await ps.$transaction(async (tx) => {
+
     const result = await tx.pricelist_item.upsert({
       where: { unique_id: dataItem.unique_id },
       update: { ...dataItem, updated_at: generateDate },
@@ -156,7 +158,6 @@ export class ServicePricelistItem {
       },
     });
 
-    // });
     return { success: true, message: find };
   }
 

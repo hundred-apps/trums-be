@@ -6,6 +6,7 @@ import InventoriesModel from "../../models/inventory_management/InventoriesModel
 import ps from "../../models/PrismaModel";
 import PricelistModel from "../../models/sales/PricelistModel";
 import { HandleLog } from "../Log";
+import { ServicesPricelistContact } from "./PricelistContact";
 import { ServicePricelistItem } from "./PricelistItem";
 
 const model = PricelistModel;
@@ -14,10 +15,6 @@ export class ServicesPricelist {
   unique_id = "";
   location_id = "";
   location_version = "";
-  starting_date = 0;
-  contact_id = "";
-  contact_version = 0;
-  contact_name = "";
   created_by = "";
   pricelist_item = [];
 
@@ -291,16 +288,12 @@ export class ServicesPricelist {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { pricelist_item, ...pricelist } = this;
+    const { pricelist_item, pricelist_contact, ...pricelist } = this;
     this.version = +newVersion;
 
     if (!pricelist.unique_id) {
       const generateId = await GenerateString();
       pricelist.unique_id = generateId;
-    }
-
-    if (!pricelist.starting_date) {
-      pricelist.starting_date = generateDate;
     }
 
     // const upsert = await ps.$transaction(async (tx) => {
@@ -339,7 +332,17 @@ export class ServicesPricelist {
         data.created_by = pricelist.created_by;
 
         const item = new ServicePricelistItem(data);
-        const upsertItem = await item.upsert(tx);
+        await item.upsert(tx);
+      }
+    }
+
+    if (pricelist_contact?.length >= 1) {
+      for (const data of pricelist_contact) {
+        data.pricelist_id = result.unique_id;
+        data.created_by = pricelist.created_by;
+
+        const pricelistContact = new ServicesPricelistContact(data);
+        await pricelistContact.upsert(tx);
       }
     }
 
@@ -379,6 +382,7 @@ export class ServicesPricelist {
             },
           },
         },
+        pricelist_contact: true,
       },
     });
 

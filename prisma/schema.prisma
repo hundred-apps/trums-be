@@ -115,7 +115,7 @@ model companies {
 model offers {
   id                 Int            @id @default(autoincrement())
   unique_id          String         @unique
-  vendor_id          String?
+  contact_id         String?
   sourcing_number    String?
   sourcing_document  String?
   warranty           Float?
@@ -126,14 +126,20 @@ model offers {
   delivery_unit_time warranty_unit?
   delivery_cost      Float?
   order_deadline     Int?
+  type               type_offers?
   version            Int?
   created_at         Int
   created_by         String
   updated_at         Int
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  vendor            contacts?           @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+  contact           contacts?           @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
   offer_item_vendor offer_item_vendor[]
+}
+
+enum type_offers {
+  in
+  out
 }
 
 model offer_item_vendor {
@@ -147,14 +153,15 @@ model offer_item_vendor {
   warranty_unit warranty_unit?
   discount      Float?
   discount_unit discount_unit?
+  date          Int?
   version       Int?
   created_at    Int
   created_by    String
   updated_at    Int
 
   people    people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id])
-  offer     offers?     @relation(fields: [offer_id], references: [unique_id])
+  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  offer     offers?     @relation(fields: [offer_id], references: [unique_id], onDelete: Cascade)
 }
 
 model catalogues {
@@ -266,6 +273,7 @@ model contacts {
   inventory_movement_item inventory_movement_item[]
   transaction_recaps      transaction_recaps[]
   offers                  offers[]
+  pricelist_contact       pricelist_contact?
 }
 
 model units {
@@ -474,8 +482,7 @@ model people {
   updated_at     Int
   version        Int     @default(0)
 
-  user_permissions user_permissions[]
-
+  user_permissions            user_permissions[]
   photo                       files?                    @relation(fields: [file_id], references: [unique_id])
   position                    positions?                @relation(fields: [position_id], references: [unique_id])
   departement                 departements?             @relation("departement_people", fields: [departement_id], references: [unique_id])
@@ -501,51 +508,51 @@ model people {
   maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
   contacts_created            contacts[]
   contacts                    contacts[]                @relation("internal")
-
-  units                   units[]
-  purchase_request        purchase_request[]
-  item_request            item_request[]
-  brand                   brands[]
-  address                 address[]
-  companies               companies[]
-  taxs                    taxs[]
-  tax_item                tax_item[]
-  offers                  offers[]
-  offer_item_vendor       offer_item_vendor[]
-  pricelist               pricelist[]
-  pricelist_variant       pricelist_variant[]
-  pricelist_variant_type  pricelist_variant_type[]
-  orders                  orders[]
-  banks                   banks[]
-  bank_accounts           bank_accounts[]
-  payment_terms           payment_terms[]
-  Bills                   bills[]
-  bill_item               bill_item[]
-  invoices                invoices[]
-  invoice_item            invoice_item[]
-  invoice_tax             invoice_tax[]
-  payment                 payment[]
-  budgets                 budgets[]
-  order_item              order_item[]
-  order_item_tax          order_item_tax[]
-  projects_pic            projects[]                @relation("pic")
-  projects_created        projects[]                @relation("created")
-  contracts_created       contracts[]               @relation("created")
-  contracts_client        contracts[]               @relation("client")
-  deliveries              deliveries[]              @relation("created")
-  delivery_item           delivery_items[]
-  receives                receives[]                @relation("created")
-  receives_from           receives[]                @relation("people_from")
-  receive_item            receive_item[]
-  canvassing              canvassing[]
-  canvassing_item         canvassing_item[]
-  canvassing_vendor       canvassing_vendor[]
-  canvassing_vendor_tax   canvassing_vendor_tax[]
-  purchase_order_item_tax purchase_order_item_tax[]
-  coordinates             coordinates[]
-  stok_opname             stok_opname[]
-  pricelists_item         pricelist_item[]
-  transaction_recap       transaction_recaps[]
+  units                       units[]
+  purchase_request            purchase_request[]
+  item_request                item_request[]
+  brand                       brands[]
+  address                     address[]
+  companies                   companies[]
+  taxs                        taxs[]
+  tax_item                    tax_item[]
+  offers                      offers[]
+  offer_item_vendor           offer_item_vendor[]
+  pricelist                   pricelist[]
+  pricelist_variant           pricelist_variant[]
+  pricelist_variant_type      pricelist_variant_type[]
+  orders                      orders[]
+  banks                       banks[]
+  bank_accounts               bank_accounts[]
+  payment_terms               payment_terms[]
+  Bills                       bills[]
+  bill_item                   bill_item[]
+  invoices                    invoices[]
+  invoice_item                invoice_item[]
+  invoice_tax                 invoice_tax[]
+  payment                     payment[]
+  budgets                     budgets[]
+  order_item                  order_item[]
+  order_item_tax              order_item_tax[]
+  projects_pic                projects[]                @relation("pic")
+  projects_created            projects[]                @relation("created")
+  contracts_created           contracts[]               @relation("created")
+  contracts_client            contracts[]               @relation("client")
+  deliveries                  deliveries[]              @relation("created")
+  delivery_item               delivery_items[]
+  receives                    receives[]                @relation("created")
+  receives_from               receives[]                @relation("people_from")
+  receive_item                receive_item[]
+  canvassing                  canvassing[]
+  canvassing_item             canvassing_item[]
+  canvassing_vendor           canvassing_vendor[]
+  canvassing_vendor_tax       canvassing_vendor_tax[]
+  purchase_order_item_tax     purchase_order_item_tax[]
+  coordinates                 coordinates[]
+  stok_opname                 stok_opname[]
+  pricelists_item             pricelist_item[]
+  transaction_recap           transaction_recaps[]
+  pricelist_contact           pricelist_contact[]
 }
 
 model departements {
@@ -1382,20 +1389,18 @@ model pricelist {
   unique_id        String? @unique @db.VarChar(255)
   location_id      String?
   location_version Int?
-  starting_date    Int
-  contact_id       String?
-  contact_version  Int?
-  contact_name     String?
   created_at       Int
   created_by       String
   updated_at       Int
   version          Int     @default(0)
 
-  people         people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  contacts       contacts?        @relation(fields: [contact_id], references: [unique_id])
-  location       catalogues?      @relation(fields: [location_id], references: [unique_id])
-  invoice_item   invoice_item[]
-  pricelist_item pricelist_item[]
+  people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  location          catalogues?         @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  invoice_item      invoice_item[]
+  pricelist_item    pricelist_item[]
+  pricelist_contact pricelist_contact[]
+  contacts          contacts?           @relation(fields: [contactsId], references: [id], onDelete: Cascade)
+  contactsId        Int?
 }
 
 model pricelist_item {
@@ -1406,6 +1411,7 @@ model pricelist_item {
   inventory_version Int?
   selling_price     Float?  @db.Double
   stok              Float?  @db.Double
+  starting_date     Int?
   created_at        Int
   created_by        String
   updated_at        Int
@@ -1417,6 +1423,22 @@ model pricelist_item {
   order_item        order_item[]
   invoice_item      invoice_item[]
   pricelist_variant pricelist_variant[]
+}
+
+model pricelist_contact {
+  unique_id       String @id @db.VarChar(255)
+  pricelist_id    String
+  contact_id      String @unique
+  contact_name    String
+  contact_version Int
+  created_at      Int
+  created_by      String
+  updated_at      Int
+  version         Int    @default(0)
+
+  people    people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  contacts  contacts  @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
+  pricelist pricelist @relation(fields: [pricelist_id], references: [unique_id], onDelete: Cascade)
 }
 
 model pricelist_variant {

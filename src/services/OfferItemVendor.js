@@ -17,6 +17,7 @@ export class ServiceOfferItemVendor {
   warranty_unit = "";
   discount = 0;
   discount_unit = "";
+  date = 0;
   version = 0;
   created_by = "";
 
@@ -89,6 +90,7 @@ export class ServiceOfferItemVendor {
     if (!existingData) {
       if (!this.catalogue_id) throw new Error(`offer item vendor error : catalogue_id harus di isi`);
       if (!this.offer_id) throw new Error(`offer item vendor error : offer_id harus di isi`);
+      if (!this.date) this.date = generateDate;
     }
 
     if (!this.unique_id) {

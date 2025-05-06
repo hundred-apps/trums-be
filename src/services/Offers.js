@@ -10,7 +10,7 @@ const model = OffersModel;
 
 export class ServiceOffers {
   unique_id = "";
-  vendor_id = "";
+  contact_id = "";
   sourcing_number = "";
   sourcing_document = "";
   warranty = 0;
@@ -21,6 +21,7 @@ export class ServiceOffers {
   delivery_unit_time = "";
   delivery_cost = 0;
   order_deadline = 0;
+  type = "";
   version = 0;
   created_by = "";
   offer_item_vendor = [];
@@ -89,6 +90,11 @@ export class ServiceOffers {
     const newVersion = await HandleVersion(existingData);
     const { offer_item_vendor, ...dataOffers } = this;
     dataOffers.version = +newVersion;
+
+    if (!existingData) {
+      if (this.contact_id) throw new Error(`offer error : contact_id harus di isi`);
+      if (this.type) throw new Error(`offer error : type harus di isi`);
+    }
 
     if (!dataOffers.unique_id) {
       const generateId = await GenerateString();
