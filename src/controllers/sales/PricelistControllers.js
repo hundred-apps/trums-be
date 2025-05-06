@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesPricelist } from "../../services/sales/Pricelist";
 import { VerifyToken } from "../../libs/jwt";
+import ps from "../../models/PrismaModel";
 
 const PricelistControllers = express.Router();
 
@@ -12,7 +13,9 @@ PricelistControllers.post(`/pricelist-create`, VerifyToken(), async (req, res) =
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const pricelist = new ServicesPricelist(data);
-    const upsert = await pricelist.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await pricelist.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

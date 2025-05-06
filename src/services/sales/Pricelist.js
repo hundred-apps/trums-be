@@ -287,7 +287,7 @@ export class ServicesPricelist {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -303,91 +303,90 @@ export class ServicesPricelist {
       pricelist.starting_date = generateDate;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
-      const result = await tx.pricelist.upsert({
-        where: {
-          unique_id: pricelist.unique_id,
-        },
-        update: {
-          ...pricelist,
-          updated_at: generateDate,
-          version: +newVersion,
-        },
-        create: {
-          ...pricelist,
-          created_at: generateDate,
-          updated_at: generateDate,
-          version: +newVersion,
-        },
-        include: {
-          people: true,
-          contacts: true,
-          invoice_item: true,
-          location: true,
-          pricelist_item: true,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      if (pricelist_item?.length >= 1) {
-        for (const data of pricelist_item) {
-          data.pricelist_id = result.unique_id;
-          data.created_by = pricelist.created_by;
-
-          const item = new ServicePricelistItem(data);
-          const upsertItem = await item.upsert(tx);
-        }
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: pricelist,
-        reference: "pricelist",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: pricelist.created_by,
+    // const upsert = await ps.$transaction(async (tx) => {
+    // insert inquiries
+    const result = await tx.pricelist.upsert({
+      where: {
+        unique_id: pricelist.unique_id,
+      },
+      update: {
+        ...pricelist,
+        updated_at: generateDate,
         version: +newVersion,
-      };
+      },
+      create: {
+        ...pricelist,
+        created_at: generateDate,
+        updated_at: generateDate,
+        version: +newVersion,
+      },
+      include: {
+        people: true,
+        contacts: true,
+        invoice_item: true,
+        location: true,
+        pricelist_item: true,
+      },
+    });
 
-      const log = await new HandleLog(dataLog);
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
 
-      const insertLog = await log.create(tx.logs);
+    if (pricelist_item?.length >= 1) {
+      for (const data of pricelist_item) {
+        data.pricelist_id = result.unique_id;
+        data.created_by = pricelist.created_by;
 
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
+        const item = new ServicePricelistItem(data);
+        const upsertItem = await item.upsert(tx);
       }
+    }
 
-      const find = await tx.pricelist.findUnique({
-        where: {
-          unique_id: result.unique_id,
-        },
-        include: {
-          people: true,
-          contacts: true,
-          invoice_item: true,
-          location: true,
-          pricelist_item: {
-            include: {
-              inventories: {
-                include: {
-                  catalogue: true,
-                },
+    // insert log
+    const dataLog = {
+      dataLog: pricelist,
+      reference: "pricelist",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: pricelist.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    const find = await tx.pricelist.findUnique({
+      where: {
+        unique_id: result.unique_id,
+      },
+      include: {
+        people: true,
+        contacts: true,
+        invoice_item: true,
+        location: true,
+        pricelist_item: {
+          include: {
+            inventories: {
+              include: {
+                catalogue: true,
               },
             },
           },
         },
-      });
-
-      return find;
+      },
     });
+
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: find,
     };
   }
 

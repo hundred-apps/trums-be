@@ -1,3 +1,4 @@
+import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../libs/HandleObject";
 import LogModel from "../models/LogModel";
@@ -16,7 +17,8 @@ export class HandleLog {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 
@@ -60,25 +62,27 @@ export class HandleLog {
 
         const UniqueString = await GenerateString();
 
-        const generateId = await GenerateMd5(
-          `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`
-        );
+        if (e.value) {
+          const generateId = await GenerateMd5(
+            `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`
+          );
 
-        const create = await prisma.create({
-          data: {
-            unique_id: generateId,
-            reference: this.reference,
-            reference_id: this.reference_id.toString(),
-            key: e.key.toString(),
-            value: e.value.toString(),
-            action: this.action,
-            timestamp: timestamp,
-            version: +this.version,
-            created_at: timestamp,
-            updated_at: timestamp,
-            created_by: this.created_by,
-          },
-        });
+          const create = await prisma.create({
+            data: {
+              unique_id: generateId,
+              reference: this.reference,
+              reference_id: this.reference_id.toString(),
+              key: e.key.toString(),
+              value: e.value.toString(),
+              action: this.action,
+              timestamp: timestamp,
+              version: +this.version,
+              created_at: timestamp,
+              updated_at: timestamp,
+              created_by: this.created_by,
+            },
+          });
+        }
       }
 
       return {

@@ -4,6 +4,7 @@ import ps from "../models/PrismaModel";
 import OffersModel from "../models/OffersModel";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
+import { ServiceOfferItemVendor } from "./OfferItemVendor";
 
 const model = OffersModel;
 
@@ -22,6 +23,7 @@ export class ServiceOffers {
   order_deadline = 0;
   version = 0;
   created_by = "";
+  offer_item_vendor = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -85,41 +87,49 @@ export class ServiceOffers {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { offer_item_vendor, ...dataOffers } = this;
+    dataOffers.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!dataOffers.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      dataOffers.unique_id = generateId;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // insert inquiries
       const result = await tx.offers.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: dataOffers.unique_id,
         },
         update: {
-          ...this,
+          ...dataOffers,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...dataOffers,
           created_at: generateDate,
           updated_at: generateDate,
         },
       });
+      if (!result) throw new Error(`Failed to upsert  ${result}`);
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+      if (offer_item_vendor) {
+        for (const dataItemVendor of offer_item_vendor) {
+          dataItemVendor.offer_id = result.unique_id;
+          dataItemVendor.created_by = result.created_by;
+
+          const ItemVendor = await new ServiceOfferItemVendor(dataItemVendor);
+          await ItemVendor.upsert(tx);
+        }
       }
 
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: dataOffers,
         reference: "offers",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: dataOffers.created_by,
         version: +newVersion,
       };
 
@@ -131,7 +141,15 @@ export class ServiceOffers {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      return tx.offers.findUnique({
+        where: {
+          unique_id: result.unique_id,
+        },
+        include: {
+          offer_item_vendor: true,
+          vendor: true,
+        },
+      });
     });
 
     return {

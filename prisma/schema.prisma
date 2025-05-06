@@ -132,6 +132,7 @@ model offers {
   updated_at         Int
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  vendor            contacts?           @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
   offer_item_vendor offer_item_vendor[]
 }
 
@@ -264,6 +265,7 @@ model contacts {
   inventories             inventories[]
   inventory_movement_item inventory_movement_item[]
   transaction_recaps      transaction_recaps[]
+  offers                  offers[]
 }
 
 model units {
@@ -1399,9 +1401,9 @@ model pricelist {
 model pricelist_item {
   id                Int     @id @default(autoincrement())
   unique_id         String? @unique @db.VarChar(255)
-  pricelist_id      String
-  inventory_id      String
-  inventory_version Int
+  pricelist_id      String?
+  inventory_id      String?
+  inventory_version Int?
   selling_price     Float?  @db.Double
   stok              Float?  @db.Double
   created_at        Int

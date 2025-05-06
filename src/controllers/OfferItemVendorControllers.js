@@ -2,6 +2,7 @@ import express from "express";
 import OfferItemVendorModel from "../models/OfferItemModel";
 import { ServiceOfferItemVendor } from "../services/OfferItemVendor";
 import { VerifyToken } from "../libs/jwt";
+import ps from "../models/PrismaModel";
 
 const OfferItemVendorControllers = express.Router();
 
@@ -16,7 +17,9 @@ OfferItemVendorControllers.post(`/offer-item-vendor-create`, VerifyToken(), asyn
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const offer_item_vendor = await new ServiceOfferItemVendor(data);
-    const upsert = await offer_item_vendor.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await offer_item_vendor.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

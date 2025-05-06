@@ -7,6 +7,8 @@ import ps from "../../models/PrismaModel";
 import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
+import { ServicesPricelist } from "../sales/Pricelist";
+import { ServicePricelistItem } from "../sales/PricelistItem";
 import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesFilesInventoryMovement } from "./FilesInventoryMovement";
 import { ServicesInquiries } from "./Inquiries";
@@ -234,23 +236,64 @@ export class ServicesInventoryMovement {
           const isStatusUpdate = !movement_item && (this.status === "delivery" || this.status === "done");
 
           for (const e of itemsToProcess) {
-            // Prepare movement item data if new items exist
-            if (movement_item) {
-              e.movement_id = data.unique_id;
-              e.created_by = data.created_by;
-              e.quantity = e.quantity || 0;
-              if (!e.inventory_id && this.type === "in" && this.status === "done") {
-                e.location_id = this.to;
-                e.location_name = this.to_name;
-              }
+            e.movement_id = data.unique_id;
+            e.created_by = data.created_by;
+            e.quantity = e.quantity || 0;
+            if (!e.inventory_id && this.type === "in" && this.status === "done") {
+              e.location_id = this.to;
+              e.location_name = this.to_name;
+            }
 
-              if (this.reference_to === "catalogue") e.location_name = this.to_name;
+            if (this.reference_to === "catalogue") e.location_name = this.to_name;
 
-              const inven_movement_item = await new ServicesInventoryMovementItem(e);
-              const updateInvenMoveItem = await inven_movement_item.upsert(tx);
+            const inven_movement_item = await new ServicesInventoryMovementItem(e);
+            const updateInvenMoveItem = await inven_movement_item.upsert(tx);
 
-              if (!updateInvenMoveItem) {
-                throw new Error(`Failed to update inventories ${result}`);
+            if (!updateInvenMoveItem) {
+              throw new Error(`Failed to update inventories ${result}`);
+            }
+
+            // handle upsert new pricelist
+            if (this.reference_to === "contact") {
+              // Cari pricelist berdasarkan contact_id dan location_id
+              const pricelist = await tx.pricelist.findFirst({
+                where: {
+                  contact_id: to,
+                  location_id: from,
+                },
+              });
+
+              // Cari item pricelist berdasarkan inventory_id
+              const pricelistItemService = new ServicePricelistItem({ inventory_id: e.inventory_id });
+              const FindPricelistItem = await pricelistItemService.getInventoryId();
+
+              if (pricelist && FindPricelistItem) {
+                // Jika pricelist dan item ada, update item tersebut
+                const updateData = {
+                  unique_id: FindPricelistItem.unique_id,
+                  selling_price: e.selling_price,
+                  created_by: this.created_by,
+                };
+                await new ServicePricelistItem(updateData).upsert();
+              } else {
+                // Jika tidak ada, buat pricelist baru
+                const newPricelistData = {
+                  location_id: this.to,
+                  location_version: +this.to_version,
+                  contact_id: this.from,
+                  contact_version: +this.from_version,
+                  contact_name: this.from_name,
+                  created_by: this.created_by,
+                  pricelist_item: [
+                    {
+                      inventory_id: e.inventory_id,
+                      inventory_version: +e.inventory_version || 1,
+                      selling_price: +e.selling_price || 0,
+                      stok: +e.quantity || 0,
+                    },
+                  ],
+                };
+                await new ServicesPricelist(newPricelistData).upsert(tx);
               }
             }
 
@@ -327,7 +370,6 @@ export class ServicesInventoryMovement {
         };
 
         const log = await new HandleLog(dataLog);
-
         const insertLog = await log.create(tx.logs);
 
         if (!insertLog.success) {

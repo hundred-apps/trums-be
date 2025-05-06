@@ -36,8 +36,30 @@ export class ServicePricelistItem {
 
   async get() {
     if (!this.unique_id) return false;
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: {
+        inventories: true,
+        invoice_item: true,
+        order_item: true,
+        pricelist: true,
+        pricelist_variant: true,
+        people: true,
+      },
+    });
+    return !existingData ? false : existingData;
+  }
+
+  async getInventoryId() {
+    if (!this.inventory_id) return false;
+
+    const existingData = await model.findFirst({
+      where: {
+        inventory_id: {
+          in: [this.inventory_id],
+        },
+      },
       include: {
         inventories: true,
         invoice_item: true,
@@ -84,6 +106,7 @@ export class ServicePricelistItem {
 
     if (!existingData) {
       if (!dataItem.inventory_id) throw new Error(`price list item error : inventory id harus di isi`);
+      if (!dataItem.pricelist_id) throw new Error(`price list item error : pricelist id harus di isi`);
     }
 
     if (!dataItem.unique_id) {
