@@ -45,7 +45,7 @@ const TableConfig = {
       invoice_item: true,
       item_request: true,
       offer_item_vendor: true,
-      file_catalogues: true,
+      files: true,
     },
   },
   contacts: {

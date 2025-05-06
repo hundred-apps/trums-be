@@ -50,7 +50,7 @@ export class CatalogueExample {
         unique_id: this.unique_id,
       },
       include: {
-        file_catalogues: true,
+        files: true,
         inventories_catalogue: {
           include: {
             location: true,
@@ -83,7 +83,7 @@ export class CatalogueExample {
       skip: parseInt(skip),
       take: parseInt(limit),
       include: {
-        file_catalogues: true,
+        files: true,
         inventories_catalogue: true,
         inventories_location: true,
         purchase_order_item: true,
@@ -170,7 +170,7 @@ export class CatalogueExample {
         created_by: this.created_by,
       },
       include: {
-        file_catalogues: true,
+        files: true,
       },
     });
   }
@@ -242,12 +242,12 @@ export class CatalogueExample {
         unique_id: find.unique_id,
       },
       include: {
-        file_catalogues: true,
+        files: true,
       },
     });
 
-    if (find.file_catalogues?.length >= 1) {
-      for (const e of find.file_catalogues) {
+    if (find.files?.length >= 1) {
+      for (const e of find.files) {
         const deleteImages = await DeleteFiles(e.filename);
       }
     }

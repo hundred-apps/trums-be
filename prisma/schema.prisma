@@ -198,7 +198,7 @@ model catalogues {
   created_by          String? //relasi ke people
   updated_at          Int
   purchase_order_item purchase_order_item[]
-  file_catalogues     file_catalogues[]
+  files               file_catalogues[]
 
   people                  people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   brand                   brands?                   @relation(fields: [brand_id], references: [unique_id])

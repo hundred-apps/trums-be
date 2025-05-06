@@ -69,7 +69,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
           invoice_item: true,
           item_request: true,
           offer_item_vendor: true,
-          file_catalogues: true,
+          files: true,
         },
         skip: +skip,
         take: +limit,
