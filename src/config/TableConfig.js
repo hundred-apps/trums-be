@@ -1,4 +1,5 @@
 import AddressModel from "../models/AddressModel";
+import BrandsModel from "../models/BrandsModel";
 import CataloguesModel from "../models/CataloguesModel";
 import ContactModel from "../models/ContactModel";
 import DepartementsModel from "../models/DepartementsModel";
@@ -152,6 +153,16 @@ const TableConfig = {
     include: {
       offer_item_vendor: true,
       contact: true,
+    },
+  },
+  brands: {
+    oneToMany: ["parent_brand", "catalogues"],
+    oneToOne: ["parent_brand"],
+    searchFields: ["name", "description"],
+    model: BrandsModel,
+    include: {
+      parent_brand: true,
+      catalogues: true,
     },
   },
 
