@@ -291,7 +291,6 @@ const TableConfig = {
     model: PricelistModel,
     includes: {
       location: true,
-      pricelist_contacts: true,
       invoice_item: true,
       pricelist_item: {
         include: {
