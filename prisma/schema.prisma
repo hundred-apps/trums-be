@@ -268,7 +268,6 @@ model contacts {
   address                 address[]
   purchase_order          purchase_order[]
   purchase_order_item     purchase_order_item[]
-  pricelist               pricelist[]
   inventories             inventories[]
   inventory_movement_item inventory_movement_item[]
   transaction_recaps      transaction_recaps[]
@@ -1399,8 +1398,6 @@ model pricelist {
   invoice_item      invoice_item[]
   pricelist_item    pricelist_item[]
   pricelist_contact pricelist_contact[]
-  contacts          contacts?           @relation(fields: [contactsId], references: [id], onDelete: Cascade)
-  contactsId        Int?
 }
 
 model pricelist_item {
