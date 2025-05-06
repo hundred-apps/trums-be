@@ -45,7 +45,7 @@ export class ServicesPricelist {
       where: { unique_id: this.unique_id },
       include: {
         people: true,
-        contacts: true,
+        pricelist_contact: true,
         invoice_item: true,
         location: true,
         pricelist_item: {
@@ -133,7 +133,7 @@ export class ServicesPricelist {
           },
         },
         people: true,
-        contacts: true,
+        pricelist_contact: true,
         invoice_item: true,
         location: true,
       },
@@ -261,7 +261,7 @@ export class ServicesPricelist {
       take: parseInt(limit),
       include: {
         people: true,
-        contacts: true,
+        pricelist_contact: true,
         invoice_item: true,
         location: true,
         pricelist_item: {
@@ -315,7 +315,7 @@ export class ServicesPricelist {
       },
       include: {
         people: true,
-        contacts: true,
+        pricelist_contact: true,
         invoice_item: true,
         location: true,
         pricelist_item: true,

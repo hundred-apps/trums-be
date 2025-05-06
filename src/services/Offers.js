@@ -52,6 +52,7 @@ export class ServiceOffers {
       where: { unique_id: this.unique_id },
       include: {
         offer_item_vendor: true,
+        contact: true,
       },
     });
 
@@ -73,6 +74,7 @@ export class ServiceOffers {
       take: parseInt(limit),
       include: {
         offer_item_vendor: true,
+        contact: true,
       },
     });
 
