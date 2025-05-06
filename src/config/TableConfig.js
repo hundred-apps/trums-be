@@ -8,6 +8,7 @@ import InventoriyMovementModel from "../models/inventory_management/InventoriesM
 import InventoriyMovementItemModel from "../models/inventory_management/InventoryMovementItemModel";
 import ItemRequestModel from "../models/ItemRequestModel";
 import InspectionModel from "../models/maintenances/InspectionModel";
+import OffersModel from "../models/OffersModel";
 import PeopleModel from "../models/PeopleModel";
 import PositionModel from "../models/PositionModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
@@ -143,6 +144,17 @@ const TableConfig = {
       transaction_recaps: true,
     },
   },
+  offers: {
+    oneToMany: ["offer_item_vendor"],
+    oneToOne: ["contact"],
+    searchFields: ["inventory_name", "location_name", "inventory.contact_name", "inventory.unit_name"],
+    model: OffersModel,
+    include: {
+      offer_item_vendor: true,
+      contact: true,
+    },
+  },
+
   // INVENTORIES MANAGEMENT
   inventories: {
     oneToMany: ["inventory_movement_item", "item_request"],

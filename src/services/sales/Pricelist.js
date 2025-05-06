@@ -6,6 +6,7 @@ import InventoriesModel from "../../models/inventory_management/InventoriesModel
 import ps from "../../models/PrismaModel";
 import PricelistModel from "../../models/sales/PricelistModel";
 import { HandleLog } from "../Log";
+import { ServiceOffers } from "../Offers";
 import { ServicesPricelistContact } from "./PricelistContact";
 import { ServicePricelistItem } from "./PricelistItem";
 
@@ -13,10 +14,13 @@ const model = PricelistModel;
 
 export class ServicesPricelist {
   unique_id = "";
+  name = "";
   location_id = "";
   location_version = "";
   created_by = "";
   pricelist_item = [];
+  reference = "";
+  reference_id = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -39,7 +43,6 @@ export class ServicesPricelist {
     if (!this.unique_id) {
       return false;
     }
-    var where = { unique_id: this.unique_id };
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
@@ -59,6 +62,13 @@ export class ServicesPricelist {
         },
       },
     });
+
+    if (existingData.reference === "offer") {
+      const FindOffer = await new ServiceOffers({ unique_id: existingData.reference_id }).get();
+      if (FindOffer) {
+        existingData.offer = FindOffer;
+      }
+    }
 
     return !existingData ? false : existingData;
   }
@@ -160,6 +170,13 @@ export class ServicesPricelist {
         // Hapus field inventories dari dalam pricelist_item
         for (const dataResult of filteredResult) {
           delete dataResult.pricelist_item.inventories;
+        }
+
+        if (data.reference === "offer") {
+          const FindOffer = await new ServiceOffers({ unique_id: data.reference_id }).get();
+          if (FindOffer) {
+            data.offer = FindOffer;
+          }
         }
 
         return filteredResult;
@@ -276,6 +293,15 @@ export class ServicesPricelist {
       },
     });
 
+    for (const data of get) {
+      if (data.reference === "offer") {
+        const FindOffer = await new ServiceOffers({ unique_id: data.reference_id }).get();
+        if (FindOffer) {
+          data.offer = FindOffer;
+        }
+      }
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
@@ -291,13 +317,16 @@ export class ServicesPricelist {
     const { pricelist_item, pricelist_contact, ...pricelist } = this;
     this.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.name) throw new Error(`pricelist error : name harus di isi`);
+      // if (this.location_id) throw new Error(`pricelist error : location_id harus di isi`);
+    }
+
     if (!pricelist.unique_id) {
       const generateId = await GenerateString();
       pricelist.unique_id = generateId;
     }
 
-    // const upsert = await ps.$transaction(async (tx) => {
-    // insert inquiries
     const result = await tx.pricelist.upsert({
       where: {
         unique_id: pricelist.unique_id,
@@ -370,7 +399,6 @@ export class ServicesPricelist {
       },
       include: {
         people: true,
-        contacts: true,
         invoice_item: true,
         location: true,
         pricelist_item: {
@@ -385,8 +413,6 @@ export class ServicesPricelist {
         pricelist_contact: true,
       },
     });
-
-    // });
 
     return {
       success: true,
