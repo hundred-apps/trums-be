@@ -103,8 +103,8 @@ export class ServiceOffers {
     dataOffers.version = +newVersion;
 
     if (!existingData) {
-      if (this.contact_id) throw new Error(`offer error : contact_id harus di isi`);
-      if (this.type) throw new Error(`offer error : type harus di isi`);
+      if (!this.contact_id) throw new Error(`offer error : contact_id harus di isi`);
+      if (!this.type) throw new Error(`offer error : type harus di isi`);
     }
 
     if (dataOffers.warranty) dataOffers.warranty = +dataOffers.warranty;
