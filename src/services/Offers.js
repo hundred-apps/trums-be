@@ -13,7 +13,7 @@ const model = OffersModel;
 export class ServiceOffers {
   unique_id = "";
   contact_id = "";
-  contact_version = "";
+  contact_version = 0;
   sourcing_number = "";
   sourcing_document = "";
   warranty = 0;
