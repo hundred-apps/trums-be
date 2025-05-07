@@ -107,6 +107,7 @@ export class ServiceOffers {
       if (!this.type) throw new Error(`offer error : type harus di isi`);
     }
 
+    if (dataOffers.contact_version) dataOffers.contact_version = +dataOffers.contact_version;
     if (dataOffers.warranty) dataOffers.warranty = +dataOffers.warranty;
     if (dataOffers.discount) dataOffers.discount = +dataOffers.discount;
     if (dataOffers.delivery_time) dataOffers.delivery_time = +dataOffers.delivery_time;
