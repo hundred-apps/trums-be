@@ -109,6 +109,7 @@ export class ServiceOffers {
 
     if (dataOffers.contact_version) dataOffers.contact_version = +dataOffers.contact_version;
     if (dataOffers.warranty) dataOffers.warranty = +dataOffers.warranty;
+    if (dataOffers.date) dataOffers.date = +dataOffers.date;
     if (dataOffers.discount) dataOffers.discount = +dataOffers.discount;
     if (dataOffers.delivery_time) dataOffers.delivery_time = +dataOffers.delivery_time;
     if (dataOffers.delivery_cost) dataOffers.delivery_cost = +dataOffers.delivery_cost;
