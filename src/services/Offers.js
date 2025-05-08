@@ -16,6 +16,7 @@ export class ServiceOffers {
   contact_version = 0;
   sourcing_number = "";
   sourcing_document = "";
+  unit_number = "";
   warranty = 0;
   warranty_unit = "";
   discount = 0;

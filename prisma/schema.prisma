@@ -119,6 +119,7 @@ model offers {
   contact_version    Int?
   sourcing_number    String?
   sourcing_document  String?
+  unit_number        String?
   warranty           Float?
   warranty_unit      warranty_unit?
   discount           Float?
@@ -569,6 +570,7 @@ model people {
   pricelists_item             pricelist_item[]
   transaction_recap           transaction_recaps[]
   pricelist_contact           pricelist_contact[]
+  pricelist_promo             pricelist_promo[]
 }
 
 model departements {
@@ -1408,6 +1410,7 @@ model pricelist {
   location_version Int?
   reference        reference_pricelist?
   reference_id     String?
+  starting_date    Int?
   created_at       Int
   created_by       String
   updated_at       Int
@@ -1445,6 +1448,7 @@ model pricelist_item {
   order_item        order_item[]
   invoice_item      invoice_item[]
   pricelist_variant pricelist_variant[]
+  pricelist_promo   pricelist_promo[]
 }
 
 model pricelist_contact {
@@ -1496,6 +1500,28 @@ model pricelist_variant_type {
   pricelist_variant pricelist_variant[]
 }
 
+model pricelist_promo {
+  unique_id  String      @id @unique
+  start_date Int?
+  end_date   Int?
+  item_id    String?
+  price      Float?
+  promo_unit promo_unit?
+  promo      Float?
+  version    Int         @default(1)
+  created_at Int
+  created_by String
+  updated_at Int
+
+  people         people          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  pricelist_item pricelist_item? @relation(fields: [item_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum promo_unit {
+  percentage
+  nominal
+}
+
 model orders {
   id                       Int             @id @default(autoincrement())
   unique_id                String?         @unique @db.VarChar(255)
@@ -1518,7 +1544,7 @@ model orders {
   created_at               Int
   created_by               String
   updated_at               Int
-  version                  Int             @default(0)
+  version                  Int             @default(1)
 
   people       people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])

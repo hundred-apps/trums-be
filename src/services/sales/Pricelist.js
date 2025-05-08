@@ -21,6 +21,7 @@ export class ServicesPricelist {
   pricelist_item = [];
   reference = "";
   reference_id = "";
+  starting_date = 0;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -320,6 +321,7 @@ export class ServicesPricelist {
     if (!existingData) {
       if (!this.name) throw new Error(`pricelist error : name harus di isi`);
       // if (this.location_id) throw new Error(`pricelist error : location_id harus di isi`);
+      if (!this.starting_date) throw new Error(`pricelist error : starting_date harus di isi`);
     }
 
     if (!pricelist.unique_id) {

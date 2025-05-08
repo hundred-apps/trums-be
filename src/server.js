@@ -74,6 +74,7 @@ import CoordinatesControllers from "./controllers/CoordinatesControllers";
 import TransactionRecapsControllers from "./controllers/TransactionRecapsControllers";
 import TransactionRecapsItemControllers from "./controllers/TransactionRecapsItemControllers";
 import PricelistContactControllers from "./controllers/sales/PricelistContactControllers";
+import PricelistPromoControllers from "./controllers/sales/PricelistPromoControllers";
 
 LoadEnv();
 export const app = express();
@@ -128,6 +129,7 @@ app.use("/api", InvoiceTaxControllers);
 app.use("/api", PaymentControllers);
 app.use("/api", BudgetControllers);
 app.use("/api", PricelistControllers);
+app.use("/api", PricelistPromoControllers);
 app.use("/api", PricelistContactControllers);
 app.use("/api", PricelistVariantControllers);
 app.use("/api", PricelistVariantTypeControllers);
