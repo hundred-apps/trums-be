@@ -2,6 +2,7 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import PricelistContactModel from "../../models/sales/PricelistContactModel";
+import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 
 const model = PricelistContactModel;
@@ -34,7 +35,10 @@ export class ServicesPricelistContact {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { tax_item: true },
+      include: {
+        contacts: true,
+        pricelist: true,
+      },
     });
     return !existingData ? false : existingData;
   }
@@ -47,7 +51,10 @@ export class ServicesPricelistContact {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { tax_item: true },
+      include: {
+        contacts: true,
+        pricelist: true,
+      },
     });
     return {
       currentPage: parseInt(page),
@@ -66,6 +73,14 @@ export class ServicesPricelistContact {
     if (!existingData) {
       if (!this.pricelist_id) throw new Error(`pricelist contact error : pricelist_id harus di isi`);
       if (!this.contact_id) throw new Error(`pricelist contact error : contact_id harus di isi`);
+    }
+
+    if (this.contact_id) {
+      const contact = await new ServiceContact({ unique_id: this.contact_id }).get();
+      if (!contact) throw new Error(`pricelist contact error : contact tidak ditemukan`);
+
+      if (!this.contact_name) this.contact_name = await contact.name;
+      if (!this.contact_version) this.contact_version = await contact.version;
     }
 
     if (!this.unique_id) {

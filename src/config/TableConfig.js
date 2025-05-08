@@ -13,6 +13,7 @@ import OffersModel from "../models/OffersModel";
 import PeopleModel from "../models/PeopleModel";
 import PositionModel from "../models/PositionModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
+import PricelistContactModel from "../models/sales/PricelistContactModel";
 import PricelistModel from "../models/sales/PricelistModel";
 import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
@@ -151,7 +152,9 @@ const TableConfig = {
     searchFields: ["contact.name", "contact.email"],
     model: OffersModel,
     include: {
-      offer_item_vendor: true,
+      offer_item_vendor: {
+        catalogue: true,
+      },
       contact: true,
     },
   },
@@ -325,6 +328,16 @@ const TableConfig = {
         },
       },
       pricelist_contact: true,
+    },
+  },
+  pricelist_contact: {
+    oneToMany: [],
+    oneToOne: ["contacts", "pricelist"],
+    searchFields: ["contact_name"],
+    model: PricelistContactModel,
+    includes: {
+      contacts: true,
+      pricelist: true,
     },
   },
   // END SALES

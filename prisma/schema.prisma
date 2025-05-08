@@ -1448,19 +1448,19 @@ model pricelist_item {
 }
 
 model pricelist_contact {
-  unique_id       String @id @db.VarChar(255)
-  pricelist_id    String
-  contact_id      String @unique
-  contact_name    String
+  unique_id       String  @id @db.VarChar(255)
+  pricelist_id    String?
+  contact_id      String? @unique
+  contact_name    String?
   contact_version Int
   created_at      Int
   created_by      String
   updated_at      Int
-  version         Int    @default(0)
+  version         Int     @default(0)
 
-  people    people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  contacts  contacts  @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
-  pricelist pricelist @relation(fields: [pricelist_id], references: [unique_id], onDelete: Cascade)
+  people    people     @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  contacts  contacts?  @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
+  pricelist pricelist? @relation(fields: [pricelist_id], references: [unique_id], onDelete: Cascade)
 }
 
 model pricelist_variant {
