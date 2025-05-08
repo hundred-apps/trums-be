@@ -80,7 +80,11 @@ export class ServiceOffers {
       skip: parseInt(skip),
       take: parseInt(limit),
       include: {
-        offer_item_vendor: true,
+        offer_item_vendor: {
+          include: {
+            catalogue: true,
+          },
+        },
         contact: true,
         files: true,
       },

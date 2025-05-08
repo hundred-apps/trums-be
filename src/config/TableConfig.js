@@ -151,9 +151,11 @@ const TableConfig = {
     oneToOne: ["contact"],
     searchFields: ["contact.name", "contact.email"],
     model: OffersModel,
-    include: {
+    includes: {
       offer_item_vendor: {
-        catalogue: true,
+        include: {
+          catalogue: true,
+        },
       },
       contact: true,
     },
@@ -163,7 +165,7 @@ const TableConfig = {
     oneToOne: ["parent_brand"],
     searchFields: ["name", "description"],
     model: BrandsModel,
-    include: {
+    includes: {
       parent_brand: true,
       catalogues: true,
     },
