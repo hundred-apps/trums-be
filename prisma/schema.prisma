@@ -1448,7 +1448,7 @@ model pricelist_item {
   order_item        order_item[]
   invoice_item      invoice_item[]
   pricelist_variant pricelist_variant[]
-  pricelist_promo   pricelist_promo[]
+  pricelist_promo   pricelist_promo?
 }
 
 model pricelist_contact {
@@ -1504,7 +1504,7 @@ model pricelist_promo {
   unique_id  String      @id @unique
   start_date Int?
   end_date   Int?
-  item_id    String?
+  item_id    String?     @unique
   price      Float?
   promo_unit promo_unit?
   promo      Float?

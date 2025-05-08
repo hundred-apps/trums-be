@@ -74,6 +74,8 @@ export class ServicesPricelistPromo {
       if (!this.end_date) throw new Error(`pricelist promo error : end_date harus di isi`);
       if (!this.item_id) throw new Error(`pricelist promo error : item_id harus di isi`);
       if (!this.price) throw new Error(`pricelist promo error : price harus di isi`);
+    } else {
+      if (existingData.item_id) throw new Error(`pricelist promo error : promo sudah tersambung dengan item`);
     }
 
     if (!this.unique_id) {

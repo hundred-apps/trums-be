@@ -4,6 +4,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import PricelistItemModel from "../../models/sales/PricelistItemModel";
 import { HandleLog } from "../Log";
+import { ServicesPricelistPromo } from "./PricelistPromo";
 import { ServicesPricelistVariant } from "./PricelistVariant";
 
 const model = PricelistItemModel;
@@ -18,6 +19,7 @@ export class ServicePricelistItem {
   starting_date = 0;
   created_by = "";
   pricelist_variant = [];
+  pricelist_promo = {};
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -102,7 +104,7 @@ export class ServicePricelistItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { pricelist_variant, ...dataItem } = this;
+    const { pricelist_variant, pricelist_promo, ...dataItem } = this;
     dataItem.version = +newVersion;
 
     if (!existingData) {
@@ -131,6 +133,14 @@ export class ServicePricelistItem {
         const variant = await new ServicesPricelistVariant(dataVariant);
         await variant.upsert(tx);
       }
+    }
+
+    if (Object.keys(pricelist_promo).length >= 1) {
+      pricelist_promo.item_id = await result.unique_id;
+      pricelist_promo.created_by = dataItem.created_by;
+      const UpsertPromo = await new ServicesPricelistPromo(pricelist_promo).upsert(tx);
+
+      if (!UpsertPromo.success) throw new Error(`pricelist promo error : ${UpsertPromo.message}`);
     }
 
     const dataLog = {
