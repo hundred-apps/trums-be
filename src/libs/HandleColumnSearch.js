@@ -199,18 +199,45 @@ export const handleKeyword = (fields, keyword) => {
   return fields.flatMap((field) => {
     const keys = field.split(".");
 
-    // Deteksi apakah ada "some" dalam path
+    // Deteksi apakah ada "some" atau "in" dalam path
     const someIndex = keys.indexOf("some");
+    const inIndex = keys.indexOf("in");
 
-    const isOneToMany = someIndex !== -1;
-
-    // Bangun struktur query berdasarkan apakah field termasuk one-to-many atau bukan
-    const conditionContains = isOneToMany
-      ? { [keys[someIndex - 1]]: { some: { [keys[someIndex + 1]]: { contains: keyword } } } }
-      : keys.length > 1
-      ? { [keys[0]]: { [keys[1]]: { contains: keyword } } }
-      : { [field]: { contains: keyword } };
-
-    return [conditionContains];
+    if (inIndex !== -1 && !isNaN(Number(keyword))) {
+      return [
+        {
+          [keys[inIndex - 1]]: {
+            in: [Number(keyword)],
+          },
+        },
+      ];
+    } else if (someIndex !== -1) {
+      // Handle one-to-many relation dengan some
+      return [
+        {
+          [keys[someIndex - 1]]: {
+            some: {
+              [keys[someIndex + 1]]: { contains: keyword },
+            },
+          },
+        },
+      ];
+    } else if (keys.length > 1) {
+      // Handle nested field biasa
+      return [
+        {
+          [keys[0]]: {
+            [keys[1]]: { contains: keyword },
+          },
+        },
+      ];
+    } else {
+      // Handle field tunggal
+      return [
+        {
+          [field]: { contains: keyword },
+        },
+      ];
+    }
   });
 };
