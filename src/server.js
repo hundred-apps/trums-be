@@ -74,7 +74,7 @@ import TransactionRecapsItemControllers from "./controllers/TransactionRecapsIte
 import PricelistContactControllers from "./controllers/sales/PricelistContactControllers";
 import PricelistPromoControllers from "./controllers/sales/PricelistPromoControllers";
 import TemplateChecklistControllers from "./controllers/TemplateChecklistControllers";
-import TemplateCheklistItemControllers from "./controllers/ChecklistoptionValueControllers";
+import TemplateCheklistItemControllers from "./controllers/TemplateChecklistItemControllers";
 
 LoadEnv();
 export const app = express();
