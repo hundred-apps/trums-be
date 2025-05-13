@@ -175,33 +175,33 @@ const TableConfig = {
       catalogues: true,
     },
   },
-  checklist: {
-    oneToMany: ["checklist_option_value"],
-    oneToOne: ["maintenance_checklist", ""],
-    searchFields: ["name", "checklist_option_value.some.value"],
+  template_checklist: {
+    oneToMany: ["template_checklist_item"],
+    oneToOne: [],
+    searchFields: ["name"],
     model: ChecklistModel,
     includes: {
-      checklist_option_value: true,
-      maintenance_checklist: true,
+      template_checklist_item: true,
     },
   },
-  checklist_option_value: {
+  template_checklist_item: {
     oneToMany: [],
-    oneToOne: ["checklist"],
-    searchFields: ["value", "checklist.name"],
+    oneToOne: ["template_checklist", "checklist"],
+    searchFields: [],
     model: ChecklistOptionValueModel,
     includes: {
+      template_checklist: true,
       checklist: true,
     },
   },
   maintenance_checklist: {
-    oneToMany: ["maintenance_options"],
-    oneToOne: ["checklist"],
-    searchFields: ["name", "checklist.name", "maintenance_options.some.value"],
+    oneToMany: ["maintenance_options", "template_checklist_item"],
+    oneToOne: [],
+    searchFields: ["name"],
     model: MaintenanceChecklistModel,
     includes: {
       maintenance_options: true,
-      checklist: true,
+      template_checklist_item: true,
     },
   },
   maintenance_options: {
@@ -210,7 +210,7 @@ const TableConfig = {
     searchFields: ["value", "maintenance_checklist.name"],
     model: MaintenanceOptionsModel,
     includes: {
-      maintenance_checklist: true,
+      checklist: true,
     },
   },
 

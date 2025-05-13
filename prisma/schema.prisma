@@ -446,7 +446,7 @@ model maintenance_options {
   checklist_id String?
   value        String?
 
-  maintenance_checklist maintenance_checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
+  checklist maintenance_checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
 }
 
 model transaction_recaps {
