@@ -30,7 +30,7 @@ export class ServiceMaintenanceOptions {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { maintenance_checklist: true },
+      include: { checklist: true },
     });
     return !existingData ? false : existingData;
   }
@@ -43,7 +43,7 @@ export class ServiceMaintenanceOptions {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { maintenance_checklist: true },
+      include: { checklist: true },
     });
     return {
       current_page: parseInt(page),
