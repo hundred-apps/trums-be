@@ -158,6 +158,7 @@ const TableConfig = {
         },
       },
       contact: true,
+      location: true,
     },
   },
   brands: {

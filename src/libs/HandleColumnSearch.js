@@ -202,15 +202,32 @@ export const handleKeyword = (fields, keyword) => {
     // Deteksi apakah ada "some" atau "in" dalam path
     const someIndex = keys.indexOf("some");
     const inIndex = keys.indexOf("in");
+    const enumIndex = keys.indexOf("enum");
 
-    if (inIndex !== -1 && !isNaN(Number(keyword))) {
-      return [
-        {
-          [keys[inIndex - 1]]: {
-            in: [Number(keyword)],
+    if (inIndex !== -1) {
+      if (!isNaN(Number(keyword))) {
+        return [
+          {
+            [keys[inIndex - 1]]: {
+              in: [Number(keyword)],
+            },
           },
-        },
-      ];
+        ];
+      } else {
+        return [];
+      }
+    } else if (enumIndex !== -1) {
+      if (isNaN(Number(keyword))) {
+        return [
+          {
+            [keys[enumIndex - 1]]: {
+              in: [keyword],
+            },
+          },
+        ];
+      } else {
+        return [];
+      }
     } else if (someIndex !== -1) {
       // Handle one-to-many relation dengan some
       return [

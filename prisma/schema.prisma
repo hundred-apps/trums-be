@@ -117,6 +117,7 @@ model offers {
   unique_id          String         @unique
   contact_id         String?
   contact_version    Int?
+  location_id        String?
   sourcing_number    String?
   sourcing_document  String?
   unit_number        String?
@@ -138,6 +139,7 @@ model offers {
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   contact           contacts?           @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
+  location          catalogues?         @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
   offer_item_vendor offer_item_vendor[]
   files             files_offers[]
 }
@@ -215,6 +217,7 @@ model catalogues {
   stok_opname             stok_opname[]
   pricelist               pricelist[]
   transaction_recaps_item transaction_recaps_item[]
+  offers                  offers[]
 }
 
 model files {

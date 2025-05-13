@@ -7,6 +7,7 @@ import cleanObject from "../libs/CleanObject";
 import { ServiceOfferItemVendor } from "./OfferItemVendor";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { ServicesFilesOffers } from "./FilesOffers";
+import { CatalogueExample } from "./Catalogues";
 
 const model = OffersModel;
 
@@ -30,6 +31,7 @@ export class ServiceOffers {
   notes = "";
   version = 0;
   created_by = "";
+  location_id = "";
   offer_item_vendor = [];
   files = [];
 
@@ -61,6 +63,7 @@ export class ServiceOffers {
         offer_item_vendor: true,
         contact: true,
         files: true,
+        location: true,
       },
     });
 
@@ -88,6 +91,7 @@ export class ServiceOffers {
         },
         contact: true,
         files: true,
+        location: true,
       },
     });
 
@@ -110,6 +114,11 @@ export class ServiceOffers {
     if (!existingData) {
       if (!this.contact_id) throw new Error(`offer error : contact_id harus di isi`);
       if (!this.type) throw new Error(`offer error : type harus di isi`);
+    }
+
+    if (this.location_id) {
+      const findLocation = await new CatalogueExample({ unique_id: this.location_id }).get();
+      if (!findLocation) throw new Error(`offer error : location tidak ditemukan`);
     }
 
     if (dataOffers.contact_version) dataOffers.contact_version = +dataOffers.contact_version;
@@ -199,6 +208,7 @@ export class ServiceOffers {
             offer_item_vendor: true,
             contact: true,
             files: true,
+            location: true,
           },
         });
       });
