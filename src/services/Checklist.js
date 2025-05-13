@@ -2,6 +2,7 @@ import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import ChecklistModel from "../models/ChecklistModel";
 import ps from "../models/PrismaModel";
+import { ServiceChecklistOptionValue } from "./ChecklistOptionValue";
 import { HandleLog } from "./Log";
 
 const model = ChecklistModel;
@@ -12,6 +13,7 @@ export class ServiceChecklist {
   name = "";
   reference = "";
   reference_id = "";
+  checklist_option = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -57,13 +59,17 @@ export class ServiceChecklist {
   }
 
   async upsert() {
-    const { created_by, ...dataChecklist } = this;
+    const { checklist_option, ...dataChecklist } = this;
     const existingData = await this.get();
     var result;
 
     if (!dataChecklist.unique_id) {
       const uid = await GenerateString();
       dataChecklist.unique_id = uid;
+    }
+
+    if (this.reference) {
+      if (!this.reference_id) throw new Error(`checklist error : reference_id is required`);
     }
 
     const upsert = await ps.$transaction(async (tx) => {
@@ -75,18 +81,31 @@ export class ServiceChecklist {
       if (!update) throw new Error(`Failed to update`);
       result = update;
 
+      if (checklist_option.length >= 1) {
+        for (const dataOption of checklist_option) {
+          dataOption.checklist_id = result.unique_id;
+
+          const upSertChecklistOption = await new ServiceChecklistOptionValue(dataOption).upsert(tx);
+          if (!upSertChecklistOption.success)
+            throw new Error(`Failed to upsert checklist option ${upSertChecklistOption.message}`);
+        }
+      }
+
       const dataLog = {
         dataLog: dataChecklist,
         reference: "checklist",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: created_by,
+        // created_by: created_by,
         version: 0,
       };
       const log = await new HandleLog(dataLog);
       const insertLog = await log.create(tx.logs);
       if (!insertLog.success) throw new Error(`log eror ${insertLog.message}`);
-      return result;
+      return await tx.checklist.findUnique({
+        where: { unique_id: dataChecklist.unique_id },
+        include: { checklist_option_value: true, maintenance_checklist: true },
+      });
     });
     return { success: true, message: upsert };
   }

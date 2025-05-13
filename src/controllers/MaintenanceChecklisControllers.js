@@ -15,7 +15,7 @@ MaintenanceChecklistControllers.post(`/maintenance-checklist-create`, VerifyToke
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: create,
+      data: create.message,
     });
   } catch (error) {
     res.status(500).json({

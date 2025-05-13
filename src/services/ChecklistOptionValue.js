@@ -58,6 +58,10 @@ export class ServiceChecklistOptionValue {
     const existingData = await this.get();
     var result;
 
+    if (!existingData) {
+      if (!this.checklist_id) throw new Error(`checklist option error : checklist_id is required`);
+    }
+
     if (!dataChecklistOption.unique_id) {
       const uid = await GenerateString();
       dataChecklistOption.unique_id = uid;
@@ -69,15 +73,15 @@ export class ServiceChecklistOptionValue {
       update: { ...dataChecklistOption },
       create: { ...dataChecklistOption },
     });
-    if (!update) throw new Error(`Failed to upsert checklist option`);
-    result = update;
+    if (!upsert) throw new Error(`Failed to upsert checklist option`);
+    result = upsert;
 
     const dataLog = {
       dataLog: dataChecklistOption,
       reference: "checklist_option_value",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      // created_by: this.created_by,
       version: 0,
     };
     const log = await new HandleLog(dataLog);

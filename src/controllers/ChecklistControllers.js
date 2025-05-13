@@ -10,7 +10,7 @@ ChecklistControllers.post(`/checklist-create`, VerifyToken(), async (req, res) =
     let data = await req.body;
     const { result_token } = await req;
 
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    // data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const checklist = new ServiceChecklist(data);
     const create = await checklist.upsert();
@@ -18,7 +18,7 @@ ChecklistControllers.post(`/checklist-create`, VerifyToken(), async (req, res) =
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: create,
+      data: create.message,
     });
   } catch (error) {
     res.status(500).json({

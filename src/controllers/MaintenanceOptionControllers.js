@@ -15,7 +15,7 @@ MaintenanceOptionControllers.post(`/maintenance-option-create`, VerifyToken(), a
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: create,
+      data: create.message,
     });
   } catch (error) {
     res.status(500).json({

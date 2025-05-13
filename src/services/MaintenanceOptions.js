@@ -1,6 +1,5 @@
 import cleanObject from "../libs/CleanObject";
-import { GenerateDate } from "../libs/HandleGenerate";
-import { HandleVersion } from "../libs/HandleVersion";
+import { GenerateString } from "../libs/HandleGenerate";
 import MaintenanceOptionsModel from "../models/MaintenanceOptionsModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -8,7 +7,7 @@ import { HandleLog } from "./Log";
 const model = MaintenanceOptionsModel;
 
 export class ServiceMaintenanceOptions {
-  checklist_id = 0;
+  checklist_id = "";
   value = "";
 
   constructor(data) {
@@ -28,9 +27,9 @@ export class ServiceMaintenanceOptions {
   }
 
   async get() {
-    if (!this.id) return false;
+    if (!this.unique_id) return false;
     const existingData = await model.findUnique({
-      where: { id: this.id },
+      where: { unique_id: this.unique_id },
       include: { maintenance_checklist: true },
     });
     return !existingData ? false : existingData;
@@ -54,46 +53,52 @@ export class ServiceMaintenanceOptions {
     };
   }
 
-  async upsert() {
-    const generateDate = await GenerateDate();
+  async upsert(tx) {
     const existingData = await this.get();
     var result;
 
-    const upsert = await ps.$transaction(async (tx) => {
-      if (!existingData) {
-        const create = await tx.maintenance_options.create({
-          data: { ...this },
-        });
-        if (!create) throw new Error(`Failed to create`);
-        result = create;
-      } else {
-        const update = await tx.maintenance_options.update({
-          where: { id: this.id },
-          data: { ...this },
-        });
-        if (!update) throw new Error(`Failed to update`);
-        result = update;
-      }
+    if (!existingData) {
+      if (!this.checklist_id) throw new Error("maintenance option error : checklist_id is required");
+    }
 
-      const dataLog = {
-        dataLog: this,
-        reference: "maintenance_options",
-        reference_id: result.id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: 0,
-      };
-      const log = await new HandleLog(dataLog);
-      const insertLog = await log.create(tx.logs);
-      if (!insertLog.success) throw new Error(insertLog.message);
-      return result;
-    });
-    return { success: true, message: upsert };
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
+
+    if (!existingData) {
+      const create = await tx.maintenance_options.create({
+        data: { ...this },
+      });
+      if (!create) throw new Error(`Failed to create`);
+      result = create;
+    } else {
+      const update = await tx.maintenance_options.update({
+        where: { unique_id: this.unique_id },
+        data: { ...this },
+      });
+      if (!update) throw new Error(`Failed to update`);
+      result = update;
+    }
+
+    const dataLog = {
+      dataLog: this,
+      reference: "maintenance_options",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      // created_by: this.created_by,
+      version: 0,
+    };
+    const log = await new HandleLog(dataLog);
+    const insertLog = await log.create(tx.logs);
+    if (!insertLog.success) throw new Error(insertLog.message);
+
+    return { success: true, message: result };
   }
 
   async save() {
     const result = await model.update({
-      where: { id: this.id },
+      where: { unique_id: this.unique_id },
       data: { ...this },
     });
     this.#set(result);
@@ -102,7 +107,7 @@ export class ServiceMaintenanceOptions {
   async delete() {
     const find = await this.get();
     if (!find) return { success: false, message: "data tidak ditemukan" };
-    const hapus = await model.delete({ where: { id: this.id } });
+    const hapus = await model.delete({ where: { unique_id: this.unique_id } });
     return { success: true, message: "berhasil hapus" };
   }
 }
