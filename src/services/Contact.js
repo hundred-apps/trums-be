@@ -117,7 +117,7 @@ export class ServiceContact {
       this.unique_code = Ucode;
     }
 
-    // insert inquiries
+    // upsert
     const result = await tx.contacts.upsert({
       where: {
         unique_id: this.unique_id,

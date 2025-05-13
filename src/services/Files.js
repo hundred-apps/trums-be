@@ -68,7 +68,7 @@ export class ServicesFiles {
     const existingData = await this.get();
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
+      // upsert
       const result = await tx.files.upsert({
         where: {
           unique_id: this.unique_id,

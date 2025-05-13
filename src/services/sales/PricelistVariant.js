@@ -101,7 +101,7 @@ export class ServicesPricelistVariant {
     }
 
     // const upsert = await ps.$transaction(async (tx) => {
-    // insert inquiries
+    // upsert
     const result = await tx.pricelist_variant.upsert({
       where: {
         unique_id: this.unique_id,

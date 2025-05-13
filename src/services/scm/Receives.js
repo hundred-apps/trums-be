@@ -98,7 +98,7 @@ export class ServicesReceives {
       data.unique_code = Ucode;
     }
 
-    // insert inquiries
+    // upsert
     const result = await tx.receives.upsert({
       where: {
         unique_id: data.unique_id,

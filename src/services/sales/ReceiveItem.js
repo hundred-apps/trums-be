@@ -75,7 +75,7 @@ export class ServicesReceiveItem {
       this.unique_id = await GenerateString();
     }
 
-    // insert inquiries
+    // upsert
     const result = await tx.receive_item.upsert({
       where: {
         unique_id: this.unique_id,

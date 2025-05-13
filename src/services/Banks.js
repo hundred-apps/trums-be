@@ -82,7 +82,7 @@ export class ServiceBanks {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
+      // upsert
       const result = await tx.banks.upsert({
         where: {
           unique_id: this.unique_id,

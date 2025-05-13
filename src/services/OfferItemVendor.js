@@ -100,7 +100,7 @@ export class ServiceOfferItemVendor {
       this.unique_id = generateId;
     }
 
-    // insert inquiries
+    // upsert
     const result = await tx.offer_item_vendor.upsert({
       where: {
         unique_id: this.unique_id,

@@ -97,7 +97,7 @@ export class ServiceBrands {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
+      // upsert
       const result = await tx.brands.upsert({
         where: {
           unique_id: this.unique_id,

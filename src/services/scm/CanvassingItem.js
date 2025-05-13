@@ -86,7 +86,7 @@ export class ServicesCanvassingItem {
       this.unique_id = uid;
     }
 
-    // insert inquiries
+    // upsert
     const result = await tx.canvassing_item.upsert({
       where: {
         unique_id: this.unique_id,

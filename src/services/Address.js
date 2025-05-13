@@ -138,7 +138,7 @@ export class ServiceAddress {
         this.contact_version = this.contact_version || contact.version;
       }
 
-      // insert inquiries
+      // upsert
       const result = await tx.address.upsert({
         where: {
           unique_id: this.unique_id,

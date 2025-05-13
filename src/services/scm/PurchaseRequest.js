@@ -81,7 +81,7 @@ export class ServicePurchaseRequest {
       this.unique_id = generateId;
     }
 
-    // insert inquiries
+    // upsert
     const result = await tx.purchase_request.upsert({
       where: {
         unique_id: this.unique_id,

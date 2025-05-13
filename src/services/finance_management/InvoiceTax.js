@@ -89,7 +89,7 @@ export class ServiceInvoiceTax {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
+      // upsert
       const result = await tx.invoice_tax.upsert({
         where: {
           unique_id: this.unique_id,

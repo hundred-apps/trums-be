@@ -82,7 +82,7 @@ export class ServicePaymentTerms {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
+      // upsert
       const result = await tx.payment_terms.upsert({
         where: {
           unique_id: this.unique_id,

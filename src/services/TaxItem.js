@@ -106,7 +106,7 @@ export class ServiceTaxsItem {
         this.tax_value = await find.tax_value;
       }
 
-      // insert inquiries
+      // upsert
       const result = await tx.tax_item.upsert({
         where: {
           unique_id: this.unique_id,

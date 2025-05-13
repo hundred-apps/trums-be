@@ -60,7 +60,7 @@ export class ServicesMaintenancesTeam {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      // insert inquiries
+      // upsert
       const result = await tx.maintenance_team.upsert({
         where: {
           unique_id: this.unique_id,
