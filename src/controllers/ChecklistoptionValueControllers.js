@@ -1,21 +1,21 @@
 import express from "express";
 import { VerifyToken } from "../libs/jwt";
-import { ServiceChecklistOptionValue } from "../services/ChecklistOptionValue";
+import { ServiceTemplateChecklistItem } from "../services/TemplateChecklistItem";
 import ps from "../models/PrismaModel";
 
-const ChecklistOptionValueControllers = express.Router();
+const TemplateCheklistItemControllers = express.Router();
 
 // create
-ChecklistOptionValueControllers.post(`/checklist-option-value-create`, VerifyToken(), async (req, res) => {
+TemplateCheklistItemControllers.post(`/template-checklist-item-create`, VerifyToken(), async (req, res) => {
   try {
     let data = await req.body;
-    const { result_token } = await req;
+    // const { result_token } = await req;
 
     // data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const upsert = await ps.$transaction(async (tx) => {
-      const ClOptionValue = new ServiceChecklistOptionValue(data);
-      return await ClOptionValue.upsert(tx);
+      const ChecklistItem = new ServiceTemplateChecklistItem(data);
+      return await ChecklistItem.upsert(tx);
     });
 
     res.status(201).json({
@@ -32,7 +32,7 @@ ChecklistOptionValueControllers.post(`/checklist-option-value-create`, VerifyTok
 });
 
 // read
-ChecklistOptionValueControllers.get(`/checklist-option-value-read/:uid?`, VerifyToken(), async (req, res) => {
+TemplateCheklistItemControllers.get(`/template-checklist-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -46,10 +46,10 @@ ChecklistOptionValueControllers.get(`/checklist-option-value-read/:uid?`, Verify
     };
 
     var result;
-    const ClOptionValue = new ServiceChecklistOptionValue(data);
+    const ChecklistItem = new ServiceTemplateChecklistItem(data);
 
     if (uid) {
-      const find = await ClOptionValue.get();
+      const find = await ChecklistItem.get();
 
       if (!find) {
         res.status(200).json({
@@ -61,7 +61,7 @@ ChecklistOptionValueControllers.get(`/checklist-option-value-read/:uid?`, Verify
 
       result = find;
     } else {
-      const find = await ClOptionValue.getAll();
+      const find = await ChecklistItem.getAll();
       result = find;
     }
 
@@ -79,13 +79,13 @@ ChecklistOptionValueControllers.get(`/checklist-option-value-read/:uid?`, Verify
 });
 
 // delete
-ChecklistOptionValueControllers.post(`/checklist-option-value-delete`, VerifyToken(), async (req, res) => {
+TemplateCheklistItemControllers.post(`/template-checklist-item-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
-      const ClOptionValue = new ServiceChecklistOptionValue({ id: +e });
-      const hapus = await ClOptionValue.delete();
+      const ChecklistItem = new ServiceTemplateChecklistItem({ id: +e });
+      const hapus = await ChecklistItem.delete();
     }
 
     res.status(200).json({
@@ -100,4 +100,4 @@ ChecklistOptionValueControllers.post(`/checklist-option-value-delete`, VerifyTok
   }
 });
 
-export default ChecklistOptionValueControllers;
+export default TemplateCheklistItemControllers;

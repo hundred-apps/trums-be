@@ -1,19 +1,19 @@
 import express from "express";
 import { VerifyToken } from "../libs/jwt";
-import { ServiceChecklist } from "../services/Checklist";
+import { ServiceTemplateChecklist } from "../services/TemplateChecklist";
 
-const ChecklistControllers = express.Router();
+const TemplateChecklistControllers = express.Router();
 
 // create
-ChecklistControllers.post(`/checklist-create`, VerifyToken(), async (req, res) => {
+TemplateChecklistControllers.post(`/template-checklist-create`, VerifyToken(), async (req, res) => {
   try {
     let data = await req.body;
     const { result_token } = await req;
 
-    // data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const checklist = new ServiceChecklist(data);
-    const create = await checklist.upsert();
+    const Templatechecklist = new ServiceTemplateChecklist(data);
+    const create = await Templatechecklist.upsert();
 
     res.status(201).json({
       success: true,
@@ -29,7 +29,7 @@ ChecklistControllers.post(`/checklist-create`, VerifyToken(), async (req, res) =
 });
 
 // read
-ChecklistControllers.get(`/checklist-read/:uid?`, VerifyToken(), async (req, res) => {
+TemplateChecklistControllers.get(`/template-checklist-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -43,10 +43,10 @@ ChecklistControllers.get(`/checklist-read/:uid?`, VerifyToken(), async (req, res
     };
 
     var result;
-    const checklist = new ServiceChecklist(data);
+    const TemplateChecklist = new ServiceTemplateChecklist(data);
 
     if (uid) {
-      const find = await checklist.get();
+      const find = await TemplateChecklist.get();
 
       if (!find) {
         res.status(200).json({
@@ -58,7 +58,7 @@ ChecklistControllers.get(`/checklist-read/:uid?`, VerifyToken(), async (req, res
 
       result = find;
     } else {
-      const find = await checklist.getAll();
+      const find = await TemplateChecklist.getAll();
       result = find;
     }
 
@@ -76,13 +76,13 @@ ChecklistControllers.get(`/checklist-read/:uid?`, VerifyToken(), async (req, res
 });
 
 // delete
-ChecklistControllers.post(`/checklist-delete`, VerifyToken(), async (req, res) => {
+TemplateChecklistControllers.post(`/template-checklist-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
     for (const e of data) {
-      const checklist = new ServiceChecklist({ id: +e });
-      const hapus = await checklist.delete();
+      const TemplateChecklist = new ServiceTemplateChecklist({ unique_id: e });
+      const hapus = await TemplateChecklist.delete();
     }
 
     res.status(200).json({
@@ -97,4 +97,4 @@ ChecklistControllers.post(`/checklist-delete`, VerifyToken(), async (req, res) =
   }
 });
 
-export default ChecklistControllers;
+export default TemplateChecklistControllers;

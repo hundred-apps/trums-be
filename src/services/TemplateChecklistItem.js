@@ -1,18 +1,19 @@
-import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
-import ChecklistOptionValueModel from "../models/ChecklistOptionValueModel";
+import TemplateChecklistItemModel from "../models/TemplateChecklistItemModel";
 import { HandleLog } from "./Log";
+import { ServiceMaintenanceChecklist } from "./MaintenanceChecklist";
 
-const model = ChecklistOptionValueModel;
+const model = TemplateChecklistItemModel;
 
-export class ServiceChecklistOptionValue {
-  checklist_id = 0;
-  value = "";
+export class ServiceTemplateChecklistItem {
+  unique_id = "";
+  template_checklist_id = "";
+  checklist_id = "";
+  checklist_version = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      const cleanData = cleanObject(data);
-      this.#set(cleanData);
+      this.#set(data);
     }
   }
 
@@ -29,7 +30,7 @@ export class ServiceChecklistOptionValue {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { checklist: true },
+      include: { checklist: true, template_checklist: true },
     });
     return !existingData ? false : existingData;
   }
@@ -42,10 +43,10 @@ export class ServiceChecklistOptionValue {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { checklist: true },
+      include: { checklist: true, template_checklist: true },
     });
     return {
-      current_page: parseInt(page),
+      currentPage: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
       query: get,
@@ -53,43 +54,41 @@ export class ServiceChecklistOptionValue {
   }
 
   async upsert(tx) {
-    const { created_by, ...dataChecklistOption } = this;
-
     const existingData = await this.get();
-    var result;
 
-    if (!existingData) {
-      if (!this.checklist_id) throw new Error(`checklist option error : checklist_id is required`);
+    if (!this.unique_id) {
+      const generateId = await GenerateString();
+      this.unique_id = generateId;
     }
 
-    if (!dataChecklistOption.unique_id) {
-      const uid = await GenerateString();
-      dataChecklistOption.unique_id = uid;
+    // handle maintencance version
+    if (this.checklist_id) {
+      const checklist = await new ServiceMaintenanceChecklist({ unique_id: this.checklist_id }).get();
+      if (!checklist) throw new Error("checklist item error :  Checklist not found");
+
+      this.checklist_version = this.checklist_version ? +this.checklist_version : checklist.version;
     }
 
-    // const upsert = await ps.$transaction(async (tx) => {
-    const upsert = await tx.checklist_option_value.upsert({
-      where: { unique_id: dataChecklistOption.unique_id },
-      update: { ...dataChecklistOption },
-      create: { ...dataChecklistOption },
+    const result = await tx.template_checklist_item.upsert({
+      where: { unique_id: this.unique_id },
+      update: { ...this },
+      create: { ...this },
     });
-    if (!upsert) throw new Error(`Failed to upsert checklist option`);
-    result = upsert;
 
+    if (!result) throw new Error(`Failed to upsert result`);
     const dataLog = {
-      dataLog: dataChecklistOption,
-      reference: "checklist_option_value",
+      dataLog: this,
+      reference: "template_checklist_item",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
       // created_by: this.created_by,
-      version: 0,
+      version: 1,
     };
     const log = await new HandleLog(dataLog);
     const insertLog = await log.create(tx.logs);
     if (!insertLog.success) throw new Error(insertLog.message);
-    // return result;
-    // });
-    return { success: true, message: upsert };
+
+    return { success: true, message: result };
   }
 
   async save() {

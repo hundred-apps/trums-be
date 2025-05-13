@@ -398,37 +398,39 @@ model coordinates {
   address address? @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
 }
 
-model checklist {
-  unique_id    String               @id
-  checklist_id String?              @unique
-  name         String?
-  reference    reference_checklist?
-  reference_id String?
+model template_checklist {
+  unique_id     String   @id
+  name          String?
+  is_hour_meter Boolean?
+  is_kilo_meter Boolean?
+  hour_meter    Boolean?
+  created_at    Int
+  created_by    String
+  updated_at    Int
+  version       Int      @default(1)
 
-  maintenance_checklist  maintenance_checklist?   @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
-  checklist_option_value checklist_option_value[]
+  people                  people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  template_checklist_item template_checklist_item[]
 }
 
-enum reference_checklist {
-  inspection
-  maintenance
-}
+model template_checklist_item {
+  unique_id             String  @id
+  template_checklist_id String?
+  checklist_id          String?
+  checklist_version     Int?
 
-model checklist_option_value {
-  unique_id    String  @id
-  checklist_id String?
-  value        String?
-
-  checklist checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
+  template_checklist template_checklist?    @relation(fields: [template_checklist_id], references: [unique_id], onDelete: Cascade)
+  checklist          maintenance_checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
 }
 
 model maintenance_checklist {
   unique_id  String                      @id
   name       String?
   value_type type_maintenance_checklist?
+  version    Int                         @default(1)
 
-  maintenance_options maintenance_options[]
-  checklist           checklist?
+  maintenance_options     maintenance_options[]
+  template_checklist_item template_checklist_item[]
 }
 
 enum type_maintenance_checklist {
@@ -574,6 +576,7 @@ model people {
   transaction_recap           transaction_recaps[]
   pricelist_contact           pricelist_contact[]
   pricelist_promo             pricelist_promo[]
+  template_checklist          template_checklist[]
 }
 
 model departements {

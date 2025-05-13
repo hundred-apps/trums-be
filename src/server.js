@@ -64,8 +64,6 @@ import PurchaseOrderItemControllers from "./controllers/scm/PurchaseOrderItemCon
 // import LogsControllers from "./controllers/LogsControllers";
 import SearchControllers from "./controllers/SearchControllers";
 import MaintenanceChecklistControllers from "./controllers/MaintenanceChecklisControllers";
-import ChecklistControllers from "./controllers/ChecklistControllers";
-import ChecklistOptionValueControllers from "./controllers/ChecklistoptionValueControllers";
 import MaintenanceOptionControllers from "./controllers/MaintenanceOptionControllers";
 import StokOpnameControllers from "./controllers/inventories_management/StokOpnameControllers";
 import StokOpnameItemControllers from "./controllers/inventories_management/StokOpnameItemControllers";
@@ -75,6 +73,8 @@ import TransactionRecapsControllers from "./controllers/TransactionRecapsControl
 import TransactionRecapsItemControllers from "./controllers/TransactionRecapsItemControllers";
 import PricelistContactControllers from "./controllers/sales/PricelistContactControllers";
 import PricelistPromoControllers from "./controllers/sales/PricelistPromoControllers";
+import TemplateChecklistControllers from "./controllers/TemplateChecklistControllers";
+import TemplateCheklistItemControllers from "./controllers/ChecklistoptionValueControllers";
 
 LoadEnv();
 export const app = express();
@@ -151,14 +151,14 @@ app.use("/api", PurchaseOrderItemControllers);
 app.use("/api", SearchControllers);
 app.use("/api", MaintenanceChecklistControllers);
 app.use("/api", MaintenanceOptionControllers);
-app.use("/api", ChecklistControllers);
-app.use("/api", ChecklistOptionValueControllers);
 app.use("/api", StokOpnameControllers);
 app.use("/api", StokOpnameItemControllers);
 app.use("/api", PricelistItemControllers);
 app.use("/api", CoordinatesControllers);
 app.use("/api", TransactionRecapsControllers);
 app.use("/api", TransactionRecapsItemControllers);
+app.use("/api", TemplateChecklistControllers);
+app.use("/api", TemplateCheklistItemControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

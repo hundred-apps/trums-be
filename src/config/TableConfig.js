@@ -1,6 +1,8 @@
 import AddressModel from "../models/AddressModel";
 import BrandsModel from "../models/BrandsModel";
 import CataloguesModel from "../models/CataloguesModel";
+import ChecklistModel from "../models/TemplateChecklistModel";
+import ChecklistOptionValueModel from "../models/TemplateChecklistItemModel";
 import ContactModel from "../models/ContactModel";
 import DepartementsModel from "../models/DepartementsModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
@@ -8,6 +10,8 @@ import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import InventoriyMovementModel from "../models/inventory_management/InventoriesMovementModel";
 import InventoriyMovementItemModel from "../models/inventory_management/InventoryMovementItemModel";
 import ItemRequestModel from "../models/ItemRequestModel";
+import MaintenanceChecklistModel from "../models/MaintenanceChecklistModel";
+import MaintenanceOptionsModel from "../models/MaintenanceOptionsModel";
 import InspectionModel from "../models/maintenances/InspectionModel";
 import OffersModel from "../models/OffersModel";
 import PeopleModel from "../models/PeopleModel";
@@ -169,6 +173,44 @@ const TableConfig = {
     includes: {
       parent_brand: true,
       catalogues: true,
+    },
+  },
+  checklist: {
+    oneToMany: ["checklist_option_value"],
+    oneToOne: ["maintenance_checklist", ""],
+    searchFields: ["name", "checklist_option_value.some.value"],
+    model: ChecklistModel,
+    includes: {
+      checklist_option_value: true,
+      maintenance_checklist: true,
+    },
+  },
+  checklist_option_value: {
+    oneToMany: [],
+    oneToOne: ["checklist"],
+    searchFields: ["value", "checklist.name"],
+    model: ChecklistOptionValueModel,
+    includes: {
+      checklist: true,
+    },
+  },
+  maintenance_checklist: {
+    oneToMany: ["maintenance_options"],
+    oneToOne: ["checklist"],
+    searchFields: ["name", "checklist.name", "maintenance_options.some.value"],
+    model: MaintenanceChecklistModel,
+    includes: {
+      maintenance_options: true,
+      checklist: true,
+    },
+  },
+  maintenance_options: {
+    oneToMany: [],
+    oneToOne: ["maintenance_checklist"],
+    searchFields: ["value", "maintenance_checklist.name"],
+    model: MaintenanceOptionsModel,
+    includes: {
+      maintenance_checklist: true,
     },
   },
 

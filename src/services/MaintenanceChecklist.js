@@ -1,5 +1,6 @@
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
 import MaintenanceChecklistModel from "../models/MaintenanceChecklistModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -33,7 +34,7 @@ export class ServiceMaintenanceChecklist {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { checklist: true, maintenance_options: true },
+      include: { maintenance_options: true, template_checklist_item: true },
     });
     return !existingData ? false : existingData;
   }
@@ -47,7 +48,7 @@ export class ServiceMaintenanceChecklist {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { checklist: true, maintenance_options: true },
+      include: { maintenance_options: true, template_checklist_item: true },
     });
 
     return {
@@ -61,6 +62,8 @@ export class ServiceMaintenanceChecklist {
   async upsert() {
     const existingData = await this.get();
     const { maintenance_option, ...data } = await this;
+    const newVersion = await HandleVersion(existingData);
+    data.version = +newVersion;
 
     var result;
 
@@ -86,7 +89,7 @@ export class ServiceMaintenanceChecklist {
         result = update;
       }
 
-      if (maintenance_option.length >= 1) {
+      if (maintenance_option?.length >= 1) {
         for (const dataOption of maintenance_option) {
           dataOption.checklist_id = result.unique_id;
           const upsert = await new ServiceMaintenanceOptions(dataOption).upsert(tx);
@@ -100,7 +103,7 @@ export class ServiceMaintenanceChecklist {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         // created_by: this.created_by,
-        version: 0,
+        version: +newVersion,
       };
       const log = await new HandleLog(dataLog);
       const insertLog = await log.create(tx.logs);
@@ -108,7 +111,7 @@ export class ServiceMaintenanceChecklist {
 
       return await tx.maintenance_checklist.findUnique({
         where: { unique_id: result.unique_id },
-        include: { checklist: true, maintenance_options: true },
+        include: { maintenance_options: true, template_checklist_item: true },
       });
     });
     return { success: true, message: upsert };
