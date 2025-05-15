@@ -1,3 +1,4 @@
+import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import ps from "../models/PrismaModel";
@@ -18,7 +19,8 @@ export class ServiceTemplateChecklist {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 
@@ -70,8 +72,26 @@ export class ServiceTemplateChecklist {
       data.unique_id = generateId;
     }
 
-    if (data.is_hour_meter) data.is_hour_meter = data.is_hour_meter === "true" ? true : false;
-    if (data.is_kilo_meter) data.is_kilo_meter = data.is_kilo_meter === "true" ? true : false;
+    // handle true atau false
+    if (data.is_hour_meter) {
+      if (data.is_hour_meter === "true" || data.is_hour_meter === true) {
+        data.is_hour_meter = true;
+      } else if (data.is_hour_meter === "false" || data.is_hour_meter === false) {
+        data.is_hour_meter = false;
+      } else {
+        throw new Error("Invalid value for is_hour_meter. Must be true or false.");
+      }
+    }
+
+    if (data.is_kilo_meter) {
+      if (data.is_kilo_meter === "true" || data.is_kilo_meter === true) {
+        data.is_kilo_meter = true;
+      } else if (data.is_kilo_meter === "false" || data.is_kilo_meter === false) {
+        data.is_kilo_meter = false;
+      } else {
+        throw new Error("Invalid value for is_kilo_meter. Must be true or false.");
+      }
+    }
 
     const upsert = await ps.$transaction(async (tx) => {
       const result = await tx.template_checklist.upsert({

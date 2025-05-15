@@ -1,3 +1,4 @@
+import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import TemplateChecklistItemModel from "../models/TemplateChecklistItemModel";
 import { HandleLog } from "./Log";
@@ -13,7 +14,8 @@ export class ServiceTemplateChecklistItem {
 
   constructor(data) {
     if (data !== null && data !== undefined) {
-      this.#set(data);
+      const cleanData = cleanObject(data);
+      this.#set(cleanData);
     }
   }
 
