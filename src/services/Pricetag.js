@@ -4,6 +4,7 @@ import { HandleVersion } from "../libs/HandleVersion";
 import PriceTagModel from "../models/PricetagModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
+import { ServicePricetagCondition } from "./PricetagCondition";
 import { ServicePricetagItem } from "./PricetagItem";
 
 const model = PriceTagModel;
@@ -38,7 +39,7 @@ export class ServicePriceTag {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { pricetag_item: true, owner: true, location: true },
+      include: { pricetag_item: true, pricetag_condition: true, owner: true, location: true },
     });
     return !existingData ? false : existingData;
   }
@@ -51,7 +52,7 @@ export class ServicePriceTag {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { pricetag_item: true, owner: true, location: true },
+      include: { pricetag_item: true, pricetag_condition: true, owner: true, location: true },
     });
     return {
       currentPage: parseInt(page),
@@ -65,7 +66,7 @@ export class ServicePriceTag {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { pricetag_item, ...data } = await this;
+    const { pricetag_item, pricetag_condition, ...data } = await this;
 
     data.version = +newVersion;
 
@@ -99,6 +100,14 @@ export class ServicePriceTag {
         }
       }
 
+      if (pricetag_condition?.length > 0) {
+        for (const condition of pricetag_condition) {
+          condition.tag_id = result.unique_id;
+
+          const upsertCondition = await new ServicePricetagCondition(condition).upsert(tx);
+        }
+      }
+
       const dataLog = {
         dataLog: data,
         reference: "pricetag",
@@ -113,7 +122,7 @@ export class ServicePriceTag {
 
       return await tx.pricetag.findUnique({
         where: { unique_id: result.unique_id },
-        include: { pricetag_item: true, location: true, owner: true },
+        include: { pricetag_item: true, pricetag_condition: true, location: true, owner: true },
       });
     });
     return { success: true, message: upsert };

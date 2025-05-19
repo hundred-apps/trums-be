@@ -497,10 +497,11 @@ model pricetag {
   created_by  String
   updated_at  Int
 
-  people        people?         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  owner         contacts?       @relation(fields: [owner_id], references: [unique_id], onDelete: Cascade)
-  location      catalogues?     @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
-  pricetag_item pricetag_item[]
+  people             people?              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  owner              contacts?            @relation(fields: [owner_id], references: [unique_id], onDelete: Cascade)
+  location           catalogues?          @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  pricetag_item      pricetag_item[]
+  pricetag_condition pricetag_condition[]
 }
 
 model pricetag_item {
@@ -523,6 +524,7 @@ model pricetag_condition {
   value     String
 
   // Relations
+  pricetag           pricetag?          @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
   variable_pricetag  pricetag_variable? @relation("variable_pricetag", fields: [variable], references: [unique_id], onDelete: Cascade)
   operation_pricetag pricetag_variable? @relation("operation_pricetag", fields: [operation], references: [unique_id], onDelete: Cascade)
 }
