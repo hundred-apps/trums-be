@@ -218,6 +218,8 @@ model catalogues {
   pricelist               pricelist[]
   transaction_recaps_item transaction_recaps_item[]
   offers                  offers[]
+  pricetag                pricetag[]
+  pricetag_item           pricetag_item[]
 }
 
 model files {
@@ -294,6 +296,7 @@ model contacts {
   transaction_recaps      transaction_recaps[]
   offers                  offers[]
   pricelist_contact       pricelist_contact?
+  pricetag                pricetag[]
 }
 
 model units {
@@ -482,6 +485,64 @@ model transaction_recaps_item {
   inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
 }
 
+model pricetag {
+  unique_id   String  @id @unique
+  name        String?
+  location_id String?
+  start_date  Int?
+  end_date    Int?
+  owner_id    String?
+  version     Int     @default(1)
+  created_at  Int
+  created_by  String
+  updated_at  Int
+
+  people        people?         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  owner         contacts?       @relation(fields: [owner_id], references: [unique_id], onDelete: Cascade)
+  location      catalogues?     @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  pricetag_item pricetag_item[]
+}
+
+model pricetag_item {
+  unique_id    String @id @unique
+  tag_id       String
+  catalogue_id String
+  inventory_id String
+  price        Int
+
+  pricetag  pricetag?    @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
+  catalogue catalogues?  @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  inventory inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+}
+
+model pricetag_condition {
+  unique_id String  @id @unique
+  tag_id    String
+  variable  String?
+  operation String?
+  value     String
+
+  // Relations
+  variable_pricetag  pricetag_variable? @relation("variable_pricetag", fields: [variable], references: [unique_id], onDelete: Cascade)
+  operation_pricetag pricetag_variable? @relation("operation_pricetag", fields: [operation], references: [unique_id], onDelete: Cascade)
+}
+
+model pricetag_variable {
+  unique_id String                  @id @unique
+  name      String?
+  type      type_pricetag_variable?
+  slug      String?                 @unique
+
+  // Relations
+  pricetag_condition_variable  pricetag_condition[] @relation("variable_pricetag")
+  pricetag_condition_operation pricetag_condition[] @relation("operation_pricetag")
+}
+
+enum type_pricetag_variable {
+  variable
+  operation
+}
+
 // PUBLIC END 
 
 // HUMAN CAPITAL 
@@ -577,6 +638,7 @@ model people {
   pricelist_contact           pricelist_contact[]
   pricelist_promo             pricelist_promo[]
   template_checklist          template_checklist[]
+  pricetag                    pricetag[]
 }
 
 model departements {
@@ -990,6 +1052,7 @@ model inventories {
   stok_opname_item        stok_opname_item?
   pricelists_item         pricelist_item[]
   transaction_recaps_item transaction_recaps_item[]
+  pricetag_item           pricetag_item[]
 }
 
 model inquiries {
