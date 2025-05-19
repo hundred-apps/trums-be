@@ -23,6 +23,8 @@ import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
 import UnitsModel from "../models/UnitsModel";
+import PriceTagModel from "../models/PricetagModel";
+import PriceTagItemModel from "../models/PriceTagItemModel";
 
 const TableConfig = {
   catalogues: {
@@ -46,11 +48,21 @@ const TableConfig = {
       order_item: true,
       purchase_order_item: true,
       tax_item: true,
-      inventories_catalogue: true,
-      inventories_location: true,
+      inventories_catalogue: {
+        include: {
+          location: true,
+        },
+      },
+      inventories_location: {
+        include: {
+          catalogue: true,
+        },
+      },
       invoice_item: true,
       item_request: true,
       offer_item_vendor: true,
+      pricetag: true,
+      pricetag_item: true,
       files: true,
     },
   },
@@ -211,6 +223,29 @@ const TableConfig = {
     model: MaintenanceOptionsModel,
     includes: {
       checklist: true,
+    },
+  },
+  pricetag: {
+    oneToMany: ["pricetag_item", "pricetag_condition"],
+    oneToOne: ["people", "owner"],
+    searchFields: ["name", "location.name"],
+    model: PriceTagModel,
+    includes: {
+      owner: true,
+      location: true,
+      pricetag_item: true,
+      pricetag_condition: true,
+    },
+  },
+  pricetag_item: {
+    oneToMany: [],
+    oneToOne: ["pricetag", "catalogue", "inventory"],
+    searchFields: ["catalogue.name", "inventory.unit_name", "pricetag.name"],
+    model: PriceTagItemModel,
+    includes: {
+      pricetag: true,
+      catalogue: true,
+      inventory: true,
     },
   },
 

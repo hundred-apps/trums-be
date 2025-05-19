@@ -62,6 +62,8 @@ export class CatalogueExample {
           },
         },
         purchase_order_item: true,
+        pricetag: true,
+        pricetag_item: true,
         people: true,
       },
     });
