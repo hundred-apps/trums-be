@@ -85,7 +85,6 @@ export class ServicesInventoryMovementItem {
     if (this.quantity) this.quantity = +this.quantity;
     if (this.cost) this.cost = +this.cost;
     if (this.selling_price) this.selling_price = +this.selling_price;
-    if (this.is_traceable) this.is_traceable = JSON.parse(this.is_traceable);
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
@@ -109,40 +108,40 @@ export class ServicesInventoryMovementItem {
       this.contact_version = +find.version;
     }
 
-    // handle inventory
-    const dataInventories = {
-      catalogue_name: this.name,
-      location_name: this.location_name,
-      is_traceable: this.is_traceable,
-      sn: this.sn,
-      quantity: this.quantity,
-      cost: this.cost,
-      selling_price: this.selling_price,
-      unit_name: this.unit_name,
-      created_by: this.created_by,
-    };
+    if (this.is_traceable) {
+      this.is_traceable = JSON.parse(this.is_traceable);
+      // handle inventory
+      const dataInventories = {
+        catalogue_name: this.name,
+        location_name: this.location_name,
+        is_traceable: JSON.parse(this.is_traceable ?? "false"), // Default false jika undefined/null
+        sn: this.sn ?? null,
+        quantity: this.quantity ?? 0, // Jika tidak ada, default 0 (bukan null)
+        cost: this.cost ?? 0,
+        selling_price: this.selling_price ?? 0,
+        unit_name: this.unit_name ?? null,
+        created_by: this.created_by,
+        contact_id: this.contact_id ?? null, // Hanya null jika undefined/null
+        contact_name: this.contact_name ?? null,
+        contact_version: this.contact_version ?? null,
+        unique_id: this.inventory_id ?? null,
+        unit_id: this.unit_id ?? null,
+        catalogue_id: this.catalogue_id ?? null,
+        location_id: this.location_id ?? null,
+      };
 
-    if (this.contact_id) dataInventories.contact_id = this.contact_id;
-    if (this.contact_name) dataInventories.contact_name = this.contact_name;
-    if (this.contact_version) dataInventories.contact_version = this.contact_version;
-    if (this.inventory_id) dataInventories.unique_id = this.inventory_id;
-    if (this.unit_id) dataInventories.unit_id = this.unit_id;
+      const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
 
-    if (this.catalogue_id) dataInventories.catalogue_id = this.catalogue_id;
-    if (this.location_id) dataInventories.location_id = this.location_id;
+      delete this.is_traceable;
+      delete this.name;
+      delete this.catalogue_id;
+      delete this.unit_id;
+      delete this.unit_name;
+      delete this.location_id;
+      delete this.location_name;
 
-    const inventory = await new ServicesInventories(dataInventories);
-    const createInventories = await inventory.upsert(tx);
-
-    delete this.is_traceable;
-    delete this.name;
-    delete this.catalogue_id;
-    delete this.unit_id;
-    delete this.unit_name;
-    delete this.location_id;
-    delete this.location_name;
-
-    this.inventory_id = this.inventory_id || createInventories.message.unique_id;
+      this.inventory_id = createInventories.message.unique_id;
+    }
 
     // insert invetories
     const result = await tx.inventory_movement_item.upsert({

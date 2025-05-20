@@ -111,10 +111,6 @@ export class ServicesInventories {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
-    if (!existingData) {
-      if (!this.unit_name) throw new Error(`inventory error : unit_name harus di isi`);
-    }
-
     if (this.selling_price) this.selling_price = +this.selling_price;
     if (this.quantity) this.quantity = +this.quantity;
 
@@ -135,20 +131,20 @@ export class ServicesInventories {
 
     if (!existingData) {
       // Handle catalogue insertion
-      if (!this.catalogue_id) {
+      if (!this.catalogue_id && this.catalogue_name) {
         const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
         this.catalogue_id = await catalogue.unique_id;
       }
 
       // Handle location
-      if (!this.location_id) {
+      if (!this.location_id && this.location_name) {
         const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
         this.location_id = await location.unique_id;
       }
     }
 
     // Handle unit insertion
-    if (this.unit_name) {
+    if (!this.unit_id && this.unit_name) {
       const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
       this.unit_id = unit.unique_id;
     }
