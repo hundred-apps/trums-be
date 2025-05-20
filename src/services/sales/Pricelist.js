@@ -363,7 +363,9 @@ export class ServicesPricelist {
         data.created_by = pricelist.created_by;
 
         const item = new ServicePricelistItem(data);
+
         await item.upsert(tx);
+        console.log(data);
       }
     }
 

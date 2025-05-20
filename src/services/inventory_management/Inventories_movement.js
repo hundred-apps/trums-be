@@ -160,8 +160,8 @@ export class ServicesInventoryMovement {
     let savedFiles = [];
 
     if (!existingData) {
-      if (!this.from_name) throw new Error(`inventory movement error : from_name harus di isi`);
-      if (!this.to_name) throw new Error(`inventory movement error : to_name harus di isi`);
+      if (!data.from_name) throw new Error(`inventory movement error : from_name harus di isi`);
+      if (!data.to_name) throw new Error(`inventory movement error : to_name harus di isi`);
     }
 
     if (data.from_version) data.from_version = +data.from_version;
@@ -201,10 +201,10 @@ export class ServicesInventoryMovement {
           throw new Error(`Failed to upsert  ${result}`);
         }
 
-        if (this.reference === "inquiry") {
+        if (data.reference === "inquiry") {
           const dataInq = {
-            unique_id: this.reference_id,
-            status: this.status,
+            unique_id: data.reference_id,
+            status: data.status,
           };
 
           const inq = await new ServicesInquiries(dataInq);
@@ -233,18 +233,18 @@ export class ServicesInventoryMovement {
         // update inventory_movement_item dan quantity
         if (movement_item) {
           const itemsToProcess = movement_item || existingData.inventory_movement_item;
-          const isStatusUpdate = !movement_item && (this.status === "delivery" || this.status === "done");
+          const isStatusUpdate = !movement_item && (data.status === "delivery" || data.status === "done");
 
           for (const e of itemsToProcess) {
             e.movement_id = data.unique_id;
             e.created_by = data.created_by;
             e.quantity = e.quantity || 0;
-            if (!e.inventory_id && this.type === "in" && this.status === "done") {
-              e.location_id = this.to;
-              e.location_name = this.to_name;
+            if (!e.inventory_id && data.type === "in" && data.status === "done") {
+              e.location_id = data.to;
+              e.location_name = data.to_name;
             }
 
-            if (this.reference_to === "catalogue") e.location_name = this.to_name;
+            if (data.reference_to === "catalogue") e.location_name = data.to_name;
 
             const inven_movement_item = await new ServicesInventoryMovementItem(e);
             const updateInvenMoveItem = await inven_movement_item.upsert(tx);
@@ -254,12 +254,12 @@ export class ServicesInventoryMovement {
             }
 
             // handle upsert new pricelist
-            if (this.reference_to === "contact") {
+            if (data.reference_to === "contact") {
               // Cari pricelist berdasarkan contact_id dan location_id
               const pricelist = await tx.pricelist.findFirst({
                 where: {
-                  contact_id: to,
-                  location_id: from,
+                  // contact_id: data.to,
+                  location_id: data.from,
                 },
               });
 
@@ -272,18 +272,20 @@ export class ServicesInventoryMovement {
                 const updateData = {
                   unique_id: FindPricelistItem.unique_id,
                   selling_price: e.selling_price,
-                  created_by: this.created_by,
+                  created_by: data.created_by,
                 };
                 await new ServicePricelistItem(updateData).upsert();
               } else {
                 // Jika tidak ada, buat pricelist baru
                 const newPricelistData = {
-                  location_id: this.to,
-                  location_version: +this.to_version,
-                  contact_id: this.from,
-                  contact_version: +this.from_version,
-                  contact_name: this.from_name,
-                  created_by: this.created_by,
+                  location_id: data.to,
+                  location_version: +data.to_version,
+                  // contact_id: data.from,
+                  // contact_version: +data.from_version,
+                  // contact_name: data.from_name,
+                  name: `Pricelist ${this.from_name}-${this.to_name}`,
+                  created_by: data.created_by,
+                  starting_date: generateDate,
                   pricelist_item: [
                     {
                       inventory_id: e.inventory_id,
@@ -293,15 +295,16 @@ export class ServicesInventoryMovement {
                     },
                   ],
                 };
+
                 await new ServicesPricelist(newPricelistData).upsert(tx);
               }
             }
 
             // Update quantity inventory for delivery/done status
-            if (this.status === "delivery" || this.status === "done") {
+            if (data.status === "delivery" || data.status === "done") {
               const inventoryData = {
                 quantity: e.quantity,
-                created_by: this.created_by,
+                created_by: data.created_by,
               };
 
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
@@ -309,7 +312,7 @@ export class ServicesInventoryMovement {
               if (e.contact_version) inventoryData.contact_version = e.contact_version;
 
               if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
-              const inventoryType = isStatusUpdate ? this.type || existingData.type : this.type;
+              const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
 
               const Inventories = await new ServicesInventories(inventoryData);
               const findInventory = await Inventories.get();
@@ -326,7 +329,7 @@ export class ServicesInventoryMovement {
         }
 
         // upsert delivery
-        if (this.status === "delivery") {
+        if (data.status === "delivery") {
           const dataDelivery = {
             to: result.to,
             to_name: result.to_name,
@@ -406,7 +409,7 @@ export class ServicesInventoryMovement {
         await DeleteFiles(filePath.filename);
       }
 
-      throw new Error(`inventory movement error : Failed to upsert  ${error}`);
+      throw new Error(`${error}`);
     }
   }
 

@@ -118,6 +118,8 @@ export class ServicePricelistItem {
       dataItem.unique_id = generateId;
     }
 
+    console.log(dataItem);
+
     const result = await tx.pricelist_item.upsert({
       where: { unique_id: dataItem.unique_id },
       update: { ...dataItem, updated_at: generateDate },
@@ -135,7 +137,7 @@ export class ServicePricelistItem {
       }
     }
 
-    if (Object.keys(pricelist_promo).length >= 1) {
+    if (pricelist_promo?.length >= 1) {
       pricelist_promo.item_id = await result.unique_id;
       pricelist_promo.created_by = dataItem.created_by;
       const UpsertPromo = await new ServicesPricelistPromo(pricelist_promo).upsert(tx);
