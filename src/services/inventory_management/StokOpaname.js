@@ -108,9 +108,6 @@ export class ServiceStokOpname {
       if (stok_opname_item?.length > 0) {
         for (const data_item of stok_opname_item) {
           data_item.stok_opname_id = result.unique_id;
-
-          console.log(data_item);
-
           const sto_item = await new ServiceStokOpnameItem(data_item).upsert(tx);
         }
       }
