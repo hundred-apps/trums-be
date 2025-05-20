@@ -362,10 +362,7 @@ export class ServicesPricelist {
         data.pricelist_id = result.unique_id;
         data.created_by = pricelist.created_by;
 
-        const item = new ServicePricelistItem(data);
-
-        await item.upsert(tx);
-        console.log(data);
+        const item = await new ServicePricelistItem(data).upsert(tx);
       }
     }
 
@@ -374,8 +371,7 @@ export class ServicesPricelist {
         data.pricelist_id = result.unique_id;
         data.created_by = pricelist.created_by;
 
-        const pricelistContact = new ServicesPricelistContact(data);
-        await pricelistContact.upsert(tx);
+        const pricelistContact = await new ServicesPricelistContact(data).upsert(tx);
       }
     }
 

@@ -118,8 +118,6 @@ export class ServicePricelistItem {
       dataItem.unique_id = generateId;
     }
 
-    console.log(dataItem);
-
     const result = await tx.pricelist_item.upsert({
       where: { unique_id: dataItem.unique_id },
       update: { ...dataItem, updated_at: generateDate },
