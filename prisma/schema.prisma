@@ -1051,7 +1051,7 @@ model inventories {
   inspection_item         inspection_item?
   item_request            item_request[]
   maintenances            maintenances?
-  stok_opname_item        stok_opname_item?
+  stok_opname_item        stok_opname_item[]
   pricelists_item         pricelist_item[]
   transaction_recaps_item transaction_recaps_item[]
   pricetag_item           pricetag_item[]
@@ -1169,9 +1169,9 @@ model stok_opname {
   updated_at    Int
   version       Int
 
-  people            people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  location          catalogues?       @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
-  stock_opname_item stok_opname_item?
+  people            people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  location          catalogues?        @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  stock_opname_item stok_opname_item[]
 }
 
 enum status_stock_opname {
@@ -1181,8 +1181,8 @@ enum status_stock_opname {
 
 model stok_opname_item {
   unique_id      String               @id
-  stok_opname_id String               @unique
-  inventory_id   String               @unique
+  stok_opname_id String
+  inventory_id   String
   stok_in        Float?               @default(0) @db.Double
   stok_out       Float?               @default(0) @db.Double
   real_stok      Float                @db.Double

@@ -15,7 +15,7 @@ export class ServiceStokOpname {
   date = 0;
   status = "";
   created_by = "";
-  stok_opname_item = {};
+  stok_opname_item = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -105,12 +105,14 @@ export class ServiceStokOpname {
       });
       if (!result) throw new Error(`Failed to upsert result`);
 
-      if (stok_opname_item) {
-        stok_opname_item.stok_opname_id = result.unique_id;
-        const sto_item = new ServiceStokOpnameItem(stok_opname_item);
-        const upsert_sto_item = await sto_item.upsert(tx);
+      if (stok_opname_item?.length > 0) {
+        for (const data_item of stok_opname_item) {
+          data_item.stok_opname_id = result.unique_id;
 
-        result.stok_opname_item = upsert_sto_item.message;
+          console.log(data_item);
+
+          const sto_item = await new ServiceStokOpnameItem(data_item).upsert(tx);
+        }
       }
 
       const dataLog = {
@@ -124,32 +126,13 @@ export class ServiceStokOpname {
       const log = await new HandleLog(dataLog);
       const insertLog = await log.create(tx.logs);
       if (!insertLog.success) throw new Error(insertLog.message);
-      return result;
+      return await tx.stok_opname.findUnique({
+        where: { unique_id: result.unique_id },
+        include: { stock_opname_item: true, location: true },
+      });
     });
     return { success: true, message: upsert };
   }
-
-  // async handleCatalogue(tx, catalogueName, createdBy) {
-  //   const dataCatalogue = {
-  //     unique_id: this.location_id ?? null,
-  //     name: catalogueName,
-  //     type: "place",
-  //     created_by: createdBy,
-  //   };
-  //   var result;
-
-  //   const catalogue = await new CatalogueExample(dataCatalogue);
-  //   const find = await catalogue.get();
-
-  //   if (find) {
-  //     result = find;
-  //   } else {
-  //     const upsert = await catalogue.upsert(tx);
-  //     result = upsert.message;
-  //   }
-
-  //   return result;
-  // }
 
   async save() {
     const result = await model.update({

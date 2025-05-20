@@ -83,7 +83,6 @@ export class ServiceStokOpnameItem {
       if (!this.sistem_stok) throw new Error(`sistem_stok harus di isi`);
     }
 
-    // const upsert = await ps.$transaction(async (tx) => {
     const result = await tx.stok_opname_item.upsert({
       where: { unique_id: this.unique_id },
       update: {
@@ -108,8 +107,7 @@ export class ServiceStokOpnameItem {
     const log = await new HandleLog(dataLog);
     const insertLog = await log.create(tx.logs);
     if (!insertLog.success) throw new Error(insertLog.message);
-    // return ;
-    // });
+
     return { success: true, message: result };
   }
 
