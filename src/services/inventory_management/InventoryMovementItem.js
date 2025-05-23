@@ -108,9 +108,9 @@ export class ServicesInventoryMovementItem {
       this.contact_version = +find.version;
     }
 
+    // handle inventory
     if (this.is_traceable) {
       this.is_traceable = JSON.parse(this.is_traceable);
-      // handle inventory
       const dataInventories = {
         catalogue_name: this.name,
         location_name: this.location_name,
@@ -172,9 +172,7 @@ export class ServicesInventoryMovementItem {
     };
 
     const log = await new HandleLog(dataLog);
-
     const insertLog = await log.create(tx.logs);
-
     if (!insertLog.success) {
       throw new Error(insertLog.message);
     }

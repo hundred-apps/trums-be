@@ -2,14 +2,15 @@ import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import PricetagConditionModel from "../models/PricetagConditionModel";
 import { HandleLog } from "./Log";
+import { ServicePricetagVariable } from "./PricetagVariable";
 
 const model = PricetagConditionModel;
 
 export class ServicePricetagCondition {
   unique_id = "";
   tag_id = "";
-  variable = "";
-  operation = "";
+  variable = {};
+  operation = {};
   value = "";
 
   constructor(data) {
@@ -55,6 +56,24 @@ export class ServicePricetagCondition {
     };
   }
 
+  async processEntity(type, entity, value, tagId, tx) {
+    const name = entity.toLowerCase().split(" ").join("_");
+    const processedValue = value.toLowerCase().split(" ").join("_");
+    const slug = `${name}-${type}-${processedValue}-${tagId}`;
+
+    const dataEntity = {
+      name,
+      slug,
+      type,
+    };
+
+    // entity.slug = slug;
+    // entity.type = type === "variable" ? "variable" : "operation";
+
+    const result = await new ServicePricetagVariable(dataEntity).upsert(tx);
+    return result.message.unique_id;
+  }
+
   async upsert(tx) {
     const existingData = await this.get();
 
@@ -71,6 +90,11 @@ export class ServicePricetagCondition {
         if (!this[field]) this[field] = existingData[field];
       }
     }
+
+    if (this.variable) this.variable = await this.processEntity("variable", this.variable, this.value, this.tag_id, tx);
+
+    if (this.operation)
+      this.operation = await this.processEntity("operation", this.operation, this.value, this.tag_id, tx);
 
     const result = await tx.pricetag_condition.upsert({
       where: { unique_id: this.unique_id },
@@ -91,7 +115,12 @@ export class ServicePricetagCondition {
     const insertLog = await log.create(tx.logs);
     if (!insertLog.success) throw new Error(insertLog.message);
 
-    return { success: true, message: result };
+    const find = await tx.pricetag_condition.findUnique({
+      where: { unique_id: result.unique_id },
+      include: { operation_pricetag: true, variable_pricetag: true },
+    });
+
+    return { success: true, message: find };
   }
 
   async save() {

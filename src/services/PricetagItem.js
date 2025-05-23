@@ -32,7 +32,13 @@ export class ServicePricetagItem {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { catalogue: true, inventory: true, pricetag: true },
+      include: {
+        catalogue: true,
+        inventory: true,
+        pricetag: {
+          include: { pricetag_condition: { include: { operation_pricetag: true, variable_pricetag: true } } },
+        },
+      },
     });
     return !existingData ? false : existingData;
   }
@@ -45,7 +51,13 @@ export class ServicePricetagItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { catalogue: true, inventory: true, pricetag: true },
+      include: {
+        catalogue: true,
+        inventory: true,
+        pricetag: {
+          include: { pricetag_condition: { include: { operation_pricetag: true, variable_pricetag: true } } },
+        },
+      },
     });
     return {
       currentPage: parseInt(page),
@@ -63,7 +75,7 @@ export class ServicePricetagItem {
       this.unique_id = generateId;
     }
 
-    const requiredFields = ["tag_id", "catalogue_id", "inventory_id", "price"];
+    const requiredFields = ["tag_id", "catalogue_id", "price"];
     for (const field of requiredFields) {
       if (!existingData) {
         if (!this[field]) throw new Error(`pricetag item error : ${field} is required`);

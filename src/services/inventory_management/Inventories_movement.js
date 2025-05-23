@@ -181,7 +181,7 @@ export class ServicesInventoryMovement {
 
     try {
       const upsert = await ps.$transaction(async (tx) => {
-        // insert invetories
+        // insert invetorie movement
         const result = await tx.inventory_movement.upsert({
           where: {
             unique_id: data.unique_id,
@@ -201,14 +201,14 @@ export class ServicesInventoryMovement {
           throw new Error(`Failed to upsert  ${result}`);
         }
 
+        // handle inquiry
         if (data.reference === "inquiry") {
           const dataInq = {
             unique_id: data.reference_id,
             status: data.status,
           };
 
-          const inq = await new ServicesInquiries(dataInq);
-          await inq.upsert(tx);
+          const inq = await new ServicesInquiries(dataInq).upsert(tx);
         }
 
         // handle files
@@ -246,12 +246,8 @@ export class ServicesInventoryMovement {
 
             if (data.reference_to === "catalogue") e.location_name = data.to_name;
 
-            const inven_movement_item = await new ServicesInventoryMovementItem(e);
-            const updateInvenMoveItem = await inven_movement_item.upsert(tx);
-
-            if (!updateInvenMoveItem) {
-              throw new Error(`Failed to update inventories ${result}`);
-            }
+            const updateInvenMoveItem = await new ServicesInventoryMovementItem(e).upsert(tx);
+            if (!updateInvenMoveItem) throw new Error(`Failed to update inventories ${result}`);
 
             // handle upsert new pricelist
             if (data.reference_to === "contact") {
@@ -271,10 +267,11 @@ export class ServicesInventoryMovement {
                 // Jika pricelist dan item ada, update item tersebut
                 const updateData = {
                   unique_id: FindPricelistItem.unique_id,
-                  selling_price: e.selling_price,
+                  selling_price: +e.selling_price,
                   created_by: data.created_by,
                 };
-                await new ServicePricelistItem(updateData).upsert();
+
+                await new ServicePricelistItem(updateData).upsert(tx);
               } else {
                 // Jika tidak ada, buat pricelist baru
                 const newPricelistData = {

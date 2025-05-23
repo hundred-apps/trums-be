@@ -70,7 +70,8 @@ export class ServicePricetagVariable {
     // handle slug
     if (!existingData) {
       // Create new slug for new data
-      data.slug = `${data.name.replace(/\s+/g, "-").toLowerCase()}#${data.type.replace(/\s+/g, "-").toLowerCase()}`;
+      if (!data.slug)
+        data.slug = `${data.name.replace(/\s+/g, "-").toLowerCase()}#${data.type.replace(/\s+/g, "-").toLowerCase()}`;
     } else {
       // Helper function for consistent slug formatting
       const formatSlug = (str) => str.replace(/\s+/g, "-").toLowerCase();
@@ -113,8 +114,10 @@ export class ServicePricetagVariable {
 
     if (pricetag_condition?.length > 0) {
       for (const condition of pricetag_condition) {
-        if (!condition.variable) condition.variable = result.unique_id;
-        if (!condition.operation) condition.operation = result.unique_id;
+        if (this.type === "variable") condition.variable = result.unique_id;
+        if (this.type === "operation") condition.operation = result.unique_id;
+        // if (!condition.variable) condition.variable = result.unique_id;
+        // if (!condition.operation) condition.operation = result.unique_id;
         const upsertCondition = await new ServicePricetagCondition(condition).upsert(tx);
       }
     }
