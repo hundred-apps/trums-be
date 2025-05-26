@@ -27,7 +27,7 @@ export class FileHandler {
       reference_id: insertFile.unique_id,
       action: "add",
       created_by: this.createdBy,
-      version: 0,
+      version: 1,
     };
 
     const logHandler = new HandleLog(photoLog);

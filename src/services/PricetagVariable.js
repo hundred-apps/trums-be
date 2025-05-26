@@ -116,8 +116,7 @@ export class ServicePricetagVariable {
       for (const condition of pricetag_condition) {
         if (this.type === "variable") condition.variable = result.unique_id;
         if (this.type === "operation") condition.operation = result.unique_id;
-        // if (!condition.variable) condition.variable = result.unique_id;
-        // if (!condition.operation) condition.operation = result.unique_id;
+
         const upsertCondition = await new ServicePricetagCondition(condition).upsert(tx);
       }
     }

@@ -87,7 +87,7 @@ export class ServiceMaintenanceOptions {
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
       // created_by: this.created_by,
-      version: 0,
+      version: 1,
     };
     const log = await new HandleLog(dataLog);
     const insertLog = await log.create(tx.logs);
