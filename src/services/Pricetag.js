@@ -40,7 +40,17 @@ export class ServicePriceTag {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { pricetag_item: true, pricetag_condition: true, owner: true, location: true },
+      include: {
+        pricetag_item: true,
+        pricetag_condition: {
+          include: {
+            operation_pricetag: true,
+            variable_pricetag: true,
+          },
+        },
+        owner: true,
+        location: true,
+      },
     });
     return !existingData ? false : existingData;
   }
@@ -53,7 +63,17 @@ export class ServicePriceTag {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { pricetag_item: true, pricetag_condition: true, owner: true, location: true },
+      include: {
+        pricetag_item: true,
+        pricetag_condition: {
+          include: {
+            operation_pricetag: true,
+            variable_pricetag: true,
+          },
+        },
+        owner: true,
+        location: true,
+      },
     });
     return {
       currentPage: parseInt(page),

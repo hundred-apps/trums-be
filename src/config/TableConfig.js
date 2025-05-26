@@ -233,8 +233,18 @@ const TableConfig = {
     includes: {
       owner: true,
       location: true,
-      pricetag_item: true,
-      pricetag_condition: true,
+      pricetag_item: {
+        include: {
+          catalogue: true,
+          inventory: true,
+        },
+      },
+      pricetag_condition: {
+        include: {
+          operation_pricetag: true,
+          variable_pricetag: true,
+        },
+      },
     },
   },
   pricetag_item: {
@@ -243,7 +253,16 @@ const TableConfig = {
     searchFields: ["catalogue.name", "inventory.unit_name", "pricetag.name"],
     model: PriceTagItemModel,
     includes: {
-      pricetag: true,
+      pricetag: {
+        include: {
+          pricetag_condition: {
+            include: {
+              operation_pricetag: true,
+              variable_pricetag: true,
+            },
+          },
+        },
+      },
       catalogue: true,
       inventory: true,
     },
