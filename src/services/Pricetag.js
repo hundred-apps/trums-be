@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -8,6 +9,7 @@ import { ServicePricetagCondition } from "./PricetagCondition";
 import { ServicePricetagItem } from "./PricetagItem";
 
 const model = PriceTagModel;
+const config = TableConfig["pricetag"];
 
 export class ServicePriceTag {
   unique_id = "";
@@ -40,17 +42,7 @@ export class ServicePriceTag {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        pricetag_item: true,
-        pricetag_condition: {
-          include: {
-            operation_pricetag: true,
-            variable_pricetag: true,
-          },
-        },
-        owner: true,
-        location: true,
-      },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -63,17 +55,7 @@ export class ServicePriceTag {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        pricetag_item: true,
-        pricetag_condition: {
-          include: {
-            operation_pricetag: true,
-            variable_pricetag: true,
-          },
-        },
-        owner: true,
-        location: true,
-      },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),
