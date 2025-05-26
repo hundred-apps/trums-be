@@ -18,6 +18,7 @@ export class ServicePriceTag {
   owner_id = "";
   version = 1;
   pricetag_item = [];
+  condition = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -66,7 +67,7 @@ export class ServicePriceTag {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { pricetag_item, pricetag_condition, ...data } = await this;
+    const { pricetag_item, condition, ...data } = await this;
 
     data.version = +newVersion;
 
@@ -100,11 +101,11 @@ export class ServicePriceTag {
         }
       }
 
-      if (pricetag_condition?.length > 0) {
-        for (const condition of pricetag_condition) {
-          condition.tag_id = result.unique_id;
+      if (condition?.length > 0) {
+        for (const dataCondition of condition) {
+          dataCondition.tag_id = result.unique_id;
 
-          const upsertCondition = await new ServicePricetagCondition(condition).upsert(tx);
+          const upsertCondition = await new ServicePricetagCondition(dataCondition).upsert(tx);
         }
       }
 
