@@ -76,7 +76,7 @@ export class ServicePriceTag {
       data.unique_id = generateId;
     }
 
-    const requiredFields = ["name", "location_id", "owner_id"];
+    const requiredFields = ["name", "location_id"];
     for (const field of requiredFields) {
       if (!existingData) {
         if (!data[field]) throw new Error(`pricetag error : ${field} is required`);
@@ -104,7 +104,6 @@ export class ServicePriceTag {
       if (condition?.length > 0) {
         for (const dataCondition of condition) {
           dataCondition.tag_id = result.unique_id;
-
           const upsertCondition = await new ServicePricetagCondition(dataCondition).upsert(tx);
         }
       }
