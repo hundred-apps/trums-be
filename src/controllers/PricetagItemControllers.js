@@ -69,7 +69,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
             const variableMatch = filterCond.variable ? dbCond.variable_pricetag?.name === filterCond.variable : true;
             const valueMatch = dbCond.value === filterCond.value;
             const operatorMatch = filterCond.operator ? dbCond.operation_pricetag?.name === filterCond.operator : true;
-            // const lengthCondition = item.pricetag.pricetag_condition.length === data.condition.length;
 
             return variableMatch && valueMatch && operatorMatch;
           });

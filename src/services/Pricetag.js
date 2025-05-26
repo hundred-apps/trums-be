@@ -75,7 +75,7 @@ export class ServicePriceTag {
       data.unique_id = generateId;
     }
 
-    const requiredFields = ["name", "location_id", "start_date", "end_date", "owner_id"];
+    const requiredFields = ["name", "location_id", "owner_id"];
     for (const field of requiredFields) {
       if (!existingData) {
         if (!data[field]) throw new Error(`pricetag error : ${field} is required`);
