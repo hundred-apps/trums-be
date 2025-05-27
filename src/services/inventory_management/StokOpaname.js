@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { HandleCatalogue } from "../../libs/HandleCatalogue";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -9,6 +10,7 @@ import { HandleLog } from "../Log";
 import { ServiceStokOpnameItem } from "./StokOpanameItem";
 
 const model = StokOpnameModel;
+const config = TableConfig["stok_opname"];
 
 export class ServiceStokOpname {
   unique_code = "";
@@ -37,7 +39,7 @@ export class ServiceStokOpname {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { stock_opname_item: true },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -50,7 +52,7 @@ export class ServiceStokOpname {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { stock_opname_item: true },
+      include: config.includes,
     });
     return {
       current_page: parseInt(page),

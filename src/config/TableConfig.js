@@ -25,6 +25,8 @@ import TransactionRecaps from "../models/TransactionRecapsModel";
 import UnitsModel from "../models/UnitsModel";
 import PriceTagModel from "../models/PricetagModel";
 import PriceTagItemModel from "../models/PriceTagItemModel";
+import StokOpnameModel from "../models/inventory_management/StokOpnameModel";
+import StokOpnameItemModel from "../models/inventory_management/StokOpanameItemModel";
 
 const TableConfig = {
   catalogues: {
@@ -346,6 +348,27 @@ const TableConfig = {
         },
       },
     },
+  },
+  stok_opname: {
+    oneToMany: ["stock_opname_item"],
+    oneToOne: ["people", "location"],
+    searchFields: ["unique_id", "unique_code", "location_name", "note"],
+    model: StokOpnameModel,
+    includes: {
+      stock_opname_item: {
+        include: {
+          inventories: true,
+        },
+      },
+      location: true,
+    },
+  },
+  stok_opname_item: {
+    oneToMany: [""],
+    oneToOne: ["stok_opname", "inventories"],
+    searchFields: ["unique_id", "inventories.unit_name", "inventories.sn"],
+    model: StokOpnameItemModel,
+    includes: { inventories: true, stock_opname: true },
   },
 
   // END INVENTORIES MANAGEMENT

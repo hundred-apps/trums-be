@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 
 const model = StokOpnameItemModel;
+const config = TableConfig["stok_opname_item"];
 
 export class ServiceStokOpnameItem {
   stok_opname_id = 0;
@@ -37,7 +39,7 @@ export class ServiceStokOpnameItem {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { inventories: true, stock_opname: true },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -50,7 +52,7 @@ export class ServiceStokOpnameItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { inventories: true, stock_opname: true },
+      include: config.includes,
     });
     return {
       current_page: parseInt(page),
