@@ -72,8 +72,6 @@ export class ServiceStokOpnameItem {
       this.unique_id = uid;
     }
 
-    console.log(this);
-
     // jika update ada yang not null
     if (existingData) {
       this.stok_opname_id ??= existingData.stok_opname_id;
@@ -84,7 +82,7 @@ export class ServiceStokOpnameItem {
       if (!this.stok_opname_id) throw new Error(`stok opname item error : stok_opname_id harus di isi`);
       if (!this.inventory_id) throw new Error(`stok opname item error : inventory_id harus di isi`);
       if (!this.real_stok) throw new Error(`stok opname item error : real_stok harus di isi`);
-      if (!this.sistem_stok) throw new Error(`stok opname item error : sistem_stok harus di isi`);
+      if (typeof this.sistem_stok !== "number") throw new Error(`stok opname item error : sistem_stok harus di isi`);
     }
 
     const result = await tx.stok_opname_item.upsert({
