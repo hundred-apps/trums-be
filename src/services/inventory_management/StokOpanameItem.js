@@ -72,17 +72,19 @@ export class ServiceStokOpnameItem {
       this.unique_id = uid;
     }
 
-    // jika update ada yang not null
-    if (existingData) {
-      this.stok_opname_id ??= existingData.stok_opname_id;
-      this.inventory_id ??= existingData.inventory_id;
-      this.real_stok ??= existingData.real_stok;
-      this.sistem_stok ??= existingData.sistem_stok;
-    } else {
-      if (!this.stok_opname_id) throw new Error(`stok opname item error : stok_opname_id harus di isi`);
-      if (!this.inventory_id) throw new Error(`stok opname item error : inventory_id harus di isi`);
-      if (!this.real_stok) throw new Error(`stok opname item error : real_stok harus di isi`);
-      if (typeof this.sistem_stok !== "number") throw new Error(`stok opname item error : sistem_stok harus di isi`);
+    const requiredFields = ["stok_opname_id", "inventory_id", "real_stok", "sistem_stok"];
+    for (const field of requiredFields) {
+      if (!existingData) {
+        // Jika field tidak ada (undefined/null) atau string kosong ("") → lempar error
+        if (this[field] === undefined || this[field] === null || this[field] === "") {
+          throw new Error(`stok opname item error : ${field} is required`);
+        }
+      } else {
+        // Jika field tidak ada (undefined/null) atau string kosong (""), gunakan existingData
+        if (this[field] === undefined || this[field] === null || this[field] === "") {
+          this[field] = existingData[field];
+        }
+      }
     }
 
     const result = await tx.stok_opname_item.upsert({
