@@ -42,7 +42,7 @@ const TableConfig = {
       "inquiries",
     ],
     oneToOne: ["people", "brand"],
-    searchFields: ["name", "unique_code", "brand.name"],
+    searchFields: ["unique_id", "unique_code", "brand_id", "name", "description", "unique_code", "brand.name"],
     model: CataloguesModel,
     includes: {
       brand: { select: { name: true } },
@@ -71,7 +71,7 @@ const TableConfig = {
   contacts: {
     oneToMany: ["address", "purchase_order", "purchase_order_item"],
     oneToOne: ["people", "brand"],
-    searchFields: ["name", "email", "phone", "website", "title", "tags"],
+    searchFields: ["unique_id", "unique_code", "name", "email", "phone", "website", "title", "tags"],
     model: ContactModel,
     includes: {
       people_internal: {
@@ -86,7 +86,7 @@ const TableConfig = {
   units: {
     oneToMany: ["inventories", "item_request"],
     oneToOne: ["people"],
-    searchFields: ["name", "inventories.some.unit_name", "item_request.some.catalogue_name"],
+    searchFields: ["unique_id", "name", "inventories.some.unit_name", "item_request.some.catalogue_name"],
     model: UnitsModel,
     includes: {
       item_request: true,
@@ -96,7 +96,7 @@ const TableConfig = {
   item_request: {
     oneToMany: ["canvassing_item"],
     oneToOne: ["people", "catalogue", "inventory", "unit", "inquiry", "purchase_request"],
-    searchFields: ["catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
+    searchFields: ["unique_id", "catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
     model: ItemRequestModel,
     includes: {
       canvassing_item: true,
@@ -114,7 +114,17 @@ const TableConfig = {
   address: {
     oneToMany: ["bills", "deliveries", "purchase_order"],
     oneToOne: ["people", "contact", "villages", "coordinates"],
-    searchFields: ["contact_name", "address_name", "street", "village", "city", "regency", "province", "country"],
+    searchFields: [
+      "unique_id",
+      "contact_name",
+      "address_name",
+      "street",
+      "village",
+      "city",
+      "regency",
+      "province",
+      "country",
+    ],
     model: AddressModel,
     includes: {
       villages: {
@@ -136,6 +146,8 @@ const TableConfig = {
     oneToMany: ["transaction_recaps_item"],
     oneToOne: ["people", "contacts"],
     searchFields: [
+      "unique_id",
+      "unique_code",
       "contact_name",
       "transaction_recaps_item.some.location_name",
       "transaction_recaps_item.some.inventory_name",
@@ -155,7 +167,7 @@ const TableConfig = {
   transaction_recaps_item: {
     oneToMany: [],
     oneToOne: ["transaction_recaps", "inventory_movement", "location", "inventory"],
-    searchFields: ["inventory_name", "location_name", "inventory.contact_name", "inventory.unit_name"],
+    searchFields: ["unique_id", "inventory_name", "location_name", "inventory.contact_name", "inventory.unit_name"],
     model: TransactionRecapsItemsModels,
     includes: {
       inventory: {
@@ -171,7 +183,7 @@ const TableConfig = {
   offers: {
     oneToMany: ["offer_item_vendor"],
     oneToOne: ["contact"],
-    searchFields: ["contact.name", "contact.email", "sourcing_number", "notes", "unit_number"],
+    searchFields: ["unique_id", "contact.name", "contact.email", "sourcing_number", "notes", "unit_number"],
     model: OffersModel,
     includes: {
       offer_item_vendor: {
@@ -186,7 +198,7 @@ const TableConfig = {
   brands: {
     oneToMany: ["parent_brand", "catalogues"],
     oneToOne: ["parent_brand"],
-    searchFields: ["name", "description"],
+    searchFields: ["unique_id", "parent_id", "name", "description"],
     model: BrandsModel,
     includes: {
       parent_brand: true,
@@ -196,7 +208,7 @@ const TableConfig = {
   template_checklist: {
     oneToMany: ["template_checklist_item"],
     oneToOne: [],
-    searchFields: ["name"],
+    searchFields: ["unique_id", "name"],
     model: ChecklistModel,
     includes: {
       template_checklist_item: true,
@@ -204,7 +216,7 @@ const TableConfig = {
   },
   template_checklist_item: {
     oneToMany: [],
-    oneToOne: ["template_checklist", "checklist"],
+    oneToOne: ["unique_id", "template_checklist", "checklist"],
     searchFields: [],
     model: ChecklistOptionValueModel,
     includes: {
@@ -215,7 +227,7 @@ const TableConfig = {
   maintenance_checklist: {
     oneToMany: ["maintenance_options", "template_checklist_item"],
     oneToOne: [],
-    searchFields: ["name"],
+    searchFields: ["unique_id", "name"],
     model: MaintenanceChecklistModel,
     includes: {
       maintenance_options: true,
@@ -225,7 +237,7 @@ const TableConfig = {
   maintenance_options: {
     oneToMany: [],
     oneToOne: ["maintenance_checklist"],
-    searchFields: ["value", "maintenance_checklist.name"],
+    searchFields: ["unique_id", "value", "maintenance_checklist.name"],
     model: MaintenanceOptionsModel,
     includes: {
       checklist: true,
@@ -234,7 +246,7 @@ const TableConfig = {
   pricetag: {
     oneToMany: ["pricetag_item", "pricetag_condition"],
     oneToOne: ["people", "owner"],
-    searchFields: ["name", "location.name"],
+    searchFields: ["unique_id", "name", "location.name"],
     model: PriceTagModel,
     includes: {
       owner: true,
@@ -256,7 +268,7 @@ const TableConfig = {
   pricetag_item: {
     oneToMany: [],
     oneToOne: ["pricetag", "catalogue", "inventory"],
-    searchFields: ["catalogue.name", "inventory.unit_name", "pricetag.name"],
+    searchFields: ["unique_id", "tag_id", "catalogue.name", "inventory.unit_name", "pricetag.name"],
     model: PriceTagItemModel,
     includes: {
       pricetag: {
@@ -278,7 +290,7 @@ const TableConfig = {
   inventories: {
     oneToMany: ["inventory_movement_item", "item_request"],
     oneToOne: ["catalogue", "location", "unit", "contact", "inspection_item", "maintenances", "stok_opname_item"],
-    searchFields: ["unique_code", "unit_name", "unit.name", "catalogue.name", "location.name"],
+    searchFields: ["unique_id", "unique_code", "unit_name", "unit.name", "catalogue.name", "location.name"],
     model: InventoriesModel,
     includes: {
       catalogue: true,
@@ -297,7 +309,7 @@ const TableConfig = {
   inquiries: {
     oneToMany: ["item_request"],
     oneToOne: ["people", "location"],
-    searchFields: ["description", "item_request.some.catalogue_name", "location.name"],
+    searchFields: ["unique_id", "unique_code", "description", "item_request.some.catalogue_name", "location.name"],
     model: InquiriesModel,
     includes: {
       item_request: {
@@ -313,7 +325,7 @@ const TableConfig = {
   inventory_movement: {
     oneToMany: ["inventory_movement_item"],
     oneToOne: ["people", "address", "delivery"],
-    searchFields: ["unique_code", "from_name", "to_name", "address.address_name"],
+    searchFields: ["unique_id", "unique_code", "from_name", "to_name", "address.address_name"],
     model: InventoriyMovementModel,
     includes: {
       address: true,
@@ -332,7 +344,7 @@ const TableConfig = {
   },
   inventory_movement_item: {
     oneToMany: [],
-    oneToOne: ["people", "inventory", "inventory_movement", "contacts"],
+    oneToOne: ["unique_id", "people", "inventory", "inventory_movement", "contacts"],
     searchFields: [
       "quantity",
       "inventory_movement.from_name",
@@ -377,7 +389,16 @@ const TableConfig = {
   people: {
     oneToMany: ["companies", "contacts", "maintenances"],
     oneToOne: [],
-    searchFields: ["name", "email", "phone", "position.name", "address.some.address_name", "departement.name"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "name",
+      "email",
+      "phone",
+      "position.name",
+      "address.some.address_name",
+      "departement.name",
+    ],
     model: PeopleModel,
     includes: {
       parent_people: true,
@@ -405,7 +426,7 @@ const TableConfig = {
   positions: {
     oneToMany: ["people"],
     oneToOne: ["created"],
-    searchFields: ["name"],
+    searchFields: ["unique_id", "unique_code", "name"],
     model: PositionModel,
     includes: {
       people: true,
@@ -414,7 +435,7 @@ const TableConfig = {
   },
   departements: {
     oneToMany: ["people"],
-    oneToOne: ["created"],
+    oneToOne: ["unique_id", "unique_code", "created"],
     searchFields: ["name"],
     model: DepartementsModel,
     includes: {
@@ -427,7 +448,7 @@ const TableConfig = {
   inspections: {
     oneToMany: ["inspection_item"],
     oneToOne: ["people"],
-    searchFields: ["inspection_name", "condition"],
+    searchFields: ["unique_id", "unique_code", "inspection_name", "condition"],
     model: InspectionModel,
     includes: {
       inspection_item: {
@@ -449,7 +470,7 @@ const TableConfig = {
   purchase_order: {
     oneToMany: ["purchase_order_item"],
     oneToOne: ["people", "vendor", "address"],
-    searchFields: ["vendor_name"],
+    searchFields: ["unique_id", "unique_code", "vendor_name"],
     model: PurchaseOrder,
     includes: {
       address: true,
@@ -460,7 +481,7 @@ const TableConfig = {
   purchase_request: {
     oneToMany: ["item_request"],
     oneToOne: ["people"],
-    searchFields: ["description", "item_request.some.catalogue_name"],
+    searchFields: ["unique_id", "description", "item_request.some.catalogue_name"],
     model: PurchaseRequestModel,
     includes: {
       item_request: true,
@@ -473,6 +494,7 @@ const TableConfig = {
     oneToMany: ["invoice_item", "pricelist_item"],
     oneToOne: ["people", "contacts", "location"],
     searchFields: [
+      "unique_id",
       "contact_name",
       "location.name",
       "pricelist_item.some.inventories.sn",
@@ -497,7 +519,7 @@ const TableConfig = {
   pricelist_contact: {
     oneToMany: [],
     oneToOne: ["contacts", "pricelist"],
-    searchFields: ["contact_name"],
+    searchFields: ["unique_id", "contact_name"],
     model: PricelistContactModel,
     includes: {
       contacts: true,
