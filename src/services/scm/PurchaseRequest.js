@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
 import { HandleLog } from "../Log";
 
 const model = PurchaseRequestModel;
+const config = TableConfig["purchase_request"];
 
 export class ServicePurchaseRequest {
   unique_id = "";
@@ -39,6 +41,7 @@ export class ServicePurchaseRequest {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -57,9 +60,7 @@ export class ServicePurchaseRequest {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        item_request: true,
-      },
+      include: config.includes,
     });
 
     return {

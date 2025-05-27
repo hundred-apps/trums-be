@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -7,6 +8,7 @@ import { HandleLog } from "../Log";
 import { ServicesInventories } from "./Inventories";
 
 const model = InventoriyMovementItemModel;
+const config = TableConfig["inventory_movement_item"];
 
 export class ServicesInventoryMovementItem {
   unique_id = "";
@@ -52,21 +54,16 @@ export class ServicesInventoryMovementItem {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        inventory_movement: true,
-        inventory: {
-          include: {
-            catalogue: true,
-          },
-        },
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: config.includes,
+    });
 
     return get;
   }

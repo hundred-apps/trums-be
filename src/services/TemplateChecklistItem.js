@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import TemplateChecklistItemModel from "../models/TemplateChecklistItemModel";
@@ -5,6 +6,7 @@ import { HandleLog } from "./Log";
 import { ServiceMaintenanceChecklist } from "./MaintenanceChecklist";
 
 const model = TemplateChecklistItemModel;
+const config = TableConfig["template_checklist_item"];
 
 export class ServiceTemplateChecklistItem {
   unique_id = "";
@@ -32,7 +34,7 @@ export class ServiceTemplateChecklistItem {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { checklist: true, template_checklist: true },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -45,7 +47,7 @@ export class ServiceTemplateChecklistItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { checklist: true, template_checklist: true },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),

@@ -1,9 +1,11 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import { HandleLog } from "./Log";
 
 const model = TransactionRecapsItemsModels;
+const config = TableConfig["transaction_recaps_item"];
 
 export class ServiceTransactionRecapsItems {
   unique_id = "";
@@ -37,7 +39,7 @@ export class ServiceTransactionRecapsItems {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { inventory: true, location: true, inventory_movement: true, transaction_recaps: true },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -50,7 +52,7 @@ export class ServiceTransactionRecapsItems {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { inventory: true, location: true, inventory_movement: true, transaction_recaps: true },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),

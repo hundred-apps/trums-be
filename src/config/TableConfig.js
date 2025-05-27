@@ -72,7 +72,11 @@ const TableConfig = {
     searchFields: ["name", "email", "phone", "website", "title", "tags"],
     model: ContactModel,
     includes: {
-      people_internal: true,
+      people_internal: {
+        include: {
+          position: true,
+        },
+      },
       address: true,
       purchase_order: true,
     },
@@ -277,9 +281,15 @@ const TableConfig = {
     includes: {
       catalogue: true,
       unit: true,
-      location: true,
+      inspection_item: true,
       inventory_movement_item: true,
+      location: true,
+      people: true,
       item_request: true,
+      contact: true,
+      maintenances: true,
+      pricelists_item: true,
+      stok_opname_item: true,
     },
   },
   inquiries: {
@@ -288,7 +298,14 @@ const TableConfig = {
     searchFields: ["description", "item_request.some.catalogue_name", "location.name"],
     model: InquiriesModel,
     includes: {
-      item_request: true,
+      item_request: {
+        include: {
+          inventory: true,
+          catalogue: true,
+        },
+      },
+      location: true,
+      people: true,
     },
   },
   inventory_movement: {
@@ -340,11 +357,26 @@ const TableConfig = {
     searchFields: ["name", "email", "phone", "position.name", "address.some.address_name", "departement.name"],
     model: PeopleModel,
     includes: {
+      parent_people: true,
+      departement: true,
+      position: true,
+      photo: true,
+      user_permissions: {
+        include: {
+          permission: {
+            include: {
+              menu: {
+                include: {
+                  parent: true,
+                },
+              },
+            },
+          },
+        },
+      },
       contacts: true,
       address: true,
       companies: true,
-      departement: true,
-      position: true,
     },
   },
   positions: {
@@ -375,7 +407,17 @@ const TableConfig = {
     searchFields: ["inspection_name", "condition"],
     model: InspectionModel,
     includes: {
-      inspection_item: true,
+      inspection_item: {
+        include: {
+          inventories: {
+            include: {
+              catalogue: true,
+              location: true,
+            },
+          },
+          pic: true,
+        },
+      },
     },
   },
   // END MAINTENANCE

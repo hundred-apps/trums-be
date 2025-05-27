@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -10,6 +11,7 @@ import { HandleLog } from "./Log";
 import { ServicesUnits } from "./Units";
 
 const model = ItemRequestModel;
+const config = TableConfig["item_request"];
 
 export class ServicesItemRequest {
   unique_id = "";
@@ -50,15 +52,7 @@ export class ServicesItemRequest {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-
-      include: {
-        people: {
-          include: {
-            position: true,
-          },
-        },
-        catalogue: true,
-      },
+      include: config.includes,
     });
 
     return existingData;
@@ -77,17 +71,7 @@ export class ServicesItemRequest {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        catalogue: true,
-        inquiry: true,
-        inventory: {
-          include: {
-            catalogue: true,
-          },
-        },
-        purchase_request: true,
-        unit: true,
-      },
+      include: config.includes,
     });
 
     return {

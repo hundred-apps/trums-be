@@ -8,9 +8,11 @@ import { ServicesNotification } from "../../libs/handleNotification";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { ServiceContact } from "../Contact";
 import cleanObject from "../../libs/CleanObject";
+import TableConfig from "../../config/TableConfig";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
+const config = TableConfig["purchase_order"];
 
 export class HandlePurchaseOrder {
   unique_id = "";
@@ -54,7 +56,7 @@ export class HandlePurchaseOrder {
       return false;
     }
 
-    const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
+    const existingData = await model.findUnique({ where: { unique_id: this.unique_id }, include: config.includes });
 
     return !existingData ? false : existingData;
   }
@@ -72,9 +74,7 @@ export class HandlePurchaseOrder {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        purchase_order_item: true,
-      },
+      include: config.includes,
     });
 
     return {

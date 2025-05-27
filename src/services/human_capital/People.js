@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import {
@@ -15,6 +16,7 @@ import { FileHandler } from "../File";
 import { HandleLog } from "../Log";
 
 const model = PeopleModel;
+const config = TableConfig["people"];
 
 export class ServicesPeople {
   unique_id = "";
@@ -63,27 +65,7 @@ export class ServicesPeople {
 
   async getAll() {
     const data = await model.findMany({
-      include: {
-        parent_people: true,
-        departement: true,
-        position: true,
-        photo: true,
-        user_permissions: {
-          include: {
-            permission: {
-              include: {
-                menu: {
-                  include: {
-                    parent: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-        contacts: true,
-        address: true,
-      },
+      include: config.includes,
     });
 
     for (const element of data) {
@@ -106,26 +88,7 @@ export class ServicesPeople {
 
     const existingData = await model.findUnique({
       where: where,
-      include: {
-        contacts: true,
-        departement: true,
-        // parent_people: true,
-        position: true,
-        photo: true,
-        user_permissions: {
-          include: {
-            permission: {
-              include: {
-                menu: {
-                  include: {
-                    parent: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
+      include: config.includes,
     });
 
     if (!existingData) {

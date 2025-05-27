@@ -1,9 +1,11 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import PriceTagItemModel from "../models/PriceTagItemModel";
 import { HandleLog } from "./Log";
 
 const model = PriceTagItemModel;
+const config = TableConfig["pricetag_item"];
 
 export class ServicePricetagItem {
   unique_id = "";
@@ -36,7 +38,7 @@ export class ServicePricetagItem {
         catalogue: true,
         inventory: true,
         pricetag: {
-          include: { pricetag_condition: { include: { operation_pricetag: true, variable_pricetag: true } } },
+          include: config.includes,
         },
       },
     });
@@ -55,7 +57,7 @@ export class ServicePricetagItem {
         catalogue: true,
         inventory: true,
         pricetag: {
-          include: { pricetag_condition: { include: { operation_pricetag: true, variable_pricetag: true } } },
+          include: config.includes,
         },
       },
     });

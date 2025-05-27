@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 
 const model = PricelistContactModel;
+const config = TableConfig["pricelist_contact"];
 
 export class ServicesPricelistContact {
   unique_id = "";
@@ -35,10 +37,7 @@ export class ServicesPricelistContact {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        contacts: true,
-        pricelist: true,
-      },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -51,10 +50,7 @@ export class ServicesPricelistContact {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        contacts: true,
-        pricelist: true,
-      },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),

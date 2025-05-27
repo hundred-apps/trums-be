@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -9,6 +10,7 @@ import { ServicesMaintenances } from "../maintenances_management/Maintenances";
 import { ServicesOrders } from "../sales/Orders";
 
 const model = InquiriesModel;
+const config = TableConfig["inquiries"];
 
 export class ServicesInquiries {
   unique_id = "";
@@ -76,16 +78,7 @@ export class ServicesInquiries {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        item_request: {
-          include: {
-            inventory: true,
-            catalogue: true,
-          },
-        },
-        location: true,
-        people: true,
-      },
+      include: config.includes,
     });
 
     if (!existingData) {
@@ -108,10 +101,7 @@ export class ServicesInquiries {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        item_request: true,
-        people: true,
-      },
+      include: config.includes,
     });
 
     for (const data of get) {

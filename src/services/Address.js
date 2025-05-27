@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -9,6 +10,7 @@ import { ServiceCoordinates } from "./Coordinates";
 import { HandleLog } from "./Log";
 
 const model = AddressModel;
+const config = TableConfig["address"];
 
 export class ServiceAddress {
   unique_id = "";
@@ -51,9 +53,7 @@ export class ServiceAddress {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        contact: true,
-      },
+      include: config.includes,
     });
 
     if (!existingData) {
@@ -78,9 +78,7 @@ export class ServiceAddress {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        contact: true,
-      },
+      include: config.includes,
     });
 
     if (get?.length >= 1) {

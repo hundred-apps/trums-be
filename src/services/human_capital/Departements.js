@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 
 const model = DepartementsModel;
+const config = TableConfig["departements"];
 
 export class ServicesDepartements {
   unique_id = "";
@@ -37,13 +39,16 @@ export class ServicesDepartements {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: config.includes,
+    });
 
     return get;
   }

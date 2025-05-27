@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -6,6 +7,7 @@ import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = ContactModel;
+const config = TableConfig["contacts"];
 
 export class ServiceContact {
   unique_id = "";
@@ -45,13 +47,7 @@ export class ServiceContact {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        people_internal: {
-          include: {
-            position: true,
-          },
-        },
-      },
+      include: config.includes,
     });
 
     if (existingData) {
@@ -77,13 +73,7 @@ export class ServiceContact {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        people_internal: {
-          include: {
-            position: true,
-          },
-        },
-      },
+      include: config.includes,
     });
 
     if (get?.length >= 1) {

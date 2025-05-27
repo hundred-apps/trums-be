@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { handleKeyword } from "../../libs/HandleColumnSearch";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -11,6 +12,7 @@ import { ServicesPricelistContact } from "./PricelistContact";
 import { ServicePricelistItem } from "./PricelistItem";
 
 const model = PricelistModel;
+const config = TableConfig["pricelist"];
 
 export class ServicesPricelist {
   unique_id = "";
@@ -47,21 +49,7 @@ export class ServicesPricelist {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        people: true,
-        pricelist_contact: true,
-        invoice_item: true,
-        location: true,
-        pricelist_item: {
-          include: {
-            inventories: {
-              include: {
-                catalogue: true,
-              },
-            },
-          },
-        },
-      },
+      include: config.includes,
     });
 
     if (existingData.reference === "offer") {
@@ -132,22 +120,7 @@ export class ServicesPricelist {
 
     const existingData = await model.findMany({
       where: whereClause,
-      include: {
-        pricelist_item: {
-          include: {
-            inventories: {
-              include: {
-                catalogue: true,
-                unit: true,
-              },
-            },
-          },
-        },
-        people: true,
-        pricelist_contact: true,
-        invoice_item: true,
-        location: true,
-      },
+      include: config.includes,
     });
 
     if (existingData.length >= 1) {
@@ -232,15 +205,7 @@ export class ServicesPricelist {
 
     const existingData = await InventoriesModel.findMany({
       where: whereClause,
-      include: {
-        catalogue: true,
-        unit: true,
-        pricelists_item: {
-          include: {
-            pricelist: true,
-          },
-        },
-      },
+      include: config.includes,
     });
 
     if (existingData.length >= 1) {
@@ -277,21 +242,7 @@ export class ServicesPricelist {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        people: true,
-        pricelist_contact: true,
-        invoice_item: true,
-        location: true,
-        pricelist_item: {
-          include: {
-            inventories: {
-              include: {
-                catalogue: true,
-              },
-            },
-          },
-        },
-      },
+      include: config.includes,
     });
 
     for (const data of get) {

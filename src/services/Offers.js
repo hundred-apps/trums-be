@@ -8,8 +8,10 @@ import { ServiceOfferItemVendor } from "./OfferItemVendor";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { ServicesFilesOffers } from "./FilesOffers";
 import { CatalogueExample } from "./Catalogues";
+import TableConfig from "../config/TableConfig";
 
 const model = OffersModel;
+const config = TableConfig["offers"];
 
 export class ServiceOffers {
   unique_id = "";
@@ -59,12 +61,7 @@ export class ServiceOffers {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        offer_item_vendor: true,
-        contact: true,
-        files: true,
-        location: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -83,16 +80,7 @@ export class ServiceOffers {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        offer_item_vendor: {
-          include: {
-            catalogue: true,
-          },
-        },
-        contact: true,
-        files: true,
-        location: true,
-      },
+      include: config.includes,
     });
 
     return {

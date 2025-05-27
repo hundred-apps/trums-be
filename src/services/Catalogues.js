@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
@@ -6,6 +7,7 @@ import CataloguesModel from "../models/CataloguesModel";
 import { HandleLog } from "./Log";
 
 const model = CataloguesModel;
+const config = TableConfig["catalogues"];
 
 export class CatalogueExample {
   unique_id = "";
@@ -49,23 +51,7 @@ export class CatalogueExample {
       where: {
         unique_id: this.unique_id,
       },
-      include: {
-        files: true,
-        inventories_catalogue: {
-          include: {
-            location: true,
-          },
-        },
-        inventories_location: {
-          include: {
-            catalogue: true,
-          },
-        },
-        purchase_order_item: true,
-        pricetag: true,
-        pricetag_item: true,
-        people: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -84,13 +70,7 @@ export class CatalogueExample {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        files: true,
-        inventories_catalogue: true,
-        inventories_location: true,
-        purchase_order_item: true,
-        people: true,
-      },
+      include: config.includes,
     });
 
     return {

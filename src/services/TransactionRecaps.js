@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import ps from "../models/PrismaModel";
@@ -6,6 +7,7 @@ import { HandleLog } from "./Log";
 import { ServiceTransactionRecapsItems } from "./TransactionRecapsItem";
 
 const model = TransactionRecaps;
+const config = TableConfig["transaction_recaps"];
 
 export class ServiceTransactionRecaps {
   unique_id = "";
@@ -36,7 +38,7 @@ export class ServiceTransactionRecaps {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { contacts: true, transaction_recaps_item: true },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -49,7 +51,7 @@ export class ServiceTransactionRecaps {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { contacts: true, transaction_recaps_item: true },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),

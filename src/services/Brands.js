@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -6,6 +7,7 @@ import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = BrandsModel;
+const config = TableConfig["brands"];
 
 export class ServiceBrands {
   unique_id = "";
@@ -38,9 +40,7 @@ export class ServiceBrands {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        parent_brand: true,
-      },
+      include: config.includes,
     });
 
     if (!existingData) {
@@ -65,9 +65,7 @@ export class ServiceBrands {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        parent_brand: true,
-      },
+      include: config.includes,
     });
 
     if (get?.length >= 1) {

@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -5,6 +6,7 @@ import UnitsModel from "../models/UnitsModel";
 import { HandleLog } from "./Log";
 
 const model = UnitsModel;
+const config = TableConfig["units"];
 
 export class ServicesUnits {
   unique_id = "";
@@ -40,6 +42,7 @@ export class ServicesUnits {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -58,10 +61,7 @@ export class ServicesUnits {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        inventories: true,
-        item_request: true,
-      },
+      include: config.includes,
     });
 
     return {

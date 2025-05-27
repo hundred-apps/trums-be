@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import MaintenanceOptionsModel from "../models/MaintenanceOptionsModel";
@@ -5,6 +6,7 @@ import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = MaintenanceOptionsModel;
+const config = TableConfig["maintenance_options"];
 
 export class ServiceMaintenanceOptions {
   checklist_id = "";
@@ -30,7 +32,7 @@ export class ServiceMaintenanceOptions {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { checklist: true },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -43,7 +45,7 @@ export class ServiceMaintenanceOptions {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { checklist: true },
+      include: config.includes,
     });
     return {
       current_page: parseInt(page),
