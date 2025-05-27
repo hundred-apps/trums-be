@@ -369,7 +369,11 @@ const TableConfig = {
     includes: {
       stock_opname_item: {
         include: {
-          inventories: true,
+          inventories: {
+            include: {
+              catalogue: true,
+            },
+          },
         },
       },
       location: true,
@@ -380,7 +384,14 @@ const TableConfig = {
     oneToOne: ["stok_opname", "inventories"],
     searchFields: ["unique_id", "inventories.unit_name", "inventories.sn"],
     model: StokOpnameItemModel,
-    includes: { inventories: true, stock_opname: true },
+    includes: {
+      inventories: {
+        include: {
+          catalogue: true,
+        },
+      },
+      stock_opname: true,
+    },
   },
 
   // END INVENTORIES MANAGEMENT
