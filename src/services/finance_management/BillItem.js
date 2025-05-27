@@ -80,11 +80,27 @@ export class ServiceBillItem {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (!existingData) {
+      if (!this.bill_id) throw new Error("bill item error : bill_id tidak boleh kosong");
+    }
+
+    // handle bill
+    if (this.bill_id) {
+      const findBill = await tx.bills.findUnique({ where: { unique_id: this.bill_id } });
+      if (!findBill) throw new Error("bill item error : bill_id tidak ditemukan");
+    }
+
+    // handle po item id
+    if (this.po_item_id) {
+      const findBill = await tx.purchase_order_item.findUnique({ where: { unique_id: this.po_item_id } });
+      if (!findBill) throw new Error("bill item error : po_item_id tidak ditemukan");
+    }
 
     if (!this.unique_id) {
       const uid = await GenerateString();
@@ -96,51 +112,47 @@ export class ServiceBillItem {
       this.unique_code = Ucode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.bill_item.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "bill_item",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // upsert
+    const result = await tx.bill_item.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "bill_item",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

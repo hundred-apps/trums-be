@@ -2,6 +2,7 @@ import express from "express";
 import BillItemModel from "../../models/finance_management/BillItemModel";
 import { ServiceBillItem } from "../../services/finance_management/BillItem";
 import ProcessSync from "../../libs/ReadSync";
+import ps from "../../models/PrismaModel";
 
 const BillItemControllers = express.Router();
 
@@ -16,7 +17,9 @@ BillItemControllers.post(`/bill-item-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const bill_item = await new ServiceBillItem(data);
-    const upsert = await bill_item.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await bill_item.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

@@ -4,6 +4,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import BillsModel from "../../models/finance_management/BillsModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServiceBillItem } from "./BillItem";
 const model = BillsModel;
 
 export class ServiceBills {
@@ -32,6 +33,7 @@ export class ServiceBills {
   payment_method = 0;
   status = "";
   created_by = "";
+  bill_items = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -102,31 +104,32 @@ export class ServiceBills {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { bill_items, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("BILL");
 
-      this.unique_code = await Ucode;
+      data.unique_code = await Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // upsert
       const result = await tx.bills.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: data.unique_id,
         },
         update: {
-          ...this,
+          ...data,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...data,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -136,13 +139,22 @@ export class ServiceBills {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      if (bill_items?.length > 0) {
+        for (const dataItem of bill_items) {
+          dataItem.bill_id = result.unique_id;
+          dataItem.created_by = data.created_by;
+
+          const upsetBillItem = await new ServiceBillItem(dataItem).upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: data,
         reference: "bills",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: data.created_by,
         version: +newVersion,
       };
 
@@ -154,7 +166,16 @@ export class ServiceBills {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      return await tx.bills.findUnique({
+        where: { unique_id: result.unique_id },
+        include: {
+          bill_item: {
+            include: {
+              catalogue: true,
+            },
+          },
+        },
+      });
     });
 
     return {

@@ -2,6 +2,7 @@ import express from "express";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
 import { ServiceInvoiceItem } from "../../services/finance_management/InvoiceItem";
 import ProcessSync from "../../libs/ReadSync";
+import ps from "../../models/PrismaModel";
 
 const InvoiceItemControllers = express.Router();
 
@@ -16,7 +17,9 @@ InvoiceItemControllers.post(`/invoice-item-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const invoice_item = await new ServiceInvoiceItem(data);
-    const upsert = await invoice_item.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await invoice_item.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
