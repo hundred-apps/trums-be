@@ -364,7 +364,7 @@ const TableConfig = {
   stok_opname: {
     oneToMany: ["stock_opname_item"],
     oneToOne: ["people", "location"],
-    searchFields: ["unique_id", "unique_code", "location_name", "note"],
+    searchFields: ["unique_id", "unique_code", "location_name","note"],
     model: StokOpnameModel,
     includes: {
       stock_opname_item: {

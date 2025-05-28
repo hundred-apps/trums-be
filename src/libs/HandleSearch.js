@@ -811,7 +811,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     take: +limit,
   });
 
-  const total = await config.model.count({ where: searchConditions });
+  const total = await config.model.count({ where: searchConditions, skip: +skip, take: +limit });
 
   return { result, total };
 };
