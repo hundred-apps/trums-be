@@ -80,9 +80,9 @@ export class ServicePricetagItem {
     const requiredFields = ["tag_id", "catalogue_id", "price"];
     for (const field of requiredFields) {
       if (!existingData) {
-        if (!this[field]) throw new Error(`pricetag item error : ${field} is required`);
-      } else {
-        if (!this[field]) this[field] = existingData[field];
+        if (this[field] === undefined || this[field] === null || this[field] === "") {
+          throw new Error(`pricetag item error : ${field} is required`);
+        }
       }
     }
 

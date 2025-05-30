@@ -86,8 +86,6 @@ export class ServicePricetagCondition {
     for (const field of requiredFields) {
       if (!existingData) {
         if (!this[field]) throw new Error(`pricetag condition error : ${field} is required`);
-      } else {
-        if (!this[field]) this[field] = existingData[field];
       }
     }
 

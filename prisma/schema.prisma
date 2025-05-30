@@ -506,10 +506,10 @@ model pricetag {
 
 model pricetag_item {
   unique_id    String  @id @unique
-  tag_id       String
-  catalogue_id String
+  tag_id       String?
+  catalogue_id String?
   inventory_id String?
-  price        Int
+  price        Int?
 
   pricetag  pricetag?    @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
   catalogue catalogues?  @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
@@ -518,10 +518,10 @@ model pricetag_item {
 
 model pricetag_condition {
   unique_id String  @id @unique
-  tag_id    String
+  tag_id    String?
   variable  String?
   operation String?
-  value     String
+  value     String?
 
   // Relations
   pricetag           pricetag?          @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
@@ -1159,7 +1159,7 @@ model inventory_movement_item {
 model stok_opname {
   unique_id     String               @id
   unique_code   String?
-  date          Int
+  date          Int?
   location_id   String?
   location_name String?
   status        status_stock_opname?

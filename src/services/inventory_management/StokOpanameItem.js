@@ -79,11 +79,6 @@ export class ServiceStokOpnameItem {
         if (this[field] === undefined || this[field] === null || this[field] === "") {
           throw new Error(`stok opname item error : ${field} is required`);
         }
-      } else {
-        // Jika field tidak ada (undefined/null) atau string kosong (""), gunakan existingData
-        if (this[field] === undefined || this[field] === null || this[field] === "") {
-          this[field] = existingData[field];
-        }
       }
     }
 

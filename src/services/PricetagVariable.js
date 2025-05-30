@@ -100,8 +100,6 @@ export class ServicePricetagVariable {
     for (const field of requiredFields) {
       if (!existingData) {
         if (!data[field]) throw new Error(`pricetag variable error : ${field} is required`);
-      } else {
-        if (!data[field]) data[field] = existingData[field];
       }
     }
 
