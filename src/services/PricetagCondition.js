@@ -1,6 +1,8 @@
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import PricetagConditionModel from "../models/PricetagConditionModel";
+import { CatalogueExample } from "./Catalogues";
+import { ServiceContact } from "./Contact";
 import { HandleLog } from "./Log";
 import { ServicePricetagVariable } from "./PricetagVariable";
 
@@ -35,6 +37,18 @@ export class ServicePricetagCondition {
       where: { unique_id: this.unique_id },
       include: { operation_pricetag: true, variable_pricetag: true },
     });
+
+    if (existingData) existingData.contact = null;
+    if (existingData) existingData.location = null;
+
+    if (existingData.variable_pricetag.name === "contact") {
+      const findContact = await new ServiceContact({ unique_id: existingData.value }).get();
+      existingData.contact = findContact ? findContact : null;
+    } else if (existingData.variable_pricetag.name === "location") {
+      const findLocation = await new CatalogueExample({ unique_id: existingData.value }).get();
+      existingData.location = findLocation ? findLocation : null;
+    }
+
     return !existingData ? false : existingData;
   }
 

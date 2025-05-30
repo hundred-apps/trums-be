@@ -4,7 +4,7 @@ const cleanObject = (obj) => {
   for (const [key, value] of Object.entries(obj)) {
     const trimmedValue = typeof value === "string" ? value.trim() : value;
 
-    if (trimmedValue !== "" && trimmedValue !== "null") {
+    if (trimmedValue !== "" && trimmedValue !== "null" && trimmedValue !== null && trimmedValue !== undefined) {
       cleaned[key] = trimmedValue;
     }
   }

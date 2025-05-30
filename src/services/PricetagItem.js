@@ -2,7 +2,10 @@ import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import PriceTagItemModel from "../models/PriceTagItemModel";
+import { CatalogueExample } from "./Catalogues";
+import { ServicesInventories } from "./inventory_management/Inventories";
 import { HandleLog } from "./Log";
+import { ServicePriceTag } from "./Pricetag";
 
 const model = PriceTagItemModel;
 const config = TableConfig["pricetag_item"];
@@ -34,13 +37,7 @@ export class ServicePricetagItem {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        catalogue: true,
-        inventory: true,
-        pricetag: {
-          include: config.includes,
-        },
-      },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -53,13 +50,7 @@ export class ServicePricetagItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        catalogue: true,
-        inventory: true,
-        pricetag: {
-          include: config.includes,
-        },
-      },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),
@@ -67,6 +58,23 @@ export class ServicePricetagItem {
       total_data: totalData,
       query: get,
     };
+  }
+
+  async findRelation() {
+    if (this.tag_id) {
+      const findTag = await new ServicePriceTag({ unique_id: this.tag_id }).get();
+      if (!findTag) throw new Error(`pricetag item error : tag not found`);
+    }
+
+    if (this.catalogue_id) {
+      const findCatalogue = await new CatalogueExample({ unique_id: this.catalogue_id }).get();
+      if (!findCatalogue) throw new Error(`pricetag item error : item not found`);
+    }
+
+    if (this.inventory_id) {
+      const findInvetories = await new ServicesInventories({ unique_id: this.inventory_id }).get();
+      if (!findInvetories) throw new Error(`pricetag item error : inventory not found`);
+    }
   }
 
   async upsert(tx) {
@@ -85,6 +93,9 @@ export class ServicePricetagItem {
         }
       }
     }
+
+    //find relation
+    await this.findRelation();
 
     const result = await tx.pricetag_item.upsert({
       where: { unique_id: this.unique_id },

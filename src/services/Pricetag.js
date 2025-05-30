@@ -44,6 +44,7 @@ export class ServicePriceTag {
       where: { unique_id: this.unique_id },
       include: config.includes,
     });
+
     return !existingData ? false : existingData;
   }
 
