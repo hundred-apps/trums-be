@@ -4,6 +4,8 @@ import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import PriceTagModel from "../models/PricetagModel";
 import ps from "../models/PrismaModel";
+import { CatalogueExample } from "./Catalogues";
+import { ServiceContact } from "./Contact";
 import { HandleLog } from "./Log";
 import { ServicePricetagCondition } from "./PricetagCondition";
 import { ServicePricetagItem } from "./PricetagItem";
@@ -45,7 +47,19 @@ export class ServicePriceTag {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (!existingData) return false;
+
+    for (const element of existingData.pricetag_condition) {
+      if (element.variable_pricetag.name === "contact") {
+        const findContact = await new ServiceContact({ unique_id: element.value }).get();
+        element.data = findContact ? findContact : null;
+      } else if (element.variable_pricetag.name === "location") {
+        const findLocation = await new CatalogueExample({ unique_id: element.value }).get();
+        element.data = findLocation ? findLocation : null;
+      }
+    }
+
+    return existingData;
   }
 
   async getAll() {
