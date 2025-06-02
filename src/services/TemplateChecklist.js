@@ -16,6 +16,7 @@ export class ServiceTemplateChecklist {
   is_hour_meter = "";
   is_kilo_meter = "";
   hour_meter = "";
+  kilo_meter = "";
   created_by = "";
   template_checklist_item = [];
 
