@@ -69,41 +69,32 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       };
 
       const cleanData = await cleanObject(data);
+      delete cleanData.catalogue_id;
 
-      let bestMatch = null;
-      let maxTrueConditions = -1;
+      let bestMatch = [];
 
       for (const item of items) {
         const conditions = item.pricetag.pricetag_condition;
         let trueConditionCount = 0;
 
         for (const dbCond of conditions) {
-          const operation = dbCond.operation_pricetag.name;
-          const variable = dbCond.variable_pricetag.name;
-          const value = dbCond.value;
+          const { operation, variable, value } = {
+            operation: dbCond.operation_pricetag.name,
+            variable: dbCond.variable_pricetag.name,
+            value: dbCond.value,
+          };
+
           let conditionResult = false;
 
-          // handle item_quantity
-          if (cleanData.quantity != null && variable === "item_quantity") {
+          // Handle different variable cases
+          if (variable === "item_quantity" && cleanData.quantity) {
             conditionResult = operatorFunctions[operation](cleanData.quantity, value);
-          }
-          // handle location
-          else if (cleanData.location != null && variable === "location") {
+          } else if (variable === "location" && cleanData.location) {
             conditionResult = operatorFunctions[operation](cleanData.location, value);
-
-            // handle jika is_not dianggap false
-            if (conditionResult && operation === "is_not") {
-              conditionResult = false;
-            }
-          }
-          // handle contact
-          else if (cleanData.contact != null && variable === "contact") {
+            conditionResult = operation === "is_not" ? false : conditionResult;
+          } else if (variable === "contact" && cleanData.contact) {
             conditionResult = operatorFunctions[operation](cleanData.contact, value);
-
-            // handle jika is_not dianggap false
-            if (conditionResult && operation === "is_not") {
-              conditionResult = false;
-            }
+            conditionResult = operation === "is_not" ? false : conditionResult;
           }
 
           if (conditionResult) {
@@ -111,30 +102,37 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           }
         }
 
-        // Jika item ini memiliki lebih banyak kondisi yang terpenuhi
-        if (trueConditionCount > maxTrueConditions) {
-          maxTrueConditions = trueConditionCount;
-          bestMatch = {
+        // console.log({
+        //   item: item.unique_id,
+        //   trueCount: trueConditionCount,
+        //   condition: conditions.length,
+        //   data: Object.keys(cleanData).length,
+        // });
+
+        // Handle best match results
+        if (trueConditionCount >= 1) {
+          bestMatch.push({
             item: item,
             trueCount: trueConditionCount,
-          };
+          });
+        } else {
+          bestMatch = false;
+        }
+
+        // Determine the final result
+        if (Array.isArray(bestMatch)) {
+          result =
+            bestMatch.length > 1 ? [...bestMatch].sort((a, b) => b.trueCount - a.trueCount)[0].item : bestMatch[0].item;
+        }
+
+        // Return response
+        if (!result) {
+          return res.status(400).json({
+            success: false,
+            message: "Data tidak ditemukan",
+          });
         }
       }
-
-      throw new Error("stop");
-
-      //   const sortedByConditionCount = [...filteredItems].sort((a, b) => {
-      //     return b.pricetag.pricetag_condition.length - a.pricetag.pricetag_condition.length;
-      //   });
-
-      //   result = sortedByConditionCount[0];
-      // }
-
-      // if (!result) {
-      //   return res.status(400).json({
-      //     success: false,
-      //     message: "data tidak ditemukan",
-      //   });
     }
 
     res.status(200).json({
