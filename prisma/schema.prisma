@@ -413,8 +413,19 @@ model template_checklist {
   updated_at    Int
   version       Int      @default(1)
 
-  people                  people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  template_checklist_item template_checklist_item[]
+  people                       people?                        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  template_checklist_item      template_checklist_item[]
+  template_checklist_inventory template_checklist_inventory[]
+}
+
+model template_checklist_inventory {
+  unique_id             String  @id
+  template_checklist_id String?
+  inventory_id          String?
+  inventory_version     Int?
+
+  template_checklist template_checklist? @relation(fields: [template_checklist_id], references: [unique_id], onDelete: Cascade)
+  inventories        inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
 }
 
 model template_checklist_item {
@@ -1043,19 +1054,20 @@ model inventories {
   updated_at Int
   version    Int    @default(1)
 
-  people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue               catalogues?               @relation("catalogue", fields: [catalogue_id], references: [unique_id])
-  location                catalogues?               @relation("location", fields: [location_id], references: [unique_id])
-  unit                    units?                    @relation(fields: [unit_id], references: [unique_id])
-  contact                 contacts?                 @relation(fields: [contact_id], references: [unique_id])
-  inventory_movement_item inventory_movement_item[]
-  inspection_item         inspection_item?
-  item_request            item_request[]
-  maintenances            maintenances?
-  stok_opname_item        stok_opname_item[]
-  pricelists_item         pricelist_item[]
-  transaction_recaps_item transaction_recaps_item[]
-  pricetag_item           pricetag_item[]
+  people                       people                         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue                    catalogues?                    @relation("catalogue", fields: [catalogue_id], references: [unique_id])
+  location                     catalogues?                    @relation("location", fields: [location_id], references: [unique_id])
+  unit                         units?                         @relation(fields: [unit_id], references: [unique_id])
+  contact                      contacts?                      @relation(fields: [contact_id], references: [unique_id])
+  inventory_movement_item      inventory_movement_item[]
+  inspection_item              inspection_item?
+  item_request                 item_request[]
+  maintenances                 maintenances?
+  stok_opname_item             stok_opname_item[]
+  pricelists_item              pricelist_item[]
+  transaction_recaps_item      transaction_recaps_item[]
+  pricetag_item                pricetag_item[]
+  template_checklist_inventory template_checklist_inventory[]
 }
 
 model inquiries {

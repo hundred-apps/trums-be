@@ -5,6 +5,7 @@ import { HandleVersion } from "../libs/HandleVersion";
 import ps from "../models/PrismaModel";
 import TemplateChecklistModel from "../models/TemplateChecklistModel";
 import { HandleLog } from "./Log";
+import { ServiceTemplateChecklistInventory } from "./TemplateChecklistInventory";
 import { ServiceTemplateChecklistItem } from "./TemplateChecklistItem";
 
 const model = TemplateChecklistModel;
@@ -19,6 +20,7 @@ export class ServiceTemplateChecklist {
   kilo_meter = "";
   created_by = "";
   template_checklist_item = [];
+  template_checklist_inventory = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -67,7 +69,7 @@ export class ServiceTemplateChecklist {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { template_checklist_item, ...data } = await this;
+    const { template_checklist_item, template_checklist_inventory, ...data } = await this;
     data.version = +newVersion;
 
     if (!data.unique_id) {
@@ -104,11 +106,19 @@ export class ServiceTemplateChecklist {
       });
       if (!result) throw new Error(`Failed to upsert result`);
 
+      // handle template item
       if (template_checklist_item?.length > 0) {
         for (const item of template_checklist_item) {
           item.template_checklist_id = result.unique_id;
           const checklistItem = await new ServiceTemplateChecklistItem(item).upsert(tx);
-          if (!checklistItem.success) throw new Error(checklistItem.message);
+        }
+      }
+
+      // handle template inventory
+      if (template_checklist_inventory?.length > 0) {
+        for (const inventory of template_checklist_inventory) {
+          inventory.template_checklist_id = result.unique_id;
+          const inventoryResult = await new ServiceTemplateChecklistInventory(inventory).upsert(tx);
         }
       }
 
@@ -126,7 +136,7 @@ export class ServiceTemplateChecklist {
 
       return tx.template_checklist.findUnique({
         where: { unique_id: result.unique_id },
-        include: { template_checklist_item: true },
+        include: { template_checklist_item: true, template_checklist_inventory: true },
       });
     });
     return { success: true, message: upsert };
