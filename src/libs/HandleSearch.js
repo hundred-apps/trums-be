@@ -813,5 +813,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   const total = await config.model.count({ where: searchConditions, skip: +skip, take: +limit });
 
-  return { result, total };
+  return {
+    result,
+    total,
+    total_page: Math.ceil(total / +limit), // Gunakan total data
+  };
 };

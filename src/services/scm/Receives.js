@@ -3,7 +3,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import { HandleVersion } from "../../libs/HandleVersion";
 import ReceivesModel from "../../models/scm/ReceivesModel";
 import { HandleLog } from "../Log";
-import { ServicesReceiveItem } from "../sales/ReceiveItem";
+import { ServicesReceiveItem } from "./ReceiveItem";
 
 const model = ReceivesModel;
 
@@ -127,9 +127,7 @@ export class ServicesReceives {
         e.receive_id = await result.unique_id;
         e.created_by = await this.created_by;
 
-        const receive_item = await new ServicesReceiveItem(e);
-
-        await receive_item.upsert(tx);
+        const receive_item = await new ServicesReceiveItem(e).upsert(tx);
       }
     }
 

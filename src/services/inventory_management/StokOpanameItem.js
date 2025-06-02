@@ -3,7 +3,6 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import StokOpnameItemModel from "../../models/inventory_management/StokOpanameItemModel";
-import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 
 const model = StokOpnameItemModel;

@@ -41,6 +41,8 @@ export class ServicePricetagCondition {
     if (existingData) existingData.contact = null;
     if (existingData) existingData.location = null;
 
+    if (!existingData) return false;
+
     if (existingData.variable_pricetag.name === "contact") {
       const findContact = await new ServiceContact({ unique_id: existingData.value }).get();
       existingData.contact = findContact ? findContact : null;
@@ -49,7 +51,7 @@ export class ServicePricetagCondition {
       existingData.location = findLocation ? findLocation : null;
     }
 
-    return !existingData ? false : existingData;
+    return existingData;
   }
 
   async getAll() {
@@ -70,22 +72,28 @@ export class ServicePricetagCondition {
     };
   }
 
-  async processEntity(type, entity, value, tagId, tx) {
-    const name = entity.toLowerCase().split(" ").join("_");
-    const processedValue = value.toLowerCase().split(" ").join("_");
-    const slug = `${name}-${type}-${processedValue}-${tagId}`;
+  async processEntity(type, tx) {
+    const name =
+      type === "variable"
+        ? this.variable.toLowerCase().split(" ").join("_")
+        : this.operation.toLowerCase().split(" ").join("_");
 
     const dataEntity = {
       name,
-      slug,
       type,
     };
 
-    // entity.slug = slug;
-    // entity.type = type === "variable" ? "variable" : "operation";
+    const variable = await new ServicePricetagVariable(dataEntity);
 
-    const result = await new ServicePricetagVariable(dataEntity).upsert(tx);
-    return result.message.unique_id;
+    const findName = await variable.getWithName(tx);
+
+    if (findName) {
+      return findName.unique_id;
+    }
+
+    const upsert = await variable.upsert(tx);
+
+    return upsert.message.unique_id;
   }
 
   async upsert(tx) {
@@ -103,10 +111,13 @@ export class ServicePricetagCondition {
       }
     }
 
-    if (this.variable) this.variable = await this.processEntity("variable", this.variable, this.value, this.tag_id, tx);
+    if (this.variable) {
+      this.variable = await this.processEntity("variable", tx);
+    }
 
-    if (this.operation)
-      this.operation = await this.processEntity("operation", this.operation, this.value, this.tag_id, tx);
+    if (this.operation) {
+      this.operation = await this.processEntity("operation", tx);
+    }
 
     const result = await tx.pricetag_condition.upsert({
       where: { unique_id: this.unique_id },

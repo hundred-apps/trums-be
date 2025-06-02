@@ -50,6 +50,16 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     const { result_token, body } = await req;
     const { table, keyword, column, sort, limit, offset, filter } = req.body;
     const skip = (+offset - 1) * +limit;
+
+    if (limit === null) {
+      throw new Error("limit is required");
+    } else {
+      if (+limit) {
+      } else {
+        throw new Error("limit is number");
+      }
+    }
+
     // const cekAction = result_token.user_permissions.some((e) => e.permission.slug === `read_${body.table}`);
 
     // if (!cekAction) {
@@ -67,6 +77,8 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
         message: "table not found",
       });
     }
+
+    console.log(HandleSearch.total_page);
 
     res.status(200).json({
       success: true,

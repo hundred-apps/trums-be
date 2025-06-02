@@ -95,7 +95,21 @@ export class ServicePricetagItem {
     }
 
     //find relation
-    await this.findRelation();
+    // await this.findRelation();
+    if (this.tag_id) {
+      const findTag = await tx.pricetag.findUnique({ where: { unique_id: this.tag_id } });
+      if (!findTag) throw new Error(`pricetag item error : price tag not found`);
+    }
+
+    if (this.catalogue_id) {
+      const findCatalogue = await tx.catalogue.findUnique({ where: { unique_id: this.catalogue_id } });
+      if (!findCatalogue) throw new Error(`pricetag item error : item not found`);
+    }
+
+    if (this.inventory_id) {
+      const findInvetories = await tx.inventories.findUnique({ where: { unique_id: this.inventory_id } });
+      if (!findInvetories) throw new Error(`pricetag item error : inventory not found`);
+    }
 
     const result = await tx.pricetag_item.upsert({
       where: { unique_id: this.unique_id },

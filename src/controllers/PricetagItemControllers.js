@@ -3,7 +3,7 @@ import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
 import { ServicePricetagItem } from "../services/PricetagItem";
 import PriceTagItemModel from "../models/PriceTagItemModel";
-import { GenerateDate } from "../libs/HandleGenerate";
+import cleanObject from "../libs/CleanObject";
 
 const PricetagItemControllers = express.Router();
 
@@ -61,32 +61,84 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         },
       });
 
-      const filteredItems = items.filter((item) => {
+      const operatorFunctions = {
+        is_equal: (a, b) => a == b,
+        greater_than: (a, b) => a >= b,
+        less_than: (a, b) => a <= b,
+        is_not: (a, b) => a != b,
+      };
+
+      const cleanData = await cleanObject(data);
+
+      let bestMatch = null;
+      let maxTrueConditions = -1;
+
+      for (const item of items) {
         const conditions = item.pricetag.pricetag_condition;
+        let trueConditionCount = 0;
 
-        return data.condition.some((filterCond) => {
-          return conditions.some((dbCond) => {
-            const variableMatch = filterCond.variable ? dbCond.variable_pricetag?.name === filterCond.variable : true;
-            const valueMatch = dbCond.value === filterCond.value;
-            const operatorMatch = filterCond.operator ? dbCond.operation_pricetag?.name === filterCond.operator : true;
+        for (const dbCond of conditions) {
+          const operation = dbCond.operation_pricetag.name;
+          const variable = dbCond.variable_pricetag.name;
+          const value = dbCond.value;
+          let conditionResult = false;
 
-            return variableMatch && valueMatch && operatorMatch;
-          });
-        });
-      });
+          // console.log({
+          //   oper
+          // });
 
-      const sortedByConditionCount = [...filteredItems].sort((a, b) => {
-        return b.pricetag.pricetag_condition.length - a.pricetag.pricetag_condition.length;
-      });
+          // handle item_quantity
+          if (cleanData.quantity != null && variable === "item_quantity") {
+            conditionResult = operatorFunctions[operation](cleanData.quantity, value);
+          }
+          // handle location
+          else if (cleanData.location != null && variable === "location") {
+            conditionResult = operatorFunctions[operation](cleanData.location, value);
 
-      result = sortedByConditionCount[0];
-    }
+            // handle jika is_not dianggap false
+            if (conditionResult && operation === "is_not") {
+              conditionResult = false;
+            }
+          }
+          // handle contact
+          else if (cleanData.contact != null && variable === "contact") {
+            conditionResult = operatorFunctions[operation](cleanData.contact, value);
 
-    if (!result) {
-      return res.status(400).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
+            // handle jika is_not dianggap false
+            if (conditionResult && operation === "is_not") {
+              conditionResult = false;
+            }
+          }
+
+          if (conditionResult) {
+            trueConditionCount++;
+          }
+        }
+
+        // Jika item ini memiliki lebih banyak kondisi yang terpenuhi
+        if (trueConditionCount > maxTrueConditions) {
+          maxTrueConditions = trueConditionCount;
+          bestMatch = {
+            item: item,
+            trueCount: trueConditionCount,
+          };
+        }
+      }
+
+      throw new Error("stop");
+
+      //   const sortedByConditionCount = [...filteredItems].sort((a, b) => {
+      //     return b.pricetag.pricetag_condition.length - a.pricetag.pricetag_condition.length;
+      //   });
+
+      //   result = sortedByConditionCount[0];
+      // }
+
+      // if (!result) {
+      //   return res.status(400).json({
+      //     success: false,
+      //     message: "data tidak ditemukan",
+      //   });
     }
 
     res.status(200).json({

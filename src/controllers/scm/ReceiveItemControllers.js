@@ -1,7 +1,7 @@
 import express from "express";
-import { ServicesReceiveItem } from "../../services/sales/ReceiveItem";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
+import { ServicesReceiveItem } from "../../services/scm/ReceiveItem";
 
 const ReceiveItemControllers = express.Router();
 

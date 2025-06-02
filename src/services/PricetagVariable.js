@@ -45,6 +45,16 @@ export class ServicePricetagVariable {
     return !existingData ? false : existingData;
   }
 
+  async getWithName(tx) {
+    if (!this.name) throw new Error("Name is required");
+
+    const existingData = await tx.pricetag_variable.findFirst({
+      where: { name: this.name },
+    });
+
+    return !existingData ? false : existingData;
+  }
+
   async getAll() {
     const { page, limit, filter } = await this;
     const skip = (page - 1) * limit;
