@@ -407,6 +407,7 @@ model template_checklist {
   is_hour_meter Boolean?
   is_kilo_meter Boolean?
   hour_meter    String?
+  kilo_meter    String?
   created_at    Int
   created_by    String
   updated_at    Int
