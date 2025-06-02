@@ -102,7 +102,7 @@ export class ServicePricetagItem {
     }
 
     if (this.catalogue_id) {
-      const findCatalogue = await tx.catalogue.findUnique({ where: { unique_id: this.catalogue_id } });
+      const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: this.catalogue_id } });
       if (!findCatalogue) throw new Error(`pricetag item error : item not found`);
     }
 

@@ -78,8 +78,6 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
       });
     }
 
-    console.log(HandleSearch.total_page);
-
     res.status(200).json({
       success: true,
       current_page: +offset,

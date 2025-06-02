@@ -83,10 +83,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           const value = dbCond.value;
           let conditionResult = false;
 
-          // console.log({
-          //   oper
-          // });
-
           // handle item_quantity
           if (cleanData.quantity != null && variable === "item_quantity") {
             conditionResult = operatorFunctions[operation](cleanData.quantity, value);
