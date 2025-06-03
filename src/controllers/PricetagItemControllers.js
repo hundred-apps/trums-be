@@ -43,9 +43,19 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
       result = find;
     } else {
+      const cleanData = await cleanObject(data);
+      let pricetagConditions = {};
+
+      if (cleanData.owner_id) pricetagConditions.owner_id = cleanData.owner_id;
+      if (cleanData.date) {
+        pricetagConditions.start_date = { lte: cleanData.date };
+        pricetagConditions.end_date = { gte: cleanData.date };
+      }
+
       const items = await PriceTagItemModel.findMany({
         where: {
           catalogue_id: data.catalogue_id,
+          pricetag: pricetagConditions,
         },
         include: {
           pricetag: {
@@ -60,6 +70,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           },
         },
       });
+      delete cleanData.catalogue_id;
 
       const operatorFunctions = {
         is_equal: (a, b) => a == b,
@@ -68,70 +79,66 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         is_not: (a, b) => a != b,
       };
 
-      const cleanData = await cleanObject(data);
-      delete cleanData.catalogue_id;
-
       let bestMatch = [];
 
-      for (const item of items) {
-        const conditions = item.pricetag.pricetag_condition;
-        let trueConditionCount = 0;
+      if (items.length > 0) {
+        for (const item of items) {
+          const conditions = item.pricetag.pricetag_condition;
+          let trueConditionCount = 0;
 
-        for (const dbCond of conditions) {
-          const { operation, variable, value } = {
-            operation: dbCond.operation_pricetag.name,
-            variable: dbCond.variable_pricetag.name,
-            value: dbCond.value,
-          };
+          for (const dbCond of conditions) {
+            const { operation, variable, value } = {
+              operation: dbCond.operation_pricetag.name,
+              variable: dbCond.variable_pricetag.name,
+              value: dbCond.value,
+            };
 
-          let conditionResult = false;
+            let conditionResult = false;
 
-          // Handle different variable cases
-          if (variable === "item_quantity" && cleanData.quantity) {
-            conditionResult = operatorFunctions[operation](cleanData.quantity, value);
-          } else if (variable === "location" && cleanData.location) {
-            conditionResult = operatorFunctions[operation](cleanData.location, value);
-            conditionResult = operation === "is_not" ? false : conditionResult;
-          } else if (variable === "contact" && cleanData.contact) {
-            conditionResult = operatorFunctions[operation](cleanData.contact, value);
-            conditionResult = operation === "is_not" ? false : conditionResult;
+            // Handle different variable cases
+            if (variable === "item_quantity" && cleanData.quantity) {
+              conditionResult = operatorFunctions[operation](cleanData.quantity, value);
+            } else if (variable === "location" && cleanData.location) {
+              conditionResult = operatorFunctions[operation](cleanData.location, value);
+              conditionResult = operation === "is_not" ? false : conditionResult;
+            } else if (variable === "contact" && cleanData.contact) {
+              conditionResult = operatorFunctions[operation](cleanData.contact, value);
+              conditionResult = operation === "is_not" ? false : conditionResult;
+            }
+
+            if (conditionResult) {
+              trueConditionCount++;
+            }
           }
 
-          if (conditionResult) {
-            trueConditionCount++;
+          // Handle best match results
+          if (trueConditionCount >= 1) {
+            bestMatch.push({
+              item: item,
+              trueCount: trueConditionCount,
+            });
+          } else {
+            bestMatch = false;
+          }
+
+          // Determine the final result
+          if (Array.isArray(bestMatch)) {
+            result =
+              bestMatch.length > 1
+                ? [...bestMatch].sort((a, b) => b.trueCount - a.trueCount)[0].item
+                : bestMatch[0].item;
           }
         }
+      } else {
+        result = false;
+      }
 
-        // console.log({
-        //   item: item.unique_id,
-        //   trueCount: trueConditionCount,
-        //   condition: conditions.length,
-        //   data: Object.keys(cleanData).length,
-        // });
-
-        // Handle best match results
-        if (trueConditionCount >= 1) {
-          bestMatch.push({
-            item: item,
-            trueCount: trueConditionCount,
-          });
-        } else {
-          bestMatch = false;
-        }
-
-        // Determine the final result
-        if (Array.isArray(bestMatch)) {
-          result =
-            bestMatch.length > 1 ? [...bestMatch].sort((a, b) => b.trueCount - a.trueCount)[0].item : bestMatch[0].item;
-        }
-
-        // Return response
-        if (!result) {
-          return res.status(400).json({
-            success: false,
-            message: "Data tidak ditemukan",
-          });
-        }
+      // Return response
+      if (!result) {
+        return res.status(400).json({
+          success: false,
+          message: "Data tidak ditemukan",
+        });
       }
     }
 
