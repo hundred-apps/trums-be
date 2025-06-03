@@ -79,6 +79,7 @@ import PricetagControllers from "./controllers/PricetagControllers";
 import PricetagItemControllers from "./controllers/PricetagItemControllers";
 import PricetagConditionControllers from "./controllers/PricetagConditionControllers";
 import PricetagVariableControllers from "./controllers/PricetagVariableControllers";
+import TemplateCheklistInventoryControllers from "./controllers/TemplateChecklistInventoryControllers";
 
 LoadEnv();
 export const app = express();
@@ -163,6 +164,7 @@ app.use("/api", TransactionRecapsControllers);
 app.use("/api", TransactionRecapsItemControllers);
 app.use("/api", TemplateChecklistControllers);
 app.use("/api", TemplateCheklistItemControllers);
+app.use("/api", TemplateCheklistInventoryControllers);
 app.use("/api", PricetagControllers);
 app.use("/api", PricetagItemControllers);
 app.use("/api", PricetagVariableControllers);

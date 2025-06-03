@@ -2,10 +2,7 @@ import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import TemplateChecklistInventoryModel from "../models/TemplateChecklistInventoryModel";
-import { ServicesInventories } from "./inventory_management/Inventories";
 import { HandleLog } from "./Log";
-import { ServiceMaintenanceChecklist } from "./MaintenanceChecklist";
-import { ServiceTemplateChecklist } from "./TemplateChecklist";
 
 const model = TemplateChecklistInventoryModel;
 const config = TableConfig["template_checklist_item"];
