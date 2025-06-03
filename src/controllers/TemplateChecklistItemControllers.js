@@ -39,7 +39,7 @@ TemplateCheklistItemControllers.get(`/template-checklist-item-read/:uid?`, Verif
     const filter = req.body;
 
     const data = {
-      id: +uid,
+      unique_id: uid,
       page,
       limit,
       filter,
@@ -84,7 +84,7 @@ TemplateCheklistItemControllers.post(`/template-checklist-item-delete`, VerifyTo
     const data = await req.body;
 
     for (const e of data) {
-      const ChecklistItem = new ServiceTemplateChecklistItem({ id: +e });
+      const ChecklistItem = new ServiceTemplateChecklistItem({ unique_id: e });
       const hapus = await ChecklistItem.delete();
     }
 

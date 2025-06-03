@@ -40,14 +40,14 @@ TemplateCheklistInventoryControllers.get(
       const filter = req.body;
 
       const data = {
-        id: +uid,
+        unique_id: uid,
         page,
         limit,
         filter,
       };
 
       var result;
-      const ChecklistInventory = new ServiceTemplateChecklistItem(data);
+      const ChecklistInventory = new ServiceTemplateChecklistInventory(data);
 
       if (uid) {
         const find = await ChecklistInventory.get();
@@ -86,7 +86,7 @@ TemplateCheklistInventoryControllers.post(`/template-checklist-inventory-delete`
     const data = await req.body;
 
     for (const e of data) {
-      const ChecklistInventory = new ServiceTemplateChecklistItem({ id: +e });
+      const ChecklistInventory = new ServiceTemplateChecklistInventory({ unique_id: e });
       const hapus = await ChecklistInventory.delete();
     }
 

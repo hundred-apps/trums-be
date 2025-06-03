@@ -33,7 +33,7 @@ MaintenanceOptionControllers.get(`/maintenance-option-read/:uid?`, VerifyToken()
     const filter = req.body;
 
     const data = {
-      id: +uid,
+      unique_id: uid,
       page,
       limit,
       filter,
@@ -78,7 +78,7 @@ MaintenanceOptionControllers.post(`/maintenance-option-delete`, VerifyToken(), a
     const data = await req.body;
 
     for (const e of data) {
-      const maintenance_option = new ServiceMaintenanceOptions({ id: +e });
+      const maintenance_option = new ServiceMaintenanceOptions({ unique_id: e });
       const hapus = await maintenance_option.delete();
     }
 

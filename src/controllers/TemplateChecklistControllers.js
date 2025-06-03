@@ -36,7 +36,7 @@ TemplateChecklistControllers.get(`/template-checklist-read/:uid?`, VerifyToken()
     const filter = req.body;
 
     const data = {
-      id: +uid,
+      unique_id: +uid,
       page,
       limit,
       filter,

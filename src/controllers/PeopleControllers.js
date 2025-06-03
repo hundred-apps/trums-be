@@ -186,7 +186,7 @@ PeopleControllers.put(`/people-update/:uid`, async (req, res) => {
 
     const update = await model.update({
       where: {
-        id: uid,
+        unique_id: uid,
       },
       data: data,
     });

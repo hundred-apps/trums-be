@@ -33,7 +33,7 @@ MaintenanceChecklistControllers.get(`/maintenance-checklist-read/:uid?`, VerifyT
     const filter = req.body;
 
     const data = {
-      id: +uid,
+      unique_id: uid,
       page,
       limit,
       filter,
@@ -78,7 +78,7 @@ MaintenanceChecklistControllers.post(`/maintenance-checklist-delete`, VerifyToke
     const data = await req.body;
 
     for (const e of data) {
-      const maintenance_checklist = new ServiceMaintenanceChecklist({ id: +e });
+      const maintenance_checklist = new ServiceMaintenanceChecklist({ unique_id: e });
       const hapus = await maintenance_checklist.delete();
     }
 
