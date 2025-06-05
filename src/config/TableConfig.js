@@ -212,6 +212,7 @@ const TableConfig = {
     model: ChecklistModel,
     includes: {
       template_checklist_item: true,
+      people: true,
     },
   },
   template_checklist_item: {
@@ -364,7 +365,7 @@ const TableConfig = {
   stok_opname: {
     oneToMany: ["stock_opname_item"],
     oneToOne: ["people", "location"],
-    searchFields: ["unique_id", "unique_code", "location_name","note"],
+    searchFields: ["unique_id", "unique_code", "location_name", "note"],
     model: StokOpnameModel,
     includes: {
       stock_opname_item: {
