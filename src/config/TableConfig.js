@@ -211,10 +211,22 @@ const TableConfig = {
     searchFields: ["unique_id", "name"],
     model: ChecklistModel,
     includes: {
-      template_checklist_item: true,
+      template_checklist_item: {
+        include: {
+          checklist: {
+            include: {
+              maintenance_options: true,
+            },
+          },
+        },
+      },
       template_checklist_inventory: {
         include: {
-          inventories: true,
+          inventories: {
+            include: {
+              catalogue: true,
+            },
+          },
         },
       },
       people: true,
