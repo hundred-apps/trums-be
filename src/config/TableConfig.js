@@ -212,6 +212,11 @@ const TableConfig = {
     model: ChecklistModel,
     includes: {
       template_checklist_item: true,
+      template_checklist_inventory: {
+        include: {
+          inventories: true,
+        },
+      },
       people: true,
     },
   },
@@ -222,7 +227,11 @@ const TableConfig = {
     model: ChecklistOptionValueModel,
     includes: {
       template_checklist: true,
-      checklist: true,
+      checklist: {
+        include: {
+          maintenance_options: true,
+        },
+      },
     },
   },
   maintenance_checklist: {
