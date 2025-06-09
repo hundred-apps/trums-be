@@ -35,7 +35,7 @@ export class ServiceTemplateChecklistInventory {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
-        inventories: true,
+        inventory: true,
         template_checklist: true,
       },
     });
@@ -51,7 +51,7 @@ export class ServiceTemplateChecklistInventory {
       skip: parseInt(skip),
       take: parseInt(limit),
       include: {
-        inventories: true,
+        inventory: true,
         template_checklist: true,
       },
     });

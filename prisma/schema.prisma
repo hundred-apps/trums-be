@@ -425,7 +425,7 @@ model template_checklist_inventory {
   inventory_version     Int?
 
   template_checklist template_checklist? @relation(fields: [template_checklist_id], references: [unique_id], onDelete: Cascade)
-  inventories        inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
 }
 
 model template_checklist_item {

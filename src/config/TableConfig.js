@@ -222,7 +222,7 @@ const TableConfig = {
       },
       template_checklist_inventory: {
         include: {
-          inventories: {
+          inventory: {
             include: {
               catalogue: true,
             },
