@@ -1070,6 +1070,12 @@ model inventories {
   template_checklist_inventory template_checklist_inventory[]
 }
 
+model test {
+  unique_id  String  @id
+  name       String?
+  created_at Int
+}
+
 model inquiries {
   id           Int                @id @default(autoincrement())
   unique_id    String?            @unique @db.VarChar(255)
