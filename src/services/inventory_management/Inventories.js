@@ -2,12 +2,8 @@ import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
-import CataloguesModel from "../../models/CataloguesModel";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
-import ps from "../../models/PrismaModel";
-import UnitsModel from "../../models/UnitsModel";
 import { CatalogueExample } from "../Catalogues";
-import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 import { ServicesUnits } from "../Units";
 
@@ -227,27 +223,12 @@ export class ServicesInventories {
         version: +newVersion,
         updated_at: generateDate,
       },
-      include: {
-        catalogue: true,
-        unit: true,
-        location: true,
-      },
+      include: config.includes,
     });
 
     if (!result.unique_id) {
       throw new Error(`Failed to update inventory: ${result}`);
     }
-
-    // Insert log
-    await this.insertLog({
-      data: this,
-      reference: "inventories",
-      referenceId: result.unique_id,
-      action: existingData ? "update" : "add",
-      createdBy: this.created_by,
-      transaction: tx.logs,
-      newVersion,
-    });
 
     return {
       success: true,

@@ -3,8 +3,6 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriyMovementItemModel from "../../models/inventory_management/InventoryMovementItemModel";
-import { ServiceContact } from "../Contact";
-import { HandleLog } from "../Log";
 import { ServicesInventories } from "./Inventories";
 
 const model = InventoriyMovementItemModel;
@@ -14,8 +12,6 @@ export class ServicesInventoryMovementItem {
   unique_id = "";
   name = ""; // untuk catalogue name
   catalogue_id = "";
-  unit_id = ""; //untuk unit di inventory
-  unit_name = ""; //untuk unit di inventory
   location_id = ""; // untuk location di inventory
   location_name = ""; // untuk location di inventory
   movement_id = "";
@@ -88,23 +84,6 @@ export class ServicesInventoryMovementItem {
       this.unique_id = generateId;
     }
 
-    if (this.contact_id) {
-      const dataContact = {
-        unique_id: this.contact_id,
-        name: this.contact_name,
-        version: this.version,
-      };
-
-      const contact = await new ServiceContact(dataContact);
-
-      const find = await contact.get(tx);
-
-      if (!find) throw new Error(`contact tidak ditemukan`);
-
-      this.contact_name = find.name;
-      this.contact_version = +find.version;
-    }
-
     // handle inventory
     if (this.is_traceable) {
       this.is_traceable = JSON.parse(this.is_traceable);
@@ -116,13 +95,11 @@ export class ServicesInventoryMovementItem {
         quantity: this.quantity ?? 0, // Jika tidak ada, default 0 (bukan null)
         cost: this.cost ?? 0,
         selling_price: this.selling_price ?? 0,
-        unit_name: this.unit_name ?? null,
         created_by: this.created_by,
         contact_id: this.contact_id ?? null, // Hanya null jika undefined/null
         contact_name: this.contact_name ?? null,
         contact_version: this.contact_version ?? null,
         unique_id: this.inventory_id ?? null,
-        unit_id: this.unit_id ?? null,
         catalogue_id: this.catalogue_id ?? null,
         location_id: this.location_id ?? null,
       };
@@ -132,8 +109,6 @@ export class ServicesInventoryMovementItem {
       delete this.is_traceable;
       delete this.name;
       delete this.catalogue_id;
-      delete this.unit_id;
-      delete this.unit_name;
       delete this.location_id;
       delete this.location_name;
 
@@ -157,22 +132,6 @@ export class ServicesInventoryMovementItem {
     });
 
     if (!result) throw new Error(`Failed to upsert  ${result}`);
-
-    // insert log
-    const dataLog = {
-      dataLog: this,
-      reference: "inventory_movement_item",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: this.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-    const insertLog = await log.create(tx.logs);
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
 
     return {
       success: true,

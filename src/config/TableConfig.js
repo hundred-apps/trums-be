@@ -323,18 +323,7 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "from_name", "to_name", "address.address_name"],
     model: InventoriyMovementModel,
     includes: {
-      address: true,
-      delivery: true,
-      inventory_movement_item: {
-        include: {
-          inventory: {
-            include: {
-              catalogue: true,
-            },
-          },
-        },
-      },
-      files: true,
+      inventory_movement_item: true,
     },
   },
   inventory_movement_item: {
@@ -348,12 +337,8 @@ const TableConfig = {
     ],
     model: InventoriyMovementItemModel,
     includes: {
+      inventory: true,
       inventory_movement: true,
-      inventory: {
-        include: {
-          catalogue: true,
-        },
-      },
     },
   },
   stok_opname: {

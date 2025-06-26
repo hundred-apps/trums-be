@@ -7,12 +7,7 @@ import InventoriyMovementModel from "../../models/inventory_management/Inventori
 import ps from "../../models/PrismaModel";
 import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
-import { HandleLog } from "../Log";
-import { ServicesPricelist } from "../sales/Pricelist";
-import { ServicePricelistItem } from "../sales/PricelistItem";
-import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesFilesInventoryMovement } from "./FilesInventoryMovement";
-import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
 import { ServicesInventoryMovementItem } from "./InventoryMovementItem";
 
@@ -179,35 +174,6 @@ export class ServicesInventoryMovement {
           throw new Error(`Failed to upsert  ${result}`);
         }
 
-        // handle inquiry
-        if (data.reference === "inquiry") {
-          const dataInq = {
-            unique_id: data.reference_id,
-            status: data.status,
-          };
-
-          const inq = await new ServicesInquiries(dataInq).upsert(tx);
-        }
-
-        // handle files
-        if (files?.length >= 1) {
-          for (const dataFIles of files) {
-            const dataFiles = {
-              inventory_movement_id: result.unique_id,
-              filename: dataFIles.filename,
-              filename_original: dataFIles.originalname,
-              mime_type: dataFIles.mimetype,
-              image_path: "/files",
-            };
-
-            // simpan path untuk rollback jika error
-            savedFiles.push(dataFIles);
-
-            const FilesInvenMove = new ServicesFilesInventoryMovement(dataFiles);
-            await FilesInvenMove.upsert(tx);
-          }
-        }
-
         // update inventory_movement_item dan quantity
         if (movement_item) {
           const itemsToProcess = movement_item || existingData.inventory_movement_item;
@@ -226,54 +192,6 @@ export class ServicesInventoryMovement {
 
             const updateInvenMoveItem = await new ServicesInventoryMovementItem(e).upsert(tx);
             if (!updateInvenMoveItem) throw new Error(`Failed to update inventories ${result}`);
-
-            // handle upsert new pricelist
-            if (data.reference_to === "contact") {
-              // Cari pricelist berdasarkan contact_id dan location_id
-              const pricelist = await tx.pricelist.findFirst({
-                where: {
-                  // contact_id: data.to,
-                  location_id: data.from,
-                },
-              });
-
-              // Cari item pricelist berdasarkan inventory_id
-              const pricelistItemService = new ServicePricelistItem({ inventory_id: e.inventory_id });
-              const FindPricelistItem = await pricelistItemService.getInventoryId();
-
-              if (pricelist && FindPricelistItem) {
-                // Jika pricelist dan item ada, update item tersebut
-                const updateData = {
-                  unique_id: FindPricelistItem.unique_id,
-                  selling_price: +e.selling_price,
-                  created_by: data.created_by,
-                };
-
-                await new ServicePricelistItem(updateData).upsert(tx);
-              } else {
-                // Jika tidak ada, buat pricelist baru
-                const newPricelistData = {
-                  location_id: data.to,
-                  location_version: +data.to_version,
-                  // contact_id: data.from,
-                  // contact_version: +data.from_version,
-                  // contact_name: data.from_name,
-                  name: `Pricelist ${this.from_name}-${this.to_name}`,
-                  created_by: data.created_by,
-                  starting_date: generateDate,
-                  pricelist_item: [
-                    {
-                      inventory_id: e.inventory_id,
-                      inventory_version: +e.inventory_version || 1,
-                      selling_price: +e.selling_price || 0,
-                      stok: +e.quantity || 0,
-                    },
-                  ],
-                };
-
-                await new ServicesPricelist(newPricelistData).upsert(tx);
-              }
-            }
 
             // Update quantity inventory for delivery/done status
             if (data.status === "delivery" || data.status === "done") {
@@ -303,73 +221,11 @@ export class ServicesInventoryMovement {
           }
         }
 
-        // upsert delivery
-        if (data.status === "delivery") {
-          const dataDelivery = {
-            to: result.to,
-            to_name: result.to_name,
-            to_version: +result.to_version,
-            address_id: result.address_id,
-            address_version: +result.address_version,
-            status: "proses",
-            scheduled_date: +result.schedule_date,
-            created_by: result.created_by,
-            delivery_items: [
-              {
-                description: description,
-                quantity: movement_item?.length,
-              },
-            ],
-          };
-
-          const delivery = await new ServicesDeliveries(dataDelivery);
-          const upsertDelivery = await delivery.upsert(tx);
-
-          await tx.inventory_movement.update({
-            where: {
-              unique_id: result.unique_id,
-            },
-            data: {
-              delivery_id: await upsertDelivery.message.unique_id,
-            },
-          });
-
-          data.delivery_id = await upsertDelivery.message.unique_id;
-        }
-
-        // insert log
-        const dataLog = {
-          dataLog: data,
-          reference: "inventory_movement",
-          reference_id: result.unique_id,
-          action: existingData ? "update" : "add",
-          created_by: data.created_by,
-          version: +newVersion,
-        };
-
-        const log = await new HandleLog(dataLog);
-        const insertLog = await log.create(tx.logs);
-
-        if (!insertLog.success) {
-          throw new Error(insertLog.message);
-        }
-
         const find = await tx.inventory_movement.findUnique({
           where: {
             unique_id: data.unique_id,
           },
-          include: {
-            inventory_movement_item: {
-              include: {
-                inventory: {
-                  include: {
-                    catalogue: true,
-                  },
-                },
-              },
-            },
-            files: true,
-          },
+          include: config.includes,
         });
 
         return find;
