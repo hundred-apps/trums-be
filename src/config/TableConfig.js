@@ -45,27 +45,8 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "brand_id", "name", "description", "unique_code", "brand.name"],
     model: CataloguesModel,
     includes: {
-      brand: { select: { name: true } },
-      bill_item: true,
-      order_item: true,
-      purchase_order_item: true,
-      tax_item: true,
-      inventories_catalogue: {
-        include: {
-          location: true,
-        },
-      },
-      inventories_location: {
-        include: {
-          catalogue: true,
-        },
-      },
-      invoice_item: true,
-      item_request: true,
-      offer_item_vendor: true,
-      pricetag: true,
-      pricetag_item: true,
-      files: true,
+      inventories_catalogue: true,
+      inventories_location: true,
     },
   },
   contacts: {
@@ -316,16 +297,8 @@ const TableConfig = {
     model: InventoriesModel,
     includes: {
       catalogue: true,
-      unit: true,
-      inspection_item: true,
       inventory_movement_item: true,
       location: true,
-      people: true,
-      item_request: true,
-      contact: true,
-      maintenances: true,
-      pricelists_item: true,
-      stok_opname_item: true,
     },
   },
   inquiries: {

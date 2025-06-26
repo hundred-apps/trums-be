@@ -118,11 +118,6 @@ export class CatalogueExample {
         if (!fileCatalog.success) throw new Error(fileCatalog.message);
       }
 
-      // Buat log untuk operasi upsert
-      const log = await this.#handleLog(upsertResult.unique_id, newVersion, cekData, prisma.logs);
-
-      if (!log.success) throw new Error(log.message);
-
       return { success: true, message: upsertResult };
     } catch (error) {
       if (files) {
@@ -131,7 +126,7 @@ export class CatalogueExample {
         }
       }
 
-      return { success: false, message: error.message || "failed. Changes have been rolled back." };
+      throw new Error("catalogues error : " + error.message || "failed. Changes have been rolled back.");
     }
   }
 
@@ -151,9 +146,7 @@ export class CatalogueExample {
         updated_at: generateDate,
         created_by: this.created_by,
       },
-      include: {
-        files: true,
-      },
+      include: config.includes,
     });
   }
 
@@ -223,9 +216,7 @@ export class CatalogueExample {
       where: {
         unique_id: find.unique_id,
       },
-      include: {
-        files: true,
-      },
+      include: config.includes,
     });
 
     if (find.files?.length >= 1) {

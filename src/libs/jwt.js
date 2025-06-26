@@ -29,29 +29,10 @@ export const VerifyToken = (action) => async (req, res, next) => {
         where: {
           unique_id: decoded.user.unique_id,
         },
-        include: {
-          user_permissions: {
-            include: {
-              permission: {
-                include: {
-                  menu: true,
-                },
-              },
-            },
-          },
-        },
       });
 
       if (!cekUser) {
         return res.status(404).json({ success: false, message: "user not found" });
-      }
-
-      if (action) {
-        const cekAction = cekUser.user_permissions.some((e) => e.permission.slug === action);
-
-        if (!cekAction) {
-          return res.status(403).json({ success: false, message: "action not permitted" });
-        }
       }
 
       req.result_token = cekUser;

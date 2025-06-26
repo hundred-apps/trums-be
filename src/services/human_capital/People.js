@@ -65,7 +65,15 @@ export class ServicesPeople {
 
   async getAll() {
     const data = await model.findMany({
-      include: config.includes,
+      include: {
+        catalogues: true,
+        inventories: true,
+        inventory_movement: {
+          include: {
+            inventory_movement_item: true,
+          },
+        },
+      },
     });
 
     for (const element of data) {
@@ -88,14 +96,22 @@ export class ServicesPeople {
 
     const existingData = await model.findUnique({
       where: where,
-      include: config.includes,
+      include: {
+        catalogues: true,
+        inventories: true,
+        inventory_movement: {
+          include: {
+            inventory_movement_item: true,
+          },
+        },
+      },
     });
 
     if (!existingData) {
       return false;
     }
 
-    return this.processData(existingData);
+    return existingData;
   }
 
   // people menu
@@ -192,10 +208,13 @@ export class ServicesPeople {
           join_date: generateDate,
         },
         include: {
-          photo: true,
-          contacts: true,
-          departement: { select: { name: true } },
-          position: { select: { name: true } },
+          catalogues: true,
+          inventories: true,
+          inventory_movement: {
+            include: {
+              inventory_movement_item: true,
+            },
+          },
         },
       });
 
@@ -216,24 +235,11 @@ export class ServicesPeople {
         }
       }
 
-      // Log perubahan
-      const peopleLog = {
-        dataLog: this,
-        reference: "people",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        version: +newVersion,
-      };
-
-      const logResult = await new HandleLog(peopleLog).create(tx.logs);
-      if (!logResult.success) throw new Error(logResult.message);
-
-      const finalResult = await this.processData(result);
-      const token = await SignJwt({ app: "trums", user: finalResult });
+      const token = await SignJwt({ app: "hris", user: result });
 
       return {
         success: true,
-        message: finalResult,
+        message: result,
         token,
       };
     } catch (error) {
@@ -242,7 +248,7 @@ export class ServicesPeople {
         await DeleteFiles(uploadedFileId.filename);
       }
 
-      throw new Error(`people error : `, error);
+      throw new Error(`people error : `, error.message);
     }
   }
 
@@ -275,7 +281,7 @@ export class ServicesPeople {
     }
 
     const token = await SignJwt({
-      app: "trums",
+      app: "hris",
       user: existingData,
     });
     return {
@@ -298,9 +304,6 @@ export class ServicesPeople {
     const hapus = await model.delete({
       where: {
         unique_id: find.unique_id,
-      },
-      include: {
-        photo: true,
       },
     });
 

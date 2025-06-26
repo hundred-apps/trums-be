@@ -115,6 +115,7 @@ export class ServicesInventories {
       // Handle catalogue insertion
       if (!this.catalogue_id && this.catalogue_name) {
         const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+
         this.catalogue_id = await catalogue.unique_id;
       }
 
@@ -123,12 +124,6 @@ export class ServicesInventories {
         const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
         this.location_id = await location.unique_id;
       }
-    }
-
-    // Handle unit insertion
-    if (!this.unit_id && this.unit_name) {
-      const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
-      this.unit_id = unit.unique_id;
     }
 
     delete this.catalogue_name;
@@ -144,29 +139,12 @@ export class ServicesInventories {
           ],
         },
       });
+
       if (find) {
         this.unique_id = find.unique_id;
         this.unique_code = find.unique_code;
         this.quantity = find.quantity + this.quantity;
       }
-    }
-
-    if (this.contact_id) {
-      const dataContact = {
-        unique_id: this.contact_id,
-        name: this.contact_name,
-        version: this.version,
-      };
-
-      if (this.contact_id) dataContact.unique_id = this.contact_id;
-      const contact = await new ServiceContact(dataContact);
-
-      const find = await contact.get(tx);
-
-      if (!find) throw new Error(`contact tidak ditemukan`);
-
-      this.contact_name = find.name;
-      this.contact_version = +find.version;
     }
 
     // Insert or update inventories
@@ -183,31 +161,10 @@ export class ServicesInventories {
         created_at: generateDate,
         updated_at: generateDate,
       },
-      include: {
-        catalogue: true,
-        unit: true,
-        location: true,
-      },
+      include: config.includes,
     });
 
     if (!result.unique_id) throw new Error(`Failed to upsert ${result}`);
-
-    // Insert log
-    await this.insertLog({
-      data: this,
-      reference: "inventories",
-      referenceId: result.unique_id,
-      action: existingData ? "update" : "add",
-      createdBy: this.created_by,
-      transaction: tx.logs,
-      newVersion,
-    });
-
-    // return result;
-    // } catch (error) {
-    //   throw new Error(`Failed to upsert ${error}`);
-    // }
-    // });
 
     return {
       success: true,
@@ -313,6 +270,9 @@ export class ServicesInventories {
 
     if (!find) {
       const upsert = await catalogue.upsert(tx);
+
+      console.log("catalogue:", upsert);
+
       return upsert.message;
     } else {
       return find;

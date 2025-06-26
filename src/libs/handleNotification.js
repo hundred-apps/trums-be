@@ -30,7 +30,7 @@ export class ServicesNotification {
       const url = await process.env.notif_url;
 
       const data = {
-        app_name: "trums",
+        app_name: "hris",
         display: {
           title: this.title,
           body: this.body,
