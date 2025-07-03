@@ -70,17 +70,7 @@ export class ServicesFilesInventoryMovement {
       create: { ...this },
     });
     if (!result) throw new Error(`Failed to upsert result`);
-    const dataLog = {
-      dataLog: this,
-      reference: "files_inventory_movement",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: this.created_by,
-      version: 1,
-    };
-    const log = await new HandleLog(dataLog);
-    const insertLog = await log.create(tx.logs);
-    if (!insertLog.success) throw new Error(insertLog.message);
+
     // });
 
     return { success: true, message: result };

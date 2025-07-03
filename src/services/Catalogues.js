@@ -118,7 +118,14 @@ export class CatalogueExample {
         if (!fileCatalog.success) throw new Error(fileCatalog.message);
       }
 
-      return { success: true, message: upsertResult };
+      const find = await prisma.catalogues.findUnique({
+        where: {
+          unique_id: upsertResult.unique_id,
+        },
+        include: config.includes,
+      });
+
+      return { success: true, message: find };
     } catch (error) {
       if (files) {
         for (const element of files) {

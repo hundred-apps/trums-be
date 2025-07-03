@@ -25,14 +25,30 @@ model catalogues {
   volume      String?
   is_asset    Boolean?
   type        type_catalogue? @default(item)
-  version     Int
-  created_at  Int
-  created_by  String? //relasi ke people
-  updated_at  Int
 
-  people                people?       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventories_catalogue inventories[] @relation("catalogue")
-  inventories_location  inventories[] @relation("location")
+  version    Int
+  created_at Int
+  created_by String? //relasi ke people
+  updated_at Int
+
+  people                people?           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories_catalogue inventories[]     @relation("catalogue")
+  inventories_location  inventories[]     @relation("location")
+  files                 file_catalogues[]
+}
+
+model file_catalogues {
+  id                Int     @id @default(autoincrement())
+  unique_id         String? @unique
+  catalogue_id      String
+  filename          String
+  filename_original String
+  mime_type         String
+  image_path        String
+  created_at        Int
+
+  //relasi
+  catalogues catalogues @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
 }
 
 model people {
@@ -109,8 +125,21 @@ model inventory_movement {
   updated_at Int
   version    Int    @default(1)
 
-  people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people                  people                     @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventory_movement_item inventory_movement_item[]
+  files                   files_inventory_movement[]
+}
+
+model files_inventory_movement {
+  unique_id             String  @id
+  inventory_movement_id String
+  filename              String
+  filename_original     String?
+  mime_type             String
+  image_path            String
+
+  //relasi
+  inventory_movement inventory_movement @relation(fields: [inventory_movement_id], references: [unique_id], onDelete: Cascade)
 }
 
 enum reference_to_inventory_movement {

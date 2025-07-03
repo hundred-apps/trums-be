@@ -252,8 +252,6 @@ export class ServicesInventories {
     if (!find) {
       const upsert = await catalogue.upsert(tx);
 
-      console.log("catalogue:", upsert);
-
       return upsert.message;
     } else {
       return find;

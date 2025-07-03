@@ -174,6 +174,26 @@ export class ServicesInventoryMovement {
           throw new Error(`Failed to upsert  ${result}`);
         }
 
+        // handle files
+        if (files?.length >= 1) {
+          for (const dataFIles of files) {
+            const dataFiles = {
+              unique_id: dataFIles.filename.split(".")[0],
+              inventory_movement_id: result.unique_id,
+              filename: dataFIles.filename,
+              filename_original: dataFIles.originalname,
+              mime_type: dataFIles.mimetype,
+              image_path: "/files",
+            };
+
+            // simpan path untuk rollback jika error
+            savedFiles.push(dataFIles);
+
+            const FilesInvenMove = new ServicesFilesInventoryMovement(dataFiles);
+            await FilesInvenMove.upsert(tx);
+          }
+        }
+
         // update inventory_movement_item dan quantity
         if (movement_item) {
           const itemsToProcess = movement_item || existingData.inventory_movement_item;
