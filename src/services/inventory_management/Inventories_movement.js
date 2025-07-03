@@ -208,13 +208,13 @@ export class ServicesInventoryMovement {
               e.location_name = data.to_name;
             }
 
-            if (data.reference_to === "catalogue") e.location_name = data.to_name;
+            if (data?.reference_to === "catalogue") e.location_name = data.to_name;
 
             const updateInvenMoveItem = await new ServicesInventoryMovementItem(e).upsert(tx);
             if (!updateInvenMoveItem) throw new Error(`Failed to update inventories ${result}`);
 
             // Update quantity inventory for delivery/done status
-            if (data.status === "delivery" || data.status === "done") {
+            if (data?.status === "delivery" || data?.status === "done") {
               const inventoryData = {
                 quantity: e.quantity,
                 created_by: data.created_by,
