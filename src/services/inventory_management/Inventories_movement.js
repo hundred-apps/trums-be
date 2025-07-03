@@ -74,16 +74,16 @@ export class ServicesInventoryMovement {
       include: config.includes,
     });
 
-    if (existingData.reference_to) {
-      if (existingData.reference_to === "catalogue") {
-        if (existingData.to) {
+    if (existingData?.reference_to) {
+      if (existingData?.reference_to === "catalogue") {
+        if (existingData?.to) {
           const catalogue = new CatalogueExample({ unique_id: existingData.to });
           const findCatalogue = await catalogue.get();
 
           if (findCatalogue) existingData.catalogue = findCatalogue;
         }
-      } else if (existingData.reference_to === "contact") {
-        if (existingData.to) {
+      } else if (existingData?.reference_to === "contact") {
+        if (existingData?.to) {
           const Contact = new ServiceContact({ unique_id: existingData.to });
           const findContact = await Contact.get();
 
@@ -93,22 +93,20 @@ export class ServicesInventoryMovement {
       }
     }
 
-    if (existingData.reference_from) {
-      if (existingData.reference_from === "catalogue") {
-        if (existingData.from) {
+    if (existingData?.reference_from) {
+      if (existingData?.reference_from === "catalogue") {
+        if (existingData?.from) {
           const catalogue = new CatalogueExample({ unique_id: existingData.from });
           const findCatalogue = await catalogue.get();
 
           if (findCatalogue) existingData.catalogue = findCatalogue;
-          existingData.catalogue = findCatalogue;
         }
-      } else if (existingData.reference_from === "contact") {
-        if (existingData.from) {
+      } else if (existingData?.reference_from === "contact") {
+        if (existingData?.from) {
           const Contact = new ServiceContact({ unique_id: existingData.from });
           const findContact = await Contact.get();
 
           if (findContact) existingData.catalogue = findContact;
-          existingData.contact = findContact;
         }
       }
     }
