@@ -7,8 +7,6 @@ import ps from "../../models/PrismaModel";
 
 const FilesInventoryControllers = express.Router();
 
-const model = FilesInventoryModel;
-
 // create
 FilesInventoryControllers.post(
   `/files-inventories-create`,
@@ -53,15 +51,15 @@ FilesInventoryControllers.get(`/files-inventories-read/:uid?`, async (req, res) 
   try {
     const { uid } = await req.params;
     var result;
+    let unique_id;
+    if (uid) unique_id = uid;
+
+    const Getfiles = new FilesInventory({ unique_id });
 
     if (uid) {
-      const find = await model.findUnique({
-        where: {
-          unique_id: uid,
-        },
-      });
+      const Get = await Getfiles.get();
 
-      if (!find) {
+      if (!Get) {
         res.status(200).json({
           success: false,
           message: "data tidak ditemukan",
@@ -69,10 +67,11 @@ FilesInventoryControllers.get(`/files-inventories-read/:uid?`, async (req, res) 
         return;
       }
 
-      result = find;
+      result = Get;
     } else {
-      const find = await model.findMany();
-      result = find;
+      const Get = await Getfiles.getAll();
+
+      result = Get;
     }
 
     res.status(200).json({
