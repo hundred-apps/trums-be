@@ -73,6 +73,17 @@ export class FilesInventory {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      const findInventories = await tx.inventories.findUnique({
+        where: {
+          unique_id: this.inventory_id,
+        },
+      });
+
+      if (!findInventories) {
+        await DeleteFiles(this.filename);
+        throw new Error("inventories not found");
+      }
+
       const result = await tx.file_inventories.upsert({
         where: { unique_id: this.unique_id },
         update: { ...this },
