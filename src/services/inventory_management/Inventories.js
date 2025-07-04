@@ -167,7 +167,7 @@ export class ServicesInventories {
     });
 
     if (files) {
-      const fileCatalog = await this.#handleFileCatalog(files, result.unique_id, tx.file_inventories);
+      const fileCatalog = await this.#handleFiles(files, result.unique_id, tx.file_inventories);
       if (!fileCatalog.success) throw new Error(fileCatalog.message);
     }
 
@@ -186,7 +186,7 @@ export class ServicesInventories {
     };
   }
 
-  async #handleFileCatalog(files, InventoryId, prisma) {
+  async #handleFiles(files, InventoryId, prisma) {
     const fileCatalogue = await Promise.all(
       files.map(async (file) => {
         const timestamp = await GenerateDate();
@@ -289,8 +289,11 @@ export class ServicesInventories {
     dataCatalogue.unique_id = type === "item" ? this.catalogue_id : this.location_id;
 
     const catalogue = await new CatalogueExample(dataCatalogue);
-    const find = await catalogue.get();
-
+    const find = await tx.catalogues.findUnique({
+      where: {
+        unique_id: dataCatalogue.unique_id,
+      },
+    });
     if (!find) {
       const upsert = await catalogue.upsert(tx);
 
@@ -360,6 +363,14 @@ export class ServicesInventories {
         unique_id: this.unique_id,
       },
     });
+
+    if (find?.catalogue_id) {
+      const cat = new CatalogueExample({ unique_id: find.catalogue_id });
+      const findCat = await cat.get();
+      if (findCat) {
+        await cat.delete();
+      }
+    }
 
     if (find?.files.length > 0) {
       for (const element of find.files) {
