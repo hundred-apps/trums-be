@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
@@ -359,6 +360,12 @@ export class ServicesInventories {
         unique_id: this.unique_id,
       },
     });
+
+    if (find?.files.length > 0) {
+      for (const element of find.files) {
+        await DeleteFiles(element.filename);
+      }
+    }
 
     return {
       success: true,

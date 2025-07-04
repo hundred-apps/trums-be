@@ -1,5 +1,4 @@
 import express from "express";
-import CekUserAgent from "../../libs/CekUserAgent";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";

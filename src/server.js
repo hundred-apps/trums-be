@@ -80,6 +80,7 @@ import PricetagItemControllers from "./controllers/PricetagItemControllers";
 import PricetagConditionControllers from "./controllers/PricetagConditionControllers";
 import PricetagVariableControllers from "./controllers/PricetagVariableControllers";
 import TemplateCheklistInventoryControllers from "./controllers/TemplateChecklistInventoryControllers";
+import FilesInventoryControllers from "./controllers/inventories_management/FilesInventorControllers";
 
 LoadEnv();
 export const app = express();
@@ -92,9 +93,14 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "../public")));
 
 //ROUTES
+app.use("/api", FilesInventoryControllers);
 app.use("/api", CataloguesControllers);
-app.use("/api", PurchaseOrderControllers);
 app.use("/api", PeopleControllers);
+app.use("/api", InventoriesControllers);
+app.use("/api", InventoryMovementControllers);
+app.use("/api", InventoryMovementItemControllers);
+
+app.use("/api", PurchaseOrderControllers);
 app.use("/api", MenuControllers);
 app.use("/api", PermissionControllers);
 app.use("/api", PositionPermissionControllers);
@@ -102,10 +108,7 @@ app.use("/api", UserPermissionControllers);
 app.use("/api", DepartementsControllers);
 app.use("/api", PositionControllers);
 app.use("/api", RecruitmentsControllers);
-app.use("/api", InventoriesControllers);
 app.use("/api", InquiriesControllers);
-app.use("/api", InventoryMovementControllers);
-app.use("/api", InventoryMovementItemControllers);
 app.use("/api", InspectionControllers);
 app.use("/api", InspectionItemControllers);
 app.use("/api", MaintenancesControllers);
