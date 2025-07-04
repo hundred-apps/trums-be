@@ -1,10 +1,10 @@
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateString } from "../../libs/HandleGenerate";
-import FilesInventoryMovement from "../../models/inventory_management/FilesInventoryMovementModel";
+import FilesInventoryMovementModel from "../../models/inventory_management/FilesInventoryMovementModel";
 import { HandleLog } from "../Log";
 
-const model = FilesInventoryMovement;
+const model = FilesInventoryMovementModel;
 
 export class ServicesFilesInventoryMovement {
   unique_id = "";
