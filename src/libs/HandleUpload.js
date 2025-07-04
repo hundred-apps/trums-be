@@ -17,7 +17,7 @@ const uploadStorage = multer.diskStorage({
   },
   filename: async (req, file, cb) => {
     const generateName = await GenerateString();
-    cb(null, `${generateName}.${file.originalname.split(".")[1]}`);
+    cb(null, `${generateName}.${file.mimetype.split("/")[1]}`);
   },
 });
 

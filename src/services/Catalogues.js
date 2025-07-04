@@ -114,7 +114,6 @@ export class CatalogueExample {
       // Jika ada file, proses file catalog
       if (files) {
         const fileCatalog = await this.#handleFileCatalog(files, upsertResult.unique_id, prisma.file_catalogues);
-
         if (!fileCatalog.success) throw new Error(fileCatalog.message);
       }
 
