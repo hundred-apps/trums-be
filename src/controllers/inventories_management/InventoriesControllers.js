@@ -3,19 +3,24 @@ import CekUserAgent from "../../libs/CekUserAgent";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
+import UploadFile from "../../libs/HandleUpload";
 
 const InventoriesControllers = express.Router();
 
 // create
-InventoriesControllers.post(`/inventories-create`, VerifyToken(), async (req, res) => {
+InventoriesControllers.post(`/inventories-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
     const { result_token } = await req;
 
     data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
-    const inventory = new ServicesInventories(data);
+    if (files?.length >= 1) {
+      data = { ...data, files: files };
+    }
 
+    const inventory = new ServicesInventories(data);
     const upsert = await ps.$transaction(async (tx) => {
       return await inventory.upsert(tx);
     });

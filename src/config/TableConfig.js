@@ -13,7 +13,6 @@ const TableConfig = {
     includes: {
       inventories_catalogue: true,
       inventories_location: true,
-      files: true,
     },
   },
   people: {
@@ -40,6 +39,7 @@ const TableConfig = {
       catalogue: true,
       inventory_movement_item: true,
       location: true,
+      files: true,
     },
   },
   inventory_movement: {

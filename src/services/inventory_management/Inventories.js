@@ -24,10 +24,8 @@ export class ServicesInventories {
   quantity = 0;
   cost = 0;
   selling_price = 0;
-  contact_id = "";
-  contact_name = "";
-  contact_version = 0;
   created_by = "";
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -87,85 +85,126 @@ export class ServicesInventories {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { files, ...dataWithoutFiles } = this;
 
-    if (this.selling_price) this.selling_price = +this.selling_price;
-    if (this.quantity) this.quantity = +this.quantity;
+    dataWithoutFiles.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (dataWithoutFiles.selling_price) dataWithoutFiles.selling_price = +dataWithoutFiles.selling_price;
+    if (dataWithoutFiles.quantity) dataWithoutFiles.quantity = +dataWithoutFiles.quantity;
+    if (dataWithoutFiles.cost) dataWithoutFiles.cost = +dataWithoutFiles.cost;
+    if (dataWithoutFiles.is_traceable) dataWithoutFiles.is_traceable = JSON.parse(dataWithoutFiles.is_traceable);
+
+    if (!dataWithoutFiles.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      dataWithoutFiles.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!dataWithoutFiles.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVENTORY");
-      this.unique_code = Ucode;
+      dataWithoutFiles.unique_code = Ucode;
     }
 
     // handle quantity
-    if (this.is_traceable && !existingData?.quantity && this.quantity == null) {
-      this.quantity = 1;
+    if (dataWithoutFiles.is_traceable && !existingData?.quantity && dataWithoutFiles.quantity == null) {
+      dataWithoutFiles.quantity = 1;
     }
 
     if (!existingData) {
-      // Handle catalogue insertion
-      if (!this.catalogue_id && this.catalogue_name) {
-        const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+      const catalogue = await this.handleCatalogue(
+        tx,
+        dataWithoutFiles.catalogue_name,
+        dataWithoutFiles.created_by,
+        "item"
+      );
+      dataWithoutFiles.catalogue_id = await catalogue.unique_id;
 
-        this.catalogue_id = await catalogue.unique_id;
-      }
-
-      // Handle location
-      if (!this.location_id && this.location_name) {
-        const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-        this.location_id = await location.unique_id;
-      }
+      const location = await this.handleCatalogue(
+        tx,
+        dataWithoutFiles.location_name,
+        dataWithoutFiles.created_by,
+        "place"
+      );
+      dataWithoutFiles.location_id = await location.unique_id;
     }
 
-    delete this.catalogue_name;
-    delete this.location_name;
+    delete dataWithoutFiles.catalogue_name;
+    delete dataWithoutFiles.location_name;
 
-    if (this.catalogue_id && this.location_id && this.is_traceable === false) {
+    if (dataWithoutFiles.catalogue_id && dataWithoutFiles.location_id && dataWithoutFiles.is_traceable === false) {
       const find = await tx.inventories.findFirst({
         where: {
           AND: [
-            { catalogue_id: { contains: this.catalogue_id } },
-            { location_id: { contains: this.location_id } },
+            { catalogue_id: { contains: dataWithoutFiles.catalogue_id } },
+            { location_id: { contains: dataWithoutFiles.location_id } },
             { is_traceable: false },
           ],
         },
       });
 
       if (find) {
-        this.unique_id = find.unique_id;
-        this.unique_code = find.unique_code;
-        this.quantity = find.quantity + this.quantity;
+        dataWithoutFiles.unique_id = find.unique_id;
+        dataWithoutFiles.unique_code = find.unique_code;
+        dataWithoutFiles.quantity = find.quantity + dataWithoutFiles.quantity;
       }
     }
 
     // Insert or update inventories
     const result = await tx.inventories.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: dataWithoutFiles.unique_id,
       },
       update: {
-        ...this,
+        ...dataWithoutFiles,
         updated_at: generateDate,
       },
       create: {
-        ...this,
+        ...dataWithoutFiles,
         created_at: generateDate,
         updated_at: generateDate,
       },
       include: config.includes,
     });
 
+    if (files) {
+      const fileCatalog = await this.#handleFileCatalog(files, result.unique_id, tx.file_inventories);
+      if (!fileCatalog.success) throw new Error(fileCatalog.message);
+    }
+
     if (!result.unique_id) throw new Error(`Failed to upsert ${result}`);
+
+    const find = await tx.inventories.findUnique({
+      where: {
+        unique_id: result.unique_id,
+      },
+      include: config.includes,
+    });
 
     return {
       success: true,
-      message: result,
+      message: find,
     };
+  }
+
+  async #handleFileCatalog(files, InventoryId, prisma) {
+    const fileCatalogue = await Promise.all(
+      files.map(async (file) => {
+        const timestamp = await GenerateDate();
+
+        return {
+          unique_id: file.filename.split(".")[0],
+          inventory_id: InventoryId,
+          filename: file.filename,
+          filename_original: file.originalname,
+          mime_type: file.mimetype,
+          image_path: "files",
+          created_at: timestamp,
+        };
+      })
+    );
+
+    const create = await prisma.createMany({ data: fileCatalogue });
+
+    return create ? { success: true, message: "berhasil" } : { success: false, message: create };
   }
 
   /**
@@ -237,12 +276,14 @@ export class ServicesInventories {
   }
 
   // handle catalogue
-  async handleCatalogue(tx, catalogueName, createdBy, type = "item") {
+  async handleCatalogue(tx, catalogueName, createdBy, type) {
     const dataCatalogue = {
       name: catalogueName,
       type: type,
       created_by: createdBy,
     };
+
+    if (!catalogueName) return false;
 
     dataCatalogue.unique_id = type === "item" ? this.catalogue_id : this.location_id;
 

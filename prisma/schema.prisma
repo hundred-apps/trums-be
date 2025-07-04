@@ -31,24 +31,9 @@ model catalogues {
   created_by String? //relasi ke people
   updated_at Int
 
-  people                people?           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventories_catalogue inventories[]     @relation("catalogue")
-  inventories_location  inventories[]     @relation("location")
-  files                 file_catalogues[]
-}
-
-model file_catalogues {
-  id                Int     @id @default(autoincrement())
-  unique_id         String? @unique
-  catalogue_id      String
-  filename          String
-  filename_original String
-  mime_type         String
-  image_path        String
-  created_at        Int
-
-  //relasi
-  catalogues catalogues @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  people                people?       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories_catalogue inventories[] @relation("catalogue")
+  inventories_location  inventories[] @relation("location")
 }
 
 model people {
@@ -98,6 +83,21 @@ model inventories {
   catalogue               catalogues?               @relation("catalogue", fields: [catalogue_id], references: [unique_id])
   location                catalogues?               @relation("location", fields: [location_id], references: [unique_id])
   inventory_movement_item inventory_movement_item[]
+  files                   file_inventories[]
+}
+
+model file_inventories {
+  id                Int     @id @default(autoincrement())
+  unique_id         String? @unique
+  inventory_id      String
+  filename          String
+  filename_original String
+  mime_type         String
+  image_path        String
+  created_at        Int
+
+  //relasi
+  inventories inventories @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
 }
 
 model inventory_movement {
