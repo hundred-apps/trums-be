@@ -299,7 +299,11 @@ export class ServicesInventories {
           unique_id: dataCatalogue.unique_id,
         },
       });
-      if (!find) cek = true;
+      if (!find) {
+        cek = false;
+      } else {
+        cek = find;
+      }
     }
 
     if (!cek) {
@@ -307,7 +311,7 @@ export class ServicesInventories {
 
       return upsert.message;
     } else {
-      return find;
+      return cek;
     }
   }
 
