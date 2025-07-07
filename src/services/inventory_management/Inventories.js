@@ -289,12 +289,20 @@ export class ServicesInventories {
     dataCatalogue.unique_id = type === "item" ? this.catalogue_id : this.location_id;
 
     const catalogue = await new CatalogueExample(dataCatalogue);
-    const find = await tx.catalogues.findUnique({
-      where: {
-        unique_id: dataCatalogue.unique_id,
-      },
-    });
-    if (!find) {
+    let cek = true;
+
+    if (!dataCatalogue.unique_id) {
+      cek = false;
+    } else {
+      const find = await tx.catalogues.findUnique({
+        where: {
+          unique_id: dataCatalogue.unique_id,
+        },
+      });
+      if (!find) cek = true;
+    }
+
+    if (!cek) {
       const upsert = await catalogue.upsert(tx);
 
       return upsert.message;
