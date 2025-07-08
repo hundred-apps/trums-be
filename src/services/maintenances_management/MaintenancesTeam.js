@@ -110,7 +110,10 @@ export class ServicesMaintenancesTeam {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      return await tx.maintenance_team.findUnique({
+        where: { unique_id: result.unique_id },
+        include: { maintenance_team_member: true },
+      });
     });
 
     return {
