@@ -6,6 +6,7 @@ import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import ps from "../models/PrismaModel";
+import MaintenanceTeamModel from "../models/maintenances/MaintenanceTeamModel";
 
 const PeopleControllers = express.Router();
 
@@ -81,6 +82,46 @@ PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
       const find = await people.getAll();
       result = find;
     }
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// read people - team
+PeopleControllers.post(`/read-people-team`, async (req, res) => {
+  try {
+    const data = await req.body;
+    let result;
+
+    const findPeople = await PeopleModel.findMany({
+      where: {
+        name: {
+          contains: data.keyword,
+        },
+      },
+    });
+
+    const findTeam = await MaintenanceTeamModel.findMany({
+      where: {
+        name: {
+          contains: data.keyword,
+        },
+      },
+    });
+
+    result = {
+      people: findPeople,
+      team: findTeam,
+    };
 
     res.status(200).json({
       success: true,

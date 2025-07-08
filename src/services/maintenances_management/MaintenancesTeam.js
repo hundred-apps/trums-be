@@ -5,13 +5,16 @@ import MaintenancesModel from "../../models/maintenances/Maintenances";
 import MaintenanceTeamModel from "../../models/maintenances/MaintenanceTeamModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesMaintenancesTeamMember } from "./MaintenancesTeamMember";
 
 const model = MaintenanceTeamModel;
 
 export class ServicesMaintenancesTeam {
   unique_id = "";
+  name = "";
   note = "";
   created_by = "";
+  member = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -52,25 +55,26 @@ export class ServicesMaintenancesTeam {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { member, ...dataTeam } = await this;
+    dataTeam.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!dataTeam.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      dataTeam.unique_id = generateId;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // upsert
       const result = await tx.maintenance_team.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: dataTeam.unique_id,
         },
         update: {
-          ...this,
+          ...dataTeam,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...dataTeam,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -80,13 +84,21 @@ export class ServicesMaintenancesTeam {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      if (member?.length >= 1) {
+        for (const element of member) {
+          element.team_id = result.unique_id;
+          element.created_by = dataTeam.created_by;
+          await new ServicesMaintenancesTeamMember(element).upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: dataTeam,
         reference: "maintenances_team",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: dataTeam.created_by,
         version: +newVersion,
       };
 

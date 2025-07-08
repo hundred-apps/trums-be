@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesMaintenancesTeamMember } from "../../services/maintenances_management/MaintenancesTeamMember";
 import { VerifyToken } from "../../libs/jwt";
+import ps from "../../models/PrismaModel";
 
 const MaintenancesTeamMemberControllers = express.Router();
 
@@ -12,7 +13,9 @@ MaintenancesTeamMemberControllers.post(`/maintenances-team-member-create`, Verif
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const maintenances_team_member = new ServicesMaintenancesTeamMember(data);
-    const upsert = await maintenances_team_member.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await maintenances_team_member.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

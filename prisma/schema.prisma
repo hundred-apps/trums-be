@@ -1280,6 +1280,7 @@ model maintenances {
 model maintenance_team {
   id         Int     @id @default(autoincrement())
   unique_id  String? @unique @db.VarChar(255)
+  name       String
   note       String?
   created_at Int
   created_by String
@@ -1302,7 +1303,7 @@ model maintenance_team_member {
 
   people           people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people_pic       people?           @relation("people_pic", fields: [pic_id], references: [unique_id])
-  maintenance_team maintenance_team? @relation(fields: [team_id], references: [unique_id])
+  maintenance_team maintenance_team? @relation(fields: [team_id], references: [unique_id], onDelete: Cascade)
 }
 
 // MAINTENANCE END
