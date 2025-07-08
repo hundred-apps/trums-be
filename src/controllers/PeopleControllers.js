@@ -58,7 +58,7 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 });
 
 // read
-PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
+PeopleControllers.get(`/people-read/:gid?`, VerifyToken(), async (req, res) => {
   try {
     const { gid } = await req.params;
 
@@ -97,7 +97,7 @@ PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
 });
 
 // read people - team
-PeopleControllers.post(`/read-people-team`, async (req, res) => {
+PeopleControllers.post(`/read-people-team`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
     let result;
@@ -219,33 +219,8 @@ PeopleControllers.get(`/people-menu`, VerifyToken(), async (req, res) => {
   }
 });
 
-// update
-PeopleControllers.put(`/people-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
 // delete
-PeopleControllers.post(`/people-delete`, async (req, res) => {
+PeopleControllers.post(`/people-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
