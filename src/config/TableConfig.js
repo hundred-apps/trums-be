@@ -58,7 +58,12 @@ const TableConfig = {
     searchFields: ["unique_id", "inventory_id", "sn", "inventory_movement.from_name", "inventory_movement.to_name"],
     model: InventoriyMovementItemModel,
     includes: {
-      inventory: true,
+      inventory: {
+        include: {
+          catalogue: true,
+          location: true,
+        },
+      },
       inventory_movement: true,
     },
   },
