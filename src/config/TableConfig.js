@@ -45,7 +45,7 @@ const TableConfig = {
   inventory_movement: {
     oneToMany: ["inventory_movement_item"],
     oneToOne: ["people"],
-    searchFields: ["unique_id", "unique_code", "reference_id", "from_name", "to_name"],
+    searchFields: ["unique_id", "unique_code", "reference_id", "from_name", "to_name", "from", "to"],
     model: InventoriyMovementModel,
     include: {
       inventory_movement_item: true,
