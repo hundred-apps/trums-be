@@ -104,7 +104,7 @@ model companies {
   email       String?
   tax_id      String?
   description String? @db.Text
-  version     Int?
+  version     Int?    @default(1)
   created_at  Int
   created_by  String
   updated_at  Int
@@ -132,7 +132,7 @@ model offers {
   type               type_offers?
   date               Int?
   notes              String?        @db.Text
-  version            Int?
+  version            Int?           @default(1)
   created_at         Int
   created_by         String
   updated_at         Int
@@ -167,13 +167,13 @@ model offer_item_vendor {
   unique_id     String         @unique
   catalogue_id  String?
   offer_id      String?
-  quantity      Float?
+  quantity      Float?         @default(0)
   price         Float?
   warranty      Float?
   warranty_unit warranty_unit?
   discount      Float?
   discount_unit discount_unit?
-  version       Int?
+  version       Int?           @default(1)
   created_at    Int
   created_by    String
   updated_at    Int
@@ -196,7 +196,7 @@ model catalogues {
   volume              String?
   is_asset            Boolean?
   type                type_catalogue?
-  version             Int
+  version             Int                   @default(1)
   created_at          Int
   created_by          String? //relasi ke people
   updated_at          Int
@@ -220,6 +220,7 @@ model catalogues {
   offers                  offers[]
   pricetag                pricetag[]
   pricetag_item           pricetag_item[]
+  maintenance_item        maintenance_item[]
 }
 
 model files {
@@ -259,7 +260,7 @@ model logs {
   action       String
   key          String
   value        String
-  version      Int
+  version      Int     @default(1)
   created_at   Int
   created_by   String? //relasi ke people
   updated_at   Int
@@ -308,9 +309,10 @@ model units {
   updated_at Int
   version    Int     @default(1)
 
-  people       people?        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventories  inventories[]
-  item_request item_request[]
+  people           people?            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories      inventories[]
+  item_request     item_request[]
+  maintenance_item maintenance_item[]
 }
 
 model item_request {
@@ -326,7 +328,7 @@ model item_request {
   description         String?
   inquiry_id          String?
   purchase_request_id String?
-  quantity            Float?
+  quantity            Float?  @default(0)
   created_at          Int
   created_by          String? //relasi ke people
   updated_at          Int
@@ -371,14 +373,14 @@ model bank_accounts {
 }
 
 model payment_terms {
-  id         Int     @id @default(autoincrement())
-  unique_id  String  @unique @db.VarChar(255)
+  id         Int          @id @default(autoincrement())
+  unique_id  String       @unique @db.VarChar(255)
   value      Float?
-  unit       unit?
+  unit       status_unit?
   created_at Int
   created_by String? //relasi ke people
   updated_at Int
-  version    Int     @default(1)
+  version    Int          @default(1)
 
   people   people?    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   Bills    bills[]
@@ -482,7 +484,7 @@ model transaction_recaps {
 model transaction_recaps_item {
   unique_id             String  @id
   recap_id              String?
-  quantity              Float?
+  quantity              Float?  @default(0)
   selling_price         Float?  @db.Double
   inventory_id          String?
   inventory_name        String?
@@ -653,6 +655,9 @@ model people {
   pricelist_promo             pricelist_promo[]
   template_checklist          template_checklist[]
   pricetag                    pricetag[]
+  maintenance_jobs            maintenance_jobs[]        @relation("people")
+  maintenance_jobs_pic        maintenance_jobs[]        @relation("people_pic")
+  maintenance_item            maintenance_item[]
 }
 
 model departements {
@@ -794,7 +799,7 @@ model delivery_items {
   unique_id   String  @unique @db.VarChar(255)
   delivery_id String?
   description String?
-  quantity    Float?
+  quantity    Float?  @default(0)
   created_at  Int
   created_by  String
   updated_at  Int
@@ -832,7 +837,7 @@ model receive_item {
   receive_id  String?
   name        String?          @db.Text
   description String?          @db.Text
-  quantity    Float?
+  quantity    Float?           @default(0)
   status      status_receives?
   created_at  Int
   created_by  String
@@ -850,7 +855,7 @@ model purchase_request {
   priority        priority?
   source_document String?
   description     String?   @db.Text
-  version         Int?
+  version         Int?      @default(1)
   created_at      Int
   created_by      String
   updated_at      Int
@@ -866,7 +871,7 @@ model canvassing {
   source_document String?
   description     String?            @db.Text
   status          status_canvassing? @default(draft)
-  version         Int?
+  version         Int?               @default(1)
   created_at      Int
   created_by      String
   updated_at      Int
@@ -899,7 +904,7 @@ model canvassing_vendor {
   offer_item_name       String?
   offer_item_version    Int?
   offer_vendor_name     String?
-  quantity              Float?
+  quantity              Float?              @default(0)
   unit_price            Float?
   total_price           Float?
   is_warranty           Boolean?
@@ -960,7 +965,7 @@ model purchase_order {
   delivery_cost            Float?
   additional_information   String?
   status                   status_po             @default(draft)
-  version                  Int?
+  version                  Int?                  @default(1)
   created_at               Int
   created_by               String
   updated_at               Int
@@ -981,7 +986,7 @@ model purchase_order_item {
   catalogue_id           String?
   catalogue_name         String?
   catalogue_version      Int?
-  quantity               Float?
+  quantity               Float?              @default(0)
   unit_price             Float?
   total_price            Float?
   is_warranty            Boolean?
@@ -995,7 +1000,7 @@ model purchase_order_item {
   delivery_cost          Float?
   sourcing_document      String?
   additional_information String?
-  version                Int
+  version                Int                 @default(1)
   created_at             Int
   created_by             String
   updated_at             Int
@@ -1042,7 +1047,7 @@ model inventories {
   sn              String?
   unit_id         String?
   unit_name       String?
-  quantity        Float?   @db.Double
+  quantity        Float?   @default(0) @db.Double
   cost            Float?   @db.Double
   selling_price   Float?   @default(0) @db.Double
   contact_id      String?
@@ -1068,6 +1073,7 @@ model inventories {
   transaction_recaps_item      transaction_recaps_item[]
   pricetag_item                pricetag_item[]
   template_checklist_inventory template_checklist_inventory[]
+  maintenance_item             maintenance_item[]
 }
 
 model inquiries {
@@ -1150,7 +1156,7 @@ model inventory_movement_item {
   unique_id       String? @unique @db.VarChar(255)
   movement_id     String?
   inventory_id    String?
-  quantity        Float?
+  quantity        Float?  @default(0)
   cost            Float?  @db.Double
   selling_price   Float?  @default(0) @db.Double
   sn              String?
@@ -1180,7 +1186,7 @@ model stok_opname {
   created_at    Int
   created_by    String
   updated_at    Int
-  version       Int
+  version       Int                  @default(1)
 
   people            people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   location          catalogues?        @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
@@ -1272,9 +1278,42 @@ model maintenances {
   inventory_id       String?            @unique
   invetory_version   Int?
 
-  people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inspection_item inspection_item? @relation(fields: [inspection_item_id], references: [unique_id])
-  inventory       inventories?     @relation(fields: [inventory_id], references: [unique_id])
+  people           people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inspection_item  inspection_item?   @relation(fields: [inspection_item_id], references: [unique_id])
+  inventory        inventories?       @relation(fields: [inventory_id], references: [unique_id])
+  maintenance_jobs maintenance_jobs[]
+}
+
+model maintenance_item {
+  unique_id         String                  @id @unique @db.VarChar(255)
+  unique_code       String?
+  inventory_id      String?
+  inventory_name    String?
+  inventory_version Int?
+  catalogue_id      String?
+  catalogue_name    String?
+  catalogue_version Int?
+  quantity          Float?                  @default(0)
+  unit_id           String?
+  unit_name         String?
+  unit_version      Int?
+  status            status_maintenance_item @default(draft)
+
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int    @default(1)
+
+  people    people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventory inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  catalogue catalogues?  @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  unit      units?       @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum status_maintenance_item {
+  draft
+  request
+  used
 }
 
 model maintenance_team {
@@ -1289,6 +1328,7 @@ model maintenance_team {
 
   people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   maintenance_team_member maintenance_team_member[]
+  maintenance_jobs        maintenance_jobs[]
 }
 
 model maintenance_team_member {
@@ -1304,6 +1344,33 @@ model maintenance_team_member {
   people           people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people_pic       people?           @relation("people_pic", fields: [pic_id], references: [unique_id])
   maintenance_team maintenance_team? @relation(fields: [team_id], references: [unique_id], onDelete: Cascade)
+}
+
+model maintenance_jobs {
+  unique_id           String                   @id @unique @db.VarChar(255)
+  unique_code         String?
+  maintenance_id      String?
+  maintenance_version Int?
+  name                String?
+  status              status_maintenance_jobs? @default(pending)
+  pic_id              String?
+  is_team             Boolean?
+  team_id             String?
+  created_at          Int
+  created_by          String
+  updated_at          Int
+  version             Int                      @default(1)
+
+  created     people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people_pic  people?           @relation("people_pic", fields: [pic_id], references: [unique_id])
+  maintenance maintenances?     @relation(fields: [maintenance_id], references: [unique_id])
+  team        maintenance_team? @relation(fields: [team_id], references: [unique_id])
+}
+
+enum status_maintenance_jobs {
+  pending
+  progress
+  done
 }
 
 // MAINTENANCE END
@@ -1355,7 +1422,7 @@ model bill_item {
   catalogue_id      String?
   catalogue_name    String?
   catalogue_version Int?
-  quantity          Float?
+  quantity          Float?  @default(0)
   unit_price        Float?
   amount            Float?
   created_at        Int
@@ -1413,7 +1480,7 @@ model invoice_item {
   pricelist_varian_value String?
   pricelist_varian_id    String?
   uom                    String?
-  quantity               Float?
+  quantity               Float?  @default(0)
   price                  Float?
   total_amount           Float?
   created_at             Int
@@ -1647,7 +1714,7 @@ model order_item {
   pricelist_varian_name  String?
   pricelist_varian_value String?
   uom                    String?
-  quantity               Float?
+  quantity               Float?  @default(0)
   price                  Float?
   total_amount           Float?  @default(0)
   created_at             Int
@@ -1862,7 +1929,7 @@ enum warranty_unit {
   tahun
 }
 
-enum unit {
+enum status_unit {
   hari
   minggu
   bulan
