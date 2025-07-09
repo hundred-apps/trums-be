@@ -47,7 +47,7 @@ const TableConfig = {
     oneToOne: ["people"],
     searchFields: ["unique_id", "unique_code", "reference_id", "from_name", "to_name"],
     model: InventoriyMovementModel,
-    includes: {
+    include: {
       inventory_movement_item: true,
       files: true,
     },
@@ -65,7 +65,7 @@ const TableConfig = {
         },
       },
       inventory_movement: {
-        includes: {
+        include: {
           files: true,
         },
       },
