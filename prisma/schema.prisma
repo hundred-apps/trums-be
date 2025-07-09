@@ -221,6 +221,7 @@ model catalogues {
   pricetag                pricetag[]
   pricetag_item           pricetag_item[]
   maintenance_item        maintenance_item[]
+  maintenances            maintenances[]
 }
 
 model files {
@@ -1039,21 +1040,24 @@ model purchase_order_item_tax {
 
 // INVVENTORY MANAGEMENT
 model inventories {
-  id              Int      @id @default(autoincrement())
-  unique_id       String?  @unique @db.VarChar(255)
-  unique_code     String?  @unique @db.VarChar(255)
-  catalogue_id    String?
-  location_id     String?
-  is_traceable    Boolean?
-  sn              String?
-  unit_id         String?
-  unit_name       String?
-  quantity        Float?   @default(0) @db.Double
-  cost            Float?   @db.Double
-  selling_price   Float?   @default(0) @db.Double
-  contact_id      String?
-  contact_name    String?
-  contact_version Int?
+  id                Int      @id @default(autoincrement())
+  unique_id         String?  @unique @db.VarChar(255)
+  unique_code       String?  @unique @db.VarChar(255)
+  catalogue_id      String?
+  catalogue_version Int?     @default(1)
+  location_id       String?
+  location_version  Int?     @default(1)
+  is_traceable      Boolean?
+  sn                String?
+  unit_id           String?
+  unit_name         String?
+  unit_version      Int?     @default(1)
+  quantity          Float?   @default(0) @db.Double
+  cost              Float?   @db.Double
+  selling_price     Float?   @default(0) @db.Double
+  contact_id        String?
+  contact_name      String?
+  contact_version   Int?
 
   created_at Int
   created_by String
@@ -1068,7 +1072,7 @@ model inventories {
   inventory_movement_item      inventory_movement_item[]
   inspection_item              inspection_item?
   item_request                 item_request[]
-  maintenances                 maintenances?
+  maintenances                 maintenances[]
   stok_opname_item             stok_opname_item[]
   pricelists_item              pricelist_item[]
   transaction_recaps_item      transaction_recaps_item[]
@@ -1272,17 +1276,21 @@ model maintenances {
   priority           priority?
   status             status?            @default(draft)
   type               type_maintenances?
-  created_at         Int
-  created_by         String
-  updated_at         Int
-  version            Int                @default(1)
-  inventory_id       String?            @unique
-  invetory_version   Int?
+  location_id        String?
+  location_version   Int?
+  inventory_id       String?
+  inventory_version  Int?
+
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int    @default(1)
 
   people           people             @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   responsible      people?            @relation("people_responsible", fields: [responsible_id], references: [unique_id], onDelete: Cascade)
   inspection_item  inspection_item?   @relation(fields: [inspection_item_id], references: [unique_id])
   inventory        inventories?       @relation(fields: [inventory_id], references: [unique_id])
+  location         catalogues?        @relation(fields: [location_id], references: [unique_id])
   maintenance_jobs maintenance_jobs[]
   maintenance_item maintenance_item[]
 }

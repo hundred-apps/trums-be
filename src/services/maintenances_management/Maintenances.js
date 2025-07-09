@@ -28,6 +28,10 @@ export class ServicesMaintenances {
   priority = "";
   status = "";
   type = "";
+  location_id = "";
+  location_version = 0;
+  inventory_id = "";
+  inventory_version = 0;
   maintenances_item = [];
   maintenances_jobs = [];
 
@@ -112,6 +116,34 @@ export class ServicesMaintenances {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      // handle location
+      if (dataMaintenances.location_id) {
+        const findLocation = await tx.catalogues.findUnique({
+          where: { unique_id: dataMaintenances.location_id },
+        });
+
+        if (!findLocation) throw new Error("maintenance error : location not found");
+
+        dataMaintenances.location_version =
+          dataMaintenances.location_version && dataMaintenances.location_version <= 0
+            ? +dataMaintenances.location_version
+            : +findLocation.version;
+      }
+
+      // handle inventory
+      if (dataMaintenances.inventory_id) {
+        const findInventory = await tx.inventories.findUnique({
+          where: { unique_id: dataMaintenances.inventory_id },
+        });
+
+        if (!findInventory) throw new Error("maintenance error : inventory not found");
+
+        dataMaintenances.inventory_version =
+          dataMaintenances.inventory_version && dataMaintenances.inventory_version <= 0
+            ? +dataMaintenances.inventory_version
+            : +findInventory.version;
+      }
+
       // upsert
       const result = await tx.maintenances.upsert({
         where: {
