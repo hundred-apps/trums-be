@@ -64,7 +64,11 @@ const TableConfig = {
           location: true,
         },
       },
-      inventory_movement: true,
+      inventory_movement: {
+        includes: {
+          files: true,
+        },
+      },
     },
   },
 };
