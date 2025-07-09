@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -8,6 +9,7 @@ import { HandleLog } from "../Log";
 import { ServicesMaintenancesTeamMember } from "./MaintenancesTeamMember";
 
 const model = MaintenanceTeamModel;
+const config = TableConfig["maintenance_team"];
 
 export class ServicesMaintenancesTeam {
   unique_id = "";
@@ -40,13 +42,16 @@ export class ServicesMaintenancesTeam {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const get = await model.findMany({
+      include: config.includes,
+    });
 
     return get;
   }

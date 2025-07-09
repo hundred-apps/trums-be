@@ -1,11 +1,16 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import MaintenancesModel from "../../models/maintenances/Maintenances";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesInspectionItem } from "./InspectionItem";
+import { ServiceMaintenanceItem } from "./MaintenanceItem";
+import { ServiceMaintenanceJobs } from "./MaintenanceJobs";
 
 const model = MaintenancesModel;
+const config = TableConfig["maintenances"];
 
 export class ServicesMaintenances {
   unique_id = "";
@@ -23,6 +28,8 @@ export class ServicesMaintenances {
   priority = "";
   status = "";
   type = "";
+  maintenances_item = [];
+  maintenances_jobs = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -48,17 +55,7 @@ export class ServicesMaintenances {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        inspection_item: {
-          include: {
-            inventories: {
-              include: {
-                catalogue: true,
-              },
-            },
-          },
-        },
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -77,17 +74,7 @@ export class ServicesMaintenances {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        inspection_item: {
-          include: {
-            inventories: {
-              include: {
-                catalogue: true,
-              },
-            },
-          },
-        },
-      },
+      include: config.includes,
     });
 
     return {
@@ -102,30 +89,40 @@ export class ServicesMaintenances {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { maintenance_items, maintenance_jobs, ...dataMaintenances } = await this;
+    dataMaintenances.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!dataMaintenances.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      dataMaintenances.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!dataMaintenances.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("MAINTENANCE");
-      this.unique_code = Ucode;
+      dataMaintenances.unique_code = Ucode;
+    }
+
+    // handle inspection item
+    if (this.inspection_item_id) {
+      const findInspection = await new ServicesInspectionItem({
+        unique_id: this.inspection_item_id,
+      }).get();
+
+      if (!findInspection) throw new Error("maintenance error : inspection item not found");
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // upsert
       const result = await tx.maintenances.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: dataMaintenances.unique_id,
         },
         update: {
-          ...this,
+          ...dataMaintenances,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...dataMaintenances,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -135,25 +132,51 @@ export class ServicesMaintenances {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      // handle maintenance item
+      if (maintenance_items?.length > 0) {
+        for (const element of maintenance_items) {
+          element.maintenance_id = result.unique_id;
+          element.maintenance_version = result.version;
+          element.created_by = dataMaintenances.created_by;
+
+          const item = new ServiceMaintenanceItem(element);
+          await item.upsert(tx);
+        }
+      }
+
+      // handle maintenance jobs
+      if (maintenance_jobs?.length > 0) {
+        for (const element of maintenance_jobs) {
+          element.maintenance_id = result.unique_id;
+          element.maintenance_version = result.version;
+          element.created_by = dataMaintenances.created_by;
+
+          const jobs = new ServiceMaintenanceJobs(element);
+          await jobs.upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: dataMaintenances,
         reference: "maintenances",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: dataMaintenances.created_by,
         version: +newVersion,
       };
 
       const log = await new HandleLog(dataLog);
 
       const insertLog = await log.create(tx.logs);
-
       if (!insertLog.success) {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      return await tx.maintenances.findUnique({
+        where: { unique_id: result.unique_id },
+        include: config.includes,
+      });
     });
 
     return {

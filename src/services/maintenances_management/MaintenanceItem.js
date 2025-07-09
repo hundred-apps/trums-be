@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,10 +7,13 @@ import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
 
 const model = MaintenanceItemModel;
+const config = TableConfig["maintenance_item"];
 
 export class ServiceMaintenanceItem {
   unique_id = "";
   unique_code = "";
+  maintenance_id = "";
+  maintenance_version = 0;
   inventory_id = "";
   inventory_name = "";
   inventory_version = 0;
@@ -43,7 +47,7 @@ export class ServiceMaintenanceItem {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: { catalogue: true, inventory: true, unit: true },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -56,7 +60,7 @@ export class ServiceMaintenanceItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: { catalogue: true, inventory: true, unit: true },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),
@@ -72,6 +76,10 @@ export class ServiceMaintenanceItem {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.maintenance_id) throw new Error("maintenance_id is required");
+    }
+
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;
@@ -80,6 +88,16 @@ export class ServiceMaintenanceItem {
     if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("MAINTENANCE ITEM");
       this.unique_code = Ucode;
+    }
+
+    // handle inventory
+    if (this.maintenance_id) {
+      const findMaintenance = await tx.maintenances.findUnique({
+        where: { unique_id: this.maintenance_id },
+      });
+
+      if (!findMaintenance) throw new Error("maintenance item error : maintenance not found");
+      this.maintenance_version = this.maintenance_version ? +this.maintenance_version : +findMaintenance.version;
     }
 
     // handle catalogue
@@ -97,8 +115,8 @@ export class ServiceMaintenanceItem {
         where: { unique_id: this.inventory_id },
       });
 
-      if (!findInventory) throw new Error("inventory not found");
-      if (!this.inventory_name) throw new Error("inventory_name is required");
+      if (!findInventory) throw new Error("maintenance item error : inventory not found");
+      if (!this.inventory_name) throw new Error("maintenance item error : inventory_name is required");
       this.inventory_version = this.inventory_version ? +this.inventory_version : +findInventory.version;
     }
 

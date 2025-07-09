@@ -27,6 +27,10 @@ import PriceTagModel from "../models/PricetagModel";
 import PriceTagItemModel from "../models/PriceTagItemModel";
 import StokOpnameModel from "../models/inventory_management/StokOpnameModel";
 import StokOpnameItemModel from "../models/inventory_management/StokOpanameItemModel";
+import MaintenancesModel from "../models/maintenances/Maintenances";
+import MaintenanceItemModel from "../models/maintenances/MaintenanceItemModel";
+import MaintenanceJobsModel from "../models/maintenances/MaintenanceJobsModel";
+import MaintenanceTeamModel from "../models/maintenances/MaintenanceTeamModel";
 
 const TableConfig = {
   catalogues: {
@@ -495,6 +499,59 @@ const TableConfig = {
           pic: true,
         },
       },
+    },
+  },
+  maintenances: {
+    oneToMany: ["maintenance_jobs"],
+    oneToOne: ["people", "inspection_item", "inventory"],
+    searchFields: ["unique_id", "unique_code", "inspection_item_id", "team_id"],
+    model: MaintenancesModel,
+    includes: {
+      inspection_item: true,
+      inventory: true,
+      maintenance_item: true,
+      maintenance_jobs: true,
+    },
+  },
+  maintenance_item: {
+    oneToMany: [],
+    oneToOne: ["people", "inventory", "catalogue", "unit"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "inventory_id",
+      "inventory_name",
+      "catalogue_id",
+      "catalogue_name",
+      "unit_id",
+      "unit_name",
+    ],
+    model: MaintenanceItemModel,
+    includes: {
+      inventory: true,
+      catalogue: true,
+      unit: true,
+    },
+  },
+  maintenance_team: {
+    oneToMany: ["maintenance_team_member", "maintenance_jobs"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "name", "note"],
+    model: MaintenanceTeamModel,
+    includes: {
+      maintenance_team_member: true,
+      maintenance_jobs: true,
+    },
+  },
+  maintenance_jobs: {
+    oneToMany: ["maintenance_team_member", "maintenance_jobs"],
+    oneToOne: ["created", "people_pic", "maintenance", "team"],
+    searchFields: ["unique_id", "unique_code", "name", "maintenance_id", "maintenance_version", "pic_id", "team_id"],
+    model: MaintenanceJobsModel,
+    includes: {
+      people_pic: true,
+      maintenance: true,
+      team: true,
     },
   },
   // END MAINTENANCE

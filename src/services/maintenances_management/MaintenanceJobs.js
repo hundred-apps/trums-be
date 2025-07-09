@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,14 +7,20 @@ import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
 
 const model = MaintenanceJobsModel;
+const config = TableConfig["maintenance_jobs"];
 
+const status = {
+  pending: "pending",
+  progress: "progress",
+  done: "done",
+};
 export class ServiceMaintenanceJobs {
   unique_id = "";
   unique_code = "";
   maintenance_id = "";
   maintenance_version = 0;
   name = "";
-  status = ""; //enum
+  status = status.pending;
   pic_id = "";
   is_team = false;
   team_id = "";
@@ -39,11 +46,7 @@ export class ServiceMaintenanceJobs {
     if (!this.unique_id) return false;
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        maintenance: true,
-        people_pic: true,
-        team: true,
-      },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -56,11 +59,7 @@ export class ServiceMaintenanceJobs {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        maintenance: true,
-        people_pic: true,
-        team: true,
-      },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),
@@ -92,7 +91,7 @@ export class ServiceMaintenanceJobs {
         where: { unique_id: this.maintenance_id },
       });
 
-      if (!findMaintenance) throw new Error("maintenance not found");
+      if (!findMaintenance) throw new Error("maintenance jobs error : maintenance not found");
       this.maintenance_version = this.maintenance_version ? +this.maintenance_version : +findMaintenance.version;
     }
 
@@ -102,7 +101,7 @@ export class ServiceMaintenanceJobs {
         where: { unique_id: this.pic_id },
       });
 
-      if (!findPeople) throw new Error("pic not found");
+      if (!findPeople) throw new Error("maintenance jobs error : pic not found");
     }
 
     // handle team
@@ -111,7 +110,7 @@ export class ServiceMaintenanceJobs {
         where: { unique_id: this.team_id },
       });
 
-      if (!findTeam) throw new Error("team not found");
+      if (!findTeam) throw new Error("maintenance jobs error : team not found");
     } else {
       if (this.team_id) delete this.team_id;
     }
