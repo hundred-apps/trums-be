@@ -10,10 +10,7 @@ const config = TableConfig["inventory_movement_item"];
 
 export class ServicesInventoryMovementItem {
   unique_id = "";
-  name = ""; // untuk catalogue name
   catalogue_id = "";
-  location_id = ""; // untuk location di inventory
-  location_name = ""; // untuk location di inventory
   movement_id = "";
   inventory_id = "";
   quantity = 0;
@@ -88,8 +85,6 @@ export class ServicesInventoryMovementItem {
     if (this.is_traceable) {
       this.is_traceable = JSON.parse(this.is_traceable);
       const dataInventories = {
-        catalogue_name: this.name,
-        location_name: this.location_name,
         is_traceable: JSON.parse(this.is_traceable ?? "false"), // Default false jika undefined/null
         sn: this.sn ?? null,
         quantity: this.quantity ?? 0, // Jika tidak ada, default 0 (bukan null)
@@ -107,10 +102,8 @@ export class ServicesInventoryMovementItem {
       const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
 
       delete this.is_traceable;
-      delete this.name;
       delete this.catalogue_id;
       delete this.location_id;
-      delete this.location_name;
 
       this.inventory_id = createInventories.message.unique_id;
     }

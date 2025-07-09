@@ -803,6 +803,8 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     searchConditions.AND.push(newFilter);
   }
 
+  console.log(searchConditions);
+
   const result = await config.model.findMany({
     where: searchConditions,
     orderBy: order,

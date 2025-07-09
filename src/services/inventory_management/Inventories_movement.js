@@ -201,12 +201,12 @@ export class ServicesInventoryMovement {
             e.movement_id = data.unique_id;
             e.created_by = data.created_by;
             e.quantity = e.quantity || 0;
-            if (!e.inventory_id && data.type === "in" && data.status === "done") {
-              e.location_id = data.to;
-              e.location_name = data.to_name;
-            }
+            // if (!e.inventory_id && data.type === "in" && data.status === "done") {
+            //   e.location_id = data.to;
+            //   e.location_name = data.to_name;
+            // }
 
-            if (data?.reference_to === "catalogue") e.location_name = data.to_name;
+            // if (data?.reference_to === "catalogue") e.location_name = data.to_name;
 
             const updateInvenMoveItem = await new ServicesInventoryMovementItem(e).upsert(tx);
             if (!updateInvenMoveItem) throw new Error(`Failed to update inventories ${result}`);
@@ -217,10 +217,6 @@ export class ServicesInventoryMovement {
                 quantity: e.quantity,
                 created_by: data.created_by,
               };
-
-              if (e.contact_id) inventoryData.contact_id = e.contact_id;
-              if (e.contact_name) inventoryData.contact_name = e.contact_name;
-              if (e.contact_version) inventoryData.contact_version = e.contact_version;
 
               if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
