@@ -17,7 +17,7 @@ export class ServicesMaintenances {
   unique_code = "";
   inspection_item_id = "";
   maintenance_date = 0;
-  team_id = 0;
+  team_id = "";
   responsible_id = 0;
   duration = "";
   start_date = 0;
@@ -142,6 +142,15 @@ export class ServicesMaintenances {
           dataMaintenances.inventory_version && dataMaintenances.inventory_version <= 0
             ? +dataMaintenances.inventory_version
             : +findInventory.version;
+      }
+
+      // handle team
+      if (dataMaintenances.team_id) {
+        const findTeam = await tx.maintenance_team.findUnique({
+          where: { unique_id: dataMaintenances.team_id },
+        });
+
+        if (!findTeam) throw new Error("maintenance error : team not found");
       }
 
       // upsert

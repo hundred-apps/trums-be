@@ -1265,7 +1265,7 @@ model maintenances {
   unique_code        String?            @unique @db.VarChar(255)
   inspection_item_id String?
   maintenance_date   Int?
-  team_id            Int?
+  team_id            String?
   responsible_id     String?
   duration           String?
   start_date         Int?
@@ -1291,6 +1291,7 @@ model maintenances {
   inspection_item  inspection_item?   @relation(fields: [inspection_item_id], references: [unique_id])
   inventory        inventories?       @relation(fields: [inventory_id], references: [unique_id])
   location         catalogues?        @relation(fields: [location_id], references: [unique_id])
+  team             maintenance_team?  @relation(fields: [team_id], references: [unique_id])
   maintenance_jobs maintenance_jobs[]
   maintenance_item maintenance_item[]
 }
@@ -1343,6 +1344,7 @@ model maintenance_team {
   people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   maintenance_team_member maintenance_team_member[]
   maintenance_jobs        maintenance_jobs[]
+  maintenances            maintenances[]
 }
 
 model maintenance_team_member {
