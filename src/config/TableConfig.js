@@ -507,16 +507,18 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "inspection_item_id", "team_id", "location_id", "inventory_id"],
     model: MaintenancesModel,
     includes: {
-      inspection_item: true,
-      inventory: true,
-      maintenance_item: true,
-      maintenance_jobs: true,
+      responsible: true,
       inventory: {
         include: {
           catalogue: true,
         },
       },
       location: true,
+      team: true,
+      inspection_item: true,
+      inventory: true,
+      maintenance_item: true,
+      maintenance_jobs: true,
     },
   },
   maintenance_item: {
