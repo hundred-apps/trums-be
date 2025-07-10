@@ -529,7 +529,6 @@ const TableConfig = {
       location: true,
       team: true,
       inspection_item: true,
-      inventory: true,
       maintenance_item: true,
       maintenance_jobs: true,
     },
