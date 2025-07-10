@@ -534,6 +534,12 @@ const TableConfig = {
           inventory: true,
         },
       },
+      maintenance_jobs: {
+        include: {
+          people_pic: true,
+          team: true,
+        },
+      },
       maintenance_jobs: true,
     },
   },
