@@ -529,7 +529,11 @@ const TableConfig = {
       location: true,
       team: true,
       inspection_item: true,
-      maintenance_item: true,
+      maintenance_item: {
+        include: {
+          inventory: true,
+        },
+      },
       maintenance_jobs: true,
     },
   },
