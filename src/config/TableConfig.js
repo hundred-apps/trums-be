@@ -540,7 +540,6 @@ const TableConfig = {
           team: true,
         },
       },
-      maintenance_jobs: true,
     },
   },
   maintenance_item: {
