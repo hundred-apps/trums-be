@@ -31,6 +31,7 @@ import MaintenancesModel from "../models/maintenances/Maintenances";
 import MaintenanceItemModel from "../models/maintenances/MaintenanceItemModel";
 import MaintenanceJobsModel from "../models/maintenances/MaintenanceJobsModel";
 import MaintenanceTeamModel from "../models/maintenances/MaintenanceTeamModel";
+import InspectionItemModel from "../models/maintenances/InspectionItemModel";
 
 const TableConfig = {
   catalogues: {
@@ -505,7 +506,7 @@ const TableConfig = {
     oneToMany: ["maintenances"],
     oneToOne: ["inspection", "pic", "inventories", "maintenances"],
     searchFields: ["unique_id", "inspection_id", "inventory_id", "pic_id", "condition"],
-    model: InspectionModel,
+    model: InspectionItemModel,
     includes: {
       pic: true,
       inspection: true,
