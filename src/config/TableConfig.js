@@ -501,6 +501,18 @@ const TableConfig = {
       },
     },
   },
+  inspection_item: {
+    oneToMany: ["maintenances"],
+    oneToOne: ["inspection", "pic", "inventories", "maintenances"],
+    searchFields: ["unique_id", "inspection_id", "inventory_id", "pic_id", "condition"],
+    model: InspectionModel,
+    includes: {
+      pic: true,
+      inspection: true,
+      inventories: true,
+      maintenances: true,
+    },
+  },
   maintenances: {
     oneToMany: ["maintenance_jobs", "maintenance_item"],
     oneToOne: ["people", "inspection_item", "inventory", "location"],
