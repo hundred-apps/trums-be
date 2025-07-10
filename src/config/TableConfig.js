@@ -511,6 +511,12 @@ const TableConfig = {
       inventory: true,
       maintenance_item: true,
       maintenance_jobs: true,
+      inventory: {
+        include: {
+          catalogue: true,
+        },
+      },
+      location: true,
     },
   },
   maintenance_item: {
