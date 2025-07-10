@@ -1280,6 +1280,7 @@ model maintenances {
   location_version   Int?
   inventory_id       String?
   inventory_version  Int?
+  note               String?            @db.Text
 
   created_at Int
   created_by String
