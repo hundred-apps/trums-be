@@ -791,7 +791,7 @@ model deliveries {
   version         Int     @default(1)
 
   people             people              @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  address            address?            @relation(fields: [address_id], references: [unique_id])
+  address            address?            @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
   delivery_item      delivery_items[]
   inventory_movement inventory_movement?
 }
@@ -1914,7 +1914,7 @@ enum status_po {
 }
 
 enum status {
-  proses
+  progress
   draft
   waiting
   approve
