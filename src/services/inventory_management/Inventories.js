@@ -110,7 +110,6 @@ export class ServicesInventories {
       dataWithoutFiles.quantity = 1;
     }
 
-    if (!existingData) {
       const catalogue = await this.handleCatalogue(
         tx,
         dataWithoutFiles.catalogue_name,
@@ -126,7 +125,7 @@ export class ServicesInventories {
         "place"
       );
       dataWithoutFiles.location_id = await location.unique_id;
-    }
+    
 
     delete dataWithoutFiles.catalogue_name;
     delete dataWithoutFiles.location_name;
