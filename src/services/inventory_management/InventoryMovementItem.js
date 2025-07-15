@@ -85,13 +85,13 @@ export class ServicesInventoryMovementItem {
     if (this.is_traceable) {
       this.is_traceable = JSON.parse(this.is_traceable);
       const dataInventories = {
-        is_traceable: JSON.parse(this.is_traceable ?? "false"), // Default false jika undefined/null
+        is_traceable: JSON.parse(this.is_traceable ?? "false"),
         sn: this.sn ?? null,
-        quantity: this.quantity ?? 0, // Jika tidak ada, default 0 (bukan null)
+        quantity: this.quantity ?? 0,
         cost: this.cost ?? 0,
         selling_price: this.selling_price ?? 0,
         created_by: this.created_by,
-        contact_id: this.contact_id ?? null, // Hanya null jika undefined/null
+        contact_id: this.contact_id ?? null,
         contact_name: this.contact_name ?? null,
         contact_version: this.contact_version ?? null,
         unique_id: this.inventory_id ?? null,
