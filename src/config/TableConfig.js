@@ -32,6 +32,15 @@ import MaintenanceItemModel from "../models/maintenances/MaintenanceItemModel";
 import MaintenanceJobsModel from "../models/maintenances/MaintenanceJobsModel";
 import MaintenanceTeamModel from "../models/maintenances/MaintenanceTeamModel";
 import InspectionItemModel from "../models/maintenances/InspectionItemModel";
+import AccountsModel from "../models/finance_management/AccountsModel";
+import TransactionsModel from "../models/finance_management/TransactionsModel";
+import BillsModel from "../models/finance_management/BillsModel";
+import BillItemModel from "../models/finance_management/BillItemModel";
+import InvoicesModel from "../models/finance_management/InvoicesModel";
+import InvoiceItemModel from "../models/finance_management/InvoiceItemModel";
+import InvoiceTaxModel from "../models/finance_management/InvoiceTaxModel";
+import PaymentModel from "../models/finance_management/PaymentModel";
+import BudgetsModel from "../models/finance_management/Budgets";
 
 const TableConfig = {
   catalogues: {
@@ -420,7 +429,6 @@ const TableConfig = {
       stock_opname: true,
     },
   },
-
   // END INVENTORIES MANAGEMENT
 
   // HUMAN CAPITAL
@@ -646,6 +654,137 @@ const TableConfig = {
     },
   },
   // END SALES
+
+  // FINANCE
+  accounts: {
+    oneToMany: ["children", "transaction"],
+    oneToOne: ["parent"],
+    searchFields: ["unique_id", "parent_id", "code", "name"],
+    model: AccountsModel,
+    includes: {
+      transction: true,
+      parent: true,
+      children: true,
+    },
+  },
+  transactions: {
+    oneToMany: [],
+    oneToOne: ["account"],
+    searchFields: ["unique_id", "unique_code", "description", "account_id", "account_name"],
+    model: TransactionsModel,
+    includes: {
+      account: true,
+    },
+  },
+  bills: {
+    oneToMany: ["bill_item"],
+    oneToOne: ["address", "payment_term"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "vendor_id",
+      "vendor_name",
+      "address_id",
+      "to",
+      "to_name",
+      "order_reference",
+      "account_bank_name",
+      "account_bank_number",
+      "payment_term_id",
+      "payment_term_unit",
+      "bill_item.some.catalogue_id",
+    ],
+    model: BillsModel,
+    includes: {
+      payment_term: true,
+      address: true,
+      bill_item: true,
+    },
+  },
+  bill_item: {
+    oneToMany: [],
+    oneToOne: ["catalogue", "purchase_order_item", "bills"],
+    searchFields: ["unique_id", "unique_code", "bill_id", "po_item_id", "catalogue_id", "catalogue_name"],
+    model: BillItemModel,
+    includes: {
+      catalogue: true,
+      bills: true,
+      purchase_order_item: true,
+    },
+  },
+  invoices: {
+    oneToMany: [],
+    oneToOne: ["order", "payment_term"],
+    searchFields: [
+      "unique_id",
+      "order_id",
+      "source_document",
+      "unique_code",
+      "customer_name",
+      "customer_id",
+      "payment_term_id",
+      "payment_term_unit",
+      "account_bank_name",
+      "account_bank_number",
+    ],
+    model: InvoicesModel,
+    includes: {
+      customer: true,
+      order: true,
+      payment_term: true,
+    },
+  },
+  invoice_item: {
+    oneToMany: ["invoice_tax"],
+    oneToOne: ["catalogue", "pricelist", "pricelist_item"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "catalogue_id",
+      "catalogue_name",
+      "pricelist_id",
+      "pricelist_varian_name",
+      "pricelist_varian_value",
+      "pricelist_varian_id",
+      "uom",
+    ],
+    model: InvoiceItemModel,
+    includes: {
+      catalogue: true,
+      pricelist: true,
+      pricelist_item: true,
+      invoice_tax: true,
+    },
+  },
+  invoice_tax: {
+    oneToMany: [],
+    oneToOne: ["invoice_item", "tax"],
+    searchFields: ["unique_id", "invoice_item_id", "tax_id", "tax_name"],
+    model: InvoiceTaxModel,
+    includes: {
+      invoice_item: true,
+      tax: true,
+    },
+  },
+  payment: {
+    oneToMany: [],
+    oneToOne: ["bank_accounts", "people"],
+    searchFields: ["unique_id", "unique_code", "account_bank_name", "account_bank_number", "memo"],
+    model: PaymentModel,
+    includes: {
+      bank_accounts: true,
+    },
+  },
+  budgets: {
+    oneToMany: [],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "unique_code", "budget_name", "description"],
+    model: BudgetsModel,
+    includes: {
+      people: true,
+    },
+  },
+  // END FINANCE
 };
 
 export default TableConfig;

@@ -299,6 +299,7 @@ model contacts {
   offers                  offers[]
   pricelist_contact       pricelist_contact?
   pricetag                pricetag[]
+  invoices                invoices[]
 }
 
 model units {
@@ -369,8 +370,9 @@ model bank_accounts {
   updated_at     Int
   version        Int     @default(1)
 
-  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  banks  banks?  @relation(fields: [bank_id], references: [unique_id])
+  people  people?   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  banks   banks?    @relation(fields: [bank_id], references: [unique_id])
+  payment payment[]
 }
 
 model payment_terms {
@@ -660,6 +662,8 @@ model people {
   maintenance_jobs            maintenance_jobs[]        @relation("people")
   maintenance_jobs_pic        maintenance_jobs[]        @relation("people_pic")
   maintenance_item            maintenance_item[]
+  accounts                    accounts[]
+  transctions                 transactions[]
 }
 
 model departements {
@@ -1393,6 +1397,54 @@ enum status_maintenance_jobs {
 // MAINTENANCE END
 
 // finance_management
+model accounts {
+  unique_id  String                 @id @unique
+  parent_id  String?                @unique
+  code       String?                @unique
+  name       String?                @unique
+  type       type_accounts_finance?
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int                    @default(1)
+
+  people     people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  parent     accounts?      @relation("account-parent", fields: [parent_id], references: [unique_id])
+  children   accounts[]     @relation("account-parent")
+  transction transactions[]
+}
+
+enum type_accounts_finance {
+  asset
+  liability
+  revenue
+  equity
+  expense
+}
+
+model transactions {
+  unique_id    String                   @id @unique
+  unique_code  String?                  @unique
+  type         type_transction_finance?
+  date         Int?
+  description  String?                  @db.Text
+  amount       Float?                   @db.Double
+  account_id   String?
+  account_name String?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+  version      Int                      @default(1)
+
+  people  people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  account accounts? @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum type_transction_finance {
+  income
+  expense
+}
+
 model bills {
   id                  Int             @id @default(autoincrement())
   unique_id           String?         @unique
@@ -1459,7 +1511,7 @@ model invoices {
   order_id                String?
   source_document         String?
   unique_code             String?
-  customer_id             Int?
+  customer_id             String?
   customer_name           String?
   customer_version        Int?
   billing_address_id      Int?
@@ -1481,6 +1533,7 @@ model invoices {
   version                 Int             @default(1)
 
   people       people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  customer     contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
   order        orders?        @relation(fields: [order_id], references: [unique_id])
 }
@@ -1538,7 +1591,7 @@ model payment {
   reference           reference_payment?
   reference_id        Int?
   payment_method      payment_method?
-  recipient_bank      Int?
+  recipient_bank      String?
   account_bank_name   String?
   account_bank_number String?
   amount              Float?
@@ -1549,7 +1602,8 @@ model payment {
   updated_at          Int?
   version             Int                @default(1)
 
-  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people        people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  bank_accounts bank_accounts? @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
 }
 
 model budgets {

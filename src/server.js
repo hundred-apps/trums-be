@@ -82,6 +82,8 @@ import PricetagVariableControllers from "./controllers/PricetagVariableControlle
 import TemplateCheklistInventoryControllers from "./controllers/TemplateChecklistInventoryControllers";
 import MaintenanceItemControllers from "./controllers/maintenance_management/MaintenanceItemControllers";
 import MaintenanceJobsControllers from "./controllers/maintenance_management/MaintenanceJobsControllers";
+import AccountsControllers from "./controllers/finance_management/AccountsControllers";
+import TransactionsControllers from "./controllers/finance_management/TransactionControllers";
 
 LoadEnv();
 export const app = express();
@@ -173,6 +175,8 @@ app.use("/api", PricetagVariableControllers);
 app.use("/api", PricetagConditionControllers);
 app.use("/api", MaintenanceItemControllers);
 app.use("/api", MaintenanceJobsControllers);
+app.use("/api", AccountsControllers);
+app.use("/api", TransactionsControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {
