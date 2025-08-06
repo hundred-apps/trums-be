@@ -3,13 +3,14 @@ import BillItemModel from "../../models/finance_management/BillItemModel";
 import { ServiceBillItem } from "../../services/finance_management/BillItem";
 import ProcessSync from "../../libs/ReadSync";
 import ps from "../../models/PrismaModel";
+import { VerifyToken } from "../../libs/jwt";
 
 const BillItemControllers = express.Router();
 
 const model = BillItemModel;
 
 // create
-BillItemControllers.post(`/bill-item-create`, async (req, res) => {
+BillItemControllers.post(`/bill-item-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -35,7 +36,7 @@ BillItemControllers.post(`/bill-item-create`, async (req, res) => {
 });
 
 // read
-BillItemControllers.get(`/bill-item-read/:uid?`, async (req, res) => {
+BillItemControllers.get(`/bill-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -83,44 +84,15 @@ BillItemControllers.get(`/bill-item-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-BillItemControllers.put(`/bill-item-update/:uid`, async (req, res) => {
+// delete
+BillItemControllers.post(`/bill-item-delete/:uid`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const billItem = await new ServiceBillItem({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-BillItemControllers.post(`/bill-item-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const bill_item = await new ServiceBillItem({ unique_id: uid });
-
-    const hapus = await bill_item.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await billItem.delete();
     }
 
     res.status(200).json({

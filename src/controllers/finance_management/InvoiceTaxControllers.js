@@ -1,13 +1,14 @@
 import express from "express";
 import InvoiceTaxModel from "../../models/finance_management/InvoiceTaxModel";
 import { ServiceInvoiceTax } from "../../services/finance_management/InvoiceTax";
+import { VerifyToken } from "../../libs/jwt";
 
 const InvoiceTaxControllers = express.Router();
 
 const model = InvoiceTaxModel;
 
 // create
-InvoiceTaxControllers.post(`/invoice-tax-create`, async (req, res) => {
+InvoiceTaxControllers.post(`/invoice-tax-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -31,7 +32,7 @@ InvoiceTaxControllers.post(`/invoice-tax-create`, async (req, res) => {
 });
 
 // read
-InvoiceTaxControllers.get(`/invoice-tax-read/:uid?`, async (req, res) => {
+InvoiceTaxControllers.get(`/invoice-tax-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -77,44 +78,15 @@ InvoiceTaxControllers.get(`/invoice-tax-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-InvoiceTaxControllers.put(`/invoice-tax-update/:uid`, async (req, res) => {
+// delete
+InvoiceTaxControllers.post(`/invoice-tax-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const invoiceTax = await new ServiceInvoiceTax({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-InvoiceTaxControllers.post(`/invoice-tax-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const invoice_tax = await new ServiceInvoiceTax({ unique_id: uid });
-
-    const hapus = await invoice_tax.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await invoiceTax.delete();
     }
 
     res.status(200).json({

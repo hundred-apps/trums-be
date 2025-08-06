@@ -3,6 +3,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import { HandleVersion } from "../../libs/HandleVersion";
 import TransactionsModel from "../../models/finance_management/TransactionsModel";
 import { HandleLog } from "../Log";
+import { ServiceTransactionItems } from "./TransactionItems";
 
 const model = TransactionsModel;
 
@@ -12,6 +13,9 @@ export class ServiceTransactions {
   type = "";
   date = 0;
   description = "";
+  recipient_bank = "";
+  accont_bank_name = "";
+  account_bank_number = "";
   amount = 0;
   account_id = "";
   account_name = "";
@@ -19,6 +23,7 @@ export class ServiceTransactions {
   created_by = "";
   updated_at = 0;
   version = 1;
+  transaction_items = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -82,43 +87,45 @@ export class ServiceTransactions {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { transaction_items, ...data } = this;
+
+    data.version = +newVersion;
 
     if (!existingData) {
-      if (!this.type) throw new Error("trasanctions error : type is required");
+      if (!data.type) throw new Error("trasanctions error : type is required");
     }
 
-    if (this.account_id) {
+    if (data.account_id) {
       const findAccount = await tx.accounts.findUnique({
-        where: { unique_id: this.account_id },
+        where: { unique_id: data.account_id },
       });
 
       if (!findAccount) throw new Error("trasanctions error : account_id not found");
 
-      this.account_name = existingData?.account_name ? existingData.account_name : findAccount.name;
+      data.account_name = existingData?.account_name ? existingData.account_name : findAccount.name;
     }
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("TRANSACTION ");
-      this.unique_code = Ucode;
+      data.unique_code = Ucode;
     }
 
     // upsert
     const result = await tx.transactions.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -128,13 +135,22 @@ export class ServiceTransactions {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
+    if (transaction_items?.length > 0) {
+      for (const dataItem of transaction_items) {
+        dataItem.transaction_id = result.unique_id;
+        dataItem.created_by = data.created_by;
+
+        const upsetTransactionItem = await new ServiceTransactionItems(dataItem).upsert(tx);
+      }
+    }
+
     // insert log
     const dataLog = {
-      dataLog: this,
+      dataLog: data,
       reference: "transactions",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: +newVersion,
     };
 
@@ -146,9 +162,14 @@ export class ServiceTransactions {
       throw new Error(insertLog.message);
     }
 
+    const find = await tx.transactions.findUnique({
+      where: { unique_id: result.unique_id },
+      include: { transaction_items: true },
+    });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

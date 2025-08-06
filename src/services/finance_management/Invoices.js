@@ -4,6 +4,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServiceInvoiceItem } from "./InvoiceItem";
 
 const model = InvoicesModel;
 
@@ -29,6 +30,7 @@ export class ServiceInvoices {
   account_bank_number = "";
   status = "";
   created_by = "";
+  invoice_items = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -94,30 +96,32 @@ export class ServiceInvoices {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { invoice_items, ...data } = this;
 
-    if (!this.unique_id) {
+    data.version = +newVersion;
+
+    if (!data.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      data.unique_id = generateId;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVOICE");
-      this.unique_code = Ucode;
+      data.unique_code = Ucode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // upsert
       const result = await tx.invoices.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: data.unique_id,
         },
         update: {
-          ...this,
+          ...data,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...data,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -127,13 +131,22 @@ export class ServiceInvoices {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      if (invoice_items?.length > 0) {
+        for (const dataItem of invoice_items) {
+          dataItem.invoice_id = result.unique_id;
+          dataItem.created_by = data.created_by;
+
+          const upsetInvoiceItem = await new ServiceInvoiceItem(dataItem).upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: data,
         reference: "invoices",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: data.created_by,
         version: +newVersion,
       };
 
@@ -145,7 +158,7 @@ export class ServiceInvoices {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      return tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: { invoice_item: true } });
     });
 
     return {

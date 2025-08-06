@@ -84,6 +84,7 @@ import MaintenanceItemControllers from "./controllers/maintenance_management/Mai
 import MaintenanceJobsControllers from "./controllers/maintenance_management/MaintenanceJobsControllers";
 import AccountsControllers from "./controllers/finance_management/AccountsControllers";
 import TransactionsControllers from "./controllers/finance_management/TransactionControllers";
+import TransactionItemsControllers from "./controllers/finance_management/TransactionItemsControllers";
 
 LoadEnv();
 export const app = express();
@@ -177,6 +178,7 @@ app.use("/api", MaintenanceItemControllers);
 app.use("/api", MaintenanceJobsControllers);
 app.use("/api", AccountsControllers);
 app.use("/api", TransactionsControllers);
+app.use("/api", TransactionItemsControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

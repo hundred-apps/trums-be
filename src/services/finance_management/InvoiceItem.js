@@ -4,12 +4,15 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServiceInvoiceTax } from "./InvoiceTax";
 
 const model = InvoiceItemModel;
 
 export class ServiceInvoiceItem {
   unique_id = "";
   unique_code = "";
+  invoice_id = "";
+  invoice_version = 0;
   catalogue_id = "";
   catalogue_version = 0;
   catalogue_name = "";
@@ -22,6 +25,7 @@ export class ServiceInvoiceItem {
   price = 0;
   total_amount = 0;
   created_by = "";
+  invoice_tax = {};
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -91,30 +95,32 @@ export class ServiceInvoiceItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { invoice_tax, ...data } = this;
 
-    if (!this.unique_id) {
+    data.version = +newVersion;
+
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVOICE ITEM");
 
-      this.unique_code = await Ucode;
+      data.unique_code = await Ucode;
     }
 
     // upsert
     const result = await tx.invoice_item.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -124,13 +130,22 @@ export class ServiceInvoiceItem {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
+    const isInvoiceTaxEmpty = !invoice_tax || Object.keys(invoice_tax).length === 0;
+
+    if (!isInvoiceTaxEmpty) {
+      invoice_tax.invoice_item_id = result.unique_id;
+      invoice_tax.created_by = data.created_by;
+
+      const upsetInvoiceItem = await new ServiceInvoiceTax(invoice_tax).upsert(tx);
+    }
+
     // insert log
     const dataLog = {
-      dataLog: this,
+      dataLog: data,
       reference: "invoice_item",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: +newVersion,
     };
 
@@ -142,9 +157,14 @@ export class ServiceInvoiceItem {
       throw new Error(insertLog.message);
     }
 
+    const find = await tx.invoice_item.findUnique({
+      where: { unique_id: result.unique_id },
+      include: { invoice_tax: true },
+    });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

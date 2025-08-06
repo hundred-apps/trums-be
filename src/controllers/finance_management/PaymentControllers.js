@@ -1,13 +1,14 @@
 import express from "express";
 import PaymentModel from "../../models/finance_management/PaymentModel";
 import { ServicePayment } from "../../services/finance_management/Payment";
+import { VerifyToken } from "../../libs/jwt";
 
 const PaymentControllers = express.Router();
 
 const model = PaymentModel;
 
 // create
-PaymentControllers.post(`/payment-create`, async (req, res) => {
+PaymentControllers.post(`/payment-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -31,7 +32,7 @@ PaymentControllers.post(`/payment-create`, async (req, res) => {
 });
 
 // read
-PaymentControllers.get(`/payment-read/:uid?`, async (req, res) => {
+PaymentControllers.get(`/payment-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -77,44 +78,15 @@ PaymentControllers.get(`/payment-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-PaymentControllers.put(`/payment-update/:uid`, async (req, res) => {
+// delete
+PaymentControllers.post(`/payment-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const payment = await new ServicePayment({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-PaymentControllers.post(`/payment-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const payment = await new ServicePayment({ unique_id: uid });
-
-    const hapus = await payment.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await payment.delete();
     }
 
     res.status(200).json({

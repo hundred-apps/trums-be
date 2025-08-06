@@ -1,13 +1,14 @@
 import express from "express";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import { ServiceInvoices } from "../../services/finance_management/Invoices";
+import { VerifyToken } from "../../libs/jwt";
 
 const InvoiceControllers = express.Router();
 
 const model = InvoicesModel;
 
 // create
-InvoiceControllers.post(`/invoice-create`, async (req, res) => {
+InvoiceControllers.post(`/invoice-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -31,7 +32,7 @@ InvoiceControllers.post(`/invoice-create`, async (req, res) => {
 });
 
 // read
-InvoiceControllers.get(`/invoice-read/:uid?`, async (req, res) => {
+InvoiceControllers.get(`/invoice-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -77,44 +78,15 @@ InvoiceControllers.get(`/invoice-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-InvoiceControllers.put(`/invoice-update/:uid`, async (req, res) => {
+// delete
+InvoiceControllers.post(`/invoice-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const invoice = await new ServiceInvoices({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-InvoiceControllers.post(`/invoice-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const invoice = await new ServiceInvoices({ unique_id: uid });
-
-    const hapus = await invoice.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await invoice.delete();
     }
 
     res.status(200).json({

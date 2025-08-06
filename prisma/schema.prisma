@@ -193,7 +193,10 @@ model catalogues {
   sn                  String?
   description         String?               @db.Text
   berat               Float?                @db.Double
-  volume              String?
+  length              Float?                @db.Double
+  width               Float?                @db.Double
+  height              Float?                @db.Double
+  volume              Float?                @db.Double
   is_asset            Boolean?
   type                type_catalogue?
   version             Int                   @default(1)
@@ -664,6 +667,7 @@ model people {
   maintenance_item            maintenance_item[]
   accounts                    accounts[]
   transctions                 transactions[]
+  transaction_items           transaction_items[]
 }
 
 model departements {
@@ -1423,26 +1427,54 @@ enum type_accounts_finance {
 }
 
 model transactions {
-  unique_id    String                   @id @unique
-  unique_code  String?                  @unique
-  type         type_transction_finance?
-  date         Int?
-  description  String?                  @db.Text
-  amount       Float?                   @db.Double
-  account_id   String?
-  account_name String?
-  created_at   Int
-  created_by   String
-  updated_at   Int
-  version      Int                      @default(1)
+  unique_id           String                   @id @unique
+  unique_code         String?                  @unique
+  type                type_transction_finance?
+  date                Int?
+  recipient_bank      String?
+  accont_bank_name    String?
+  account_bank_number String?
+  description         String?                  @db.Text
+  amount              Float?                   @db.Double
+  account_id          String?
+  account_name        String?
+  created_at          Int
+  created_by          String
+  updated_at          Int
+  version             Int                      @default(1)
 
-  people  people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  account accounts? @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
+  people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  account           accounts?           @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
+  transaction_items transaction_items[]
 }
 
 enum type_transction_finance {
   income
   expense
+}
+
+model transaction_items {
+  unique_id       String                       @id @unique
+  transaction_id  String?
+  reference       reference_transaction_items?
+  reference_id    String?
+  reference_value String?
+  description     String?                      @db.Text
+  quantity        Float?                       @db.Double
+  price_per_unit  Float?                       @db.Double
+  amount          Float?                       @db.Double
+  created_at      Int
+  created_by      String
+  updated_at      Int
+  version         Int                          @default(1)
+
+  people      people        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  transaction transactions? @relation(fields: [transaction_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum reference_transaction_items {
+  bill
+  invoice
 }
 
 model bills {
@@ -1536,12 +1568,15 @@ model invoices {
   customer     contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
   order        orders?        @relation(fields: [order_id], references: [unique_id])
+  invoice_item invoice_item[]
 }
 
 model invoice_item {
   id                     Int     @id @default(autoincrement())
   unique_id              String? @unique
   unique_code            String? @unique
+  invoice_id             String?
+  invoice_version        Int?
   catalogue_id           String?
   catalogue_version      Int?
   catalogue_name         String?
@@ -1559,6 +1594,7 @@ model invoice_item {
   version                Int     @default(1)
 
   people         people          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  invoice        invoices?       @relation(fields: [invoice_id], references: [unique_id])
   catalogue      catalogues?     @relation(fields: [catalogue_id], references: [unique_id])
   pricelist      pricelist?      @relation(fields: [pricelist_id], references: [unique_id], onDelete: SetNull)
   pricelist_item pricelist_item? @relation(fields: [pricelist_varian_id], references: [unique_id])

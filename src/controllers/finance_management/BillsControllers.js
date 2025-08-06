@@ -2,13 +2,14 @@ import express from "express";
 import BillsModel from "../../models/finance_management/BillsModel";
 import { ServiceBills } from "../../services/finance_management/Bills";
 import ProcessSync from "../../libs/ReadSync";
+import { VerifyToken } from "../../libs/jwt";
 
 const BillsControllers = express.Router();
 
 const model = BillsModel;
 
 // create
-BillsControllers.post(`/bills-create`, async (req, res) => {
+BillsControllers.post(`/bills-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -32,7 +33,7 @@ BillsControllers.post(`/bills-create`, async (req, res) => {
 });
 
 // read
-BillsControllers.get(`/bills-read/:uid?`, async (req, res) => {
+BillsControllers.get(`/bills-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -82,44 +83,15 @@ BillsControllers.get(`/bills-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-BillsControllers.put(`/bills-update/:uid`, async (req, res) => {
+// delete
+BillsControllers.post(`/bills-delete/:uid`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const bills = await new ServiceBills({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-BillsControllers.post(`/bills-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const bills = await new ServiceBills({ unique_id: uid });
-
-    const hapus = await bills.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await bills.delete();
     }
 
     res.status(200).json({

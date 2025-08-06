@@ -1,13 +1,14 @@
 import express from "express";
 import BudgetsModel from "../../models/finance_management/Budgets";
 import { ServiceBudgets } from "../../services/finance_management/Budgets";
+import { VerifyToken } from "../../libs/jwt";
 
 const BudgetControllers = express.Router();
 
 const model = BudgetsModel;
 
 // create
-BudgetControllers.post(`/budgets-create`, async (req, res) => {
+BudgetControllers.post(`/budgets-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -31,7 +32,7 @@ BudgetControllers.post(`/budgets-create`, async (req, res) => {
 });
 
 // read
-BudgetControllers.get(`/budgets-read/:uid?`, async (req, res) => {
+BudgetControllers.get(`/budgets-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -77,44 +78,15 @@ BudgetControllers.get(`/budgets-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-BudgetControllers.put(`/budgets-update/:uid`, async (req, res) => {
+// delete
+BudgetControllers.post(`/budgets-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const budget = await new ServiceBudgets({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-BudgetControllers.post(`/budgets-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const budgets = await new ServiceBudgets({ unique_id: uid });
-
-    const hapus = await budgets.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await budget.delete();
     }
 
     res.status(200).json({

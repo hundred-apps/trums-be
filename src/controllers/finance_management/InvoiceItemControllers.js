@@ -1,15 +1,13 @@
 import express from "express";
-import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
 import { ServiceInvoiceItem } from "../../services/finance_management/InvoiceItem";
 import ProcessSync from "../../libs/ReadSync";
 import ps from "../../models/PrismaModel";
+import { VerifyToken } from "../../libs/jwt";
 
 const InvoiceItemControllers = express.Router();
 
-const model = InvoiceItemModel;
-
 // create
-InvoiceItemControllers.post(`/invoice-item-create`, async (req, res) => {
+InvoiceItemControllers.post(`/invoice-item-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -35,7 +33,7 @@ InvoiceItemControllers.post(`/invoice-item-create`, async (req, res) => {
 });
 
 // read
-InvoiceItemControllers.get(`/invoice-item-read/:uid?`, async (req, res) => {
+InvoiceItemControllers.get(`/invoice-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -83,44 +81,15 @@ InvoiceItemControllers.get(`/invoice-item-read/:uid?`, async (req, res) => {
   }
 });
 
-// update
-InvoiceItemControllers.put(`/invoice-item-update/:uid`, async (req, res) => {
+// delete
+InvoiceItemControllers.post(`/invoice-item-delete`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
     const data = await req.body;
 
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
+    for (const uid of data) {
+      const invoiceItem = await new ServiceInvoiceItem({ unique_id: uid });
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// delete
-InvoiceItemControllers.post(`/invoice-item-delete/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const invoice_item = await new ServiceInvoiceItem({ unique_id: uid });
-
-    const hapus = await invoice_item.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await invoiceItem.delete();
     }
 
     res.status(200).json({

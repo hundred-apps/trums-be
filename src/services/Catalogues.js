@@ -18,6 +18,9 @@ export class CatalogueExample {
   sn = "0";
   description = "";
   berat = 0;
+  length = 0;
+  width = 0;
+  height = 0;
   volume = "";
   version = 0;
   price = 0;
