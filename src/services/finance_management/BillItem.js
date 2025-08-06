@@ -86,6 +86,11 @@ export class ServiceBillItem {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (this.catalogue_version) this.catalogue_version = +this.catalogue_version;
+    if (this.quantity) this.quantity = +this.quantity;
+    if (this.unit_price) this.unit_price = +this.unit_price;
+    if (this.amount) this.amount = +this.amount;
+
     if (!existingData) {
       if (!this.bill_id) throw new Error("bill item error : bill_id tidak boleh kosong");
     }

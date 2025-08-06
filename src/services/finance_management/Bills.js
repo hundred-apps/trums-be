@@ -107,6 +107,18 @@ export class ServiceBills {
     const { bill_items, ...data } = this;
     data.version = +newVersion;
 
+    if (data.address_version) data.address_version = +data.address_version;
+    if (data.bill_date) data.bill_date = +data.bill_date;
+    if (data.posted_date) data.posted_date = +data.posted_date;
+    if (data.to_version) data.to_version = +data.to_version;
+    if (data.to_address_id) data.to_address_id = +data.to_address_id;
+    if (data.to_address_version) data.to_address_version = +data.to_address_version;
+    if (data.recipient_bank) data.recipient_bank = +data.recipient_bank;
+    if (data.due_date) data.due_date = +data.due_date;
+    if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
+    if (data.payment_method) data.payment_method = +data.payment_method;
+    if (data.tempo) data.tempo = data.tempo === "true";
+
     if (!data.unique_id) {
       const uid = await GenerateString();
       data.unique_id = uid;

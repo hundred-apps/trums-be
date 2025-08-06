@@ -41,6 +41,7 @@ import InvoiceItemModel from "../models/finance_management/InvoiceItemModel";
 import InvoiceTaxModel from "../models/finance_management/InvoiceTaxModel";
 import PaymentModel from "../models/finance_management/PaymentModel";
 import BudgetsModel from "../models/finance_management/Budgets";
+import TransactionItemsModel from "../models/finance_management/TransactionItemsModel";
 
 const TableConfig = {
   catalogues: {
@@ -782,6 +783,36 @@ const TableConfig = {
     model: BudgetsModel,
     includes: {
       people: true,
+    },
+  },
+  transactions: {
+    oneToMany: ["transaction_items"],
+    oneToOne: ["people", "account"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "recipient_bank",
+      "accont_bank_name",
+      "account_bank_number",
+      "description",
+      "account_id",
+      "account_name",
+    ],
+    model: TransactionsModel,
+    includes: {
+      people: true,
+      account: true,
+      transaction_items: true,
+    },
+  },
+  transaction_items: {
+    oneToMany: [],
+    oneToOne: ["people", "transaction"],
+    searchFields: ["unique_id", "transaction_id", "reference_id", "reference_value", "description"],
+    model: TransactionItemsModel,
+    includes: {
+      people: true,
+      transaction: true,
     },
   },
   // END FINANCE
