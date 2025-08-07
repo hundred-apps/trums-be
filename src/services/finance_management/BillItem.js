@@ -11,10 +11,8 @@ export class ServiceBillItem {
   unique_id = "";
   unique_code = "";
   bill_id = "";
-  po_item_id = "";
-  catalogue_id = "";
-  catalogue_name = "";
-  catalogue_version = 0;
+  item_id = "";
+  item_name = "";
   quantity = 0;
   unit_price = 0;
   amount = 0;
@@ -86,7 +84,6 @@ export class ServiceBillItem {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
-    if (this.catalogue_version) this.catalogue_version = +this.catalogue_version;
     if (this.quantity) this.quantity = +this.quantity;
     if (this.unit_price) this.unit_price = +this.unit_price;
     if (this.amount) this.amount = +this.amount;
@@ -101,10 +98,12 @@ export class ServiceBillItem {
       if (!findBill) throw new Error("bill item error : bill_id tidak ditemukan");
     }
 
-    // handle po item id
-    if (this.po_item_id) {
-      const findBill = await tx.purchase_order_item.findUnique({ where: { unique_id: this.po_item_id } });
-      if (!findBill) throw new Error("bill item error : po_item_id tidak ditemukan");
+    // handle catalogue
+    if (this.item_id) {
+      const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: this.item_id } });
+      if (!findCatalogue) throw new Error("bill item error : catalogue tidak ditemukan");
+
+      this.item_name = this.item_name ? this.item_name : findCatalogue.name;
     }
 
     if (!this.unique_id) {

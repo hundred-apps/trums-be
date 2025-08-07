@@ -58,6 +58,7 @@ model address {
   purchase_order     purchase_order[]
   inventory_movement inventory_movement[]
   coordinates        coordinates?
+  company_address    company_address[]
 }
 
 model taxs {
@@ -89,9 +90,10 @@ model tax_item {
   updated_at   Int
   version      Int     @default(1)
 
-  people    people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  tax       taxs?       @relation(fields: [tax_id], references: [unique_id])
-  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id])
+  people                 people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  tax                    taxs?                    @relation(fields: [tax_id], references: [unique_id])
+  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id])
+  offers_item_vendor_tax offers_item_vendor_tax[]
 }
 
 model companies {
@@ -109,7 +111,8 @@ model companies {
   created_by  String
   updated_at  Int
 
-  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people          people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  company_address company_address[]
 }
 
 model offers {
@@ -137,11 +140,12 @@ model offers {
   created_by         String
   updated_at         Int
 
-  people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  contact           contacts?           @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
-  location          catalogues?         @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
-  offer_item_vendor offer_item_vendor[]
-  files             files_offers[]
+  people             people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  contact            contacts?            @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
+  location           catalogues?          @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  offer_item_vendor  offer_item_vendor[]
+  files              files_offers[]
+  offers_item_vendor offers_item_vendor[]
 }
 
 model files_offers {
@@ -178,9 +182,10 @@ model offer_item_vendor {
   created_by    String
   updated_at    Int
 
-  people    people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
-  offer     offers?     @relation(fields: [offer_id], references: [unique_id], onDelete: Cascade)
+  people                 people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  offer                  offers?                  @relation(fields: [offer_id], references: [unique_id], onDelete: Cascade)
+  offers_item_vendor_tax offers_item_vendor_tax[]
 }
 
 model catalogues {
@@ -225,6 +230,7 @@ model catalogues {
   pricetag_item           pricetag_item[]
   maintenance_item        maintenance_item[]
   maintenances            maintenances[]
+  offers_item_vendor      offers_item_vendor[]
 }
 
 model files {
@@ -565,6 +571,72 @@ enum type_pricetag_variable {
   operation
 }
 
+model checklist_result_value {
+  unique_id    String                            @id @unique
+  reference    reference_checklist_result_value?
+  reference_id String?
+  checklist_id String?
+  value        String?
+  option_value String?
+}
+
+enum reference_checklist_result_value {
+  inspection
+  maintenance
+}
+
+model offers_item_vendor {
+  unique_id     String         @id @unique
+  catalogue_id  String?
+  offer_id      String?
+  quantity      Float?         @db.Double
+  price         Float?         @db.Double
+  date          Int?
+  warranty      Float?         @db.Double
+  warranty_unit warranty_unit?
+  discount      Float?         @db.Double
+  discount_unit discount_unit?
+  version       Int            @default(1)
+  created_at    Int
+  created_by    String
+  updated_at    Int
+
+  people    people?     @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue catalogues? @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  offer     offers?     @relation(fields: [offer_id], references: [unique_id], onDelete: Cascade)
+}
+
+model company_address {
+  unique_id  String  @id @unique
+  company_id String?
+  address_id String?
+  version    Int     @default(1)
+  created_at Int
+  created_by String
+  updated_at Int
+
+  people  people?    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  company companies? @relation(fields: [company_id], references: [unique_id], onDelete: Cascade)
+  address address?   @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
+}
+
+model offers_item_vendor_tax {
+  unique_id             String  @id @unique
+  offers_item_vendor_id String?
+  tax_item_id           String?
+  tax_value             Float?  @default(0) @db.Double
+  tax_amount            Float?  @default(0) @db.Double
+  include               Boolean @default(false)
+  version               Int     @default(1)
+  created_at            Int
+  created_by            String
+  updated_at            Int
+
+  people             people?            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  offers_item_vendor offer_item_vendor? @relation(fields: [offers_item_vendor_id], references: [unique_id], onDelete: Cascade)
+  tax_item           tax_item?          @relation(fields: [tax_item_id], references: [unique_id], onDelete: Cascade)
+}
+
 // PUBLIC END 
 
 // HUMAN CAPITAL 
@@ -668,6 +740,9 @@ model people {
   accounts                    accounts[]
   transctions                 transactions[]
   transaction_items           transaction_items[]
+  offers_item_vendor          offers_item_vendor[]
+  company_address             company_address[]
+  offers_item_vendor_tax      offers_item_vendor_tax[]
 }
 
 model departements {
@@ -1021,7 +1096,6 @@ model purchase_order_item {
   vendor            contacts?          @relation(fields: [vendor_id], references: [unique_id])
   canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id])
 
-  bill_item               bill_item[]
   purchase_order_item_tax purchase_order_item_tax[]
 }
 
@@ -1515,26 +1589,23 @@ model bills {
 }
 
 model bill_item {
-  id                Int     @id @default(autoincrement())
-  unique_id         String? @unique
-  unique_code       String? @unique
-  bill_id           String?
-  po_item_id        String?
-  catalogue_id      String?
-  catalogue_name    String?
-  catalogue_version Int?
-  quantity          Float?  @default(0)
-  unit_price        Float?
-  amount            Float?
-  created_at        Int
-  created_by        String
-  updated_at        Int
-  version           Int     @default(1)
+  id          Int     @id @default(autoincrement())
+  unique_id   String? @unique
+  unique_code String? @unique
+  bill_id     String?
+  item_id     String?
+  item_name   String?
+  quantity    Float?  @default(0)
+  unit_price  Float?
+  amount      Float?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+  version     Int     @default(1)
 
-  people              people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue           catalogues?          @relation(fields: [catalogue_id], references: [unique_id])
-  purchase_order_item purchase_order_item? @relation(fields: [po_item_id], references: [unique_id])
-  bills               bills?               @relation(fields: [bill_id], references: [unique_id])
+  people    people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue catalogues? @relation(fields: [item_id], references: [unique_id])
+  bills     bills?      @relation(fields: [bill_id], references: [unique_id], onDelete: Cascade)
 }
 
 model invoices {
