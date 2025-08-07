@@ -2,7 +2,6 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
-import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 import { ServiceInvoiceTax } from "./InvoiceTax";
 
@@ -13,14 +12,11 @@ export class ServiceInvoiceItem {
   unique_code = "";
   invoice_id = "";
   invoice_version = 0;
-  catalogue_id = "";
-  catalogue_version = 0;
-  catalogue_name = "";
-  pricelist_id = "";
-  pricelist_varian_name = "";
-  pricelist_varian_value = "";
-  pricelist_varian_id = "";
-  uom = "";
+  item_id = "";
+  item_version = 0;
+  item_name = "";
+  unit_id = "";
+  unit_name = "";
   quantity = 0;
   price = 0;
   total_amount = 0;
@@ -96,8 +92,24 @@ export class ServiceInvoiceItem {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     const { invoice_tax, ...data } = this;
-
     data.version = +newVersion;
+
+    // handle catalogue
+    if (data.item_id) {
+      const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: data.item_id } });
+      if (!findCatalogue) throw new Error("bill item error : catalogue tidak ditemukan");
+
+      data.item_name = data.item_name ? data.item_name : findCatalogue.name;
+      data.item_version = data.item_version ? +data.item_version : +findCatalogue.version;
+    }
+
+    // handle unit
+    if (data.unit_id) {
+      const findUnit = await tx.units.findUnique({ where: { unique_id: data.unit_id } });
+      if (!findUnit) throw new Error("bill item error : unit tidak ditemukan");
+
+      data.unit_name = data.unit_name ? data.unit_name : findUnit.name;
+    }
 
     if (!data.unique_id) {
       const uid = await GenerateString();
