@@ -393,7 +393,9 @@ const TableConfig = {
     searchFields: ["unique_id", "bank_name", "bank_id", "account_name", "account_number"],
     model: BankAccountsModel,
     includes: {
-      bank_accounts: true,
+      banks: true,
+      payment: true,
+      people: true,
     },
   },
   payment_terms: {
