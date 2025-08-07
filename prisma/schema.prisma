@@ -53,7 +53,7 @@ model address {
   people             people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   contact            contacts?            @relation(fields: [contact_id], references: [unique_id])
   villages           villages?            @relation(fields: [village_id], references: [id])
-  Bills              bills[]
+  bills              bills[]
   deliveries         deliveries[]
   purchase_order     purchase_order[]
   inventory_movement inventory_movement[]
@@ -389,7 +389,7 @@ model payment_terms {
   version    Int          @default(1)
 
   people   people?    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  Bills    bills[]
+  bills    bills[]
   invoices invoices[]
   orders   orders[]
 }
@@ -631,7 +631,7 @@ model people {
   banks                       banks[]
   bank_accounts               bank_accounts[]
   payment_terms               payment_terms[]
-  Bills                       bills[]
+  bills                       bills[]
   bill_item                   bill_item[]
   invoices                    invoices[]
   invoice_item                invoice_item[]

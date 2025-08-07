@@ -42,6 +42,21 @@ import InvoiceTaxModel from "../models/finance_management/InvoiceTaxModel";
 import PaymentModel from "../models/finance_management/PaymentModel";
 import BudgetsModel from "../models/finance_management/Budgets";
 import TransactionItemsModel from "../models/finance_management/TransactionItemsModel";
+import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
+import PricetagVariableModel from "../models/PricetagVariableModel";
+import PricetagConditionModel from "../models/PricetagConditionModel";
+import BanksModel from "../models/BankModel";
+import BankAccountsModel from "../models/BankAccountsModel";
+import PaymentTermsModel from "../models/PaymentTerms";
+import CoordinatesModel from "../models/CoordinatesModel";
+import TaxsModel from "../models/TaxsModel";
+import TaxItemModel from "../models/TaxItemModel";
+import CompaniesModel from "../models/CompaniesModel";
+import MenuModel from "../models/MenuModel";
+import PermissionModel from "../models/PermissionModel";
+import PositionPermissionModel from "../models/PositinPermissionModel";
+import UserPermissionModel from "../models/UserPermissionModel";
+import LogModel from "../models/LogModel";
 
 const TableConfig = {
   catalogues: {
@@ -320,6 +335,152 @@ const TableConfig = {
       },
       catalogue: true,
       inventory: true,
+    },
+  },
+  pricetag_variable: {
+    oneToMany: ["pricetag_condition_variable", "pricetag_condition_operation"],
+    oneToOne: [],
+    searchFields: ["unique_id", "name", "slug"],
+    model: PricetagVariableModel,
+    includes: {
+      pricetag_condition_variable: true,
+      pricetag_condition_operation: true,
+    },
+  },
+  pricetag_condition: {
+    oneToMany: [],
+    oneToOne: ["pricetag", "variable_pricetag", "operation_pricetag"],
+    searchFields: ["unique_id", "tag_id", "variable", "operation", "value"],
+    model: PricetagConditionModel,
+    includes: {
+      pricetag: true,
+      variable_pricetag: true,
+      operation_pricetag: true,
+    },
+  },
+  banks: {
+    oneToMany: ["bank_accounts"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "bank_name", "created_by"],
+    model: BanksModel,
+    includes: {
+      bank_accounts: true,
+    },
+  },
+  bank_accounts: {
+    oneToMany: ["payment"],
+    oneToOne: ["people", "banks"],
+    searchFields: ["unique_id", "bank_name", "bank_id", "account_name", "account_number"],
+    model: BankAccountsModel,
+    includes: {
+      bank_accounts: true,
+    },
+  },
+  payment_terms: {
+    oneToMany: ["bills", "invoices", "orders"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id"],
+    model: PaymentTermsModel,
+    includes: {
+      people: true,
+      bills: true,
+      invoices: true,
+      orders: true,
+    },
+  },
+  coordinates: {
+    oneToMany: [],
+    oneToOne: ["people", "address"],
+    searchFields: ["unique_id", "address_id", "lat", "lng"],
+    model: CoordinatesModel,
+    includes: {
+      people: true,
+      address: true,
+    },
+  },
+  taxs: {
+    oneToMany: ["tax_item", "invoice_tax", "order_item_tax", "canvassing_vendor_tax", "purchase_order_item_tax"],
+    oneToOne: ["people", "address"],
+    searchFields: ["unique_id", "tax_name", "tax_value"],
+    model: TaxsModel,
+    includes: {
+      people: true,
+      tax_item: true,
+      invoice_tax: true,
+      order_item_tax: true,
+      canvassing_vendor_tax: true,
+      purchase_order_item_tax: true,
+    },
+  },
+  tax_item: {
+    oneToMany: [],
+    oneToOne: ["people", "tax", "catalogue"],
+    searchFields: ["unique_id", "catalogue_id", "tax_id", "tax_value"],
+    model: TaxItemModel,
+    includes: {
+      people: true,
+      tax: true,
+      catalogue: true,
+    },
+  },
+  companies: {
+    oneToMany: [],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "unique_code", "name", "phone", "email", "tax_id", "description"],
+    model: CompaniesModel,
+    includes: {
+      people: true,
+    },
+  },
+  menus: {
+    oneToMany: ["menus"],
+    oneToOne: ["parent"],
+    searchFields: ["unique_id", "name", "parent_id", "route", "icon"],
+    model: MenuModel,
+    includes: {
+      parent: true,
+      menus: true,
+    },
+  },
+  permissions: {
+    oneToMany: ["user_permissions", "position_permissions"],
+    oneToOne: ["menu"],
+    searchFields: ["unique_id", "menu_id", "permission_name", "slug"],
+    model: PermissionModel,
+    includes: {
+      user_permissions: true,
+      position_permissions: true,
+      menu: true,
+    },
+  },
+  position_permissions: {
+    oneToMany: [],
+    oneToOne: ["permission", "position"],
+    searchFields: ["unique_id", "position_id", "permission_id"],
+    model: PositionPermissionModel,
+    includes: {
+      permission: true,
+      position: true,
+    },
+  },
+  user_permissions: {
+    oneToMany: [],
+    oneToOne: ["permission", "people"],
+    searchFields: ["id", "unique_code", "people_id", "permission_id"],
+    model: UserPermissionModel,
+    includes: {
+      people: true,
+      permission: true,
+    },
+  },
+  logs: {
+    oneToMany: [],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "reference", "reference_id", "action", "key", "value"],
+    model: LogModel,
+    includes: {
+      people: true,
+      permission: true,
     },
   },
 
@@ -604,6 +765,30 @@ const TableConfig = {
       address: true,
       purchase_order_item: true,
       vendor: true,
+    },
+  },
+  purchase_order_item: {
+    oneToMany: ["bill_item", "purchase_order_item_tax"],
+    oneToOne: ["purchase_order", "catalogue", "vendor", "canvassing_vendor"],
+    searchFields: [
+      "unique_id",
+      "order_id",
+      "vendor_id",
+      "canvassing_vendor_id",
+      "catalogue_id",
+      "catalogue_name",
+      "sourcing_document",
+      "additional_information",
+    ],
+    model: PurchaseOrderItemModel,
+    includes: {
+      catalogue: true,
+      vendor: true,
+      canvassing_vendor: true,
+      purchase_order: true,
+      canvassing_vendor: true,
+      bill_item: true,
+      purchase_order_item_tax: true,
     },
   },
   purchase_request: {
