@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import { HandleLog } from "../Log";
 import { ServiceInvoiceTax } from "./InvoiceTax";
 
 const model = InvoiceItemModel;
+const config = TableConfig["invoice_item"];
 
 export class ServiceInvoiceItem {
   unique_id = "";
@@ -47,12 +49,7 @@ export class ServiceInvoiceItem {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        catalogue: true,
-        invoice_tax: true,
-        pricelist: true,
-        pricelist_variant: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -71,12 +68,7 @@ export class ServiceInvoiceItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        catalogue: true,
-        invoice_tax: true,
-        pricelist: true,
-        pricelist_variant: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -171,7 +163,7 @@ export class ServiceInvoiceItem {
 
     const find = await tx.invoice_item.findUnique({
       where: { unique_id: result.unique_id },
-      include: { invoice_tax: true },
+      include: config.includes,
     });
 
     return {

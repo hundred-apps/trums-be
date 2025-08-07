@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -5,7 +6,9 @@ import BillsModel from "../../models/finance_management/BillsModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 import { ServiceBillItem } from "./BillItem";
+
 const model = BillsModel;
+const config = TableConfig["bills"];
 
 export class ServiceBills {
   unique_id = "";
@@ -59,15 +62,7 @@ export class ServiceBills {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        address: true,
-        payment_term: true,
-        bill_item: {
-          include: {
-            catalogue: true,
-          },
-        },
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -86,10 +81,7 @@ export class ServiceBills {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        address: true,
-        payment_term: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -180,13 +172,7 @@ export class ServiceBills {
 
       return await tx.bills.findUnique({
         where: { unique_id: result.unique_id },
-        include: {
-          bill_item: {
-            include: {
-              catalogue: true,
-            },
-          },
-        },
+        include: config.includes,
       });
     });
 

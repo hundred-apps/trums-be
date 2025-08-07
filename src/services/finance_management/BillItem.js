@@ -1,11 +1,12 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import BillItemModel from "../../models/finance_management/BillItemModel";
-import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 
 const model = BillItemModel;
+const config = TableConfig["bill_item"];
 
 export class ServiceBillItem {
   unique_id = "";
@@ -13,6 +14,7 @@ export class ServiceBillItem {
   bill_id = "";
   item_id = "";
   item_name = "";
+  item_version = 0;
   quantity = 0;
   unit_price = 0;
   amount = 0;
@@ -42,10 +44,7 @@ export class ServiceBillItem {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        catalogue: true,
-        purchase_order_item: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -64,10 +63,7 @@ export class ServiceBillItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        catalogue: true,
-        purchase_order_item: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -98,13 +94,13 @@ export class ServiceBillItem {
       if (!findBill) throw new Error("bill item error : bill_id tidak ditemukan");
     }
 
-    // handle catalogue
-    if (this.item_id) {
-      const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: this.item_id } });
-      if (!findCatalogue) throw new Error("bill item error : catalogue tidak ditemukan");
+    // // handle catalogue
+    // if (this.item_id) {
+    //   const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: this.item_id } });
+    //   if (!findCatalogue) throw new Error("bill item error : catalogue tidak ditemukan");
 
-      this.item_name = this.item_name ? this.item_name : findCatalogue.name;
-    }
+    //   this.item_name = this.item_name ? this.item_name : findCatalogue.name;
+    // }
 
     if (!this.unique_id) {
       const uid = await GenerateString();

@@ -218,7 +218,6 @@ model catalogues {
   item_request            item_request[]
   tax_item                tax_item[]
   offer_item_vendor       offer_item_vendor[]
-  bill_item               bill_item[]
   order_item              order_item[]
   inquiries               inquiries[]
   stok_opname             stok_opname[]
@@ -1589,23 +1588,24 @@ model bills {
 }
 
 model bill_item {
-  id          Int     @id @default(autoincrement())
-  unique_id   String? @unique
-  unique_code String? @unique
-  bill_id     String?
-  item_id     String?
-  item_name   String?
-  quantity    Float?  @default(0)
-  unit_price  Float?
-  amount      Float?
-  created_at  Int
-  created_by  String
-  updated_at  Int
-  version     Int     @default(1)
+  id           Int     @id @default(autoincrement())
+  unique_id    String? @unique
+  unique_code  String? @unique
+  bill_id      String?
+  item_id      String?
+  item_name    String?
+  item_version Int?
+  quantity     Float?  @default(0)
+  unit_price   Float?
+  amount       Float?
+  created_at   Int
+  created_by   String
+  updated_at   Int
+  version      Int     @default(1)
 
-  people    people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue catalogues? @relation(fields: [item_id], references: [unique_id])
-  bills     bills?      @relation(fields: [bill_id], references: [unique_id], onDelete: Cascade)
+  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  // catalogue catalogues? @relation(fields: [item_id], references: [unique_id])
+  bills  bills? @relation(fields: [bill_id], references: [unique_id], onDelete: Cascade)
 }
 
 model invoices {
@@ -1640,6 +1640,7 @@ model invoices {
   people       people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   customer     contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
   payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id])
+  invoice_item invoice_item[]
 }
 
 enum reference_invoice {
@@ -1660,7 +1661,7 @@ model invoice_item {
   quantity        Float?  @default(0)
   price           Float?
   total_amount    Float?
-  // invoice_id             String?
+  invoice_id      String?
   invoice_version Int?
   created_at      Int
   created_by      String
@@ -1669,7 +1670,7 @@ model invoice_item {
 
   people      people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   unit        units?       @relation(fields: [unit_id], references: [unique_id])
-  // item        catalogues?  @relation(fields: [item_id], references: [unique_id])
+  invoice     invoices?    @relation(fields: [invoice_id], references: [unique_id])
   invoice_tax invoice_tax?
 }
 
