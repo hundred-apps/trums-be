@@ -827,7 +827,7 @@ model receives {
   reference_id    String?
   from            String?
   from_name       String?
-  from_version    String?
+  from_version    Int?
   status          status_receives?
   date            Int?
   source_document String?

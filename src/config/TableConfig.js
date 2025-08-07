@@ -68,6 +68,15 @@ import OrderItemTaxModel from "../models/sales/OrderItemTaxModel";
 import ProjectsModel from "../models/sales/ProjectsModel";
 import ContractsModel from "../models/sales/ContractsModel";
 import RecruitmentsModel from "../models/RecruitmentsModel";
+import DeliveriesModel from "../models/scm/DeliveriesModel";
+import DeliveryItemModel from "../models/scm/DeliveriyItemModel";
+import ReceivesModel from "../models/scm/ReceivesModel";
+import ReceiveItemModel from "../models/scm/ReceiveItemModel";
+import CanvassingModel from "../models/scm/CanvassingModel";
+import CanvassingItemModel from "../models/scm/CanvassingItemModel";
+import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
+import CanvassingVendorTaxModel from "../models/scm/CanvassingVendorTax";
+import PurchaseOrderItemTaxModel from "../models/scm/PurchaseOrderItemTaxModel";
 
 const TableConfig = {
   catalogues: {
@@ -788,6 +797,111 @@ const TableConfig = {
   // END MAINTENANCE
 
   // SCM
+  deliveries: {
+    oneToMany: ["delivery_item"],
+    oneToOne: ["people", "address", "inventory_movement"],
+    searchFields: ["unique_id", "unique_code", "to", "to_name", "address_id", "source_document"],
+    model: DeliveriesModel,
+    includes: {
+      address: true,
+      inventory_movement: true,
+      delivery_item: true,
+      people: true,
+    },
+  },
+  delivery_items: {
+    oneToMany: [],
+    oneToOne: ["people", "deliveries"],
+    searchFields: ["unique_id", "delivery_id", "description"],
+    model: DeliveryItemModel,
+    includes: {
+      deliveries: true,
+      people: true,
+    },
+  },
+  receives: {
+    oneToMany: ["receive_item"],
+    oneToOne: ["people", "people_from"],
+    searchFields: ["unique_id", "unique_code", "reference_id", "from", "from_name", "source_document"],
+    model: ReceivesModel,
+    includes: {
+      people_from: true,
+      receive_item: true,
+      people: true,
+    },
+  },
+  receive_item: {
+    oneToMany: [],
+    oneToOne: ["people", "receives"],
+    searchFields: ["unique_id", "receive_id", "name", "description"],
+    model: ReceiveItemModel,
+    includes: {
+      receives: true,
+      people: true,
+    },
+  },
+  purchase_request: {
+    oneToMany: ["item_request"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "description", "item_request.some.catalogue_name"],
+    model: PurchaseRequestModel,
+    includes: {
+      item_request: true,
+    },
+  },
+  canvassing: {
+    oneToMany: ["canvassing_item"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "unique_code", "source_document", "description"],
+    model: CanvassingModel,
+    includes: {
+      canvassing_item: true,
+      people: true,
+    },
+  },
+  canvassing_item: {
+    oneToMany: ["canvassing_vendor"],
+    oneToOne: ["people", "canvassing", "item_request"],
+    searchFields: ["unique_id", "canvassing_id", "item_request_id"],
+    model: CanvassingItemModel,
+    includes: {
+      canvassing: true,
+      canvassing_vendor: true,
+      item_request: true,
+      people: true,
+    },
+  },
+  canvassing_vendor: {
+    oneToMany: ["canvassing_vendor_tax", "purchase_order_item"],
+    oneToOne: ["people", "canvassing_item"],
+    searchFields: [
+      "unique_id",
+      "canvassing_item_id",
+      "offer_item_id",
+      "offer_item_name",
+      "offer_vendor_name",
+      "sourcing_document",
+      "addtional_information",
+    ],
+    model: CanvassingVendorModel,
+    includes: {
+      canvassing_item: true,
+      canvassing_vendor_tax: true,
+      purchase_order_item: true,
+      people: true,
+    },
+  },
+  canvassing_vendor_tax: {
+    oneToMany: [],
+    oneToOne: ["people", "canvassing_vendor", "taxs"],
+    searchFields: ["unique_id", "canvassing_vendor_id", "tax_id", "tax_value", "tax_name"],
+    model: CanvassingVendorTaxModel,
+    includes: {
+      taxs: true,
+      canvassing_vendor: true,
+      people: true,
+    },
+  },
   purchase_order: {
     oneToMany: ["purchase_order_item"],
     oneToOne: ["people", "vendor", "address"],
@@ -823,15 +937,18 @@ const TableConfig = {
       purchase_order_item_tax: true,
     },
   },
-  purchase_request: {
-    oneToMany: ["item_request"],
-    oneToOne: ["people"],
-    searchFields: ["unique_id", "description", "item_request.some.catalogue_name"],
-    model: PurchaseRequestModel,
+  purchase_order_item_tax: {
+    oneToMany: [],
+    oneToOne: ["people", "purchase_order_item", "taxs"],
+    searchFields: ["unique_id", "purchase_order_item_id", "tax_id", "tax_name", "tax_value"],
+    model: PurchaseOrderItemTaxModel,
     includes: {
-      item_request: true,
+      purchase_order_item: true,
+      taxs: true,
+      people: true,
     },
   },
+
   // END SCM
 
   // SALES
