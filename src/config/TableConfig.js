@@ -57,6 +57,17 @@ import PermissionModel from "../models/PermissionModel";
 import PositionPermissionModel from "../models/PositinPermissionModel";
 import UserPermissionModel from "../models/UserPermissionModel";
 import LogModel from "../models/LogModel";
+import MaintenanceTeamMemberModel from "../models/maintenances/MaintenanceTeamMemberModel";
+import PricelistItemModel from "../models/sales/PricelistItemModel";
+import PricelistVariantModel from "../models/sales/PricelistVariantModel";
+import PricelistVariantTypeModel from "../models/sales/PricelistVariantTypeModel";
+import PricelistPromoModel from "../models/sales/PricelistPromoModel";
+import OrdersModel from "../models/sales/OrdersModel";
+import OrderItemModel from "../models/sales/OrderItemModel";
+import OrderItemTaxModel from "../models/sales/OrderItemTaxModel";
+import ProjectsModel from "../models/sales/ProjectsModel";
+import ContractsModel from "../models/sales/ContractsModel";
+import RecruitmentsModel from "../models/RecruitmentsModel";
 
 const TableConfig = {
   catalogues: {
@@ -643,11 +654,21 @@ const TableConfig = {
   },
   departements: {
     oneToMany: ["people"],
-    oneToOne: ["unique_id", "unique_code", "created"],
-    searchFields: ["name"],
+    oneToOne: ["created", "people"],
+    searchFields: ["unique_id", "unique_code", "name"],
     model: DepartementsModel,
     includes: {
       people: true,
+    },
+  },
+  recruitments: {
+    oneToMany: [],
+    oneToOne: ["people", "unique_code", "created"],
+    searchFields: ["unique_id", "unique_code", "fullname", "phone", "email", "resume", "file_id"],
+    model: RecruitmentsModel,
+    includes: {
+      people: true,
+      file: true,
     },
   },
   // END HUMAN CAPITAL
@@ -740,6 +761,17 @@ const TableConfig = {
     includes: {
       maintenance_team_member: true,
       maintenance_jobs: true,
+    },
+  },
+  maintenance_team_member: {
+    oneToMany: [],
+    oneToOne: ["people", "people_pic", "maintenance_team"],
+    searchFields: ["unique_id", "pic_id", "team_id"],
+    model: MaintenanceTeamMemberModel,
+    includes: {
+      people_pic: true,
+      maintenance_team: true,
+      people: true,
     },
   },
   maintenance_jobs: {
@@ -837,6 +869,129 @@ const TableConfig = {
     includes: {
       contacts: true,
       pricelist: true,
+    },
+  },
+  pricelist_item: {
+    oneToMany: ["order_item", "invoice_item", "pricelist_variant"],
+    oneToOne: ["people", "pricelist_promo", "inventories", "pricelist"],
+    searchFields: ["unique_id", "pricelist_id", "inventory_id"],
+    model: PricelistItemModel,
+    includes: {
+      inventories: true,
+      pricelist: true,
+      order_item: true,
+      invoice_item: true,
+      pricelist_variant: true,
+      pricelist_promo: true,
+    },
+  },
+  pricelist_variant: {
+    oneToMany: [],
+    oneToOne: ["pricelist_item", "pricelist_variant_type"],
+    searchFields: [
+      "unique_id",
+      "pricelist_variant_type_id",
+      "pricelist_item_id",
+      "pricelist_variant_name",
+      "variant_value",
+    ],
+    model: PricelistVariantModel,
+    includes: {
+      pricelist_item: true,
+      pricelist_variant_type: true,
+    },
+  },
+  pricelist_variant_type: {
+    oneToMany: ["pricelist_variant"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "variant_name", "description"],
+    model: PricelistVariantTypeModel,
+    includes: {
+      pricelist_variant: true,
+      people: true,
+    },
+  },
+  pricelist_promo: {
+    oneToMany: [],
+    oneToOne: ["people", "pricelist_item"],
+    searchFields: ["unique_id", "item_id"],
+    model: PricelistPromoModel,
+    includes: {
+      pricelist_item: true,
+      people: true,
+    },
+  },
+  orders: {
+    oneToMany: ["invoices", "order_item"],
+    oneToOne: ["people", "payment_term"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "customer_name",
+      "delivery_address_id",
+      "billing_address_id",
+      "payment_term_id",
+      "payment_term_value",
+      "payment_term_unit",
+    ],
+    model: OrdersModel,
+    includes: {
+      payment_term: true,
+      people: true,
+      invoices: true,
+      order_item: true,
+    },
+  },
+  order_item: {
+    oneToMany: [],
+    oneToOne: ["people", "catalogue", "orders", "pricelist_item"],
+    searchFields: [
+      "unique_id",
+      "order_id",
+      "catalogue_id",
+      "pricelist_id",
+      "pricelist_varian_name",
+      "pricelist_varian_value",
+      "uom",
+    ],
+    model: OrderItemModel,
+    includes: {
+      catalogue: true,
+      orders: true,
+      pricelist_item: true,
+      people: true,
+    },
+  },
+  order_item_tax: {
+    oneToMany: [],
+    oneToOne: ["people", "taxs"],
+    searchFields: ["unique_id", "tax_id", "tax_name"],
+    model: OrderItemTaxModel,
+    includes: {
+      taxs: true,
+      people: true,
+    },
+  },
+  projects: {
+    oneToMany: ["contracts"],
+    oneToOne: ["created", "people_pic"],
+    searchFields: ["unique_id", "project_name", "person_responsible", "description"],
+    model: ProjectsModel,
+    includes: {
+      people_pic: true,
+      contracts: true,
+      created: true,
+    },
+  },
+  contracts: {
+    oneToMany: [],
+    oneToOne: ["created", "client", "projects"],
+    searchFields: ["unique_id", "unique_code", "project_id", "client_id", "client_name", "document_path"],
+    model: ContractsModel,
+    includes: {
+      projects: true,
+      client: true,
+      created: true,
     },
   },
   // END SALES
