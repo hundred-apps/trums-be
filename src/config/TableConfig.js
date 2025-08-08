@@ -913,6 +913,7 @@ const TableConfig = {
       address: true,
       purchase_order_item: true,
       vendor: true,
+      bills: true,
     },
   },
   purchase_order_item: {
@@ -1155,6 +1156,7 @@ const TableConfig = {
     ],
     model: BillsModel,
     includes: {
+      purchase_order: true,
       payment_term: true,
       address: true,
       bill_item: true,
@@ -1168,6 +1170,7 @@ const TableConfig = {
     model: BillItemModel,
     includes: {
       bills: true,
+      purchase_order_item: true,
       people: true,
     },
   },

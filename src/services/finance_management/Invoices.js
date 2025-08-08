@@ -1,10 +1,13 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
+import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
+import { ServiceTransactionRecaps } from "../TransactionRecaps";
 import { ServiceInvoiceItem } from "./InvoiceItem";
 
 const model = InvoicesModel;
@@ -63,30 +66,37 @@ export class ServiceInvoices {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const enrichedData = await HelperInvoiceRefence(existingData);
+      return enrichedData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
     const { page, limit, filter } = await this;
     const skip = (page - 1) * limit;
 
-    // Dapatkan total data yang memenuhi filter
-    const totalData = await model.count({
-      where: filter,
-    });
+    const totalData = await model.count({ where: filter });
 
-    const get = await model.findMany({
+    const results = await model.findMany({
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
       include: config.includes,
     });
 
+    const enrichedData = [];
+    for (const item of results) {
+      enrichedData.push(await HelperInvoiceRefence(item));
+    }
+
     return {
       current_page: parseInt(page),
-      total_page: Math.ceil(totalData / limit), // Gunakan total data
-      total_data: totalData, // Total data dari query count
-      query: get,
+      total_page: Math.ceil(totalData / limit),
+      total_data: totalData,
+      query: enrichedData,
     };
   }
 
