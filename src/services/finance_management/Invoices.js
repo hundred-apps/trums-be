@@ -112,6 +112,7 @@ export class ServiceInvoices {
     data.version = +newVersion;
 
     if (data.total_amount) data.total_amount = +data.total_amount;
+    if (data.customer_version) data.customer_version = +data.customer_version;
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
 

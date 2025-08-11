@@ -126,7 +126,7 @@ describe("Create API", () => {
       .field("account_bank_number", "1213456789")
       .field("notes", "dummy notes")
       .field("invoice_items[0][unique_id]", "invoice item 1")
-      .field("invoice_items[0][item_id]", "1")
+      .field("invoice_items[0][item_id]", uid)
       .field("invoice_items[0][quantity]", "10")
       .field("invoice_items[0][price]", "1000")
       .field("invoice_items[0][total_amount]", "10000");
