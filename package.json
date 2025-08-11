@@ -3,12 +3,18 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "prisma": {
+  "seed": "node prisma/seed.js"
+},
   "scripts": {
     "pull:dev": "dotenv -e .env.development -- npx prisma db pull",
     "pull:prod": "dotenv -e .env.production -- npx prisma db pull",
     "push:dev": "dotenv -e .env.development -- npx prisma db push",
     "push:prod": "dotenv -e .env.production -- npx prisma db push",
+    "seed:dev": "dotenv -e .env.development -- npx prisma db seed",
+
     "test": "jest --no-cache --detectOpenHandles --runInBand --testPathIgnorePatterns='/dist/'",
+    "seed": "node src/seed/index.js",
     "dev": "cross-env NODE_ENV=development nodemon --exec babel-node src/server.js --watch",
     "clean": "rm -rf dist",
     "build": "npm run clean && babel src -d dist --copy-files",
