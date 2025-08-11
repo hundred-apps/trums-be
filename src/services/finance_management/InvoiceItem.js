@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperInvoiceItemRefence } from "../../helper/HelperInvoice";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -52,6 +53,10 @@ export class ServiceInvoiceItem {
       include: config.includes,
     });
 
+    if (existingData?.item_id && existingData?.invoice?.reference) {
+      const item = await HelperInvoiceItemRefence(existingData, existingData.invoice.reference);
+    }
+
     return !existingData ? false : existingData;
   }
 
@@ -70,6 +75,12 @@ export class ServiceInvoiceItem {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    for (const e of get) {
+      if (e?.item_id && e?.invoice?.reference) {
+        const item = await HelperInvoiceItemRefence(e, e.invoice.reference);
+      }
+    }
 
     return {
       current_page: parseInt(page),

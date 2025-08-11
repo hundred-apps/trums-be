@@ -1,6 +1,5 @@
 import express from "express";
 import { ServiceInvoiceItem } from "../../services/finance_management/InvoiceItem";
-import ProcessSync from "../../libs/ReadSync";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 
@@ -59,8 +58,6 @@ InvoiceItemControllers.get(`/invoice-item-read/:uid?`, VerifyToken(), async (req
         });
         return;
       }
-
-      const sync = await ProcessSync("catalogue", find.catalogue_id, find.catalogue_version, find);
 
       result = find;
     } else {
