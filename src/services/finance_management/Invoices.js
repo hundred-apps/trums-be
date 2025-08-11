@@ -5,9 +5,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
-import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
-import { ServiceTransactionRecaps } from "../TransactionRecaps";
 import { ServiceInvoiceItem } from "./InvoiceItem";
 
 const model = InvoicesModel;
@@ -115,7 +113,6 @@ export class ServiceInvoices {
     if (data.invoice_date) data.invoice_date = +data.invoice_date;
     if (data.due_date) data.due_date = +data.due_date;
     if (data.billing_address_version) data.billing_address_version = +data.billing_address_version;
-    if (data.customer_version) data.customer_version = +data.customer_version;
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
 
@@ -130,6 +127,45 @@ export class ServiceInvoices {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      // Handle customer (contact)
+      if (data.customer_id) {
+        const customer = await tx.contacts.findUnique({ where: { unique_id: data.customer_id } });
+        if (!customer) {
+          throw new Error(`Customer with ID ${data.customer_id} not found`);
+        }
+        data.customer_name = data.customer_name || customer.name;
+        data.customer_version = +(data.customer_version || customer.version);
+      }
+
+      // Handle billing address
+      if (data.billing_address_id) {
+        const address = await tx.address.findUnique({ where: { unique_id: data.billing_address_id } });
+        if (!address) {
+          throw new Error(`Address with ID ${data.billing_address_id} not found`);
+        }
+        data.billing_address_version = +(data.billing_address_version || address.version);
+      }
+
+      // Handle payment terms
+      if (data.payment_term_id) {
+        const paymentTerms = await tx.payment_terms.findUnique({ where: { unique_id: data.payment_term_id } });
+        if (!paymentTerms) {
+          throw new Error(`Payment terms with ID ${data.payment_term_id} not found`);
+        }
+        data.payment_term_value = +(data.payment_term_value || paymentTerms.value);
+        data.payment_term_unit = +(data.payment_term_unit || paymentTerms.unit);
+      }
+
+      // Handle bank
+      if (data.recipient_bank) {
+        const findBank = await tx.bank_accounts.findUnique({ where: { unique_id: data.recipient_bank } });
+        if (!findBank) {
+          throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
+        }
+        data.account_bank_name = +(data.account_bank_name || findBank.account_name);
+        data.account_bank_number = +(data.account_bank_number || findBank.account_number);
+      }
+
       // upsert
       const result = await tx.invoices.upsert({
         where: {

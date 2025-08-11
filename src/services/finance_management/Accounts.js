@@ -1,8 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import AccountsModel from "../../models/finance_management/AccountsModel";
-import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 
 const model = AccountsModel;
