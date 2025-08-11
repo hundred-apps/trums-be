@@ -23,11 +23,11 @@ export class ServiceInvoices {
   total_amount = 0;
   customer_id = "";
   customer_name = "";
-  customer_version = "";
+  customer_version = 0;
   billing_address_id = "";
-  billing_address_version = "";
-  invoice_date = "";
-  due_date = "";
+  billing_address_version = 0;
+  invoice_date = 0;
+  due_date = 0;
   is_tempo = false;
   payment_term_id = "";
   payment_term_value = 0;
@@ -112,6 +112,9 @@ export class ServiceInvoices {
     data.version = +newVersion;
 
     if (data.total_amount) data.total_amount = +data.total_amount;
+    if (data.invoice_date) data.invoice_date = +data.invoice_date;
+    if (data.due_date) data.due_date = +data.due_date;
+    if (data.billing_address_version) data.billing_address_version = +data.billing_address_version;
     if (data.customer_version) data.customer_version = +data.customer_version;
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
