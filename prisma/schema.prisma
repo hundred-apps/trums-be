@@ -1637,7 +1637,7 @@ model invoices {
   recipient_bank          String?
   account_bank_name       String?
   account_bank_number     String?
-  status                  status?            @default(draft)
+  status                  stataus_invoice?   @default(draft)
   type                    type_invoice?
   notes                   String?            @db.Text
   created_at              Int
@@ -1651,6 +1651,12 @@ model invoices {
   billing_address address?       @relation(fields: [billing_address_id], references: [unique_id], onDelete: Cascade)
   payment_term    payment_terms? @relation(fields: [payment_term_id], references: [unique_id], onDelete: Cascade)
   invoice_item    invoice_item[]
+}
+
+enum stataus_invoice {
+  draft
+  paid
+  unpaid
 }
 
 enum type_invoice {
