@@ -37,6 +37,7 @@ export class ServiceInvoices {
   account_bank_number = "";
   status = "";
   type = "";
+  notes = "";
   created_by = "";
   invoice_items = [];
 
@@ -109,10 +110,8 @@ export class ServiceInvoices {
 
     data.version = +newVersion;
 
-    if (!existingData) {
-      if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
-      if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
-    }
+    if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
+    if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();

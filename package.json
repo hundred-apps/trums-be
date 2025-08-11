@@ -12,7 +12,6 @@
     "push:dev": "dotenv -e .env.development -- npx prisma db push",
     "push:prod": "dotenv -e .env.production -- npx prisma db push",
     "seed:dev": "dotenv -e .env.development -- npx prisma db seed",
-
     "test": "jest --no-cache --detectOpenHandles --runInBand --testPathIgnorePatterns='/dist/'",
     "seed": "node src/seed/index.js",
     "dev": "cross-env NODE_ENV=development nodemon --exec babel-node src/server.js --watch",

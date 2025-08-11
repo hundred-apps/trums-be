@@ -1636,6 +1636,7 @@ model invoices {
   account_bank_number     String?
   status                  status?            @default(draft)
   type                    type_invoice?
+  notes                   String?            @db.Text
   created_at              Int
   created_by              String
   updated_at              Int
@@ -1708,7 +1709,7 @@ model payment {
   unique_id           String?            @unique
   unique_code         String?            @unique
   reference           reference_payment?
-  reference_id        Int?
+  reference_id        String?
   payment_method      payment_method?
   recipient_bank      String?
   account_bank_name   String?
