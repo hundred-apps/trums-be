@@ -36,6 +36,7 @@ export class ServiceInvoices {
   account_bank_name = "";
   account_bank_number = "";
   status = "";
+  type = "";
   created_by = "";
   invoice_items = [];
 

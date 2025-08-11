@@ -1,7 +1,8 @@
+import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
+import PurchaseOrder from "../models/PurchaseOrderModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
 import { CatalogueExample } from "../services/Catalogues";
-import { ServiceTransactionRecaps } from "../services/TransactionRecaps";
 
 export const HelperInvoiceRefence = async (existingData) => {
   let relatedData = null;
@@ -11,6 +12,14 @@ export const HelperInvoiceRefence = async (existingData) => {
       case "transaction_recap":
         relatedData = await TransactionRecaps.findUnique({ where: { unique_id: existingData.reference_id } });
         if (relatedData) existingData.transaction_recap = relatedData;
+
+        for (const e of existingData.invoice_item) {
+          const item = await HelperInvoiceItemRefence(e, existingData.reference);
+        }
+        break;
+      case "purchase_order":
+        relatedData = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
+        if (relatedData) existingData.purchase_order = relatedData;
 
         for (const e of existingData.invoice_item) {
           const item = await HelperInvoiceItemRefence(e, existingData.reference);
@@ -39,9 +48,11 @@ export const HelperInvoiceItemRefence = async (existingData, reference) => {
       case "transaction_recap":
         relatedData = await TransactionRecapsItemsModels.findUnique({ where: { unique_id: existingData.item_id } });
         if (relatedData) existingData.transaction_recap_item = relatedData;
-
         break;
-
+      case "purchase_order":
+        relatedData = await PurchaseOrderItemModel.findUnique({ where: { unique_id: existingData.item_id } });
+        if (relatedData) existingData.purchase_order = relatedData;
+        break;
       case "sales":
         // TODO: Implementasi nanti
         break;

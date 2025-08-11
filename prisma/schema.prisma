@@ -1635,6 +1635,7 @@ model invoices {
   account_bank_name       String?
   account_bank_number     String?
   status                  status?            @default(draft)
+  type                    type_invoice?
   created_at              Int
   created_by              String
   updated_at              Int
@@ -1646,8 +1647,14 @@ model invoices {
   invoice_item invoice_item[]
 }
 
+enum type_invoice {
+  in
+  out
+}
+
 enum reference_invoice {
   transaction_recap
+  purchase_order
   sales
   other
 }
