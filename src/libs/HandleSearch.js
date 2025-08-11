@@ -27,14 +27,13 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
 
   switch (table) {
     case "catalogues":
+      const config = TableConfig["catalogues"];
       isOneToMany = [
         "inventories_catalogue",
         "inventories_location",
         "item_request",
         "tax_item",
         "offer_item_vendor",
-        "bill_item",
-        "invoice_item",
         "order_item",
         "inquiries",
       ];
@@ -54,23 +53,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       result = await CataloguesModel.findMany({
         where: searchConditions,
         orderBy: order,
-        include: {
-          brand: {
-            select: {
-              name: true,
-            },
-          },
-          bill_item: true,
-          order_item: true,
-          purchase_order_item: true,
-          tax_item: true,
-          inventories_catalogue: true,
-          inventories_location: true,
-          invoice_item: true,
-          item_request: true,
-          offer_item_vendor: true,
-          files: true,
-        },
+        include: config.includes,
         skip: +skip,
         take: +limit,
       });
