@@ -20,6 +20,7 @@ export class ServiceInvoices {
   reference_number = "";
   source_document = "";
   unique_code = "";
+  total_amount = 0;
   customer_id = "";
   customer_name = "";
   customer_version = "";
@@ -110,6 +111,7 @@ export class ServiceInvoices {
 
     data.version = +newVersion;
 
+    if (data.total_amount) data.total_amount = +data.total_amount;
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
 

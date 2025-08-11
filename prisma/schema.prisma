@@ -1619,6 +1619,7 @@ model invoices {
   reference_number        String?
   source_document         String?
   unique_code             String?
+  total_amount            Float?
   customer_id             String?
   customer_name           String?
   customer_version        Int?
