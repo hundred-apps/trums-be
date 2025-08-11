@@ -109,7 +109,7 @@ export class ServiceBills {
     if (data.due_date) data.due_date = +data.due_date;
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.payment_method) data.payment_method = +data.payment_method;
-    if (data.tempo) data.tempo = data.tempo === "true";
+    if (data.tempo) data.tempo = data.tempo ? true : false;
 
     if (!data.unique_id) {
       const uid = await GenerateString();

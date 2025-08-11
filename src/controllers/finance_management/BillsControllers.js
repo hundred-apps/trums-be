@@ -10,7 +10,7 @@ const BillsControllers = express.Router();
 const model = BillsModel;
 
 // create
-BillsControllers.post(`/bills-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
+BillsControllers.post(`/bills-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

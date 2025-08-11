@@ -109,6 +109,11 @@ export class ServiceInvoices {
 
     data.version = +newVersion;
 
+    if (!existingData) {
+      if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
+      if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
+    }
+
     if (!data.unique_id) {
       const generateId = await GenerateString();
       data.unique_id = generateId;
@@ -143,6 +148,7 @@ export class ServiceInvoices {
       if (invoice_items?.length > 0) {
         for (const dataItem of invoice_items) {
           dataItem.invoice_id = result.unique_id;
+          dataItem.invoice_version = result.version;
           dataItem.created_by = data.created_by;
 
           const upsetInvoiceItem = await new ServiceInvoiceItem(dataItem).upsert(tx);

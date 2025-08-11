@@ -2,13 +2,14 @@ import express from "express";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import { ServiceInvoices } from "../../services/finance_management/Invoices";
 import { VerifyToken } from "../../libs/jwt";
+import UploadFile from "../../libs/HandleUpload";
 
 const InvoiceControllers = express.Router();
 
 const model = InvoicesModel;
 
 // create
-InvoiceControllers.post(`/invoice-create`, VerifyToken(), async (req, res) => {
+InvoiceControllers.post(`/invoice-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

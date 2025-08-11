@@ -97,6 +97,11 @@ export class ServiceInvoiceItem {
     const { invoice_tax, ...data } = this;
     data.version = +newVersion;
 
+    if (data.invoice_version) data.invoice_version = +data.invoice_version;
+    if (data.quantity) data.quantity = +data.quantity;
+    if (data.price) data.price = +data.price;
+    if (data.total_amount) data.total_amount = +data.total_amount;
+
     // handle catalogue
     if (data.item_id) {
       const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: data.item_id } });
