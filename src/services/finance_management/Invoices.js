@@ -170,7 +170,7 @@ export class ServiceInvoices {
           throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
         }
         data.account_bank_name = +(data.account_bank_name || findBank.account_name);
-        data.account_bank_number = +(data.account_bank_number || findBank.account_number);
+        data.account_bank_number = data.account_bank_number || findBank.account_number;
       }
 
       // upsert
