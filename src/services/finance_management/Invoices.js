@@ -122,7 +122,14 @@ export class ServiceInvoices {
     }
 
     if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("INVOICE");
+      let Ucode = "";
+      if (data.type === "out") {
+        Ucode = await GenerateUniqueCode("INVOICE");
+      } else if (data.type === "in") {
+        Ucode = await GenerateUniqueCode("BILL");
+      } else {
+        throw new Error("Invalid type for invoice (in or out)");
+      }
       data.unique_code = Ucode;
     }
 
