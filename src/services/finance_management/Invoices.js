@@ -160,7 +160,7 @@ export class ServiceInvoices {
           throw new Error(`Payment terms with ID ${data.payment_term_id} not found`);
         }
         data.payment_term_value = +(data.payment_term_value || paymentTerms.value);
-        data.payment_term_unit = +(data.payment_term_unit || paymentTerms.unit);
+        data.payment_term_unit = data.payment_term_unit || paymentTerms.unit;
       }
 
       // Handle bank
@@ -169,7 +169,7 @@ export class ServiceInvoices {
         if (!findBank) {
           throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
         }
-        data.account_bank_name = +(data.account_bank_name || findBank.account_name);
+        data.account_bank_name = data.account_bank_name || findBank.account_name;
         data.account_bank_number = data.account_bank_number || findBank.account_number;
       }
 
