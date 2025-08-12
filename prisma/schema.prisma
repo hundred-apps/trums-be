@@ -1647,7 +1647,7 @@ model invoices {
 
   people          people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   customer        contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
-  bank            bank_accounts? @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
+  bank_account    bank_accounts? @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
   billing_address address?       @relation(fields: [billing_address_id], references: [unique_id], onDelete: Cascade)
   payment_term    payment_terms? @relation(fields: [payment_term_id], references: [unique_id], onDelete: Cascade)
   invoice_item    invoice_item[]

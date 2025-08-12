@@ -1206,6 +1206,8 @@ const TableConfig = {
       customer: true,
       payment_term: true,
       invoice_item: true,
+      billing_address: true,
+      bank_account: true,
     },
   },
   invoice_item: {
