@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -8,6 +9,7 @@ import { ServicesPricelistPromo } from "./PricelistPromo";
 import { ServicesPricelistVariant } from "./PricelistVariant";
 
 const model = PricelistItemModel;
+const config = TableConfig["pricelist_item"];
 
 export class ServicePricelistItem {
   unique_id = "";
@@ -42,14 +44,7 @@ export class ServicePricelistItem {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        inventories: true,
-        invoice_item: true,
-        order_item: true,
-        pricelist: true,
-        pricelist_variant: true,
-        people: true,
-      },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -63,14 +58,7 @@ export class ServicePricelistItem {
           in: [this.inventory_id],
         },
       },
-      include: {
-        inventories: true,
-        invoice_item: true,
-        order_item: true,
-        pricelist: true,
-        pricelist_variant: true,
-        people: true,
-      },
+      include: config.includes,
     });
     return !existingData ? false : existingData;
   }
@@ -83,14 +71,7 @@ export class ServicePricelistItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        inventories: true,
-        invoice_item: true,
-        order_item: true,
-        pricelist: true,
-        pricelist_variant: true,
-        people: true,
-      },
+      include: config.includes,
     });
     return {
       currentPage: parseInt(page),
@@ -159,13 +140,7 @@ export class ServicePricelistItem {
       where: {
         unique_id: result.unique_id,
       },
-      include: {
-        inventories: true,
-        invoice_item: true,
-        order_item: true,
-        pricelist: true,
-        pricelist_variant: true,
-      },
+      include: config.includes,
     });
 
     return { success: true, message: find };

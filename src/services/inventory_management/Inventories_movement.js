@@ -79,15 +79,15 @@ export class ServicesInventoryMovement {
       include: config.includes,
     });
 
-    if (existingData.reference_to) {
-      if (existingData.reference_to === "catalogue") {
-        if (existingData.to) {
+    if (existingData?.reference_to) {
+      if (existingData?.reference_to === "catalogue") {
+        if (existingData?.to) {
           const catalogue = new CatalogueExample({ unique_id: existingData.to });
           const findCatalogue = await catalogue.get();
 
           if (findCatalogue) existingData.catalogue = findCatalogue;
         }
-      } else if (existingData.reference_to === "contact") {
+      } else if (existingData?.reference_to === "contact") {
         if (existingData.to) {
           const Contact = new ServiceContact({ unique_id: existingData.to });
           const findContact = await Contact.get();
@@ -255,9 +255,6 @@ export class ServicesInventoryMovement {
                 const newPricelistData = {
                   location_id: data.to,
                   location_version: +data.to_version,
-                  // contact_id: data.from,
-                  // contact_version: +data.from_version,
-                  // contact_name: data.from_name,
                   name: `Pricelist ${this.from_name}-${this.to_name}`,
                   created_by: data.created_by,
                   starting_date: generateDate,

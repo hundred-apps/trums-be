@@ -295,13 +295,7 @@ export class ServicesPricelist {
         updated_at: generateDate,
         version: +newVersion,
       },
-      include: {
-        people: true,
-        pricelist_contact: true,
-        invoice_item: true,
-        location: true,
-        pricelist_item: true,
-      },
+      include: config.includes,
     });
 
     if (!result) {
@@ -348,21 +342,7 @@ export class ServicesPricelist {
       where: {
         unique_id: result.unique_id,
       },
-      include: {
-        people: true,
-        invoice_item: true,
-        location: true,
-        pricelist_item: {
-          include: {
-            inventories: {
-              include: {
-                catalogue: true,
-              },
-            },
-          },
-        },
-        pricelist_contact: true,
-      },
+      include: config.includes,
     });
 
     return {

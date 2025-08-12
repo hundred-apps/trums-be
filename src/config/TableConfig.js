@@ -981,7 +981,6 @@ const TableConfig = {
     model: PricelistModel,
     includes: {
       location: true,
-      invoice_item: true,
       pricelist_item: {
         include: {
           inventories: {
@@ -1013,7 +1012,6 @@ const TableConfig = {
       inventories: true,
       pricelist: true,
       order_item: true,
-      invoice_item: true,
       pricelist_variant: true,
       pricelist_promo: true,
     },
