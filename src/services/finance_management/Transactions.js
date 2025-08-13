@@ -168,7 +168,7 @@ export class ServiceTransactions {
       if (files?.length >= 1) {
         for (const dataFIles of files) {
           const data = {
-            reference: "transaction",
+            reference: "transactions",
             reference_id: result.unique_id,
             filename: dataFIles.filename,
             filename_original: dataFIles.originalname,

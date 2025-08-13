@@ -159,7 +159,7 @@ export class ServiceOffers {
         if (files?.length >= 1) {
           for (const dataFIles of files) {
             const data = {
-              reference: "offer",
+              reference: "offers",
               reference_id: result.unique_id,
               filename: dataFIles.filename,
               filename_original: dataFIles.originalname,

@@ -135,7 +135,7 @@ export class CatalogueExample {
       if (files?.length >= 1) {
         for (const dataFIles of files) {
           const data = {
-            reference: "catalogue",
+            reference: "catalogues",
             reference_id: upsertResult.unique_id,
             filename: dataFIles.filename,
             filename_original: dataFIles.originalname,
@@ -197,7 +197,7 @@ export class CatalogueExample {
     const fileCatalogue = await Promise.all(
       files.map(async (file) => {
         return {
-          reference: "catalogue",
+          reference: "catalogues",
           reference_id: catalogueId,
           filename: file.filename,
           filename_original: file.originalname,

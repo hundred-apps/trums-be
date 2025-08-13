@@ -107,7 +107,7 @@ export class ServiceRecuirtments {
           const fileHandler = new FileHandler({ file, createdBy: this.created_by });
 
           // Upload new file
-          const newFile = await fileHandler.upload(tx, "recruitment");
+          const newFile = await fileHandler.upload(tx, "recruitments");
           uploadedFileId = previousData.file || false;
 
           // Delete previous file
