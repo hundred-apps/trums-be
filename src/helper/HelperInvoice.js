@@ -42,6 +42,9 @@ export const HelperInvoiceRefence = async (existingData) => {
     where: {
       reference_id: existingData.unique_id,
     },
+    include: {
+      transaction: true,
+    },
   });
 
   if (findHistory) {

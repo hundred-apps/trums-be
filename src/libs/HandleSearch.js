@@ -1,26 +1,7 @@
 import TableConfig from "../config/TableConfig";
 import { HelperGetFiles } from "../helper/HelperFiles";
-import AddressModel from "../models/AddressModel";
-import CataloguesModel from "../models/CataloguesModel";
-import ContactModel from "../models/ContactModel";
-import DepartementsModel from "../models/DepartementsModel";
-import InquiriesModel from "../models/inventory_management/InquiriesModel";
-import InventoriesModel from "../models/inventory_management/InventoriesModel";
-import InventoriyMovementModel from "../models/inventory_management/InventoriesMovementModel";
-import InventoriyMovementItemModel from "../models/inventory_management/InventoryMovementItemModel";
-import ItemRequestModel from "../models/ItemRequestModel";
-import InspectionModel from "../models/maintenances/InspectionModel";
-import PeopleModel from "../models/PeopleModel";
-import PositionModel from "../models/PositionModel";
-import PurchaseOrder from "../models/PurchaseOrderModel";
-import PricelistModel from "../models/sales/PricelistModel";
-import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
-import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
-import TransactionRecaps from "../models/TransactionRecapsModel";
-import UnitsModel from "../models/UnitsModel";
-import { ServicesPeople } from "../services/human_capital/People";
-import { ServicesInquiries } from "../services/inventory_management/Inquiries";
-import { handleKeyword, handleColumn, handleColumn2 } from "./HandleColumnSearch";
+import { HelperInvoiceRefence } from "../helper/HelperInvoice";
+import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
 function HandleFilter(input) {
   const output = {};
@@ -75,7 +56,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     searchConditions.AND.push(newFilter);
   }
 
-  const file = ["invoices", "transactions", "catalogues"];
+  const file = ["people", "recruitments", "invoices", "transactions", "catalogues", "offers", "inventory_movement"];
 
   const data = await config.model.findMany({
     where: searchConditions,
@@ -89,13 +70,18 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   if (file.includes(table)) {
     for (const element of data) {
       const findFiles = await HelperGetFiles(element.unique_id);
-
       element.files = findFiles;
 
       result.push(element);
     }
   } else {
     result = data;
+  }
+
+  if (table === "invoices") {
+    for (const item of result) {
+      const enrichedData = await HelperInvoiceRefence(item);
+    }
   }
 
   const total = await config.model.count({ where: searchConditions });
