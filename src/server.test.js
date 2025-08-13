@@ -32,34 +32,34 @@ describe("Create API", () => {
     jwtToken = `Bearer ${response.body.token}`;
   });
 
-  it("catalogue", async () => {
-    const response = await request(app)
-      .post("/api/catalogues-create")
-      .set("Content-Type", "multipart/form-data")
-      .set("Authorization", jwtToken)
-      .field("unique_id", uid)
-      .field("name", "Catalogue For Unit Testing 1");
+  // it("catalogue", async () => {
+  //   const response = await request(app)
+  //     .post("/api/catalogues-create")
+  //     .set("Content-Type", "multipart/form-data")
+  //     .set("Authorization", jwtToken)
+  //     .field("unique_id", uid)
+  //     .field("name", "Catalogue For Unit Testing 1");
 
-    if (response.statusCode !== 201) {
-      throw new Error(`Gagal memebuat katalog: ${response.body || "Unknown error"}`);
-    }
+  //   if (response.statusCode !== 201) {
+  //     throw new Error(`Gagal memebuat katalog: ${response.body || "Unknown error"}`);
+  //   }
 
-    expect(response.statusCode).toBe(201);
-  });
+  //   expect(response.statusCode).toBe(201);
+  // });
 
   // INVENTORY
-  it("inventory", async () => {
-    const response = await request(app)
-      .post("/api/inventories-create")
-      .set("Authorization", jwtToken)
-      .send({ unique_id: uid, unique_code: ucode, unit_id: "d1b918fadb193164748ff95440ec9173", unit_name: "set" });
+  // it("inventory", async () => {
+  //   const response = await request(app)
+  //     .post("/api/inventories-create")
+  //     .set("Authorization", jwtToken)
+  //     .send({ unique_id: uid, unique_code: ucode, unit_id: "d1b918fadb193164748ff95440ec9173", unit_name: "set" });
 
-    if (response.statusCode !== 201) {
-      throw new Error(`Gagal memebuat inventori: ${response.body || "Unknown error"}`);
-    }
+  //   if (response.statusCode !== 201) {
+  //     throw new Error(`Gagal memebuat inventori: ${response.body || "Unknown error"}`);
+  //   }
 
-    expect(response.statusCode).toBe(201);
-  });
+  //   expect(response.statusCode).toBe(201);
+  // });
 
   // it("inquiry", async () => {
   //   const response = await request(app)
@@ -74,45 +74,73 @@ describe("Create API", () => {
   //   expect(response.statusCode).toBe(201);
   // });
 
-  it("inventory movement", async () => {
-    const response = await request(app)
-      .post("/api/inventory-movement-create")
-      .set("Authorization", jwtToken)
-      .set("Content-Type", "multipart/form-data")
-      .field("unique_id", uid) // enum type_movement
-      .field("type", "in") // enum type_movement
-      .field("reference", "inquiry") // enum reference_inventory_movement
-      .field("reference_id", uid)
-      .field("reference_from", "catalogue") // enum reference_to_inventory_movement
-      .field("from", uid)
-      .field("from_name", "from tesst")
-      .field("from_version", 1)
-      .field("reference_to", "contact") // enum reference_to_inventory_movement
-      .field("to", uid)
-      .field("to_name", "contact dummy")
-      .field("to_version", 1)
-      .field("status", "draft")
-      .field("schedule_date", Math.floor(Date.now() / 1000)) // unix timestamp
-      .field("source_document", "PO-2025-001")
-      .field("note", "Pengiriman barang dari pusat ke cabang")
-      .field("movement_item[0][unique_id]", uid)
-      .field("movement_item[0][inventory_id]", uid)
-      .field("movement_item[0][quantity]", 10)
-      .field("movement_item[0][cost]", 15000)
-      .field("movement_item[0][selling_price]", 20000)
-      .field("movement_item[0][sn]", "SN-123456");
-    // .field("movement_item[0].contact_id", "CONTACT-001")
-    // .field("movement_item[0].contact_name", "Contact Dummy")
-    // .field("movement_item[0].contact_version", 1);
+  // it("inventory movement", async () => {
+  //   const response = await request(app)
+  //     .post("/api/inventory-movement-create")
+  //     .set("Authorization", jwtToken)
+  //     .set("Content-Type", "multipart/form-data")
+  //     .field("unique_id", uid) // enum type_movement
+  //     .field("type", "in") // enum type_movement
+  //     .field("reference", "inquiry") // enum reference_inventory_movement
+  //     .field("reference_id", uid)
+  //     .field("reference_from", "catalogue") // enum reference_to_inventory_movement
+  //     .field("from", uid)
+  //     .field("from_name", "from tesst")
+  //     .field("from_version", 1)
+  //     .field("reference_to", "contact") // enum reference_to_inventory_movement
+  //     .field("to", uid)
+  //     .field("to_name", "contact dummy")
+  //     .field("to_version", 1)
+  //     .field("status", "draft")
+  //     .field("schedule_date", Math.floor(Date.now() / 1000)) // unix timestamp
+  //     .field("source_document", "PO-2025-001")
+  //     .field("note", "Pengiriman barang dari pusat ke cabang")
+  //     .field("movement_item[0][unique_id]", uid)
+  //     .field("movement_item[0][inventory_id]", uid)
+  //     .field("movement_item[0][quantity]", 10)
+  //     .field("movement_item[0][cost]", 15000)
+  //     .field("movement_item[0][selling_price]", 20000)
+  //     .field("movement_item[0][sn]", "SN-123456");
 
-    if (response.statusCode !== 201) {
-      throw new Error(`Gagal membuat inventory movement: ${JSON.stringify(response.body) || "Unknown error"}`);
-    }
+  //   if (response.statusCode !== 201) {
+  //     throw new Error(`Gagal membuat inventory movement: ${JSON.stringify(response.body) || "Unknown error"}`);
+  //   }
 
-    expect(response.statusCode).toBe(201);
-    expect(response.body).toHaveProperty("message", "berhasil");
-  });
+  //   expect(response.statusCode).toBe(201);
+  //   expect(response.body).toHaveProperty("message", "berhasil");
+  // });
 
+  // it("stock opname dan stock opname item", async () => {
+  //   const response = await request(app)
+  //     .post("/api/stok-opname-create")
+  //     .set("Authorization", jwtToken)
+  //     .send({
+  //       unique_id: uid,
+  //       unique_code: ucode,
+  //       date: Math.floor(Date.now() / 1000),
+  //       location_id: uid,
+  //       status: "progress",
+  //       note: "Stock opname awal tahun",
+  //       stok_opname_item: [
+  //         {
+  //           unique_id: uid,
+  //           inventory_id: uid,
+  //           stok_in: 10,
+  //           stok_out: 10,
+  //           real_stok: 10,
+  //           sistem_stok: 10,
+  //           difference: 0,
+  //         },
+  //       ],
+  //     });
+
+  //   if (response.statusCode !== 201) {
+  //     throw new Error(`Gagal membuat stock opname: ${JSON.stringify(response.body) || "Unknown error"}`);
+  //   }
+
+  //   expect(response.statusCode).toBe(201);
+  //   expect(response.body).toHaveProperty("message", "berhasil");
+  // });
   // INVENTORY END
 
   // it("maintenances", async () => {

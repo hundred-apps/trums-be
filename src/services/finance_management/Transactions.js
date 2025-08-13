@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import { HandleLog } from "../Log";
 import { ServiceTransactionItems } from "./TransactionItems";
 
 const model = TransactionsModel;
+const config = TableConfig["transactions"];
 
 export class ServiceTransactions {
   unique_id = "";
@@ -49,9 +51,7 @@ export class ServiceTransactions {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        account: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -70,9 +70,7 @@ export class ServiceTransactions {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        account: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -164,7 +162,7 @@ export class ServiceTransactions {
 
     const find = await tx.transactions.findUnique({
       where: { unique_id: result.unique_id },
-      include: { transaction_items: true },
+      include: config.includes,
     });
 
     return {

@@ -379,10 +379,11 @@ model bank_accounts {
   updated_at     Int
   version        Int     @default(1)
 
-  people   people?    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  banks    banks?     @relation(fields: [bank_id], references: [unique_id])
-  payment  payment[]
-  invoices invoices[]
+  people       people?        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  banks        banks?         @relation(fields: [bank_id], references: [unique_id])
+  payment      payment[]
+  invoices     invoices[]
+  transactions transactions[]
 }
 
 model payment_terms {
@@ -1523,6 +1524,7 @@ model transactions {
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   account           accounts?           @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
+  bank_account      bank_accounts?      @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
   transaction_items transaction_items[]
 }
 

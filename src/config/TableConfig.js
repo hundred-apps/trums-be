@@ -1147,6 +1147,8 @@ const TableConfig = {
     model: TransactionsModel,
     includes: {
       account: true,
+      bank_account: true,
+      transaction_items: true,
     },
   },
   bills: {
