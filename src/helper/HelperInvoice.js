@@ -40,7 +40,6 @@ export const HelperInvoiceRefence = async (existingData) => {
 
   const findHistory = await TransactionItemsModel.findFirst({
     where: {
-      reference: "invoice",
       reference_id: existingData.unique_id,
     },
   });
