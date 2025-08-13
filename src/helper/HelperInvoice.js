@@ -1,3 +1,4 @@
+import TransactionItemsModel from "../models/finance_management/TransactionItemsModel";
 import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
@@ -35,6 +36,19 @@ export const HelperInvoiceRefence = async (existingData) => {
         if (relatedData) existingData.catalogue = relatedData;
         break;
     }
+  }
+
+  const findHistory = await TransactionItemsModel.findFirst({
+    where: {
+      reference: "invoice",
+      reference_id: existingData.unique_id,
+    },
+  });
+
+  if (findHistory) {
+    existingData.history_payment = findHistory;
+  } else {
+    existingData.history_payment = null;
   }
 
   return existingData;
