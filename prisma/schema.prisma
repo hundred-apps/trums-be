@@ -1511,7 +1511,7 @@ model transactions {
   type                type_transction_finance?
   date                Int?
   recipient_bank      String?
-  accont_bank_name    String?
+  account_bank_name   String?
   account_bank_number String?
   description         String?                  @db.Text
   amount              Float?                   @db.Double

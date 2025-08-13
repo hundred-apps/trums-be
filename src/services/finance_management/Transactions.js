@@ -16,7 +16,7 @@ export class ServiceTransactions {
   date = 0;
   description = "";
   recipient_bank = "";
-  accont_bank_name = "";
+  account_bank_name = "";
   account_bank_number = "";
   amount = 0;
   account_id = "";
