@@ -1641,7 +1641,7 @@ model invoices {
   recipient_bank          String?
   account_bank_name       String?
   account_bank_number     String?
-  status                  stataus_invoice?   @default(draft)
+  status                  status_invoice?    @default(draft)
   type                    type_invoice?
   notes                   String?            @db.Text
   created_at              Int
@@ -1658,10 +1658,11 @@ model invoices {
   invoice_item    invoice_item[]
 }
 
-enum stataus_invoice {
+enum status_invoice {
   draft
   paid
   unpaid
+  received
 }
 
 enum type_invoice {
