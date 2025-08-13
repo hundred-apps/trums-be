@@ -101,6 +101,8 @@ export class ServiceInvoiceItem {
     if (data.quantity) data.quantity = +data.quantity;
     if (data.price) data.price = +data.price;
     if (data.total_amount) data.total_amount = +data.total_amount;
+    if (data.invoice_version) data.invoice_version = +data.invoice_version;
+    if (data.item_version) data.item_version = +data.item_version;
 
     // handle catalogue
     if (data.item_id) {
