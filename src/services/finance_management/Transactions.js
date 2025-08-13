@@ -21,6 +21,7 @@ export class ServiceTransactions {
   amount = 0;
   account_id = "";
   account_name = "";
+  account_version = 0;
   created_at = 0;
   created_by = "";
   updated_at = 0;
@@ -89,18 +90,11 @@ export class ServiceTransactions {
 
     data.version = +newVersion;
 
+    if (data.date) data.date = +data.date;
+    if (data.amount) data.amount = +data.amount;
+
     if (!existingData) {
       if (!data.type) throw new Error("trasanctions error : type is required");
-    }
-
-    if (data.account_id) {
-      const findAccount = await tx.accounts.findUnique({
-        where: { unique_id: data.account_id },
-      });
-
-      if (!findAccount) throw new Error("trasanctions error : account_id not found");
-
-      data.account_name = existingData?.account_name ? existingData.account_name : findAccount.name;
     }
 
     if (!data.unique_id) {

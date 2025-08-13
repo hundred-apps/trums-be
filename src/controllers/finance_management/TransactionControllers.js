@@ -2,11 +2,12 @@ import express from "express";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 import { ServiceTransactions } from "../../services/finance_management/Transactions";
+import UploadFile from "../../libs/HandleUpload";
 
 const TransactionsControllers = express.Router();
 
 // create
-TransactionsControllers.post(`/transaction-create`, VerifyToken(), async (req, res) => {
+TransactionsControllers.post(`/transaction-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

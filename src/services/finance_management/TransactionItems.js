@@ -87,6 +87,10 @@ export class ServiceTransactionItems {
       this.unique_id = uid;
     }
 
+    if (this.quantity) this.quantity = +this.quantity;
+    if (this.price_per_unit) this.price_per_unit = +this.price_per_unit;
+    if (this.amount) this.amount = +this.amount;
+
     // upsert
     const result = await tx.transaction_items.upsert({
       where: {

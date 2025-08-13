@@ -1,13 +1,10 @@
 import express from "express";
-import BillsModel from "../../models/finance_management/BillsModel";
 import { ServiceBills } from "../../services/finance_management/Bills";
 import ProcessSync from "../../libs/ReadSync";
 import { VerifyToken } from "../../libs/jwt";
 import UploadFile from "../../libs/HandleUpload";
 
 const BillsControllers = express.Router();
-
-const model = BillsModel;
 
 // create
 BillsControllers.post(`/bills-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
