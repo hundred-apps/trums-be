@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -5,6 +6,7 @@ import AccountsModel from "../../models/finance_management/AccountsModel";
 import { HandleLog } from "../Log";
 
 const model = AccountsModel;
+const config = TableConfig["accounts"];
 
 export class ServiceAccounts {
   unique_id = "";
@@ -41,11 +43,7 @@ export class ServiceAccounts {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        transction: true,
-        parent: true,
-        children: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -64,11 +62,7 @@ export class ServiceAccounts {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        transction: true,
-        parent: true,
-        children: true,
-      },
+      include: config.includes,
     });
 
     return {

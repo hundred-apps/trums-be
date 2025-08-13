@@ -27,6 +27,9 @@ export class ServiceInvoices {
   invoice_date = 0;
   due_date = 0;
   is_tempo = false;
+  account_id = "";
+  account_name = "";
+  account_version = "";
   payment_term_id = "";
   payment_term_value = 0;
   payment_term_unit = "";
@@ -171,6 +174,16 @@ export class ServiceInvoices {
         }
         data.account_bank_name = data.account_bank_name || findBank.account_name;
         data.account_bank_number = data.account_bank_number || findBank.account_number;
+      }
+
+      // Handle bank
+      if (data.account_id) {
+        const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
+        if (!findAccount) {
+          throw new Error(`Account with ID ${data.account_id} not found`);
+        }
+        data.account_name = data.account_name || findAccount.name;
+        data.account_version = +(data.account_version || findAccount.version);
       }
 
       // upsert

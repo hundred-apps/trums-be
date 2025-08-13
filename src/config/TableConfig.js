@@ -1134,6 +1134,7 @@ const TableConfig = {
     searchFields: ["unique_id", "parent_id", "code", "name"],
     model: AccountsModel,
     includes: {
+      invoices: true,
       transction: true,
       parent: true,
       children: true,
@@ -1203,6 +1204,7 @@ const TableConfig = {
     model: InvoicesModel,
     includes: {
       people: true,
+      account: true,
       customer: true,
       payment_term: true,
       invoice_item: true,
