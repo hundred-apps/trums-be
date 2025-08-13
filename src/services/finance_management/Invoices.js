@@ -1,11 +1,13 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
+import { ServicesFilesInvoice } from "./FilesInvoice";
 import { ServiceInvoiceItem } from "./InvoiceItem";
 
 const model = InvoicesModel;
@@ -42,6 +44,7 @@ export class ServiceInvoices {
   notes = "";
   created_by = "";
   invoice_items = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -105,10 +108,11 @@ export class ServiceInvoices {
   }
 
   async upsert() {
+    let savedFiles = [];
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { invoice_items, ...data } = this;
+    const { invoice_items, files, ...data } = this;
 
     data.version = +newVersion;
 
@@ -136,111 +140,138 @@ export class ServiceInvoices {
       data.unique_code = Ucode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // Handle customer (contact)
-      if (data.customer_id) {
-        const customer = await tx.contacts.findUnique({ where: { unique_id: data.customer_id } });
-        if (!customer) {
-          throw new Error(`Customer with ID ${data.customer_id} not found`);
+    try {
+      const upsert = await ps.$transaction(async (tx) => {
+        // Handle customer (contact)
+        if (data.customer_id) {
+          const customer = await tx.contacts.findUnique({ where: { unique_id: data.customer_id } });
+          if (!customer) {
+            throw new Error(`Customer with ID ${data.customer_id} not found`);
+          }
+          data.customer_name = data.customer_name || customer.name;
+          data.customer_version = +(data.customer_version || customer.version);
         }
-        data.customer_name = data.customer_name || customer.name;
-        data.customer_version = +(data.customer_version || customer.version);
-      }
 
-      // Handle billing address
-      if (data.billing_address_id) {
-        const address = await tx.address.findUnique({ where: { unique_id: data.billing_address_id } });
-        if (!address) {
-          throw new Error(`Address with ID ${data.billing_address_id} not found`);
+        // Handle billing address
+        if (data.billing_address_id) {
+          const address = await tx.address.findUnique({ where: { unique_id: data.billing_address_id } });
+          if (!address) {
+            throw new Error(`Address with ID ${data.billing_address_id} not found`);
+          }
+          data.billing_address_version = +(data.billing_address_version || address.version);
         }
-        data.billing_address_version = +(data.billing_address_version || address.version);
-      }
 
-      // Handle payment terms
-      if (data.payment_term_id) {
-        const paymentTerms = await tx.payment_terms.findUnique({ where: { unique_id: data.payment_term_id } });
-        if (!paymentTerms) {
-          throw new Error(`Payment terms with ID ${data.payment_term_id} not found`);
+        // Handle payment terms
+        if (data.payment_term_id) {
+          const paymentTerms = await tx.payment_terms.findUnique({ where: { unique_id: data.payment_term_id } });
+          if (!paymentTerms) {
+            throw new Error(`Payment terms with ID ${data.payment_term_id} not found`);
+          }
+          data.payment_term_value = +(data.payment_term_value || paymentTerms.value);
+          data.payment_term_unit = data.payment_term_unit || paymentTerms.unit;
         }
-        data.payment_term_value = +(data.payment_term_value || paymentTerms.value);
-        data.payment_term_unit = data.payment_term_unit || paymentTerms.unit;
-      }
 
-      // Handle bank
-      if (data.recipient_bank) {
-        const findBank = await tx.bank_accounts.findUnique({ where: { unique_id: data.recipient_bank } });
-        if (!findBank) {
-          throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
+        // Handle bank
+        if (data.recipient_bank) {
+          const findBank = await tx.bank_accounts.findUnique({ where: { unique_id: data.recipient_bank } });
+          if (!findBank) {
+            throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
+          }
+          data.account_bank_name = data.account_bank_name || findBank.account_name;
+          data.account_bank_number = data.account_bank_number || findBank.account_number;
         }
-        data.account_bank_name = data.account_bank_name || findBank.account_name;
-        data.account_bank_number = data.account_bank_number || findBank.account_number;
-      }
 
-      // Handle account
-      if (data.account_id) {
-        const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
-        if (!findAccount) {
-          throw new Error(`Account with ID ${data.account_id} not found`);
+        // Handle account
+        if (data.account_id) {
+          const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
+          if (!findAccount) {
+            throw new Error(`Account with ID ${data.account_id} not found`);
+          }
+          data.account_name = data.account_name || findAccount.name;
+          data.account_version = +(data.account_version || findAccount.version);
         }
-        data.account_name = data.account_name || findAccount.name;
-        data.account_version = +(data.account_version || findAccount.version);
-      }
 
-      // upsert
-      const result = await tx.invoices.upsert({
-        where: {
-          unique_id: data.unique_id,
-        },
-        update: {
-          ...data,
-          updated_at: generateDate,
-        },
-        create: {
-          ...data,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
+        // upsert
+        const result = await tx.invoices.upsert({
+          where: {
+            unique_id: data.unique_id,
+          },
+          update: {
+            ...data,
+            updated_at: generateDate,
+          },
+          create: {
+            ...data,
+            created_at: generateDate,
+            updated_at: generateDate,
+          },
+        });
+
+        if (!result) {
+          throw new Error(`Failed to upsert  ${result}`);
+        }
+
+        // handle file
+        if (files?.length >= 1) {
+          for (const dataFIles of files) {
+            const data = {
+              unique_id: result.unique_id,
+              filename: dataFIles.filename,
+              filename_original: dataFIles.originalname,
+              mime_type: dataFIles.mimetype,
+              image_path: "/files",
+              created_at: generateDate,
+            };
+
+            // simpan path untuk rollback jika error
+            savedFiles.push(data);
+
+            const FilesCreate = await new ServicesFilesInvoice(data).upsert(tx);
+          }
+        }
+
+        if (invoice_items?.length > 0) {
+          for (const dataItem of invoice_items) {
+            dataItem.invoice_id = result.unique_id;
+            dataItem.invoice_version = result.version;
+            dataItem.created_by = data.created_by;
+
+            const upsetInvoiceItem = await new ServiceInvoiceItem(dataItem).upsert(tx);
+          }
+        }
+
+        // insert log
+        const dataLog = {
+          dataLog: data,
+          reference: "invoices",
+          reference_id: result.unique_id,
+          action: existingData ? "update" : "add",
+          created_by: data.created_by,
+          version: +newVersion,
+        };
+
+        const log = await new HandleLog(dataLog);
+
+        const insertLog = await log.create(tx.logs);
+
+        if (!insertLog.success) {
+          throw new Error(insertLog.message);
+        }
+
+        return tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
       });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      if (invoice_items?.length > 0) {
-        for (const dataItem of invoice_items) {
-          dataItem.invoice_id = result.unique_id;
-          dataItem.invoice_version = result.version;
-          dataItem.created_by = data.created_by;
-
-          const upsetInvoiceItem = await new ServiceInvoiceItem(dataItem).upsert(tx);
-        }
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: data,
-        reference: "invoices",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: data.created_by,
-        version: +newVersion,
+      return {
+        success: true,
+        message: upsert,
       };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
+    } catch (error) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
       }
 
-      return tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
-    });
-
-    return {
-      success: true,
-      message: upsert,
-    };
+      throw new Error(`invoice error : Failed to upsert  ${error}`);
+    }
   }
 
   async save() {

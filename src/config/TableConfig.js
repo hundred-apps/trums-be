@@ -1212,6 +1212,7 @@ const TableConfig = {
       invoice_item: true,
       billing_address: true,
       bank_account: true,
+      files: true,
     },
   },
   invoice_item: {
@@ -1269,9 +1270,10 @@ const TableConfig = {
     ],
     model: TransactionsModel,
     includes: {
-      people: true,
       account: true,
       transaction_items: true,
+      bank_account: true,
+      files: true,
     },
   },
   transaction_items: {

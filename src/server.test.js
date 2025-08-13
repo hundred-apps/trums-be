@@ -143,31 +143,33 @@ describe("Create API", () => {
   // });
   // INVENTORY END
 
-  // it("maintenances", async () => {
-  //   const response = await request(app)
-  //     .post("/api/maintenances-create")
-  //     .set("Authorization", jwtToken)
-  //     .send({ unique_id: uid, start_date: start_date_maintenance });
+  // MAINTENANCE
+  it("maintenances", async () => {
+    const response = await request(app)
+      .post("/api/maintenances-create")
+      .set("Authorization", jwtToken)
+      .send({ unique_id: uid, start_date: start_date_maintenance });
 
-  //   if (response.statusCode !== 201) {
-  //     throw new Error(`Gagal memebuat maintenances: ${response.body || "Unknown error"}`);
-  //   }
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat maintenances: ${response.body || "Unknown error"}`);
+    }
 
-  //   expect(response.statusCode).toBe(201);
-  // });
+    expect(response.statusCode).toBe(201);
+  });
 
-  // it("inspection", async () => {
-  //   const response = await request(app)
-  //     .post("/api/inspection-create")
-  //     .set("Authorization", jwtToken)
-  //     .send({ unique_id: uid, unique_code: ucode });
+  it("inspection", async () => {
+    const response = await request(app)
+      .post("/api/inspection-create")
+      .set("Authorization", jwtToken)
+      .send({ unique_id: uid, unique_code: ucode });
 
-  //   if (response.statusCode !== 201) {
-  //     throw new Error(`Gagal memebuat maintenances: ${response.body || "Unknown error"}`);
-  //   }
+    if (response.statusCode !== 201) {
+      throw new Error(`Gagal memebuat maintenances: ${response.body || "Unknown error"}`);
+    }
 
-  //   expect(response.statusCode).toBe(201);
-  // });
+    expect(response.statusCode).toBe(201);
+  });
+  // MAINTENANCE END
 
   // // finance
   // it("accounts", async () => {
@@ -253,25 +255,19 @@ describe("Create API", () => {
   //   const response = await request(app)
   //     .post("/api/transaction-create")
   //     .set("Authorization", jwtToken)
-  //     .send({
-  //       unique_id: "dummy transaction",
-  //       type: "income",
-  //       description: "dummy",
-  //       recipient_bank: "jago",
-  //       accont_bank_name: "dummy bank",
-  //       account_bank_number: "1213456789",
-  //       amount: 1000,
-  //       account_id: "test account",
-  //       account_name: "test account",
-  //       transaction_items: [
-  //         {
-  //           unique_id: "trandummy transaction item",
-  //           quantity: 20,
-  //           price_per_unit: 0,
-  //           amount: 0,
-  //         },
-  //       ],
-  //     });
+  //     .set("Content-Type", "multipart/form-data")
+  //     // transaction fields
+  //     .field("unique_id", "dummy transaction")
+  //     .field("type", "income")
+  //     .field("description", "dummy")
+  //     .field("recipient_bank", uid)
+  //     .field("amount", 1000)
+  //     .field("account_id", uid)
+  //     // transaction_items[0]
+  //     .field("transaction_items[0][unique_id]", uid)
+  //     .field("transaction_items[0][quantity]", 20)
+  //     .field("transaction_items[0][price_per_unit]", 0)
+  //     .field("transaction_items[0][amount]", 0);
 
   //   if (response.statusCode !== 201) {
   //     throw new Error(`Gagal membuat transaction: ${JSON.stringify(response.body) || "Unknown error"}`);

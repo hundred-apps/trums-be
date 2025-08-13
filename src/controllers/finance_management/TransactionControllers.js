@@ -10,9 +10,11 @@ const TransactionsControllers = express.Router();
 TransactionsControllers.post(`/transaction-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    if (files && files.length > 0) data = { ...data, files: files };
 
     const transaction = await new ServiceTransactions(data);
     const upsert = await ps.$transaction(async (tx) => {

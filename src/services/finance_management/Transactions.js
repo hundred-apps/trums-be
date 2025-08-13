@@ -1,9 +1,11 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import TransactionsModel from "../../models/finance_management/TransactionsModel";
 import { HandleLog } from "../Log";
+import { ServicesFilesTransaction } from "./FilesTransaction";
 import { ServiceTransactionItems } from "./TransactionItems";
 
 const model = TransactionsModel;
@@ -86,103 +88,130 @@ export class ServiceTransactions {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { transaction_items, ...data } = this;
+    let savedFiles = [];
+    const { transaction_items, files, ...data } = this;
 
     data.version = +newVersion;
+    try {
+      if (data.date) data.date = +data.date;
+      if (data.amount) data.amount = +data.amount;
 
-    if (data.date) data.date = +data.date;
-    if (data.amount) data.amount = +data.amount;
-
-    if (!existingData) {
-      if (!data.type) throw new Error("trasanctions error : type is required");
-    }
-
-    if (!data.unique_id) {
-      const uid = await GenerateString();
-      data.unique_id = uid;
-    }
-
-    if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("TRANSACTION ");
-      data.unique_code = Ucode;
-    }
-
-    // Handle account
-    if (data.account_id) {
-      const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
-      if (!findAccount) {
-        throw new Error(`Account with ID ${data.account_id} not found`);
+      if (!existingData) {
+        if (!data.type) throw new Error("trasanctions error : type is required");
       }
-      data.account_name = data.account_name || findAccount.name;
-      data.account_version = +(data.account_version || findAccount.version);
-    }
 
-    // Handle bank
-    if (data.recipient_bank) {
-      const findBank = await tx.bank_accounts.findUnique({ where: { unique_id: data.recipient_bank } });
-      if (!findBank) {
-        throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
+      if (!data.unique_id) {
+        const uid = await GenerateString();
+        data.unique_id = uid;
       }
-      data.account_bank_name = data.account_bank_name || findBank.account_name;
-      data.account_bank_number = data.account_bank_number || findBank.account_number;
-    }
 
-    // upsert
-    const result = await tx.transactions.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    if (transaction_items?.length > 0) {
-      for (const dataItem of transaction_items) {
-        dataItem.transaction_id = result.unique_id;
-        dataItem.created_by = data.created_by;
-
-        const upsetTransactionItem = await new ServiceTransactionItems(dataItem).upsert(tx);
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await GenerateUniqueCode("TRANSACTION ");
+        data.unique_code = Ucode;
       }
+
+      // Handle account
+      if (data.account_id) {
+        const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
+        if (!findAccount) {
+          throw new Error(`Account with ID ${data.account_id} not found`);
+        }
+        data.account_name = data.account_name || findAccount.name;
+        data.account_version = +(data.account_version || findAccount.version);
+      }
+
+      // Handle bank
+      if (data.recipient_bank) {
+        const findBank = await tx.bank_accounts.findUnique({ where: { unique_id: data.recipient_bank } });
+        if (!findBank) {
+          throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
+        }
+        data.account_bank_name = data.account_bank_name || findBank.account_name;
+        data.account_bank_number = data.account_bank_number || findBank.account_number;
+      }
+
+      // upsert
+      const result = await tx.transactions.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert  ${result}`);
+      }
+
+      // handle file
+      if (files?.length >= 1) {
+        for (const dataFIles of files) {
+          const data = {
+            unique_id: result.unique_id,
+            filename: dataFIles.filename,
+            filename_original: dataFIles.originalname,
+            mime_type: dataFIles.mimetype,
+            image_path: "/files",
+            created_at: generateDate,
+          };
+
+          // simpan path untuk rollback jika error
+          savedFiles.push(data);
+
+          const FilesCreate = await new ServicesFilesTransaction(data).upsert(tx);
+        }
+      }
+
+      if (transaction_items?.length > 0) {
+        for (const dataItem of transaction_items) {
+          dataItem.transaction_id = result.unique_id;
+          dataItem.created_by = data.created_by;
+
+          const upsetTransactionItem = await new ServiceTransactionItems(dataItem).upsert(tx);
+        }
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "transactions",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      const find = await tx.transactions.findUnique({
+        where: { unique_id: result.unique_id },
+        include: config.includes,
+      });
+
+      return {
+        success: true,
+        message: find,
+      };
+    } catch (error) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+
+      throw new Error(`transaction error : Failed to upsert  ${error}`);
     }
-
-    // insert log
-    const dataLog = {
-      dataLog: data,
-      reference: "transactions",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: data.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-
-    const insertLog = await log.create(tx.logs);
-
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
-
-    const find = await tx.transactions.findUnique({
-      where: { unique_id: result.unique_id },
-      include: config.includes,
-    });
-
-    return {
-      success: true,
-      message: find,
-    };
   }
 
   async save() {
@@ -202,6 +231,12 @@ export class ServiceTransactions {
         success: false,
         message: "data tidak ditemukan",
       };
+    }
+
+    if (find.files?.length >= 1) {
+      for (const e of find.files) {
+        const deleteImages = await DeleteFiles(e.filename);
+      }
     }
 
     const hapus = await model.delete({
