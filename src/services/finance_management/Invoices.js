@@ -117,7 +117,7 @@ export class ServiceInvoices {
     if (data.due_date) data.due_date = +data.due_date;
     if (data.billing_address_version) data.billing_address_version = +data.billing_address_version;
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
-    if (data.is_tempo) data.is_tempo = data.is_tempo ? true : false;
+    if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
