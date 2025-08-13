@@ -156,7 +156,7 @@ export class CatalogueExample {
 
       if (!log.success) throw new Error(log.message);
 
-      const findFiles = await prisma.files.findMany({ where: { reference_id: upsertResult.unique_id } });
+      const findFiles = await HelperGetFiles("catalogues", upsertResult.unique_id, tx);
       upsertResult.files = findFiles;
 
       return { success: true, message: upsertResult };

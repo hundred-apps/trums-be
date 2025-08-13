@@ -1,10 +1,18 @@
 import FilesModel from "../models/FilesModel";
 
-export const HelperGetFiles = async (reference, reference_id) => {
-  const files = await FilesModel.findMany({
+export const HelperGetFiles = async (reference, reference_id, tx) => {
+  const model = tx ? tx.files : FilesModel;
+
+  const files = await model.findMany({
     where: {
-      reference,
-      reference_id,
+      AND: [
+        {
+          reference: reference,
+        },
+        {
+          reference_id: reference_id,
+        },
+      ],
     },
   });
 

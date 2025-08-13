@@ -209,7 +209,7 @@ export class ServiceOffers {
           include: config.includes,
         });
 
-        const findFiles = await tx.files.findMany({ where: { reference_id: result.unique_id } });
+        const findFiles = await HelperGetFiles("offers", find.unique_id, tx);
         find.files = findFiles;
 
         return find;
