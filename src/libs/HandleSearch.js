@@ -69,7 +69,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   var result = [];
   if (file.includes(table)) {
     for (const element of data) {
-      const findFiles = await HelperGetFiles(element.unique_id);
+      const findFiles = await HelperGetFiles(table, element.unique_id);
       element.files = findFiles;
 
       result.push(element);

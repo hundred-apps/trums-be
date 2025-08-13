@@ -59,7 +59,7 @@ export class ServiceTransactions {
     });
 
     if (existingData) {
-      const findFiles = await HelperGetFiles(existingData.unique_id);
+      const findFiles = await HelperGetFiles("transactions", existingData.unique_id);
       existingData.files = findFiles;
       return existingData;
     } else {
@@ -85,7 +85,7 @@ export class ServiceTransactions {
 
     const enrichedData = [];
     for (const item of get) {
-      const findFiles = await HelperGetFiles(item.unique_id);
+      const findFiles = await HelperGetFiles("transactions", item.unique_id);
       item.files = findFiles;
       enrichedData.push(item);
     }

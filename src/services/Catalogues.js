@@ -60,7 +60,7 @@ export class CatalogueExample {
     });
 
     if (existingData) {
-      const findFiles = await HelperGetFiles(existingData.unique_id);
+      const findFiles = await HelperGetFiles("catalogues", existingData.unique_id);
       existingData.files = findFiles;
       return existingData;
     } else {
@@ -86,7 +86,7 @@ export class CatalogueExample {
 
     const enrichedData = [];
     for (const item of get) {
-      const findFiles = await HelperGetFiles(item.unique_id);
+      const findFiles = await HelperGetFiles("catalogues", item.unique_id);
       item.files = findFiles;
       enrichedData.push(item);
     }

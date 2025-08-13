@@ -121,7 +121,7 @@ export class ServicesInventoryMovement {
     }
 
     if (existingData) {
-      const findFiles = await HelperGetFiles(existingData.unique_id);
+      const findFiles = await HelperGetFiles("inventory_movement", existingData.unique_id);
       existingData.files = findFiles;
       return existingData;
     } else {
@@ -136,7 +136,7 @@ export class ServicesInventoryMovement {
 
     const enrichedData = [];
     for (const item of get) {
-      const findFiles = await HelperGetFiles(item.unique_id);
+      const findFiles = await HelperGetFiles("inventory_movement", item.unique_id);
       item.files = findFiles;
       enrichedData.push(item);
     }

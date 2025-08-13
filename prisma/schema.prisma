@@ -249,11 +249,11 @@ model files {
 
 enum reference_files {
   people
-  recruitment
-  catalogue
-  invoice
-  transaction
-  offer
+  recruitments
+  catalogues
+  invoices
+  transactions
+  offers
   inventory_movement
 }
 

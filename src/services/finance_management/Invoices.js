@@ -77,7 +77,7 @@ export class ServiceInvoices {
 
     if (existingData) {
       const enrichedData = await HelperInvoiceRefence(existingData);
-      const findFiles = await HelperGetFiles("invoice", existingData.unique_id);
+      const findFiles = await HelperGetFiles("invoices", existingData.unique_id);
       enrichedData.files = findFiles;
       return enrichedData;
     } else {
@@ -100,7 +100,7 @@ export class ServiceInvoices {
 
     const enrichedData = [];
     for (const item of results) {
-      const findFiles = await HelperGetFiles("invoice", item.unique_id);
+      const findFiles = await HelperGetFiles("invoices", item.unique_id);
       item.files = findFiles;
 
       enrichedData.push(await HelperInvoiceRefence(item));
