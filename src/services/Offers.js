@@ -6,9 +6,10 @@ import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
 import { ServiceOfferItemVendor } from "./OfferItemVendor";
 import { DeleteFiles } from "../libs/DeleteFiles";
-import { ServicesFilesOffers } from "./FilesOffers";
 import { CatalogueExample } from "./Catalogues";
 import TableConfig from "../config/TableConfig";
+import { ServicesFiles } from "./Files";
+import { HelperGetFiles } from "../helper/HelperFiles";
 
 const model = OffersModel;
 const config = TableConfig["offers"];
@@ -64,7 +65,13 @@ export class ServiceOffers {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const findFiles = await HelperGetFiles(existingData.unique_id);
+      existingData.files = findFiles;
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -83,11 +90,18 @@ export class ServiceOffers {
       include: config.includes,
     });
 
+    const enrichedData = [];
+    for (const item of get) {
+      const findFiles = await HelperGetFiles(item.unique_id);
+      item.files = findFiles;
+      enrichedData.push(item);
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count
-      query: get,
+      query: enrichedData,
     };
   }
 
@@ -145,7 +159,8 @@ export class ServiceOffers {
         if (files?.length >= 1) {
           for (const dataFIles of files) {
             const data = {
-              offer_id: result.unique_id,
+              reference: "offer",
+              reference_id: result.unique_id,
               filename: dataFIles.filename,
               filename_original: dataFIles.originalname,
               mime_type: dataFIles.mimetype,
@@ -155,8 +170,7 @@ export class ServiceOffers {
             // simpan path untuk rollback jika error
             savedFiles.push(data);
 
-            const FilesOffer = new ServicesFilesOffers(data);
-            await FilesOffer.upsert(tx);
+            const FilesCreate = await new ServicesFiles(data).upsert(tx);
           }
         }
 
@@ -188,17 +202,17 @@ export class ServiceOffers {
           throw new Error(insertLog.message);
         }
 
-        return tx.offers.findUnique({
+        const find = await tx.offers.findUnique({
           where: {
             unique_id: result.unique_id,
           },
-          include: {
-            offer_item_vendor: true,
-            contact: true,
-            files: true,
-            location: true,
-          },
+          include: config.includes,
         });
+
+        const findFiles = await tx.files.findMany({ where: { reference_id: result.unique_id } });
+        find.files = findFiles;
+
+        return find;
       });
 
       return {

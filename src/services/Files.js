@@ -1,6 +1,6 @@
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
-import { GenerateDate } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import FilesCatalogueModel from "../models/FilesCatalogueModel";
 import FilesModel from "../models/FilesModel";
 import ps from "../models/PrismaModel";
@@ -10,6 +10,8 @@ const model = FilesModel;
 
 export class ServicesFiles {
   unique_id = "";
+  reference = "";
+  reference_id = "";
   filename = "";
   filename_original = "";
   mime_type = "";
@@ -33,6 +35,10 @@ export class ServicesFiles {
   }
 
   async get() {
+    if (!this.unique_id) {
+      return false;
+    }
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
     });
@@ -63,53 +69,59 @@ export class ServicesFiles {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.files.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-        },
-      });
+    if (!this.unique_id) {
+      const generateId = await GenerateString();
+      this.unique_id = generateId;
+    }
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
+    if (existingData) {
+      if (!this.reference) throw new Error("reference is required ");
+      if (!this.reference_id) throw new Error("reference_id is required ");
+    }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "files",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: 1,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // upsert
+    const result = await tx.files.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "files",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: 1,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

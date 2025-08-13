@@ -1212,7 +1212,6 @@ const TableConfig = {
       invoice_item: true,
       billing_address: true,
       bank_account: true,
-      files: true,
     },
   },
   invoice_item: {

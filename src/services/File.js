@@ -1,4 +1,5 @@
 import { DeleteFiles } from "../libs/DeleteFiles";
+import { ServicesFiles } from "./Files";
 import { HandleLog } from "./Log";
 
 export class FileHandler {
@@ -15,27 +16,21 @@ export class FileHandler {
     return find;
   }
 
-  async upload(tx) {
+  async upload(tx, reference) {
     if (!this.file) return null;
 
-    // Insert file record
-    const insertFile = await tx.files.create({ data: this.file });
-
-    const photoLog = {
-      dataLog: this.file,
-      reference: "files",
-      reference_id: insertFile.unique_id,
-      action: "add",
-      created_by: this.createdBy,
-      version: 1,
+    const data = {
+      reference: reference,
+      reference_id: this.createdBy,
+      filename: this.file.filename,
+      filename_original: this.file.filename_original,
+      mime_type: this.file.mime_type,
+      image_path: "/files",
     };
 
-    const logHandler = new HandleLog(photoLog);
-    const insertLog = await logHandler.create(tx.logs);
+    const FilesCreate = await new ServicesFiles(data).upsert(tx);
 
-    if (!insertLog.success) throw new Error(insertLog.message);
-
-    return insertFile;
+    return FilesCreate.message;
   }
 
   async deletePreviousFile(tx, previousFile) {

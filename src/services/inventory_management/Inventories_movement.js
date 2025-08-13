@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -7,6 +8,7 @@ import InventoriyMovementModel from "../../models/inventory_management/Inventori
 import ps from "../../models/PrismaModel";
 import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
+import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
 import { ServicesPricelist } from "../sales/Pricelist";
 import { ServicePricelistItem } from "../sales/PricelistItem";
@@ -118,13 +120,26 @@ export class ServicesInventoryMovement {
       }
     }
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const findFiles = await HelperGetFiles(existingData.unique_id);
+      existingData.files = findFiles;
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
     const get = await model.findMany({
       include: config.includes,
     });
+
+    const enrichedData = [];
+    for (const item of get) {
+      const findFiles = await HelperGetFiles(item.unique_id);
+      item.files = findFiles;
+      enrichedData.push(item);
+    }
 
     return get;
   }
@@ -192,8 +207,9 @@ export class ServicesInventoryMovement {
         // handle files
         if (files?.length >= 1) {
           for (const dataFIles of files) {
-            const dataFiles = {
-              inventory_movement_id: result.unique_id,
+            const data = {
+              reference: "inventory_movement",
+              reference_id: result.unique_id,
               filename: dataFIles.filename,
               filename_original: dataFIles.originalname,
               mime_type: dataFIles.mimetype,
@@ -201,10 +217,9 @@ export class ServicesInventoryMovement {
             };
 
             // simpan path untuk rollback jika error
-            savedFiles.push(dataFIles);
+            savedFiles.push(data);
 
-            const FilesInvenMove = new ServicesFilesInventoryMovement(dataFiles);
-            await FilesInvenMove.upsert(tx);
+            const FilesCreate = await new ServicesFiles(data).upsert(tx);
           }
         }
 
@@ -308,7 +323,7 @@ export class ServicesInventoryMovement {
             to_version: +result.to_version,
             address_id: result.address_id,
             address_version: +result.address_version,
-            status: "proses",
+            status: "progress",
             scheduled_date: +result.schedule_date,
             created_by: result.created_by,
             delivery_items: [
@@ -355,19 +370,11 @@ export class ServicesInventoryMovement {
           where: {
             unique_id: data.unique_id,
           },
-          include: {
-            inventory_movement_item: {
-              include: {
-                inventory: {
-                  include: {
-                    catalogue: true,
-                  },
-                },
-              },
-            },
-            files: true,
-          },
+          include: config.includes,
         });
+
+        const findFiles = await tx.files.findMany({ where: { reference_id: result.unique_id } });
+        find.files = findFiles;
 
         return find;
       });

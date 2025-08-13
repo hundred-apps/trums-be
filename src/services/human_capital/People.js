@@ -13,6 +13,7 @@ import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
 import { ServiceContact } from "../Contact";
 import { FileHandler } from "../File";
+import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
 
 const model = PeopleModel;
@@ -167,10 +168,11 @@ export class ServicesPeople {
       // Upload file jika ada
       if (photo) {
         const previousData = await this.getGid();
-        const fileHandler = new FileHandler({ file: photo });
+
+        const fileHandler = new FileHandler({ file: photo, createdBy: previousData.unique_id });
 
         // Upload file baru
-        const newFile = await fileHandler.upload(tx);
+        const newFile = await fileHandler.upload(tx, "people");
         uploadedFileId = newFile; // simpan untuk rollback jika gagal
 
         // Hapus file lama

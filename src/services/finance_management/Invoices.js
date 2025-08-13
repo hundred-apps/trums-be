@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperGetFiles } from "../../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -6,6 +7,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
+import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
 import { ServicesFilesInvoice } from "./FilesInvoice";
 import { ServiceInvoiceItem } from "./InvoiceItem";
@@ -75,6 +77,8 @@ export class ServiceInvoices {
 
     if (existingData) {
       const enrichedData = await HelperInvoiceRefence(existingData);
+      const findFiles = await HelperGetFiles("invoice", existingData.unique_id);
+      enrichedData.files = findFiles;
       return enrichedData;
     } else {
       return false;
@@ -96,6 +100,9 @@ export class ServiceInvoices {
 
     const enrichedData = [];
     for (const item of results) {
+      const findFiles = await HelperGetFiles("invoice", item.unique_id);
+      item.files = findFiles;
+
       enrichedData.push(await HelperInvoiceRefence(item));
     }
 
@@ -211,11 +218,22 @@ export class ServiceInvoices {
           throw new Error(`Failed to upsert  ${result}`);
         }
 
+        if (invoice_items?.length > 0) {
+          for (const dataItem of invoice_items) {
+            dataItem.invoice_id = result.unique_id;
+            dataItem.invoice_version = result.version;
+            dataItem.created_by = data.created_by;
+
+            const upsetInvoiceItem = await new ServiceInvoiceItem(dataItem).upsert(tx);
+          }
+        }
+
         // handle file
         if (files?.length >= 1) {
           for (const dataFIles of files) {
             const data = {
-              unique_id: result.unique_id,
+              reference: "invoice",
+              reference_id: result.unique_id,
               filename: dataFIles.filename,
               filename_original: dataFIles.originalname,
               mime_type: dataFIles.mimetype,
@@ -226,17 +244,7 @@ export class ServiceInvoices {
             // simpan path untuk rollback jika error
             savedFiles.push(data);
 
-            const FilesCreate = await new ServicesFilesInvoice(data).upsert(tx);
-          }
-        }
-
-        if (invoice_items?.length > 0) {
-          for (const dataItem of invoice_items) {
-            dataItem.invoice_id = result.unique_id;
-            dataItem.invoice_version = result.version;
-            dataItem.created_by = data.created_by;
-
-            const upsetInvoiceItem = await new ServiceInvoiceItem(dataItem).upsert(tx);
+            const FilesCreate = await new ServicesFiles(data).upsert(tx);
           }
         }
 
@@ -258,7 +266,11 @@ export class ServiceInvoices {
           throw new Error(insertLog.message);
         }
 
-        return tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
+        const find = await tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
+        const findFiles = await tx.files.findMany({ where: { reference_id: result.unique_id } });
+        find.files = findFiles;
+
+        return find;
       });
 
       return {

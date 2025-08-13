@@ -233,8 +233,9 @@ model catalogues {
 }
 
 model files {
-  id                Int     @id @default(autoincrement())
-  unique_id         String  @unique
+  unique_id         String           @id @unique
+  reference         reference_files?
+  reference_id      String?
   filename          String
   filename_original String?
   mime_type         String
@@ -244,6 +245,16 @@ model files {
   //relasi
   people       people?
   recruitments recruitments[]
+}
+
+enum reference_files {
+  people
+  recruitment
+  catalogue
+  invoice
+  transaction
+  offer
+  inventory_movement
 }
 
 model file_catalogues {

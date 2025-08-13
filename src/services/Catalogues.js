@@ -1,9 +1,11 @@
 import TableConfig from "../config/TableConfig";
+import { HelperGetFiles } from "../helper/HelperFiles";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import CataloguesModel from "../models/CataloguesModel";
+import { ServicesFiles } from "./Files";
 import { HandleLog } from "./Log";
 
 const model = CataloguesModel;
@@ -13,7 +15,7 @@ export class CatalogueExample {
   unique_id = "";
   unique_code = "";
   name = "";
-  brand_id = 0;
+  brand_id = "";
   year = "0";
   sn = "0";
   description = "";
@@ -57,7 +59,13 @@ export class CatalogueExample {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const findFiles = await HelperGetFiles(existingData.unique_id);
+      existingData.files = findFiles;
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -76,11 +84,18 @@ export class CatalogueExample {
       include: config.includes,
     });
 
+    const enrichedData = [];
+    for (const item of get) {
+      const findFiles = await HelperGetFiles(item.unique_id);
+      item.files = findFiles;
+      enrichedData.push(item);
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count
-      query: get,
+      query: enrichedData,
     };
   }
 
@@ -100,10 +115,12 @@ export class CatalogueExample {
     }
 
     // Mengonversi beberapa field menjadi number jika ada
-    if (dataWithoutFiles.brand_id) dataWithoutFiles.brand_id = +dataWithoutFiles.brand_id;
-
+    if (dataWithoutFiles.price) dataWithoutFiles.price = +dataWithoutFiles.price;
     if (dataWithoutFiles.berat) dataWithoutFiles.berat = +dataWithoutFiles.berat;
-
+    if (dataWithoutFiles.volume) dataWithoutFiles.volume = +dataWithoutFiles.volume;
+    if (dataWithoutFiles.length) dataWithoutFiles.length = +dataWithoutFiles.length;
+    if (dataWithoutFiles.width) dataWithoutFiles.width = +dataWithoutFiles.width;
+    if (dataWithoutFiles.height) dataWithoutFiles.height = +dataWithoutFiles.height;
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
 
     if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
@@ -115,16 +132,32 @@ export class CatalogueExample {
       const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma.catalogues);
 
       // Jika ada file, proses file catalog
-      if (files) {
-        const fileCatalog = await this.#handleFileCatalog(files, upsertResult.unique_id, prisma.file_catalogues);
+      if (files?.length >= 1) {
+        for (const dataFIles of files) {
+          const data = {
+            reference: "catalogue",
+            reference_id: upsertResult.unique_id,
+            filename: dataFIles.filename,
+            filename_original: dataFIles.originalname,
+            mime_type: dataFIles.mimetype,
+            image_path: "/files",
+          };
 
-        if (!fileCatalog.success) throw new Error(fileCatalog.message);
+          // simpan path untuk rollback jika error
+          // savedFiles.push(data);
+
+          const FilesCreate = await new ServicesFiles(data).upsert(prisma);
+          if (!FilesCreate.success) throw new Error(fileCatalog.message);
+        }
       }
 
       // Buat log untuk operasi upsert
       const log = await this.#handleLog(upsertResult.unique_id, newVersion, cekData, prisma.logs);
 
       if (!log.success) throw new Error(log.message);
+
+      const findFiles = await prisma.files.findMany({ where: { reference_id: upsertResult.unique_id } });
+      upsertResult.files = findFiles;
 
       return { success: true, message: upsertResult };
     } catch (error) {
@@ -163,23 +196,20 @@ export class CatalogueExample {
   async #handleFileCatalog(files, catalogueId, prisma) {
     const fileCatalogue = await Promise.all(
       files.map(async (file) => {
-        const timestamp = await GenerateDate();
-
         return {
-          unique_id: file.filename.split(".")[0],
-          catalogue_id: catalogueId,
+          reference: "catalogue",
+          reference_id: catalogueId,
           filename: file.filename,
           filename_original: file.originalname,
           mime_type: file.mimetype,
-          image_path: "files",
-          created_at: timestamp,
+          image_path: "/files",
         };
       })
     );
 
-    const create = await prisma.createMany({ data: fileCatalogue });
+    const FilesCreate = await new ServicesFiles(data).upsert(prisma);
 
-    return create ? { success: true, message: "berhasil" } : { success: false, message: create };
+    return FilesCreate ? { success: true, message: "berhasil" } : { success: false, message: create };
   }
 
   async #handleLog(referenceId, newVersion, cekData, prisma) {

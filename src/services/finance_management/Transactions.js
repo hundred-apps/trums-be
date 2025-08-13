@@ -1,11 +1,12 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import TransactionsModel from "../../models/finance_management/TransactionsModel";
+import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
-import { ServicesFilesTransaction } from "./FilesTransaction";
 import { ServiceTransactionItems } from "./TransactionItems";
 
 const model = TransactionsModel;
@@ -57,7 +58,13 @@ export class ServiceTransactions {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const findFiles = await HelperGetFiles(existingData.unique_id);
+      existingData.files = findFiles;
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -76,11 +83,18 @@ export class ServiceTransactions {
       include: config.includes,
     });
 
+    const enrichedData = [];
+    for (const item of get) {
+      const findFiles = await HelperGetFiles(item.unique_id);
+      item.files = findFiles;
+      enrichedData.push(item);
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count
-      query: get,
+      query: enrichedData,
     };
   }
 
@@ -154,18 +168,18 @@ export class ServiceTransactions {
       if (files?.length >= 1) {
         for (const dataFIles of files) {
           const data = {
-            unique_id: result.unique_id,
+            reference: "transaction",
+            reference_id: result.unique_id,
             filename: dataFIles.filename,
             filename_original: dataFIles.originalname,
             mime_type: dataFIles.mimetype,
             image_path: "/files",
-            created_at: generateDate,
           };
 
           // simpan path untuk rollback jika error
           savedFiles.push(data);
 
-          const FilesCreate = await new ServicesFilesTransaction(data).upsert(tx);
+          const FilesCreate = await new ServicesFiles(data).upsert(tx);
         }
       }
 
@@ -200,6 +214,9 @@ export class ServiceTransactions {
         where: { unique_id: result.unique_id },
         include: config.includes,
       });
+
+      const findFiles = await tx.files.findMany({ where: { reference_id: result.unique_id } });
+      find.files = findFiles;
 
       return {
         success: true,
