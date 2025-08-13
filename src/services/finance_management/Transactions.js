@@ -113,6 +113,26 @@ export class ServiceTransactions {
       data.unique_code = Ucode;
     }
 
+    // Handle account
+    if (data.account_id) {
+      const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
+      if (!findAccount) {
+        throw new Error(`Account with ID ${data.account_id} not found`);
+      }
+      data.account_name = data.account_name || findAccount.name;
+      data.account_version = +(data.account_version || findAccount.version);
+    }
+
+    // Handle bank
+    if (data.recipient_bank) {
+      const findBank = await tx.bank_accounts.findUnique({ where: { unique_id: data.recipient_bank } });
+      if (!findBank) {
+        throw new Error(`Bank Account with ID ${data.recipient_bank} not found`);
+      }
+      data.account_bank_name = data.account_bank_name || findBank.account_name;
+      data.account_bank_number = data.account_bank_number || findBank.account_number;
+    }
+
     // upsert
     const result = await tx.transactions.upsert({
       where: {

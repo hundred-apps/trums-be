@@ -1517,6 +1517,7 @@ model transactions {
   amount              Float?                   @db.Double
   account_id          String?
   account_name        String?
+  account_version     Int?
   created_at          Int
   created_by          String
   updated_at          Int

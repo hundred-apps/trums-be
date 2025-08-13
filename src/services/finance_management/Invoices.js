@@ -176,7 +176,7 @@ export class ServiceInvoices {
         data.account_bank_number = data.account_bank_number || findBank.account_number;
       }
 
-      // Handle bank
+      // Handle account
       if (data.account_id) {
         const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
         if (!findAccount) {
