@@ -91,6 +91,10 @@ export class ServicesOrders {
     const { order_items, ...data } = this;
     data.version = +newVersion;
 
+    if (!existingData) {
+      if (!this.order_date) this.order_date = generateDate;
+    }
+
     if (!data.unique_id) {
       const uid = await GenerateString();
       data.unique_id = uid;
