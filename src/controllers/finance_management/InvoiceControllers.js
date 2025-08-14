@@ -84,7 +84,7 @@ InvoiceControllers.get(`/invoice-read/:uid?`, VerifyToken(), async (req, res) =>
 });
 
 // laporan
-InvoiceControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
+InvoiceControllers.get(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   try {
     const { page = 1, limit = 10, filter } = await req.query;
     const skip = (page - 1) * limit;
@@ -151,7 +151,7 @@ InvoiceControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   }
 });
 
-InvoiceControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) => {
+InvoiceControllers.get(`/laporan-pengeluaran`, VerifyToken(), async (req, res) => {
   try {
     const { page = 1, limit = 10, filter } = await req.query;
     const skip = (page - 1) * limit;
@@ -215,7 +215,7 @@ InvoiceControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) 
   }
 });
 
-InvoiceControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res) => {
+InvoiceControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) => {
   try {
     const now = Math.floor(Date.now() / 1000);
     const { page = 1, limit = 10 } = req.query;
