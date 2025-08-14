@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import OrderItemModel from "../../models/sales/OrderItemModel";
 import { HandleLog } from "../Log";
 
 const model = OrderItemModel;
+const config = TableConfig["order_item"];
 
 export class ServicesOrderItem {
   unique_id = "";
@@ -45,12 +47,7 @@ export class ServicesOrderItem {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        people: true,
-        catalogue: true,
-        orders: true,
-        pricelist: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -69,12 +66,7 @@ export class ServicesOrderItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        people: true,
-        catalogues: true,
-        orders: true,
-        pricelist: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -85,7 +77,7 @@ export class ServicesOrderItem {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -96,57 +88,75 @@ export class ServicesOrderItem {
       this.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.order_item.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-        include: {
-          people: true,
-          catalogues: true,
-          orders: true,
-          pricelist: true,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+    // Handle order
+    if (this.order_id) {
+      const findOrder = await tx.pricelist_item.findUnique({ where: { unique_id: this.order_id } });
+      if (!findOrder) {
+        throw new Error(`order with ID ${this.order_id} not found`);
       }
+    }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "order_item",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
+    // Handle catalogue
+    if (this.catalogue_id) {
+      const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: this.catalogue_id } });
+      if (!findCatalogue) {
+        throw new Error(`catalogue with ID ${this.catalogue_id} not found`);
       }
+      this.catalogue_version = +(this.catalogue_version || findCatalogue.version);
+    }
 
-      return result;
+    // Handle pricelist
+    if (this.pricelist_id) {
+      const findPricelist = await tx.pricelist_item.findUnique({ where: { unique_id: this.pricelist_id } });
+      if (!findPricelist) {
+        throw new Error(`pricelist with ID ${this.pricelist_id} not found`);
+      }
+      this.pricelist_varian_name = this.pricelist_varian_name || findPricelist.pricelist?.name;
+      // this.pricelist_varian_value = this.pricelist_varian_value || findPricelist.pricelist.name
+    }
+
+    // upsert
+    const result = await tx.order_item.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+      include: config.includes,
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "order_item",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

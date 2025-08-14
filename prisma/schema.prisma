@@ -60,6 +60,8 @@ model address {
   coordinates        coordinates?
   company_address    company_address[]
   invoices           invoices[]
+  delivery_orders    orders[]             @relation("delivery_address")
+  billing_orders     orders[]             @relation("billing_address")
 }
 
 model taxs {
@@ -319,6 +321,7 @@ model contacts {
   pricelist_contact       pricelist_contact?
   pricetag                pricetag[]
   invoices                invoices[]
+  orders                  orders[]
 }
 
 model units {
@@ -1925,7 +1928,7 @@ model orders {
   unique_id                String?         @unique @db.VarChar(255)
   unique_code              String?         @unique @db.VarChar(255)
   order_date               Int?
-  customer_id              Int?
+  customer_id              String?
   customer_name            String?
   customer_version         Int?
   delivery_address_id      String?
@@ -1944,9 +1947,12 @@ model orders {
   updated_at               Int
   version                  Int             @default(1)
 
-  people       people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  payment_term payment_terms? @relation(fields: [payment_term_id], references: [unique_id], onDelete: Cascade)
-  order_item   order_item[]
+  people           people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  customer         contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
+  payment_term     payment_terms? @relation(fields: [payment_term_id], references: [unique_id], onDelete: Cascade)
+  delivery_address address?       @relation("delivery_address", fields: [delivery_address_id], references: [unique_id], onDelete: Cascade)
+  billing_address  address?       @relation("billing_address", fields: [billing_address_id], references: [unique_id], onDelete: Cascade)
+  order_item       order_item[]
 }
 
 model order_item {

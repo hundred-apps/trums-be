@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesOrderItem } from "../../services/sales/OrderItem";
 import { VerifyToken } from "../../libs/jwt";
 import ProcessSync from "../../libs/ReadSync";
+import ps from "../../models/PrismaModel";
 
 const OrderItemControllers = express.Router();
 
@@ -13,7 +14,9 @@ OrderItemControllers.post(`/order-item-create`, VerifyToken(), async (req, res) 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const order_item = new ServicesOrderItem(data);
-    const upsert = await order_item.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await order_item.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

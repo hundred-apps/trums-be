@@ -1053,11 +1053,12 @@ const TableConfig = {
     },
   },
   orders: {
-    oneToMany: ["invoices", "order_item"],
-    oneToOne: ["people", "payment_term"],
+    oneToMany: ["order_item"],
+    oneToOne: ["people", "payment_term", "delivery_address", "billing_address", "customer"],
     searchFields: [
       "unique_id",
       "unique_code",
+      "customer_id",
       "customer_name",
       "delivery_address_id",
       "billing_address_id",
@@ -1067,9 +1068,10 @@ const TableConfig = {
     ],
     model: OrdersModel,
     includes: {
+      customer: true,
+      delivery_address: true,
+      billing_address: true,
       payment_term: true,
-      people: true,
-      invoices: true,
       order_item: true,
     },
   },

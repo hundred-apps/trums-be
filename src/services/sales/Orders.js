@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import OrdersModel from "../../models/sales/OrdersModel";
 import { HandleLog } from "../Log";
 
 const model = OrdersModel;
+const config = TableConfig["orders"];
 
 export class ServicesOrders {
   unique_id = "";
@@ -26,6 +28,7 @@ export class ServicesOrders {
   total_amount = 0;
   status = "";
   created_by = "";
+  order_items = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -51,16 +54,7 @@ export class ServicesOrders {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        people: true,
-        invoices: true,
-        order_item: {
-          include: {
-            catalogue: true,
-          },
-        },
-        payment_term: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -79,12 +73,7 @@ export class ServicesOrders {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        people: true,
-        invoices: true,
-        order_item: true,
-        payment_term: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -99,39 +88,73 @@ export class ServicesOrders {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { order_items, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!data.unique_code && !existingData.unique_code) {
       const uCode = await GenerateUniqueCode("ORDER");
-      this.unique_code = uCode;
+      data.unique_code = uCode;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      // Handle customer
+      if (data.customer_id) {
+        const findCustomer = await tx.contacts.findUnique({ where: { unique_id: data.customer_id } });
+        if (!findCustomer) {
+          throw new Error(`Customer with ID ${data.customer_id} not found`);
+        }
+        data.customer_name = data.customer_name || findCustomer.name;
+        data.customer_version = +(data.customer_version || findCustomer.version);
+      }
+
+      // Handle delivery address
+      if (data.delivery_address_id) {
+        const findDelivery = await tx.address.findUnique({ where: { unique_id: data.delivery_address_id } });
+        if (!findDelivery) {
+          throw new Error(`Delivery address with ID ${data.delivery_address_id} not found`);
+        }
+        data.delivery_address_version = +(data.delivery_address_version || findDelivery.version);
+      }
+
+      // Handle billing address
+      if (data.billing_address_id) {
+        const findDelivery = await tx.address.findUnique({ where: { unique_id: data.billing_address_id } });
+        if (!findDelivery) {
+          throw new Error(`Billing address with ID ${data.billing_address_id} not found`);
+        }
+        data.billing_address_version = +(data.billing_address_version || findDelivery.version);
+      }
+
+      // Handle payment term
+      if (data.payment_term_id) {
+        const findPaymentTerm = await tx.payment_terms.findUnique({ where: { unique_id: data.payment_term_id } });
+        if (!findPaymentTerm) {
+          throw new Error(`payment term with ID ${data.payment_term_id} not found`);
+        }
+        data.payment_term_unit = data.payment_term_unit || findPaymentTerm.unit;
+        data.payment_term_value = data.payment_term_value || findPaymentTerm.value;
+      }
+
       // upsert
       const result = await tx.orders.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: data.unique_id,
         },
         update: {
-          ...this,
+          ...data,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...data,
           created_at: generateDate,
           updated_at: generateDate,
         },
-        include: {
-          people: true,
-          invoices: true,
-          order_item: true,
-          payment_term: true,
-        },
+        include: config.includes,
       });
 
       if (!result) {
@@ -140,11 +163,11 @@ export class ServicesOrders {
 
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: data,
         reference: "orders",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: data.created_by,
         version: +newVersion,
       };
 
