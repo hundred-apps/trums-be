@@ -92,7 +92,7 @@ export class ServicesOrders {
     data.version = +newVersion;
 
     if (!existingData) {
-      if (!this.order_date) this.order_date = generateDate;
+      if (!data.order_date) data.order_date = generateDate;
     }
 
     if (!data.unique_id) {
