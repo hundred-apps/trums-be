@@ -132,9 +132,21 @@ const TableConfig = {
     },
   },
   contacts: {
-    oneToMany: ["address", "purchase_order", "purchase_order_item"],
-    oneToOne: ["people", "brand"],
-    searchFields: ["unique_id", "unique_code", "name", "email", "phone", "website", "title", "tags"],
+    oneToMany: [
+      "address",
+      "purchase_order",
+      "purchase_order_item",
+      "inventories",
+      "inventory_movement_item",
+      "transaction_recaps",
+      "offers",
+      "pricelist_contact",
+      "pricetag",
+      "invoices",
+      "orders",
+    ],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "unique_code", "internal_id", "name", "email", "phone", "website", "title", "tags"],
     model: ContactModel,
     includes: {
       people_internal: {
@@ -143,7 +155,23 @@ const TableConfig = {
         },
       },
       address: true,
-      purchase_order: true,
+      purchase_order: {
+        include: {
+          purchase_order_item: {
+            include: {
+              catalogue: true,
+            },
+          },
+        },
+      },
+      inventories: true,
+      inventory_movement_item: true,
+      transaction_recaps: true,
+      offers: true,
+      pricelist_contact: true,
+      pricetag: true,
+      invoices: true,
+      orders: true,
     },
   },
   units: {

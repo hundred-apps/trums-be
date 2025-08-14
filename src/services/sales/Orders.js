@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import OrdersModel from "../../models/sales/OrdersModel";
 import { HandleLog } from "../Log";
@@ -107,41 +108,29 @@ export class ServicesOrders {
 
     const upsert = await ps.$transaction(async (tx) => {
       // Handle customer
-      if (data.customer_id) {
-        const findCustomer = await tx.contacts.findUnique({ where: { unique_id: data.customer_id } });
-        if (!findCustomer) {
-          throw new Error(`Customer with ID ${data.customer_id} not found`);
-        }
-        data.customer_name = data.customer_name || findCustomer.name;
-        data.customer_version = +(data.customer_version || findCustomer.version);
+      const customer = await validateEntity(tx, "contacts", data.customer_id, "Customer");
+      if (customer) {
+        data.customer_name = data.customer_name || customer.name;
+        data.customer_version = +(data.customer_version || customer.version);
       }
 
       // Handle delivery address
-      if (data.delivery_address_id) {
-        const findDelivery = await tx.address.findUnique({ where: { unique_id: data.delivery_address_id } });
-        if (!findDelivery) {
-          throw new Error(`Delivery address with ID ${data.delivery_address_id} not found`);
-        }
-        data.delivery_address_version = +(data.delivery_address_version || findDelivery.version);
+      const deliveryAddress = await validateEntity(tx, "address", data.delivery_address_id, "Delivery address");
+      if (deliveryAddress) {
+        data.delivery_address_version = +(data.delivery_address_version || deliveryAddress.version);
       }
 
       // Handle billing address
-      if (data.billing_address_id) {
-        const findDelivery = await tx.address.findUnique({ where: { unique_id: data.billing_address_id } });
-        if (!findDelivery) {
-          throw new Error(`Billing address with ID ${data.billing_address_id} not found`);
-        }
-        data.billing_address_version = +(data.billing_address_version || findDelivery.version);
+      const billingAddress = await validateEntity(tx, "address", data.billing_address_id, "Billing address");
+      if (billingAddress) {
+        data.billing_address_version = +(data.billing_address_version || billingAddress.version);
       }
 
       // Handle payment term
-      if (data.payment_term_id) {
-        const findPaymentTerm = await tx.payment_terms.findUnique({ where: { unique_id: data.payment_term_id } });
-        if (!findPaymentTerm) {
-          throw new Error(`payment term with ID ${data.payment_term_id} not found`);
-        }
-        data.payment_term_unit = data.payment_term_unit || findPaymentTerm.unit;
-        data.payment_term_value = data.payment_term_value || findPaymentTerm.value;
+      const paymentTerm = await validateEntity(tx, "payment_terms", data.payment_term_id, "Payment term");
+      if (paymentTerm) {
+        data.payment_term_unit = data.payment_term_unit || paymentTerm.unit;
+        data.payment_term_value = data.payment_term_value || paymentTerm.value;
       }
 
       // upsert
