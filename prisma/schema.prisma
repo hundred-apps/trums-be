@@ -1672,6 +1672,7 @@ model invoices {
   account_bank_name       String?
   account_bank_number     String?
   status                  status_invoice?    @default(draft)
+  received_date           Int?
   type                    type_invoice?
   notes                   String?            @db.Text
   created_at              Int
