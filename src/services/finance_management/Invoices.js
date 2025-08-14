@@ -42,6 +42,7 @@ export class ServiceInvoices {
   account_bank_name = "";
   account_bank_number = "";
   status = "";
+  received_date = 0;
   type = "";
   notes = "";
   created_by = "";
@@ -128,6 +129,7 @@ export class ServiceInvoices {
     if (data.due_date) data.due_date = +data.due_date;
     if (data.billing_address_version) data.billing_address_version = +data.billing_address_version;
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
+    if (data.received_date) data.received_date = +data.received_date;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
 
     if (!data.unique_id) {
