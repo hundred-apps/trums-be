@@ -1220,19 +1220,25 @@ const TableConfig = {
   },
   invoices: {
     oneToMany: ["invoice_item"],
-    oneToOne: ["people", "customer", "payment_term"],
+    oneToOne: ["people", "customer", "account", "bank_account", "billing_address", "payment_term"],
     searchFields: [
       "unique_id",
-      "order_id",
+      "reference_id",
+      "reference_number",
       "source_document",
       "unique_code",
-      "customer_name",
       "customer_id",
+      "customer_name",
+      "billing_address_id",
+      "account_id",
+      "account_name",
       "payment_term_id",
       "payment_term_unit",
+      "recipient_bank",
       "account_bank_name",
       "account_bank_number",
     ],
+
     model: InvoicesModel,
     includes: {
       people: true,
