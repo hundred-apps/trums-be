@@ -42,6 +42,8 @@ LaporanControllers.get(`/laporan-invoice`, VerifyToken(), async (req, res) => {
 
     const enrichedData = [];
 
+    // hutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type expense
+    // piutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type income
     for (const item of results) {
       let hutang = 0;
       let piutang = 0;
@@ -50,8 +52,6 @@ LaporanControllers.get(`/laporan-invoice`, VerifyToken(), async (req, res) => {
         name: item.name,
       };
 
-      // hutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type expense
-      // piutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type income
       for (const invoice of item.invoices) {
         if (invoice.status !== "received") continue;
 
