@@ -41,19 +41,46 @@ LaporanControllers.get(`/laporan-invoice`, VerifyToken(), async (req, res) => {
     });
 
     const enrichedData = [];
+
     for (const item of results) {
+      let hutang = 0;
+      let piutang = 0;
       const data = {
         contact_id: item.unique_id,
         name: item.name,
       };
 
-      data.hutang = item.invoices.reduce((acc, invoice) => {
-        return acc + (invoice.status === "received" && invoice.type === "in" ? invoice.total_amount : 0);
-      }, 0);
+      // hutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type expense
+      // piutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type income
+      for (const invoice of item.invoices) {
+        if (invoice.status !== "received") continue;
 
-      data.piutang = item.invoices.reduce((acc, invoice) => {
-        return acc + (invoice.status === "received" && invoice.type === "out" ? invoice.total_amount : 0);
-      }, 0);
+        const typeMap = {
+          in: "expense", // hutang
+          out: "income", // piutang
+        };
+
+        if (!typeMap[invoice.type]) continue;
+
+        const findTransactionItem = await TransactionItemsModel.findFirst({
+          where: {
+            reference_id: invoice.unique_id,
+            transaction: {
+              type: typeMap[invoice.type],
+            },
+          },
+          select: { amount: true },
+        });
+
+        const transaksiAmount = findTransactionItem?.amount || 0;
+        const sisa = (invoice.total_amount || 0) - transaksiAmount;
+
+        if (invoice.type === "in") hutang += sisa;
+        if (invoice.type === "out") piutang += sisa;
+      }
+
+      data.hutang = hutang;
+      data.piutang = piutang;
 
       enrichedData.push(data);
     }
