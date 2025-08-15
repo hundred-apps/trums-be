@@ -105,12 +105,16 @@ LaporanControllers.get(`/laporan-pengeluaran`, VerifyToken(), async (req, res) =
     const { page = 1, limit = 10, filter } = await req.query;
     const skip = (page - 1) * limit;
 
-    const totalData = await TransactionItemsModel.count();
+    const totalData = await TransactionItemsModel.count({
+      where: { amount: { not: null } },
+    });
 
     const grouped = await TransactionItemsModel.groupBy({
       by: ["reference"],
       _sum: { amount: true },
       where: { amount: { not: null } },
+      skip: parseInt(skip),
+      take: parseInt(limit),
     });
 
     const results = await Promise.all(
@@ -193,6 +197,8 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
         received_date: true,
         type: true,
       },
+      skip: parseInt(skip),
+      take: parseInt(limit),
     });
 
     const report = {
