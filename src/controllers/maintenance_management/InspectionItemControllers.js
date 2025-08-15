@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesInspectionItem } from "../../services/maintenances_management/InspectionItem";
 import { VerifyToken } from "../../libs/jwt";
+import ps from "../../models/PrismaModel";
 
 const InspectionItemControllers = express.Router();
 
@@ -11,8 +12,10 @@ InspectionItemControllers.post(`/inspection-item-create`, VerifyToken(), async (
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const inpection = new ServicesInspectionItem(data);
-    const upsert = await inpection.upsert();
+    const inpectionItem = new ServicesInspectionItem(data);
+    const upsert = await ps.$transaction(async (tx) => {
+      return await inpectionItem.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

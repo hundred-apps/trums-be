@@ -1353,9 +1353,9 @@ model inspection_item {
   version       Int     @default(1)
 
   people       people         @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id])
-  pic          people?        @relation("people_pic", fields: [pic_id], references: [unique_id])
-  inventories  inventories?   @relation(fields: [inventory_id], references: [unique_id])
+  inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id], onDelete: Cascade)
+  pic          people?        @relation("people_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
+  inventories  inventories?   @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
   maintenances maintenances[]
 }
 
@@ -1389,10 +1389,10 @@ model maintenances {
 
   people           people             @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   responsible      people?            @relation("people_responsible", fields: [responsible_id], references: [unique_id], onDelete: Cascade)
-  inspection_item  inspection_item?   @relation(fields: [inspection_item_id], references: [unique_id])
-  inventory        inventories?       @relation(fields: [inventory_id], references: [unique_id])
-  location         catalogues?        @relation(fields: [location_id], references: [unique_id])
-  team             maintenance_team?  @relation(fields: [team_id], references: [unique_id])
+  inspection_item  inspection_item?   @relation(fields: [inspection_item_id], references: [unique_id], onDelete: Cascade)
+  inventory        inventories?       @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  location         catalogues?        @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  team             maintenance_team?  @relation(fields: [team_id], references: [unique_id], onDelete: Cascade)
   maintenance_jobs maintenance_jobs[]
   maintenance_item maintenance_item[]
 }
@@ -1459,7 +1459,7 @@ model maintenance_team_member {
   version    Int     @default(1)
 
   people           people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_pic       people?           @relation("people_pic", fields: [pic_id], references: [unique_id])
+  people_pic       people?           @relation("people_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
   maintenance_team maintenance_team? @relation(fields: [team_id], references: [unique_id], onDelete: Cascade)
 }
 
@@ -1479,9 +1479,9 @@ model maintenance_jobs {
   version             Int                      @default(1)
 
   created     people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_pic  people?           @relation("people_pic", fields: [pic_id], references: [unique_id])
-  maintenance maintenances?     @relation(fields: [maintenance_id], references: [unique_id])
-  team        maintenance_team? @relation(fields: [team_id], references: [unique_id])
+  people_pic  people?           @relation("people_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
+  maintenance maintenances?     @relation(fields: [maintenance_id], references: [unique_id], onDelete: Cascade)
+  team        maintenance_team? @relation(fields: [team_id], references: [unique_id], onDelete: Cascade)
 }
 
 enum status_maintenance_jobs {
@@ -1495,9 +1495,9 @@ enum status_maintenance_jobs {
 // finance_management
 model accounts {
   unique_id  String                 @id @unique
-  parent_id  String?                @unique
+  parent_id  String?
   code       String?                @unique
-  name       String?                @unique
+  name       String?
   type       type_accounts_finance?
   created_at Int
   created_by String
@@ -1505,7 +1505,7 @@ model accounts {
   version    Int                    @default(1)
 
   people     people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  parent     accounts?      @relation("account-parent", fields: [parent_id], references: [unique_id])
+  parent     accounts?      @relation("account-parent", fields: [parent_id], references: [unique_id], onDelete: Cascade)
   children   accounts[]     @relation("account-parent")
   transction transactions[]
   invoices   invoices[]

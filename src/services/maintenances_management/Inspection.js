@@ -18,7 +18,7 @@ export class ServicesInspection {
   inspection_date = 0;
   condition = "";
   status = "";
-  inspection_item = {};
+  inspection_item = [];
   created_by = "";
 
   constructor(data) {
@@ -116,9 +116,11 @@ export class ServicesInspection {
       if (!log.success) throw new Error(log.message);
 
       // handle inspection item
-      if (inspection_item?.length) {
+
+      if (inspection_item && inspection_item?.length > 0) {
         for (const e of inspection_item) {
           e.inspection_id = result.unique_id;
+          e.created_by = this.created_by;
 
           if (!e.pic_id || e.pic_id === "") {
             const create_pic = await this.addPic({ name: e.pic_name }, tx);
@@ -128,9 +130,9 @@ export class ServicesInspection {
 
           delete e.pic_name;
 
-          if (!(await this.addItem(e, tx)).success) {
-            throw new Error(`Failed to add inspection item`);
-          }
+          const itemService = new ServicesInspectionItem(e);
+
+          const insert = await itemService.upsert(tx);
         }
       }
       // handle inspection item end

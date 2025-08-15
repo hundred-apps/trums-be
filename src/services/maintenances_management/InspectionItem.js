@@ -1,6 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InspectionItemModel from "../../models/maintenances/InspectionItemModel";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -11,7 +12,8 @@ export class ServicesInspectionItem {
   unique_id = "";
   inspection_id = "";
   inventory_id = "";
-  pic = "";
+  pic_id = "";
+  pic_name = "";
   condition = "";
   created_by = "";
 
@@ -58,14 +60,29 @@ export class ServicesInspectionItem {
 
     if (!existingData) {
       if (!this.inspection_id) throw new Error(`inspection item error : inspection_id harus di isi`);
-      if (!this.inventory_id) throw new Error(`inspection item error : inventory_id harus di isi`);
-      if (!this.pic) throw new Error(`inspection item error : pic harus di isi`);
+      // if (!this.inventory_id) throw new Error(`inspection item error : inventory_id harus di isi`);
+      if (!this.pic_id) throw new Error(`inspection item error : pic harus di isi`);
       if (!this.condition) throw new Error(`inspection item error : condition harus di isi`);
     }
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;
+    }
+
+    // inspection
+    if (this.inspection_id) {
+      const findInspection = await validateEntity(tx, "inspections", this.inspection_id, "INSPECTION");
+    }
+
+    // PIC
+    if (this.pic_id) {
+      const findPic = await validateEntity(tx, "people", this.pic_id, "PIC");
+    }
+
+    // INVENTORY
+    if (this.inventory_id) {
+      const findInventory = await validateEntity(tx, "inventories", this.inventory_id, "INVENTORY");
     }
 
     const result = await tx.inspection_item.upsert({

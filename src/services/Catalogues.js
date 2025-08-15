@@ -156,7 +156,7 @@ export class CatalogueExample {
 
       if (!log.success) throw new Error(log.message);
 
-      const findFiles = await HelperGetFiles("catalogues", upsertResult.unique_id, tx);
+      const findFiles = await HelperGetFiles("catalogues", upsertResult.unique_id, prisma);
       upsertResult.files = findFiles;
 
       return { success: true, message: upsertResult };
