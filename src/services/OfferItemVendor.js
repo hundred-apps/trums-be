@@ -105,7 +105,7 @@ export class ServiceOfferItemVendor {
     }
 
     if (data.catalogue_id) {
-      const findCatalogue = await validateEntity(tx, "catalogues", data.catalogue_id, "offer");
+      const findCatalogue = await validateEntity(tx, "catalogues", data.catalogue_id, "catalogue");
     }
 
     // upsert
