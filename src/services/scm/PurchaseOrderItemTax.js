@@ -1,6 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import PurchaseOrderItemTaxModel from "../../models/scm/PurchaseOrderItemTaxModel";
 import { HandleLog } from "../Log";
@@ -77,7 +78,7 @@ export class ServicesPurchaseOrderItemTaxs {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -88,55 +89,59 @@ export class ServicesPurchaseOrderItemTaxs {
       this.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.purchase_order_item_tax.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-        include: {
-          purchase_order_item: true,
-          taxs: true,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+    if (this.tax_id) {
+      const findTax = await validateEntity(tx, "taxs", this.tax_id, "tax");
+      if (findTax) {
+        this.tax_name = this.tax_name ? this.tax_name : findTax.tax_name;
+        this.tax_value = this.tax_value ? this.tax_value : findTax.tax_value;
       }
+    }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "purchase_order_item_tax",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // upsert
+    const result = await tx.purchase_order_item_tax.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+      include: {
+        purchase_order_item: true,
+        taxs: true,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "purchase_order_item_tax",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

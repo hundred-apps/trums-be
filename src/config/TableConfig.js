@@ -77,6 +77,8 @@ import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 import CanvassingVendorTaxModel from "../models/scm/CanvassingVendorTax";
 import PurchaseOrderItemTaxModel from "../models/scm/PurchaseOrderItemTaxModel";
+import OfferItemVendorModel from "../models/OfferItemModel";
+import OfferItemVendorTaxModel from "../models/OfferItemvendorTax";
 
 const TableConfig = {
   catalogues: {
@@ -85,7 +87,7 @@ const TableConfig = {
       "inventories_location",
       "item_request",
       "tax_item",
-      "offer_item_vendor",
+      "offers_item_vendor",
       "order_item",
       "inquiries",
     ],
@@ -122,7 +124,7 @@ const TableConfig = {
       pricetag_item: true,
       inquiries: true,
       item_request: true,
-      offer_item_vendor: true,
+      offers_item_vendor: true,
       stok_opname: true,
       transaction_recaps_item: true,
       offers: true,
@@ -272,18 +274,53 @@ const TableConfig = {
     },
   },
   offers: {
-    oneToMany: ["offer_item_vendor"],
-    oneToOne: ["contact"],
-    searchFields: ["unique_id", "contact.name", "contact.email", "sourcing_number", "notes", "unit_number"],
+    oneToMany: ["offers_item_vendor"],
+    oneToOne: ["people", "contact", "location"],
+    searchFields: [
+      "unique_id",
+      "contact_id",
+      "location_id",
+      "sourcing_number",
+      "sourcing_document",
+      "unit_number",
+      "notes",
+      "contact.name",
+      "contact.email",
+      "sourcing_number",
+      "notes",
+      "unit_number",
+    ],
     model: OffersModel,
     includes: {
-      offer_item_vendor: {
+      offers_item_vendor: {
         include: {
           catalogue: true,
         },
       },
       contact: true,
       location: true,
+    },
+  },
+  offers_item_vendor: {
+    oneToMany: ["offers_item_vendor_tax"],
+    oneToOne: ["people", "catalogue", "offer"],
+    searchFields: ["unique_id", "catalogue_id", "offer_id"],
+    model: OfferItemVendorModel,
+    includes: {
+      offer: true,
+      offers_item_vendor_tax: true,
+      catalogue: true,
+    },
+  },
+  offers_item_vendor_tax: {
+    oneToMany: [],
+    oneToOne: ["people", "offers_item_vendor", "tax_item"],
+    searchFields: ["unique_id", "offers_item_vendor_id", "tax_item_id"],
+    model: OfferItemVendorTaxModel,
+    includes: {
+      offers_item_vendor: true,
+      tax_item: true,
+      people: true,
     },
   },
   brands: {
@@ -842,10 +879,11 @@ const TableConfig = {
   // SCM
   deliveries: {
     oneToMany: ["delivery_item"],
-    oneToOne: ["people", "address", "inventory_movement"],
+    oneToOne: ["people", "address", "inventory_movement", "to_contact"],
     searchFields: ["unique_id", "unique_code", "to", "to_name", "address_id", "source_document"],
     model: DeliveriesModel,
     includes: {
+      to_contact: true,
       address: true,
       inventory_movement: true,
       delivery_item: true,

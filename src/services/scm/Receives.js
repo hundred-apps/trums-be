@@ -1,6 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ReceivesModel from "../../models/scm/ReceivesModel";
 import { HandleLog } from "../Log";
 import { ServicesReceiveItem } from "./ReceiveItem";
@@ -96,6 +97,14 @@ export class ServicesReceives {
     if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("RECEIVES");
       data.unique_code = Ucode;
+    }
+
+    if (this.from) {
+      const findFrom = await validateEntity(tx, "people", this.from, "people");
+      if (findFrom) {
+        this.from_name = this.from_name ? this.from_name : findFrom.name;
+        this.from_version = +this.from_version ? +this.from_version : +findFrom.version;
+      }
     }
 
     // upsert

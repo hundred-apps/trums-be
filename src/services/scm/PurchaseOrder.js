@@ -7,8 +7,8 @@ import ps from "../../models/PrismaModel";
 import { ServicesNotification } from "../../libs/handleNotification";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { ServiceContact } from "../Contact";
-import cleanObject from "../../libs/CleanObject";
 import TableConfig from "../../config/TableConfig";
+import cleanObject from "../../libs/CleanObject";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -132,15 +132,15 @@ export class HandlePurchaseOrder {
         });
       });
 
-      await this.#sendNotif({
-        title: { id: "Purchase Order", en: "Purchase Order" },
-        body: {
-          id: existingData ? "Pesanan berhasil diubah" : "Pesanan berhasil dibuat",
-          en: existingData ? "Order successfully edited" : "Order successfully created",
-        },
-        payload: upsert,
-        member: [{ lang: "id", fcm_token: "TOKEN_FCM" }],
-      });
+      // await this.#sendNotif({
+      //   title: { id: "Purchase Order", en: "Purchase Order" },
+      //   body: {
+      //     id: existingData ? "Pesanan berhasil diubah" : "Pesanan berhasil dibuat",
+      //     en: existingData ? "Order successfully edited" : "Order successfully created",
+      //   },
+      //   payload: upsert,
+      //   member: [{ lang: "id", fcm_token: "TOKEN_FCM" }],
+      // });
 
       return { success: true, message: upsert };
     } catch (error) {

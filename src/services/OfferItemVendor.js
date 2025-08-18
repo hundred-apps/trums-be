@@ -3,8 +3,12 @@ import { HandleLog } from "./Log";
 import OfferItemVendorModel from "../models/OfferItemModel";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
+import TableConfig from "../config/TableConfig";
+import { validateEntity } from "../libs/ValidityEntity";
+import { ServiceOfferItemVendorTax } from "./OfferItemVendorTax";
 
 const model = OfferItemVendorModel;
+const config = TableConfig["offers_item_vendor"];
 
 export class ServiceOfferItemVendor {
   unique_id = "";
@@ -18,6 +22,7 @@ export class ServiceOfferItemVendor {
   discount_unit = "";
   version = 0;
   created_by = "";
+  offers_item_vendor_tax = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -43,10 +48,7 @@ export class ServiceOfferItemVendor {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        catalogue: true,
-        offer: true,
-      },
+      include: config.includes,
     });
 
     return existingData;
@@ -65,10 +67,7 @@ export class ServiceOfferItemVendor {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        catalogue: true,
-        offer: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -83,34 +82,43 @@ export class ServiceOfferItemVendor {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { offers_item_vendor_tax, ...data } = this;
+    data.version = +newVersion;
 
     if (!existingData) {
-      if (!this.catalogue_id) throw new Error(`offer item vendor error : catalogue_id harus di isi`);
-      if (!this.offer_id) throw new Error(`offer item vendor error : offer_id harus di isi`);
+      if (!data.catalogue_id) throw new Error(`offer item vendor error : catalogue_id harus di isi`);
+      if (!data.offer_id) throw new Error(`offer item vendor error : offer_id harus di isi`);
     }
 
-    if (this.quantity) this.quantity = +this.quantity;
-    if (this.price) this.price = +this.price;
-    if (this.warranty) this.warranty = +this.warranty;
-    if (this.discount) this.discount = +this.discount;
+    if (data.quantity) data.quantity = +data.quantity;
+    if (data.price) data.price = +data.price;
+    if (data.warranty) data.warranty = +data.warranty;
+    if (data.discount) data.discount = +data.discount;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      data.unique_id = generateId;
+    }
+
+    if (data.offer_id) {
+      const findOffer = await validateEntity(tx, "offers", data.offer_id, "offer");
+    }
+
+    if (data.catalogue_id) {
+      const findCatalogue = await validateEntity(tx, "catalogues", data.catalogue_id, "offer");
     }
 
     // upsert
-    const result = await tx.offer_item_vendor.upsert({
+    const result = await tx.offers_item_vendor.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -120,13 +128,21 @@ export class ServiceOfferItemVendor {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
+    if (offers_item_vendor_tax && offers_item_vendor_tax.length > 0) {
+      for (const dataItemTax of offers_item_vendor_tax) {
+        dataItemTax.offers_item_vendor_id = result.unique_id;
+        dataItemTax.created_by = data.created_by;
+        const upsertCondition = await new ServiceOfferItemVendorTax(dataItemTax).upsert(tx);
+      }
+    }
+
     // insert log
     const dataLog = {
-      dataLog: this,
-      reference: "offer_item_vendor",
+      dataLog: data,
+      reference: "offers_item_vendor",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: newVersion,
     };
 
@@ -137,9 +153,14 @@ export class ServiceOfferItemVendor {
       throw new Error(insertLog.message);
     }
 
+    const find = await tx.offers_item_vendor.findUnique({
+      where: { unique_id: result.unique_id },
+      include: config.includes,
+    });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

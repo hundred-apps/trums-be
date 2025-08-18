@@ -89,9 +89,7 @@ export class ServicesItemRequest {
     this.version = +newVersion;
 
     if (!existingData) {
-      if (!this.catalogue_name) throw new Error(`item request error : catalogue_name harus di isi`);
       if (!this.inquiry_id) throw new Error(`item request error : inquiry_id harus di isi`);
-      if (!this.unit_name) throw new Error(`item request error : unit_name harus di isi`);
     }
 
     if (!this.unique_id) {

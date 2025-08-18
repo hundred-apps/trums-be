@@ -1,12 +1,15 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import DeliveriesModel from "../../models/scm/DeliveriesModel";
 import { HandleLog } from "../Log";
 import { ServicesDeliveryItem } from "./DeliveryItem";
 
 const model = DeliveriesModel;
+const config = TableConfig["deliveries"];
 
 export class ServicesDeliveries {
   unique_id = "";
@@ -46,12 +49,7 @@ export class ServicesDeliveries {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        people: true,
-        address: true,
-        delivery_item: true,
-        people_to: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -70,12 +68,7 @@ export class ServicesDeliveries {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        people: true,
-        address: true,
-        delivery_item: true,
-        people_to: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -94,7 +87,6 @@ export class ServicesDeliveries {
     dataWithoutItem.version = +newVersion;
 
     if (!existingData) {
-      if (!this.to_name) throw new Error(`deliveries error : to_name harus di isi`);
       if (!this.address_id) throw new Error(`deliveries error : address_id harus di isi`);
     }
 
@@ -108,6 +100,23 @@ export class ServicesDeliveries {
       const uCode = await GenerateUniqueCode("DELIVERY");
 
       dataWithoutItem.unique_code = uCode;
+    }
+
+    // handle to (contact)
+    if (this.to) {
+      const findContact = await validateEntity(tx, "contacts", this.to, "contact");
+      if (findContact) {
+        this.to_name = this.to_name ? this.to_name : findContact.name;
+        this.to_version = this.to_version ? +this.to_version : +findContact.version;
+      }
+    }
+
+    // handle address
+    if (this.address_id) {
+      const findAddress = await validateEntity(tx, "address", this.address_id, "address");
+      if (findAddress) {
+        this.address_version = this.address_version ? +this.address_version : +findAddress.version;
+      }
     }
 
     // const upsert = await ps.$transaction(async (tx) => {
@@ -162,10 +171,7 @@ export class ServicesDeliveries {
       where: {
         unique_id: result.unique_id,
       },
-      include: {
-        delivery_item: true,
-        address: true,
-      },
+      include: config.includes,
     });
 
     // });

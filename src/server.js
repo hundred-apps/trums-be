@@ -86,6 +86,7 @@ import AccountsControllers from "./controllers/finance_management/AccountsContro
 import TransactionsControllers from "./controllers/finance_management/TransactionControllers";
 import TransactionItemsControllers from "./controllers/finance_management/TransactionItemsControllers";
 import LaporanControllers from "./controllers/LaporanControllers";
+import OfferItemVendorTaxControllers from "./controllers/OfferItemVendorTaxControllers";
 
 LoadEnv();
 export const app = express();
@@ -129,6 +130,7 @@ app.use("/api", TaxItemControllers);
 app.use("/api", CompaniesControllers);
 app.use("/api", OffersControllers);
 app.use("/api", OfferItemVendorControllers);
+app.use("/api", OfferItemVendorTaxControllers);
 app.use("/api", BanksControllers);
 app.use("/api", BanksAccountsControllers);
 app.use("/api", PaymentTermsControllers);

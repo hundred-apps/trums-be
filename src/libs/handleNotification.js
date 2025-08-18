@@ -1,3 +1,4 @@
+import cleanObject from "./CleanObject";
 import LoadEnv from "./LoadEnv";
 
 LoadEnv();

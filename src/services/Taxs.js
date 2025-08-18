@@ -4,14 +4,19 @@ import ps from "../models/PrismaModel";
 import TaxsModel from "../models/TaxsModel";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
+import { ServiceOfferItemVendorTax } from "./OfferItemVendorTax";
+import { ServiceTaxsItem } from "./TaxItem";
+import TableConfig from "../config/TableConfig";
 
 const model = TaxsModel;
+const config = TableConfig["taxs"];
 
 export class ServiceTaxs {
   unique_id = "";
   tax_name = "";
   tax_value = "";
   created_by = "";
+  tax_item = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -37,9 +42,7 @@ export class ServiceTaxs {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        tax_item: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -58,9 +61,7 @@ export class ServiceTaxs {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        tax_item: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -75,25 +76,26 @@ export class ServiceTaxs {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { tax_item, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      data.unique_id = generateId;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // upsert
       const result = await tx.taxs.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: data.unique_id,
         },
         update: {
-          ...this,
+          ...data,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...data,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -103,13 +105,23 @@ export class ServiceTaxs {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      if (tax_item && tax_item.length > 0) {
+        for (const dataTaxItem of tax_item) {
+          dataTaxItem.tax_id = result.unique_id;
+          dataTaxItem.tax_value = result.tax_value;
+          dataTaxItem.created_by = result.created_by;
+
+          const taxItem = await new ServiceTaxsItem(dataTaxItem).upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: data,
         reference: "taxs",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: data.created_by,
         version: +newVersion,
       };
 
@@ -121,7 +133,7 @@ export class ServiceTaxs {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      return await tx.taxs.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
     });
 
     return {
