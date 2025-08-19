@@ -1021,9 +1021,9 @@ model canvassing_vendor_tax {
   canvassing_vendor_id String?
   tax_id               String?
   tax_name             String?
-  tax_value            String?
+  tax_value            Float?   @db.Double
   tax_amount           Float?
-  include              Boolean?
+  include              Boolean? @default(false)
   created_at           Int
   created_by           String
   updated_at           Int

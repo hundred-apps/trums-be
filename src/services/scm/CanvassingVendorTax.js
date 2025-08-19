@@ -1,6 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import CanvassingVendorTaxModel from "../../models/scm/CanvassingVendorTax";
 import { HandleLog } from "../Log";
@@ -77,66 +78,89 @@ export class ServicesCanvassingVendorTax {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (!existingData) {
+      if (!this.canvassing_vendor_id) throw new Error("canvassign vendor tax error : canvassing_vendor_id is required");
+      if (!this.tax_id) throw new Error("canvassign vendor tax error : tax_id is required");
+    }
 
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = uid;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.canvassing_vendor_tax.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-        include: {
-          canvassing_vendor: true,
-          taxs: true,
-        },
-      });
+    if (this.tax_amount) this.tax_amount = +this.tax_amount;
+    if (this.include) this.include = JSON.parse(this.include);
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+    // handle canvassing vendor
+    if (this.canvassing_vendor_id) {
+      const findCanvassingVendor = await validateEntity(
+        tx,
+        "canvassing_vendor",
+        this.canvassing_vendor_id,
+        "canvassing vendor"
+      );
+    }
+
+    // handle tax
+    if (this.tax_id) {
+      const findTax = await validateEntity(tx, "taxs", this.tax_id, "tax");
+      if (findTax) {
+        this.tax_name = this.tax_name ? this.tax_name : findTax.tax_name;
+        this.tax_value = this.tax_value ? this.tax_value : findTax.tax_value;
       }
+    }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "canvassing_vendor_tax",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // upsert
+    const result = await tx.canvassing_vendor_tax.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+      include: {
+        canvassing_vendor: true,
+        taxs: true,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "canvassing_vendor_tax",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

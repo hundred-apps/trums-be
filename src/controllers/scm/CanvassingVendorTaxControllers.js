@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesCanvassingVendorTax } from "../../services/scm/CanvassingVendorTax";
 import { VerifyToken } from "../../libs/jwt";
+import ps from "../../models/PrismaModel";
 
 const CanvassingVendorTaxControllers = express.Router();
 
@@ -12,7 +13,9 @@ CanvassingVendorTaxControllers.post(`/canvassing-vendor-tax-create`, VerifyToken
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const canvassing_vendor_tax = new ServicesCanvassingVendorTax(data);
-    const upsert = await canvassing_vendor_tax.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await canvassing_vendor_tax.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
