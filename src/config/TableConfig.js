@@ -1010,19 +1010,18 @@ const TableConfig = {
     ],
     model: PurchaseOrderItemModel,
     includes: {
+      purchase_order: true,
       catalogue: true,
       vendor: true,
       canvassing_vendor: true,
-      purchase_order: true,
-      canvassing_vendor: true,
-      bill_item: true,
       purchase_order_item_tax: true,
+      bill_item: true,
     },
   },
   purchase_order_item_tax: {
     oneToMany: [],
     oneToOne: ["people", "purchase_order_item", "taxs"],
-    searchFields: ["unique_id", "purchase_order_item_id", "tax_id", "tax_name", "tax_value"],
+    searchFields: ["unique_id", "purchase_order_item_id", "tax_id", "tax_name"],
     model: PurchaseOrderItemTaxModel,
     includes: {
       purchase_order_item: true,

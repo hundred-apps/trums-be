@@ -1110,8 +1110,8 @@ model purchase_order_item_tax {
   purchase_order_item_id String?
   tax_id                 String?
   tax_name               String?
-  tax_value              String?
-  tax_amount             Float?
+  tax_value              Float?   @db.Double
+  tax_amount             Float?   @db.Double
   include                Boolean?
   created_at             Int
   created_by             String

@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -7,6 +8,7 @@ import PurchaseOrderItemTaxModel from "../../models/scm/PurchaseOrderItemTaxMode
 import { HandleLog } from "../Log";
 
 const model = PurchaseOrderItemTaxModel;
+const config = TableConfig["purchase_order_item_tax"];
 
 export class ServicesPurchaseOrderItemTaxs {
   unique_id = "";
@@ -42,10 +44,7 @@ export class ServicesPurchaseOrderItemTaxs {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        purchase_order_item: true,
-        taxs: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -64,10 +63,7 @@ export class ServicesPurchaseOrderItemTaxs {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        purchase_order_item: true,
-        taxs: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -93,7 +89,7 @@ export class ServicesPurchaseOrderItemTaxs {
       const findTax = await validateEntity(tx, "taxs", this.tax_id, "tax");
       if (findTax) {
         this.tax_name = this.tax_name ? this.tax_name : findTax.tax_name;
-        this.tax_value = this.tax_value ? this.tax_value : findTax.tax_value;
+        this.tax_value = +this.tax_value ? +this.tax_value : +findTax.tax_value;
       }
     }
 
@@ -110,10 +106,6 @@ export class ServicesPurchaseOrderItemTaxs {
         ...this,
         created_at: generateDate,
         updated_at: generateDate,
-      },
-      include: {
-        purchase_order_item: true,
-        taxs: true,
       },
     });
 
@@ -139,9 +131,16 @@ export class ServicesPurchaseOrderItemTaxs {
       throw new Error(insertLog.message);
     }
 
+    const find = await tx.purchase_order_item_tax.findUnique({
+      where: {
+        unique_id: this.unique_id,
+      },
+      include: config.includes,
+    });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

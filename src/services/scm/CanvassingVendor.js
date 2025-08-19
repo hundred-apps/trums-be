@@ -3,7 +3,6 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
-import ps from "../../models/PrismaModel";
 import CanvassingVendorModel from "../../models/scm/CanvassingVendorModel";
 import { HandleLog } from "../Log";
 import { ServiceOffers } from "../Offers";
@@ -111,6 +110,36 @@ export class ServicesCanvassingVendor {
       const findCatalogue = await validateEntity(tx, "catalogues", data.catalogue_id, "catalogue");
     }
 
+    // upsert
+    const result = await tx.canvassing_vendor.upsert({
+      where: {
+        unique_id: data.unique_id,
+      },
+      update: {
+        ...data,
+        updated_at: generateDate,
+      },
+      create: {
+        ...data,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+    });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // handle canvassing vendor tax
+    if (canvassing_vendor_tax && canvassing_vendor_tax.length > 0) {
+      for (const vendor_tax of canvassing_vendor_tax) {
+        vendor_tax.canvassing_vendor_id = result.unique_id;
+        vendor_tax.created_by = data.created_by;
+
+        const upsertVendorTax = await new ServicesCanvassingVendorTax(vendor_tax).upsert(tx);
+      }
+    }
+
     // offer
     var findOfferItem;
     if (data.offer_item_id) {
@@ -150,36 +179,6 @@ export class ServicesCanvassingVendor {
 
     const upsertOffer = await new ServiceOffers(dataOffer).upsert(tx);
     // offer end
-
-    // upsert
-    const result = await tx.canvassing_vendor.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    // handle canvassing vendor tax
-    if (canvassing_vendor_tax && canvassing_vendor_tax.length > 0) {
-      for (const vendor_tax of canvassing_vendor_tax) {
-        vendor_tax.canvassing_vendor_id = result.unique_id;
-        vendor_tax.created_by = data.created_by;
-
-        const upsertVendorTax = await new ServicesCanvassingVendorTax(vendor_tax).upsert(tx);
-      }
-    }
 
     // insert log
     const dataLog = {

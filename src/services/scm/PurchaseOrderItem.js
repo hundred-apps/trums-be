@@ -1,11 +1,15 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseOrderItemModel from "../../models/PurchaseOrderItemModel";
 import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
+import { ServicesPurchaseOrderItemTaxs } from "./PurchaseOrderItemTax";
 
 const model = PurchaseOrderItemModel;
+const config = TableConfig["purchase_order_item"];
 
 export class HandlePurchaseOrderItem {
   unique_id = "";
@@ -31,6 +35,7 @@ export class HandlePurchaseOrderItem {
   sourcing_document = "";
   additional_information = "";
   created_by = "";
+  purchase_order_item_tax = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -54,7 +59,7 @@ export class HandlePurchaseOrderItem {
       const uid = await GenerateString();
       this.unique_id = uid;
     }
-    const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
+    const existingData = await model.findUnique({ where: { unique_id: this.unique_id }, include: config.includes });
 
     if (!existingData) {
       return existingData;
@@ -76,9 +81,7 @@ export class HandlePurchaseOrderItem {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        catalogue: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -123,51 +126,93 @@ export class HandlePurchaseOrderItem {
       const timestamp = await GenerateDate();
       const read = await this.get();
       const newVersion = await HandleVersion(read);
-      this.version = +newVersion;
+      const { purchase_order_item_tax, ...data } = this;
+      data.version = +newVersion;
 
       // handle catalogue
-      if (this.catalogue_name || this.catalogue_id) {
+      if (data.catalogue_name || data.catalogue_id) {
         const dataCatalogue = {
-          unique_id: this.catalogue_id ?? undefined,
-          name: this.catalogue_name,
-          version: this.catalogue_version,
+          unique_id: data.catalogue_id ?? undefined,
+          name: data.catalogue_name,
+          version: data.catalogue_version,
         };
 
         const catalogue = await new CatalogueExample(dataCatalogue);
 
-        const find = await catalogue.get({ unique_id: this.catalogue_id });
+        const find = await catalogue.get({ unique_id: data.catalogue_id });
         if (!find) {
           const createCatalogue = await catalogue.upsert(tx);
-          this.catalogue_id = await createCatalogue.message.unique_id;
+          data.catalogue_id = await createCatalogue.message.unique_id;
         } else {
-          this.catalogue_id = await find.unique_id;
+          data.catalogue_id = await find.unique_id;
         }
 
-        const price = this.unit_price * this.quantity;
+        const price = data.unit_price * data.quantity;
 
-        this.total_price = price;
+        data.total_price = price;
+      }
+
+      // handle vendor
+      if (this.vendor_id) {
+        const findVendor = await validateEntity(tx, "contacts", this.vendor_id, "vendor");
+        if (findVendor) this.vendor_version = this.vendor_version ? +this.vendor_version : +findVendor.version;
+      }
+
+      // handle canvassing_vendor
+      if (this.canvassing_vendor_id) {
+        const findCanvassingVendor = await validateEntity(
+          tx,
+          "canvassing_vendor",
+          this.canvassing_vendor_id,
+          "canvassing vendor"
+        );
+        if (findCanvassingVendor)
+          this.canvassing_vendor_version = this.canvassing_vendor_version
+            ? +this.canvassing_vendor_version
+            : +findCanvassingVendor.version;
+      }
+
+      // handle purchase order
+      if (this.order_id) {
+        const findOrder = await validateEntity(tx, "purchase_order", this.order_id, "purchase order");
+        if (findOrder)
+          this.canvassing_vendor_version = this.canvassing_vendor_version
+            ? +this.canvassing_vendor_version
+            : +findOrder.version;
       }
 
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)
       const result = await tx.purchase_order_item.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: data.unique_id,
         },
-        update: { ...this, updated_at: timestamp },
+        update: { ...data, updated_at: timestamp },
         create: {
-          ...this,
+          ...data,
           created_at: timestamp,
           updated_at: timestamp,
         },
       });
 
+      if (!result) throw new Error(`Failed to upsert  ${result}`);
+
+      // handle po item tax
+      if (purchase_order_item_tax && purchase_order_item_tax.length > 0) {
+        for (const po_tax of purchase_order_item_tax) {
+          po_tax.purchase_order_item_id = result.unique_id;
+          po_tax.created_by = data.created_by;
+
+          const upsertVendorTax = await new ServicesPurchaseOrderItemTaxs(po_tax).upsert(tx);
+        }
+      }
+
       const dataChange = {
         reference: "purchase_order_item",
         reference_id: result.id,
-        dataLog: this,
+        dataLog: data,
         action: read ? "update" : "add",
         version: newVersion,
-        created_by: this.created_by,
+        created_by: data.created_by,
       };
 
       const Loghandle = new HandleLog(dataChange);
@@ -177,9 +222,16 @@ export class HandlePurchaseOrderItem {
         return { success: false, message: insertLog };
       }
 
+      const find = await tx.purchase_order_item.findUnique({
+        where: {
+          unique_id: data.unique_id,
+        },
+        include: config.includes,
+      });
+
       return {
         success: true,
-        message: result,
+        message: find,
       };
     } catch (error) {
       return {
