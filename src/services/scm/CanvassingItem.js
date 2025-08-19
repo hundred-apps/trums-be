@@ -2,9 +2,9 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
-import ps from "../../models/PrismaModel";
 import CanvassingItemModel from "../../models/scm/CanvassingItemModel";
 import { HandleLog } from "../Log";
+import { ServicesCanvassingVendor } from "./CanvassingVendor";
 
 const model = CanvassingItemModel;
 
@@ -15,6 +15,7 @@ export class ServicesCanvassingItem {
   item_request_id = "";
   item_request_version = 0;
   created_by = "";
+  canvassing_vendor = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -82,38 +83,39 @@ export class ServicesCanvassingItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { canvassing_vendor, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
     // handle canvassing
-    if (this.canvassing_id) {
-      const findCanvassing = await validateEntity(tx, "canvassing", this.canvassing_id, "canvassing");
+    if (data.canvassing_id) {
+      const findCanvassing = await validateEntity(tx, "canvassing", data.canvassing_id, "canvassing");
       if (findCanvassing)
-        this.canvassing_version = this.canvassing_version ? +this.canvassing_version : findCanvassing.version;
+        data.canvassing_version = data.canvassing_version ? +data.canvassing_version : findCanvassing.version;
     }
 
     // handle item request
-    if (this.item_request_id) {
-      const findItemRequest = await validateEntity(tx, "item_request", this.item_request_id, "item request");
+    if (data.item_request_id) {
+      const findItemRequest = await validateEntity(tx, "item_request", data.item_request_id, "item request");
       if (findItemRequest)
-        this.item_request_version = this.item_request_version ? +this.item_request_version : findItemRequest.version;
+        data.item_request_version = data.item_request_version ? +data.item_request_version : findItemRequest.version;
     }
 
     // upsert
     const result = await tx.canvassing_item.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -128,13 +130,23 @@ export class ServicesCanvassingItem {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
+    // handle canvassing vendor
+    if (canvassing_vendor && canvassing_vendor.length > 0) {
+      for (const vendor of canvassing_vendor) {
+        vendor.canvassing_item_id = result.unique_id;
+        vendor.created_by = data.created_by;
+
+        const upsertVendorTax = await new ServicesCanvassingVendor(vendor).upsert(tx);
+      }
+    }
+
     // insert log
     const dataLog = {
-      dataLog: this,
+      dataLog: data,
       reference: "canvassing_item",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: +newVersion,
     };
 

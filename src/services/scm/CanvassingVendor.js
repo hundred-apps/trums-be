@@ -89,7 +89,7 @@ export class ServicesCanvassingVendor {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -101,116 +101,114 @@ export class ServicesCanvassingVendor {
       data.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // vendor
-      if (data.vendor_id) {
-        const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
-      }
+    // vendor
+    if (data.vendor_id) {
+      const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
+    }
 
-      // catalogue
-      if (data.catalogue_id) {
-        const findCatalogue = await validateEntity(tx, "catalogues", data.catalogue_id, "catalogue");
-      }
+    // catalogue
+    if (data.catalogue_id) {
+      const findCatalogue = await validateEntity(tx, "catalogues", data.catalogue_id, "catalogue");
+    }
 
-      // offer
-      var findOfferItem;
-      if (data.offer_item_id) {
-        findOfferItem = await tx.offers_item_vendor.findUnique({ where: { unique_id: data.offer_item_id } });
-        if (findOfferItem) data.offer_item_id = findOfferItem.offer_id;
-      }
+    // offer
+    var findOfferItem;
+    if (data.offer_item_id) {
+      findOfferItem = await tx.offers_item_vendor.findUnique({ where: { unique_id: data.offer_item_id } });
+      if (findOfferItem) data.offer_item_id = findOfferItem.offer_id;
+    }
 
-      const dataOffer = {
-        ...(data.offer_item_id && { unique_id: data.offer_item_id }),
-        ...(data.sourcing_document && { sourcing_document: data.sourcing_document }),
-        ...(data.discount && { discount: data.discount }),
-        ...(data.discount_unit && { discount_unit: data.discount_unit }),
-        ...(data.warranty && { warranty: data.warranty }),
-        ...(data.warranty_unit && { warranty_unit: data.warranty_unit }),
-        ...(data.delivery_time && { delivery_time: data.delivery_time }),
-        ...(data.delivery_unit_time && { delivery_unit_time: data.delivery_unit_time }),
-        ...(data.delivery_cost && { delivery_cost: data.delivery_cost }),
-        ...(data.addtional_information && { notes: data.addtional_information }),
-        contact_id: data.vendor_id,
-        type: "in",
-        created_by: data.created_by,
-        ...(data.date && { date: generateDate }),
-        offer_item_vendor: [
-          {
-            ...(findOfferItem && { unique_id: findOfferItem.unique_id }),
-            catalogue_id: data.catalogue_id,
-            ...(data.date && { date: generateDate }),
-            ...(data.quantity && { quantity: data.quantity }),
-            ...(data.unit_price && { price: data.unit_price }),
-            ...(data.discount && { discount: data.discount }),
-            ...(data.discount_unit && { discount_unit: data.discount_unit }),
-            ...(data.warranty && { warranty: data.warranty }),
-            ...(data.warranty_unit && { warranty_unit: data.warranty_unit }),
-          },
-        ],
-      };
-
-      const upsertOffer = await new ServiceOffers(dataOffer).upsert(tx);
-      // offer end
-
-      // upsert
-      const result = await tx.canvassing_vendor.upsert({
-        where: {
-          unique_id: data.unique_id,
+    const dataOffer = {
+      ...(data.offer_item_id && { unique_id: data.offer_item_id }),
+      ...(data.sourcing_document && { sourcing_document: data.sourcing_document }),
+      ...(data.discount && { discount: data.discount }),
+      ...(data.discount_unit && { discount_unit: data.discount_unit }),
+      ...(data.warranty && { warranty: data.warranty }),
+      ...(data.warranty_unit && { warranty_unit: data.warranty_unit }),
+      ...(data.delivery_time && { delivery_time: data.delivery_time }),
+      ...(data.delivery_unit_time && { delivery_unit_time: data.delivery_unit_time }),
+      ...(data.delivery_cost && { delivery_cost: data.delivery_cost }),
+      ...(data.addtional_information && { notes: data.addtional_information }),
+      contact_id: data.vendor_id,
+      type: "in",
+      created_by: data.created_by,
+      ...(data.date && { date: generateDate }),
+      offer_item_vendor: [
+        {
+          ...(findOfferItem && { unique_id: findOfferItem.unique_id }),
+          catalogue_id: data.catalogue_id,
+          ...(data.date && { date: generateDate }),
+          ...(data.quantity && { quantity: data.quantity }),
+          ...(data.unit_price && { price: data.unit_price }),
+          ...(data.discount && { discount: data.discount }),
+          ...(data.discount_unit && { discount_unit: data.discount_unit }),
+          ...(data.warranty && { warranty: data.warranty }),
+          ...(data.warranty_unit && { warranty_unit: data.warranty_unit }),
         },
-        update: {
-          ...data,
-          updated_at: generateDate,
-        },
-        create: {
-          ...data,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
+      ],
+    };
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+    const upsertOffer = await new ServiceOffers(dataOffer).upsert(tx);
+    // offer end
+
+    // upsert
+    const result = await tx.canvassing_vendor.upsert({
+      where: {
+        unique_id: data.unique_id,
+      },
+      update: {
+        ...data,
+        updated_at: generateDate,
+      },
+      create: {
+        ...data,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+    });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // handle canvassing vendor tax
+    if (canvassing_vendor_tax && canvassing_vendor_tax.length > 0) {
+      for (const vendor_tax of canvassing_vendor_tax) {
+        vendor_tax.canvassing_vendor_id = result.unique_id;
+        vendor_tax.created_by = data.created_by;
+
+        const upsertVendorTax = await new ServicesCanvassingVendorTax(vendor_tax).upsert(tx);
       }
+    }
 
-      // handle canvassing vendor tax
-      if (canvassing_vendor_tax && canvassing_vendor_tax.length > 0) {
-        for (const vendor_tax of canvassing_vendor_tax) {
-          vendor_tax.canvassing_vendor_id = result.unique_id;
-          vendor_tax.created_by = data.created_by;
+    // insert log
+    const dataLog = {
+      dataLog: data,
+      reference: "canvassing_vendor",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: data.created_by,
+      version: +newVersion,
+    };
 
-          const upsertVendorTax = await new ServicesCanvassingVendorTax(vendor_tax).upsert(tx);
-        }
-      }
+    const log = await new HandleLog(dataLog);
 
-      // insert log
-      const dataLog = {
-        dataLog: data,
-        reference: "canvassing_vendor",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: data.created_by,
-        version: +newVersion,
-      };
+    const insertLog = await log.create(tx.logs);
 
-      const log = await new HandleLog(dataLog);
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return await tx.canvassing_vendor.findUnique({
-        where: {
-          unique_id: data.unique_id,
-        },
-        include: config.includes,
-      });
+    const find = await tx.canvassing_vendor.findUnique({
+      where: {
+        unique_id: data.unique_id,
+      },
+      include: config.includes,
     });
 
     return {
       success: true,
-      message: upsert,
+      message: find,
     };
   }
 
