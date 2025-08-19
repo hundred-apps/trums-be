@@ -1,6 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import CanvassingItemModel from "../../models/scm/CanvassingItemModel";
 import { HandleLog } from "../Log";
@@ -10,7 +11,9 @@ const model = CanvassingItemModel;
 export class ServicesCanvassingItem {
   unique_id = "";
   canvassing_id = "";
+  canvassing_version = 0;
   item_request_id = "";
+  item_request_version = 0;
   created_by = "";
 
   constructor(data) {
@@ -84,6 +87,20 @@ export class ServicesCanvassingItem {
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = uid;
+    }
+
+    // handle canvassing
+    if (this.canvassing_id) {
+      const findCanvassing = await validateEntity(tx, "canvassing", this.canvassing_id, "canvassing");
+      if (findCanvassing)
+        this.canvassing_version = this.canvassing_version ? +this.canvassing_version : findCanvassing.version;
+    }
+
+    // handle item request
+    if (this.item_request_id) {
+      const findItemRequest = await validateEntity(tx, "item_request", this.item_request_id, "item request");
+      if (findItemRequest)
+        this.item_request_version = this.item_request_version ? +this.item_request_version : findItemRequest.version;
     }
 
     // upsert

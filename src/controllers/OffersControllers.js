@@ -3,6 +3,7 @@ import OffersModel from "../models/OffersModel";
 import { ServiceOffers } from "../services/Offers";
 import { VerifyToken } from "../libs/jwt";
 import UploadFile from "../libs/HandleUpload";
+import ps from "../models/PrismaModel";
 
 const OffersControllers = express.Router();
 
@@ -18,8 +19,10 @@ OffersControllers.post(`/offers-create`, VerifyToken(), UploadFile.any("files"),
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
     if (files) data = { ...data, files: files };
 
-    const taxs = await new ServiceOffers(data);
-    const upsert = await taxs.upsert();
+    const offers = await new ServiceOffers(data);
+    const upsert = await ps.$transaction(async (tx) => {
+      return await offers.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

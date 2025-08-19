@@ -124,6 +124,7 @@ model offers {
   contact_id         String?
   contact_version    Int?
   location_id        String?
+  location_version   Int?
   sourcing_number    String?
   sourcing_document  String?
   unit_number        String?
@@ -208,6 +209,7 @@ model catalogues {
   maintenance_item        maintenance_item[]
   maintenances            maintenances[]
   offers_item_vendor      offers_item_vendor[]
+  canvassing_vendor       canvassing_vendor[]
 }
 
 model files {
@@ -299,6 +301,7 @@ model contacts {
   invoices                invoices[]
   orders                  orders[]
   deliveries              deliveries[]
+  canvassing_vendor       canvassing_vendor[]
 }
 
 model units {
@@ -960,14 +963,16 @@ model canvassing {
 }
 
 model canvassing_item {
-  id              Int     @id @default(autoincrement())
-  unique_id       String  @unique @db.VarChar(255)
-  canvassing_id   String?
-  item_request_id String?
-  created_at      Int
-  created_by      String
-  updated_at      Int
-  version         Int     @default(1)
+  id                   Int     @id @default(autoincrement())
+  unique_id            String  @unique @db.VarChar(255)
+  canvassing_id        String?
+  canvassing_version   Int?
+  item_request_id      String?
+  item_request_version Int?
+  created_at           Int
+  created_by           String
+  updated_at           Int
+  version              Int     @default(1)
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing        canvassing?         @relation(fields: [canvassing_id], references: [unique_id])
@@ -980,15 +985,16 @@ model canvassing_vendor {
   unique_id             String              @unique @db.VarChar(255)
   canvassing_item_id    String?
   offer_item_id         String?
-  offer_item_name       String?
+  vendor_id             String?
   offer_item_version    Int?
-  offer_vendor_name     String?
+  catalogue_id          String?
   quantity              Float?              @default(0)
   unit_price            Float?
   total_price           Float?
   is_warranty           Boolean?
+  warranty              Float?              @db.Double
   warranty_unit         warranty_unit?
-  discount              Float?
+  discount              Float?              @db.Double
   discount_unit         discount_unit?
   delivery_time         Int?
   delivery_unit_time    delivery_unit_time?
@@ -1000,8 +1006,11 @@ model canvassing_vendor {
   updated_at            Int
   version               Int                 @default(1)
 
-  people                people                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing_item       canvassing_item?        @relation(fields: [canvassing_item_id], references: [unique_id])
+  people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  canvassing_item canvassing_item? @relation(fields: [canvassing_item_id], references: [unique_id])
+  vendor          contacts?        @relation(fields: [vendor_id], references: [unique_id])
+  catalogue       catalogues?      @relation(fields: [catalogue_id], references: [unique_id])
+
   canvassing_vendor_tax canvassing_vendor_tax[]
   purchase_order_item   purchase_order_item[]
 }

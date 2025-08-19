@@ -1,23 +1,28 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import CanvassingVendorModel from "../../models/scm/CanvassingVendorModel";
 import { HandleLog } from "../Log";
+import { ServiceOffers } from "../Offers";
 
 const model = CanvassingVendorModel;
+const config = TableConfig["canvassing_vendor"];
 
 export class ServicesCanvassingVendor {
   unique_id = "";
   canvassing_item_id = "";
   offer_item_id = "";
-  offer_item_name = "";
+  vendor_id = "";
   offer_item_version = 0;
-  offer_vendor_name = "";
+  catalogue_id = "";
   quantity = 0;
   unit_price = 0;
   total_price = 0;
   is_warranty = false;
+  warranty = 0;
   warranty_unit = "";
   discount = 0;
   discount_unit = "";
@@ -52,10 +57,7 @@ export class ServicesCanvassingVendor {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        canvassing_item: true,
-        canvassing_vendor_tax: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -74,10 +76,7 @@ export class ServicesCanvassingVendor {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        canvassing_item: true,
-        canvassing_vendor_tax: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -100,6 +99,56 @@ export class ServicesCanvassingVendor {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      // vendor
+      if (this.vendor_id) {
+        const findVendor = await validateEntity(tx, "contacts", this.vendor_id, "vendor (contact)");
+      }
+
+      // catalogue
+      if (this.catalogue_id) {
+        const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogue");
+      }
+
+      // offer
+      var findOfferItem;
+      if (this.offer_item_id) {
+        findOfferItem = await tx.offers_item_vendor.findUnique({ where: { unique_id: this.offer_item_id } });
+        if (findOfferItem) this.offer_item_id = findOfferItem.offer_id;
+      }
+
+      const dataOffer = {
+        ...(this.offer_item_id && { unique_id: this.offer_item_id }),
+        ...(this.sourcing_document && { sourcing_document: this.sourcing_document }),
+        ...(this.discount && { discount: this.discount }),
+        ...(this.discount_unit && { discount_unit: this.discount_unit }),
+        ...(this.warranty && { warranty: this.warranty }),
+        ...(this.warranty_unit && { warranty_unit: this.warranty_unit }),
+        ...(this.delivery_time && { delivery_time: this.delivery_time }),
+        ...(this.delivery_unit_time && { delivery_unit_time: this.delivery_unit_time }),
+        ...(this.delivery_cost && { delivery_cost: this.delivery_cost }),
+        ...(this.addtional_information && { notes: this.addtional_information }),
+        contact_id: this.vendor_id,
+        type: "in",
+        created_by: this.created_by,
+        ...(this.date && { date: generateDate }),
+        offer_item_vendor: [
+          {
+            ...(findOfferItem && { unique_id: findOfferItem.unique_id }),
+            catalogue_id: this.catalogue_id,
+            ...(this.date && { date: generateDate }),
+            ...(this.quantity && { quantity: this.quantity }),
+            ...(this.unit_price && { price: this.unit_price }),
+            ...(this.discount && { discount: this.discount }),
+            ...(this.discount_unit && { discount_unit: this.discount_unit }),
+            ...(this.warranty && { warranty: this.warranty }),
+            ...(this.warranty_unit && { warranty_unit: this.warranty_unit }),
+          },
+        ],
+      };
+
+      const upsertOffer = await new ServiceOffers(dataOffer).upsert(tx);
+      // offer end
+
       // upsert
       const result = await tx.canvassing_vendor.upsert({
         where: {
@@ -114,10 +163,7 @@ export class ServicesCanvassingVendor {
           created_at: generateDate,
           updated_at: generateDate,
         },
-        include: {
-          canvassing_item: true,
-          canvassing_vendor_tax: true,
-        },
+        include: config.includes,
       });
 
       if (!result) {

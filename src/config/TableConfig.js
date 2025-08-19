@@ -954,13 +954,13 @@ const TableConfig = {
   },
   canvassing_vendor: {
     oneToMany: ["canvassing_vendor_tax", "purchase_order_item"],
-    oneToOne: ["people", "canvassing_item"],
+    oneToOne: ["people", "canvassing_item", "vendor", "catalogue"],
     searchFields: [
       "unique_id",
       "canvassing_item_id",
       "offer_item_id",
-      "offer_item_name",
-      "offer_vendor_name",
+      "vendor_id",
+      "catalogue_id",
       "sourcing_document",
       "addtional_information",
     ],

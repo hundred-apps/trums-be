@@ -10,6 +10,7 @@ import { CatalogueExample } from "./Catalogues";
 import TableConfig from "../config/TableConfig";
 import { ServicesFiles } from "./Files";
 import { HelperGetFiles } from "../helper/HelperFiles";
+import { validateEntity } from "../libs/ValidityEntity";
 
 const model = OffersModel;
 const config = TableConfig["offers"];
@@ -35,6 +36,7 @@ export class ServiceOffers {
   version = 0;
   created_by = "";
   location_id = "";
+  location_version = 0;
   offer_item_vendor = [];
   files = [];
 
@@ -105,7 +107,7 @@ export class ServiceOffers {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -116,11 +118,6 @@ export class ServiceOffers {
     if (!existingData) {
       if (!this.contact_id) throw new Error(`offer error : contact_id harus di isi`);
       if (!this.type) throw new Error(`offer error : type harus di isi`);
-    }
-
-    if (this.location_id) {
-      const findLocation = await new CatalogueExample({ unique_id: this.location_id }).get();
-      if (!findLocation) throw new Error(`offer error : location tidak ditemukan`);
     }
 
     if (dataOffers.contact_version) dataOffers.contact_version = +dataOffers.contact_version;
@@ -136,88 +133,94 @@ export class ServiceOffers {
       dataOffers.unique_id = generateId;
     }
 
+    if (this.contact_id) {
+      const findContact = await validateEntity(tx, "contacts", this.contact_id, "contact");
+      if (findContact) this.contact_version = this.contact_version ? +this.contact_version : findContact.version;
+    }
+
+    if (this.location_id) {
+      const findLocation = await validateEntity(tx, "catalogues", this.location_id, "location");
+      if (findLocation) this.location_version = this.location_version ? +this.location_version : findLocation.version;
+    }
+
     try {
-      const upsert = await ps.$transaction(async (tx) => {
-        // upsert
-        const result = await tx.offers.upsert({
-          where: {
-            unique_id: dataOffers.unique_id,
-          },
-          update: {
-            ...dataOffers,
-            updated_at: generateDate,
-          },
-          create: {
-            ...dataOffers,
-            created_at: generateDate,
-            updated_at: generateDate,
-          },
-        });
-        if (!result) throw new Error(`Failed to upsert  ${result}`);
-
-        // handle files
-        if (files?.length >= 1) {
-          for (const dataFIles of files) {
-            const data = {
-              reference: "offers",
-              reference_id: result.unique_id,
-              filename: dataFIles.filename,
-              filename_original: dataFIles.originalname,
-              mime_type: dataFIles.mimetype,
-              image_path: "/files",
-            };
-
-            // simpan path untuk rollback jika error
-            savedFiles.push(data);
-
-            const FilesCreate = await new ServicesFiles(data).upsert(tx);
-          }
-        }
-
-        if (offer_item_vendor) {
-          for (const dataItemVendor of offer_item_vendor) {
-            dataItemVendor.offer_id = result.unique_id;
-            dataItemVendor.created_by = result.created_by;
-
-            const ItemVendor = await new ServiceOfferItemVendor(dataItemVendor);
-            await ItemVendor.upsert(tx);
-          }
-        }
-
-        // insert log
-        const dataLog = {
-          dataLog: dataOffers,
-          reference: "offers",
-          reference_id: result.unique_id,
-          action: existingData ? "update" : "add",
-          created_by: dataOffers.created_by,
-          version: +newVersion,
-        };
-
-        const log = await new HandleLog(dataLog);
-
-        const insertLog = await log.create(tx.logs);
-
-        if (!insertLog.success) {
-          throw new Error(insertLog.message);
-        }
-
-        const find = await tx.offers.findUnique({
-          where: {
-            unique_id: result.unique_id,
-          },
-          include: config.includes,
-        });
-
-        const findFiles = await HelperGetFiles("offers", find.unique_id, tx);
-        find.files = findFiles;
-
-        return find;
+      // upsert
+      const result = await tx.offers.upsert({
+        where: {
+          unique_id: dataOffers.unique_id,
+        },
+        update: {
+          ...dataOffers,
+          updated_at: generateDate,
+        },
+        create: {
+          ...dataOffers,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
       });
+      if (!result) throw new Error(`Failed to upsert  ${result}`);
+
+      // handle files
+      if (files?.length >= 1) {
+        for (const dataFIles of files) {
+          const data = {
+            reference: "offers",
+            reference_id: result.unique_id,
+            filename: dataFIles.filename,
+            filename_original: dataFIles.originalname,
+            mime_type: dataFIles.mimetype,
+            image_path: "/files",
+          };
+
+          // simpan path untuk rollback jika error
+          savedFiles.push(data);
+
+          const FilesCreate = await new ServicesFiles(data).upsert(tx);
+        }
+      }
+
+      if (offer_item_vendor) {
+        for (const dataItemVendor of offer_item_vendor) {
+          dataItemVendor.offer_id = result.unique_id;
+          dataItemVendor.created_by = result.created_by;
+
+          const ItemVendor = await new ServiceOfferItemVendor(dataItemVendor);
+          await ItemVendor.upsert(tx);
+        }
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: dataOffers,
+        reference: "offers",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: dataOffers.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      const find = await tx.offers.findUnique({
+        where: {
+          unique_id: result.unique_id,
+        },
+        include: config.includes,
+      });
+
+      const findFiles = await HelperGetFiles("offers", find.unique_id, tx);
+      find.files = findFiles;
 
       return {
         success: true,
-        message: upsert,
+        message: find,
       };
     } catch (error) {
       for (const filePath of savedFiles) {
