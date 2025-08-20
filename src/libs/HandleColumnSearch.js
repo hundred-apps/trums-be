@@ -135,51 +135,56 @@ const buildCondition = (key, value, isRelation = false) => {
   return isRelation ? value : { [key]: value };
 };
 
-export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = []) => {
+export const handleColumn2 = (column) => {
   if (!Array.isArray(column) || column.length === 0) return false;
 
   const orConditions = [];
 
   for (const condition of column) {
+    const newCondition = {};
+
+    // kumpulan AND untuk kolom langsung (bukan relasi)
+    const andDirectFields = [];
+
     for (const key in condition) {
       const value = condition[key];
-      const isOneToMany = oneToManyFields.includes(key);
-      const isOneToOne = oneToOneFields.includes(key);
 
-      if (isOneToMany || isOneToOne) {
-        if (typeof value === "object" && !Array.isArray(value) && value !== null) {
-          const relationCondition = { AND: [] };
+      // case 1: kolom langsung (value array)
+      if (Array.isArray(value)) {
+        if (value.length === 0 || value.every((item) => item === "")) return false;
 
-          for (const relKey in value) {
-            const relValue = value[relKey];
+        andDirectFields.push({ [key]: { in: value } });
+      }
 
-            if (Array.isArray(relValue) && (relValue.length === 0 || relValue.every((item) => item === ""))) {
-              return false;
-            }
-            if (relValue === "") return false;
+      // case 2: relasi (value object)
+      else if (typeof value === "object" && value !== null) {
+        const relationCondition = { AND: [] };
 
-            if (Array.isArray(relValue)) {
-              relationCondition.AND.push({ [relKey]: { in: relValue } });
-            } else if (typeof relValue === "object" && relValue !== null) {
-              relationCondition.AND.push({ [relKey]: relValue });
-            } else if (relValue !== undefined && relValue !== null) {
-              relationCondition.AND.push({ [relKey]: { equals: relValue } });
-            }
-          }
+        for (const relKey in value) {
+          const relValue = value[relKey];
 
-          if (relationCondition.AND.length > 0) {
-            orConditions.push({
-              [key]: relationCondition,
-            });
+          if (Array.isArray(relValue)) {
+            if (relValue.length === 0 || relValue.every((item) => item === "")) return false;
+            relationCondition.AND.push({ [relKey]: { in: relValue } });
+          } else if (relValue !== undefined && relValue !== null && relValue !== "") {
+            relationCondition.AND.push({ [relKey]: { equals: relValue } });
           }
         }
-      } else {
-        // non-relasi, masih bisa dipakai buildCondition kalau kamu perlu
-        const cond = buildCondition(key, value);
-        if (cond) {
-          orConditions.push(cond);
+
+        if (relationCondition.AND.length > 0) {
+          newCondition[key] = relationCondition;
         }
       }
+    }
+
+    // kalau ada field langsung, bungkus jadi AND
+    if (andDirectFields.length > 0) {
+      orConditions.push({ AND: andDirectFields });
+    }
+
+    // kalau ada relasi, masukin langsung
+    if (Object.keys(newCondition).length > 0) {
+      orConditions.push(newCondition);
     }
   }
 
