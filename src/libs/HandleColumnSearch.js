@@ -138,11 +138,9 @@ const buildCondition = (key, value, isRelation = false) => {
 export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = []) => {
   if (!Array.isArray(column) || column.length === 0) return false;
 
-  const orConditions = { OR: [] };
+  const orConditions = [];
 
   for (const condition of column) {
-    const newCondition = {};
-
     for (const key in condition) {
       const value = condition[key];
       const isOneToMany = oneToManyFields.includes(key);
@@ -150,49 +148,42 @@ export const handleColumn2 = (column, oneToManyFields = [], oneToOneFields = [])
 
       if (isOneToMany || isOneToOne) {
         if (typeof value === "object" && !Array.isArray(value) && value !== null) {
-          const relationCondition = {};
-          let hasConditions = false;
+          const relationCondition = { AND: [] };
 
           for (const relKey in value) {
             const relValue = value[relKey];
 
-            // Check for empty array or array containing only empty strings
             if (Array.isArray(relValue) && (relValue.length === 0 || relValue.every((item) => item === ""))) {
               return false;
             }
-
-            // Check for empty string
-            if (relValue === "") {
-              return false;
-            }
+            if (relValue === "") return false;
 
             if (Array.isArray(relValue)) {
-              relationCondition[relKey] = { in: relValue };
+              relationCondition.AND.push({ [relKey]: { in: relValue } });
             } else if (typeof relValue === "object" && relValue !== null) {
-              relationCondition[relKey] = relValue;
+              relationCondition.AND.push({ [relKey]: relValue });
             } else if (relValue !== undefined && relValue !== null) {
-              relationCondition[relKey] = { equals: relValue };
+              relationCondition.AND.push({ [relKey]: { equals: relValue } });
             }
-
-            hasConditions = true;
           }
 
-          if (hasConditions) {
-            newCondition[key] = isOneToMany ? { some: relationCondition } : relationCondition;
+          if (relationCondition.AND.length > 0) {
+            orConditions.push({
+              [key]: relationCondition,
+            });
           }
         }
       } else {
+        // non-relasi, masih bisa dipakai buildCondition kalau kamu perlu
         const cond = buildCondition(key, value);
-        if (cond) Object.assign(newCondition, cond);
+        if (cond) {
+          orConditions.push(cond);
+        }
       }
-    }
-
-    if (Object.keys(newCondition).length > 0) {
-      orConditions.OR.push(newCondition);
     }
   }
 
-  return orConditions.OR.length > 0 ? orConditions : false;
+  return orConditions.length > 0 ? { OR: orConditions } : false;
 };
 
 export const handleKeyword = (fields, keyword) => {

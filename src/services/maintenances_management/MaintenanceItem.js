@@ -90,7 +90,7 @@ export class ServiceMaintenanceItem {
       this.unique_code = Ucode;
     }
 
-    // handle inventory
+    // handle maintenance
     if (this.maintenance_id) {
       const findMaintenance = await tx.maintenances.findUnique({
         where: { unique_id: this.maintenance_id },

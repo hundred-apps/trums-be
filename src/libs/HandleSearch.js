@@ -47,24 +47,30 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   }
 
   const searchConditions = {
-    AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
+    OR: [...(orConditions.length ? [{ OR: orConditions }] : [])],
   };
-  if (dataColumn) searchConditions.AND.push(dataColumn);
+
+  if (dataColumn) searchConditions.OR.push(...dataColumn.OR);
 
   if (filter) {
     const newFilter = HandleFilter(filter);
-    searchConditions.AND.push(newFilter);
+    searchConditions.OR.push(newFilter);
   }
 
   const file = ["people", "recruitments", "invoices", "transactions", "catalogues", "offers", "inventory_movement"];
 
-  const data = await config.model.findMany({
-    where: searchConditions,
+  const queryOptions = {
     orderBy: order,
     include: config.includes,
     skip: +skip,
     take: +limit,
-  });
+  };
+
+  if (searchConditions?.OR?.length > 0) {
+    queryOptions.where = searchConditions;
+  }
+
+  const data = await config.model.findMany(queryOptions);
 
   var result = [];
   if (file.includes(table)) {
@@ -84,7 +90,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     }
   }
 
-  const total = await config.model.count({ where: searchConditions });
+  const total = await config.model.count({
+    ...(queryOptions.where && { where: queryOptions.where }),
+  });
 
   return {
     result,
