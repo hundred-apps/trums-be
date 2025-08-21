@@ -1,11 +1,9 @@
 import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
+import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagItemModel from "../models/PriceTagItemModel";
-import { CatalogueExample } from "./Catalogues";
-import { ServicesInventories } from "./inventory_management/Inventories";
 import { HandleLog } from "./Log";
-import { ServicePriceTag } from "./Pricetag";
 
 const model = PriceTagItemModel;
 const config = TableConfig["pricetag_item"];
@@ -60,23 +58,6 @@ export class ServicePricetagItem {
     };
   }
 
-  async findRelation() {
-    if (this.tag_id) {
-      const findTag = await new ServicePriceTag({ unique_id: this.tag_id }).get();
-      if (!findTag) throw new Error(`pricetag item error : tag not found`);
-    }
-
-    if (this.catalogue_id) {
-      const findCatalogue = await new CatalogueExample({ unique_id: this.catalogue_id }).get();
-      if (!findCatalogue) throw new Error(`pricetag item error : item not found`);
-    }
-
-    if (this.inventory_id) {
-      const findInvetories = await new ServicesInventories({ unique_id: this.inventory_id }).get();
-      if (!findInvetories) throw new Error(`pricetag item error : inventory not found`);
-    }
-  }
-
   async upsert(tx) {
     const existingData = await this.get();
 
@@ -97,18 +78,15 @@ export class ServicePricetagItem {
     //find relation
     // await this.findRelation();
     if (this.tag_id) {
-      const findTag = await tx.pricetag.findUnique({ where: { unique_id: this.tag_id } });
-      if (!findTag) throw new Error(`pricetag item error : price tag not found`);
+      const findTag = await validateEntity(tx, "pricetag", this.tag_id, "pricetag");
     }
 
     if (this.catalogue_id) {
-      const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: this.catalogue_id } });
-      if (!findCatalogue) throw new Error(`pricetag item error : item not found`);
+      const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogues");
     }
 
     if (this.inventory_id) {
-      const findInvetories = await tx.inventories.findUnique({ where: { unique_id: this.inventory_id } });
-      if (!findInvetories) throw new Error(`pricetag item error : inventory not found`);
+      const findInvetories = await validateEntity(tx, "inventories", this.inventory_id, "inventory");
     }
 
     const result = await tx.pricetag_item.upsert({

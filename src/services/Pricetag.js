@@ -2,6 +2,7 @@ import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
+import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagModel from "../models/PricetagModel";
 import ps from "../models/PrismaModel";
 import { CatalogueExample } from "./Catalogues";
@@ -20,6 +21,7 @@ export class ServicePriceTag {
   start_date = 0;
   end_date = 0;
   owner_id = "";
+  type = "";
   version = 1;
   pricetag_item = [];
   condition = [];
@@ -101,6 +103,10 @@ export class ServicePriceTag {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      if (this.owner_id) {
+        const findOwner = await validateEntity(tx, "contacts", this.owner_id, "owner");
+      }
+
       const result = await tx.pricetag.upsert({
         where: { unique_id: data.unique_id },
         update: { ...data, updated_at: generateDate },
