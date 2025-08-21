@@ -59,7 +59,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   if (filter) {
     const newFilter = HandleFilter(filter);
-    searchConditions.OR.push(newFilter);
+    if (Object.keys(newFilter).length > 0) {
+      searchConditions.OR.push(newFilter);
+    }
   }
 
   const file = ["people", "recruitments", "invoices", "transactions", "catalogues", "offers", "inventory_movement"];
@@ -71,7 +73,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     take: +limit,
   };
 
-  if (searchConditions?.OR?.length > 0) {
+  if (searchConditions.OR.length === 0) delete searchConditions.OR;
+
+  if (Object.keys(searchConditions).length > 0) {
     queryOptions.where = searchConditions;
   }
 
