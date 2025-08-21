@@ -46,11 +46,16 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     orConditions = handleKeyword(config.searchFields, keyword);
   }
 
-  const searchConditions = {
-    OR: [...(orConditions.length ? [{ OR: orConditions }] : [])],
+  var searchConditions = {
+    OR: [...(orConditions.length ? orConditions : [])],
   };
 
-  if (dataColumn) searchConditions.OR.push(...dataColumn.OR);
+  if (dataColumn) {
+    searchConditions = {
+      ...searchConditions,
+      ...Object.assign({}, ...dataColumn),
+    };
+  }
 
   if (filter) {
     const newFilter = HandleFilter(filter);
@@ -93,7 +98,6 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   const total = await config.model.count({
     ...(queryOptions.where && { where: queryOptions.where }),
   });
-
   return {
     result,
     total,

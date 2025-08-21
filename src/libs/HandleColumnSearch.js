@@ -143,52 +143,42 @@ export const handleColumn2 = (column) => {
   for (const condition of column) {
     const newCondition = {};
 
-    // kumpulan AND untuk kolom langsung (bukan relasi)
-    const andDirectFields = [];
-
     for (const key in condition) {
       const value = condition[key];
 
       // case 1: kolom langsung (value array)
       if (Array.isArray(value)) {
         if (value.length === 0 || value.every((item) => item === "")) return false;
-
-        andDirectFields.push({ [key]: { in: value } });
+        newCondition[key] = { in: value };
       }
 
       // case 2: relasi (value object)
       else if (typeof value === "object" && value !== null) {
-        const relationCondition = { AND: [] };
+        const relationConditions = {};
 
         for (const relKey in value) {
           const relValue = value[relKey];
 
           if (Array.isArray(relValue)) {
             if (relValue.length === 0 || relValue.every((item) => item === "")) return false;
-            relationCondition.AND.push({ [relKey]: { in: relValue } });
+            relationConditions[relKey] = { in: relValue };
           } else if (relValue !== undefined && relValue !== null && relValue !== "") {
-            relationCondition.AND.push({ [relKey]: { equals: relValue } });
+            relationConditions[relKey] = { equals: relValue };
           }
         }
 
-        if (relationCondition.AND.length > 0) {
-          newCondition[key] = relationCondition;
+        if (Object.keys(relationConditions).length > 0) {
+          newCondition[key] = relationConditions;
         }
       }
     }
 
-    // kalau ada field langsung, bungkus jadi AND
-    if (andDirectFields.length > 0) {
-      orConditions.push({ AND: andDirectFields });
-    }
-
-    // kalau ada relasi, masukin langsung
     if (Object.keys(newCondition).length > 0) {
       orConditions.push(newCondition);
     }
   }
 
-  return orConditions.length > 0 ? { OR: orConditions } : false;
+  return orConditions.length > 0 ? orConditions : false;
 };
 
 export const handleKeyword = (fields, keyword) => {
