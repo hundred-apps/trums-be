@@ -272,6 +272,7 @@ model contacts {
   id          Int      @id @default(autoincrement())
   unique_id   String   @unique @db.VarChar(255)
   unique_code String?  @unique @db.VarChar(255)
+  ownership   Boolean? @default(false)
   is_personal Boolean?
   is_company  Boolean?
   internal_id String?

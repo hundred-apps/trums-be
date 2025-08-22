@@ -12,6 +12,7 @@ const config = TableConfig["contacts"];
 export class ServiceContact {
   unique_id = "";
   unique_code = "";
+  ownership = false;
   is_personal = false;
   is_company = false;
   internal_id = "";
