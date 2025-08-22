@@ -3,6 +3,7 @@ import { ServiceAddress } from "../services/Address";
 import { VerifyToken } from "../libs/jwt";
 import UploadFile from "../libs/HandleUpload";
 import { uploadFiles } from "../libs/UploadFiles";
+import ps from "../models/PrismaModel";
 
 const AddressControllers = express.Router();
 
@@ -15,7 +16,10 @@ AddressControllers.post(`/address-create`, VerifyToken(), async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const address = await new ServiceAddress(data);
-    const upsert = await address.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await address.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

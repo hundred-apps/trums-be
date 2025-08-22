@@ -4,6 +4,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/Handle
 import { HandleVersion } from "../libs/HandleVersion";
 import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
+import { ServiceAddress } from "./Address";
 import { HandleLog } from "./Log";
 
 const model = ContactModel;
@@ -23,6 +24,7 @@ export class ServiceContact {
   website = "";
   title = "";
   created_by = "";
+  address = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -96,29 +98,30 @@ export class ServiceContact {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { address, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("CONTACT");
-      this.unique_code = Ucode;
+      data.unique_code = Ucode;
     }
 
     // upsert
     const result = await tx.contacts.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -128,13 +131,25 @@ export class ServiceContact {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
+    // handle contact
+    if (address && address.length > 0) {
+      for (const element of address) {
+        element.contact_id = result.unique_id;
+        element.contact_name = result.name;
+        element.contact_version = result.version;
+        element.created_by = result.created_by;
+
+        const upsertAddress = await new ServiceAddress(element).upsert(tx);
+      }
+    }
+
     // insert log
     const dataLog = {
-      dataLog: this,
+      dataLog: data,
       reference: "contacts",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: +newVersion,
     };
 
@@ -146,9 +161,11 @@ export class ServiceContact {
       throw new Error(insertLog.message);
     }
 
+    const find = await tx.contacts.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

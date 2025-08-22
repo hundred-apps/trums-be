@@ -2,6 +2,7 @@ import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
+import { validateEntity } from "../libs/ValidityEntity";
 import AddressModel from "../models/AddressModel";
 import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
@@ -96,7 +97,7 @@ export class ServiceAddress {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -104,7 +105,7 @@ export class ServiceAddress {
     this.version = +newVersion;
 
     if (!existingData) {
-      if (!this.contact_id) throw new Error(`contact id harus di isi`);
+      // if (!this.contact_id) throw new Error(`contact id harus di isi`);
       if (!this.contact_name) throw new Error(`contact name harus di isi`);
       if (!this.address_name) throw new Error(`address name harus di isi`);
       if (!this.village_id) throw new Error(`village id harus di isi`);
@@ -121,90 +122,92 @@ export class ServiceAddress {
     delete this.lat;
     delete this.lng;
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // Handle contact insertion
-      if (!this.contact_id) {
-        if (this.contact_name) {
-          const contact = await this.handleContact(this.contact_name, this.created_by);
-          this.contact_id = contact.unique_id;
-          this.contact_version = this.contact_version || contact.version;
-        }
-      } else {
-        const contact = await this.GetContact();
+    // Handle contact insertion
+    if (!this.contact_id) {
+      if (this.contact_name) {
+        const contact = await this.handleContact(this.contact_name, this.created_by, tx);
         this.contact_id = contact.unique_id;
-        this.contact_name = contact.name;
         this.contact_version = this.contact_version || contact.version;
       }
+    } else {
+      const contact = await validateEntity(tx, "contacts", this.contact_id, "contact");
+      this.contact_id = contact.unique_id;
+      this.contact_name = contact.name;
+      this.contact_version = this.contact_version || contact.version;
+    }
 
-      // upsert
-      const result = await tx.address.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
+    if (this.village_id) {
+      const findVillage = await tx.villages.findUnique({ where: { id: this.village_id } });
 
-      if (!result) throw new Error(`Failed to upsert  ${result}`);
+      if (!findVillage) throw new Error("address error : village_id not found");
+    }
 
-      if (lat && lng) {
-        const dataCoordinate = {
-          address_id: result.unique_id,
-          lat: lat,
-          lng: lng,
-          created_by: this.created_by,
-        };
+    // upsert
+    const result = await tx.address.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+    });
 
-        const handleCoordinate = await new ServiceCoordinates(dataCoordinate);
-        await handleCoordinate.upsert(tx);
-      }
+    if (!result) throw new Error(`Failed to upsert  ${result}`);
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "address",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
+    if (lat && lng) {
+      const dataCoordinate = {
+        address_id: result.unique_id,
+        lat: lat,
+        lng: lng,
         created_by: this.created_by,
-        version: +newVersion,
       };
 
-      const log = await new HandleLog(dataLog);
+      const handleCoordinate = await new ServiceCoordinates(dataCoordinate);
+      await handleCoordinate.upsert(tx);
+    }
 
-      const insertLog = await log.create(tx.logs);
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "address",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
 
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
+    const log = await new HandleLog(dataLog);
 
-      const find = await tx.address.findUnique({
-        where: {
-          unique_id: result.unique_id,
-        },
-        include: {
-          villages: true,
-          coordinates: true,
-        },
-      });
+    const insertLog = await log.create(tx.logs);
 
-      return find;
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    const find = await tx.address.findUnique({
+      where: {
+        unique_id: result.unique_id,
+      },
+      include: {
+        villages: true,
+        coordinates: true,
+      },
     });
 
     return {
       success: true,
-      message: upsert,
+      message: find,
     };
   }
 
   // handle contact
-  async handleContact(ContactName, createdBy) {
+  async handleContact(ContactName, createdBy, tx) {
     const find = await ContactModel.findMany();
     const existingContact = find.find((e) => e.name?.trim().toLowerCase() === ContactName?.trim().toLowerCase());
 
@@ -217,7 +220,7 @@ export class ServiceAddress {
       };
 
       const contact = new ServiceContact(dataContact);
-      const result = await contact.upsert();
+      const result = await contact.upsert(tx);
 
       return result.message;
     }
