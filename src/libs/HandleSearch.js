@@ -1,6 +1,7 @@
 import TableConfig from "../config/TableConfig";
 import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../helper/HelperInvoice";
+import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
 function HandleFilter(input) {
@@ -97,6 +98,13 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     for (const item of result) {
       const enrichedData = await HelperInvoiceRefence(item);
     }
+  }
+
+  if (table === "pricetag") {
+    if (result.length > 0)
+      for (const e of result) {
+        if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
+      }
   }
 
   const total = await config.model.count({

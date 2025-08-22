@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -51,15 +52,8 @@ export class ServicePriceTag {
 
     if (!existingData) return false;
 
-    for (const element of existingData.pricetag_condition) {
-      if (element.variable_pricetag.name === "contact") {
-        const findContact = await new ServiceContact({ unique_id: element.value }).get();
-        element.data = findContact ? findContact : null;
-      } else if (element.variable_pricetag.name === "location") {
-        const findLocation = await new CatalogueExample({ unique_id: element.value }).get();
-        element.data = findLocation ? findLocation : null;
-      }
-    }
+    if (existingData.pricetag_condition)
+      existingData.pricetag_condition = await HelperPricetagCondition(existingData.pricetag_condition);
 
     return existingData;
   }
@@ -74,6 +68,13 @@ export class ServicePriceTag {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get.length > 0) {
+      for (const e of get) {
+        if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
+      }
+    }
+
     return {
       currentPage: parseInt(page),
       total_page: Math.ceil(totalData / limit),

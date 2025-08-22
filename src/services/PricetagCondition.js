@@ -1,3 +1,4 @@
+import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import PricetagConditionModel from "../models/PricetagConditionModel";
@@ -43,12 +44,14 @@ export class ServicePricetagCondition {
 
     if (!existingData) return false;
 
+    if (existingData) existingData = await HelperPricetagCondition(existingData);
+
     if (existingData.variable_pricetag.name === "contact") {
       const findContact = await new ServiceContact({ unique_id: existingData.value }).get();
-      existingData.contact = findContact ? findContact : null;
+      existingData.value_data = findContact ? findContact : null;
     } else if (existingData.variable_pricetag.name === "location") {
       const findLocation = await new CatalogueExample({ unique_id: existingData.value }).get();
-      existingData.location = findLocation ? findLocation : null;
+      existingData.value_data = findLocation ? findLocation : null;
     }
 
     return existingData;
@@ -58,12 +61,19 @@ export class ServicePricetagCondition {
     const { page, limit, filter } = await this;
     const skip = (page - 1) * limit;
     const totalData = await model.count({ where: filter });
-    const get = await model.findMany({
+    var get = await model.findMany({
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
       include: { operation_pricetag: true, variable_pricetag: true },
     });
+
+    if (get.length > 0) {
+      get.forEach(async (e) => {
+        e = await HelperPricetagCondition(e);
+      });
+    }
+
     return {
       currentPage: parseInt(page),
       total_page: Math.ceil(totalData / limit),
