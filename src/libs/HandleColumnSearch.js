@@ -87,12 +87,10 @@ export const handleColumn = (column, oneToManyFields = []) => {
 };
 
 const processValue = (value) => {
-  // Skip empty values
-  if (value === "" || (Array.isArray(value) && value.length === 0)) return null;
-
-  // Handle array with single empty string
-  if (Array.isArray(value) && value.length === 1 && value[0] === "") return null;
-
+  if (value === "true") return true;
+  if (value === "false") return false;
+  if (value === "null") return null;
+  if (value === "") return null;
   return value;
 };
 
@@ -101,38 +99,52 @@ const buildCondition = (key, value, isRelation = false) => {
   if (value === null) return null;
 
   if (Array.isArray(value)) {
-    // Filter out empty strings and process null values
-    const filtered = value.filter((v) => v !== "");
-    if (filtered.length === 0) return null;
+    // Process all values and separate nulls from non-nulls
+    const processed = value.map((v) => processValue(v));
+    const hasNull = processed.includes(null) || value.includes("null") || value.includes("");
+    const nonNullValues = processed.filter((v) => v !== null && v !== "");
 
-    if (filtered.includes("null")) {
-      const nonNull = filtered.filter((v) => v !== "null");
-      return {
-        OR: [
-          ...(nonNull.length > 0
-            ? [
-                {
-                  [key]: {
-                    in: typeof nonNull[0] === "boolean" ? undefined : nonNull,
-                    equals: typeof nonNull[0] === "boolean" ? nonNull[0] : undefined,
-                  },
-                },
-              ]
-            : []),
-          { [key]: { equals: null } },
-        ],
-      };
+    // If only empty values, return null
+    if (nonNullValues.length === 0 && !hasNull) return null;
+
+    // Case 1: Only null values (including "null", "", or actual null)
+    if (nonNullValues.length === 0 && hasNull) {
+      return { [key]: { equals: null } };
     }
 
-    return {
-      [key]: {
-        in: typeof filtered[0] === "boolean" ? undefined : filtered,
-        equals: typeof filtered[0] === "boolean" ? filtered[0] : undefined,
-      },
-    };
+    // Case 2: Mixed null and non-null values
+    if (hasNull && nonNullValues.length > 0) {
+      const conditions = [];
+
+      // Add null condition
+      conditions.push({ [key]: { equals: null } });
+
+      // Add non-null conditions
+      if (typeof nonNullValues[0] === "boolean") {
+        const uniqueBooleans = [...new Set(nonNullValues)];
+        conditions.push(...uniqueBooleans.map((bool) => ({ [key]: { equals: bool } })));
+      } else {
+        conditions.push({ [key]: { in: nonNullValues } });
+      }
+
+      return { OR: conditions };
+    }
+
+    // Case 3: Only non-null values
+    if (typeof nonNullValues[0] === "boolean") {
+      const uniqueBooleans = [...new Set(nonNullValues)];
+      if (uniqueBooleans.length > 1) {
+        return {
+          OR: uniqueBooleans.map((bool) => ({ [key]: { equals: bool } })),
+        };
+      }
+      return { [key]: { equals: nonNullValues[0] } };
+    }
+
+    return { [key]: { in: nonNullValues } };
   }
 
-  return isRelation ? value : { [key]: value };
+  return isRelation ? value : { [key]: { equals: value } };
 };
 
 export const handleColumn2 = (column) => {
@@ -146,10 +158,17 @@ export const handleColumn2 = (column) => {
     for (const key in condition) {
       const value = condition[key];
 
-      // case 1: kolom langsung (value array)
-      if (Array.isArray(value)) {
-        if (value.length === 0 || value.every((item) => item === "")) return false;
-        newCondition[key] = { in: value };
+      // case 1: kolom langsung (value array atau single value)
+      if (Array.isArray(value) || typeof value !== "object" || value === null) {
+        const conditionResult = buildCondition(key, value);
+        if (conditionResult) {
+          if (conditionResult.OR) {
+            // Handle OR conditions from buildCondition
+            Object.assign(newCondition, conditionResult);
+          } else {
+            Object.assign(newCondition, conditionResult);
+          }
+        }
       }
 
       // case 2: relasi (value object)
@@ -158,12 +177,19 @@ export const handleColumn2 = (column) => {
 
         for (const relKey in value) {
           const relValue = value[relKey];
+          const conditionResult = buildCondition(relKey, relValue, true);
 
-          if (Array.isArray(relValue)) {
-            if (relValue.length === 0 || relValue.every((item) => item === "")) return false;
-            relationConditions[relKey] = { in: relValue };
-          } else if (relValue !== undefined && relValue !== null && relValue !== "") {
-            relationConditions[relKey] = { equals: relValue };
+          if (conditionResult) {
+            if (conditionResult.OR) {
+              // For relations with OR conditions, we need to handle differently
+              relationConditions[relKey] = conditionResult.OR;
+            } else if (typeof conditionResult === "object" && conditionResult[relKey]) {
+              // Extract the condition from buildCondition result
+              Object.assign(relationConditions, conditionResult);
+            } else {
+              // Direct value for relation
+              relationConditions[relKey] = conditionResult;
+            }
           }
         }
 
@@ -180,6 +206,52 @@ export const handleColumn2 = (column) => {
 
   return orConditions.length > 0 ? orConditions : false;
 };
+
+// export const handleColumn2 = (column) => {
+//   if (!Array.isArray(column) || column.length === 0) return false;
+
+//   const orConditions = [];
+
+//   for (const condition of column) {
+//     const newCondition = {};
+
+//     for (const key in condition) {
+//       const value = condition[key];
+
+//       // case 1: kolom langsung (value array)
+//       if (Array.isArray(value)) {
+//         if (value.length === 0 || value.every((item) => item === "")) return false;
+//         newCondition[key] = { in: value };
+//       }
+
+//       // case 2: relasi (value object)
+//       else if (typeof value === "object" && value !== null) {
+//         const relationConditions = {};
+
+//         for (const relKey in value) {
+//           const relValue = value[relKey];
+
+//           if (Array.isArray(relValue)) {
+//             if (relValue.length === 0 || relValue.every((item) => item === "")) return false;
+//             relationConditions[relKey] = { in: relValue };
+//           } else if (relValue !== undefined && relValue !== null && relValue !== "") {
+//             relationConditions[relKey] = { equals: relValue };
+//           }
+//         }
+
+//         if (Object.keys(relationConditions).length > 0) {
+//           newCondition[key] = relationConditions;
+//         }
+//       }
+//     }
+
+//     if (Object.keys(newCondition).length > 0) {
+//       orConditions.push(newCondition);
+//     }
+//   }
+
+//   return orConditions.length > 0 ? orConditions : false;
+// };
 
 export const handleKeyword = (fields, keyword) => {
   return fields.flatMap((field) => {
