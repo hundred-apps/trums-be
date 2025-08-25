@@ -429,6 +429,8 @@ const TableConfig = {
               variable_pricetag: true,
             },
           },
+          location: true,
+          owner: true,
         },
       },
       catalogue: true,
