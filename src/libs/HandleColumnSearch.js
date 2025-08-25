@@ -147,7 +147,7 @@ const buildCondition = (key, value, isRelation = false) => {
   return isRelation ? value : { [key]: { equals: value } };
 };
 
-export const handleColumn2 = (column) => {
+export const handleColumn2 = (column, oneToMany = [], oneToOne = []) => {
   if (!Array.isArray(column) || column.length === 0) return false;
 
   const orConditions = [];
@@ -158,43 +158,47 @@ export const handleColumn2 = (column) => {
     for (const key in condition) {
       const value = condition[key];
 
-      // case 1: kolom langsung (value array atau single value)
+      // case 1: kolom langsung
       if (Array.isArray(value) || typeof value !== "object" || value === null) {
-        const conditionResult = buildCondition(key, value);
+        const conditionResult = buildCondition(key, value, false, oneToMany, oneToOne);
         if (conditionResult) {
-          if (conditionResult.OR) {
-            // Handle OR conditions from buildCondition
-            Object.assign(newCondition, conditionResult);
-          } else {
-            Object.assign(newCondition, conditionResult);
-          }
+          Object.assign(newCondition, conditionResult);
         }
       }
 
-      // case 2: relasi (value object)
-      else if (typeof value === "object" && value !== null) {
+      // case 2: relasi (object)
+      else if (typeof value === "object") {
         const relationConditions = {};
 
         for (const relKey in value) {
           const relValue = value[relKey];
-          const conditionResult = buildCondition(relKey, relValue, true);
 
-          if (conditionResult) {
-            if (conditionResult.OR) {
-              // For relations with OR conditions, we need to handle differently
-              relationConditions[relKey] = conditionResult.OR;
-            } else if (typeof conditionResult === "object" && conditionResult[relKey]) {
-              // Extract the condition from buildCondition result
-              Object.assign(relationConditions, conditionResult);
-            } else {
-              // Direct value for relation
-              relationConditions[relKey] = conditionResult;
+          if (typeof relValue === "object" && !Array.isArray(relValue)) {
+            // rekursif untuk nested relasi
+            const nested = handleColumn2([{ [relKey]: relValue }], oneToMany, oneToOne);
+            if (nested && nested.length > 0) {
+              relationConditions[relKey] = nested[0][relKey];
+            }
+          } else {
+            const conditionResult = buildCondition(relKey, relValue, true, oneToMany, oneToOne);
+            if (conditionResult && conditionResult[relKey]) {
+              relationConditions[relKey] = conditionResult[relKey];
             }
           }
         }
 
         if (Object.keys(relationConditions).length > 0) {
-          newCondition[key] = relationConditions;
+          // 👇 kalau key = pricetag_condition selalu pakai some
+          if (key === "pricetag_condition") {
+            newCondition[key] = { some: relationConditions };
+          } else {
+            // fallback normal: oneToMany / oneToOne
+            if (oneToMany.includes(key)) {
+              newCondition[key] = { some: relationConditions };
+            } else {
+              newCondition[key] = relationConditions;
+            }
+          }
         }
       }
     }
