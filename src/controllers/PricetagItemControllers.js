@@ -118,11 +118,11 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
               trueCount: trueConditionCount,
             });
           } else {
-            bestMatch = false;
+            bestMatch = [];
           }
 
           // Determine the final result
-          if (Array.isArray(bestMatch)) {
+          if (bestMatch.length > 0) {
             result =
               bestMatch.length > 1
                 ? [...bestMatch].sort((a, b) => b.trueCount - a.trueCount)[0].item
@@ -130,11 +130,11 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           }
         }
       } else {
-        result = false;
+        result = [];
       }
 
       // Return response
-      if (!result) {
+      if (!result || result.length === 0) {
         return res.status(400).json({
           success: false,
           message: "Data tidak ditemukan",
