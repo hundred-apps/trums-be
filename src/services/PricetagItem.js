@@ -4,6 +4,7 @@ import { GenerateString } from "../libs/HandleGenerate";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagItemModel from "../models/PriceTagItemModel";
 import { HandleLog } from "./Log";
+import { ServicesUnits } from "./Units";
 
 const model = PriceTagItemModel;
 const config = TableConfig["pricetag_item"];
@@ -12,7 +13,13 @@ export class ServicePricetagItem {
   unique_id = "";
   tag_id = "";
   catalogue_id = "";
+  catalogue_version = 0;
   inventory_id = "";
+  inventory_version = 0;
+  unit_id = "";
+  unit_name = "";
+  unit_version = 0;
+
   price = 0;
 
   constructor(data) {
@@ -83,10 +90,19 @@ export class ServicePricetagItem {
 
     if (this.catalogue_id) {
       const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogues");
+      this.catalogue_version = +this.catalogue_version ? +this.catalogue_version : +findCatalogue.version;
     }
 
     if (this.inventory_id) {
       const findInvetories = await validateEntity(tx, "inventories", this.inventory_id, "inventory");
+      this.inventory_version = +this.inventory_version ? +this.inventory_version : +findInvetories.version;
+    }
+
+    const units = await this.handleUnit(tx);
+    if (units) {
+      this.unit_id = units.unique_id;
+      this.unit_name = this.unit_name ? this.unit_name : units.name;
+      this.unit_version = +this.unit_version ? +this.unit_version : +units.version;
     }
 
     const result = await tx.pricetag_item.upsert({
@@ -109,6 +125,24 @@ export class ServicePricetagItem {
     if (!insertLog.success) throw new Error(insertLog.message);
 
     return { success: true, message: result };
+  }
+
+  async handleUnit(tx) {
+    const data = {};
+    if (this.unit_id) {
+      data.unique_id = this.unit_id;
+    }
+
+    if (this.unit_name) {
+      data.name = this.unit_name;
+      const upsertUnit = await new ServicesUnits(data).upsert(tx);
+      return upsertUnit.message;
+    } else if (this.unit_id && !this.unit_name) {
+      const findUnit = await validateEntity(tx, "units", this.unit_id, "unit");
+      return findUnit;
+    }
+
+    return false;
   }
 
   async save() {

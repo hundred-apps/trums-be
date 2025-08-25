@@ -529,11 +529,16 @@ model pricetag {
 }
 
 model pricetag_item {
-  unique_id    String  @id @unique
-  tag_id       String?
-  catalogue_id String?
-  inventory_id String?
-  price        Int?
+  unique_id         String  @id @unique
+  tag_id            String?
+  catalogue_id      String?
+  catalogue_version Int?
+  inventory_id      String?
+  inventory_version Int?
+  unit_id           String?
+  unit_name         String?
+  unit_version      Int?
+  price             Int?
 
   pricetag  pricetag?    @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
   catalogue catalogues?  @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
