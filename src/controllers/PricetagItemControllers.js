@@ -33,116 +33,127 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
 // read
 PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const { uid } = req.params;
     const data = req.body;
 
-    var result;
+    let result;
 
     if (uid) {
-      const find = await new ServicePricetagItem({ unique_id: uid }).get();
+      result = await new ServicePricetagItem({ unique_id: uid }).get();
 
-      result = find;
-    } else {
-      const cleanData = await cleanObject(data);
-      let pricetagConditions = {};
+      return res.status(200).json({
+        success: true,
+        message: "berhasil",
+        data: result,
+      });
+    }
 
-      if (cleanData.owner_id) pricetagConditions.owner_id = cleanData.owner_id;
-      if (cleanData.date) {
-        pricetagConditions.start_date = { lte: cleanData.date };
-        pricetagConditions.end_date = { gte: cleanData.date };
-      }
+    const cleanData = await cleanObject(data);
+    const allValues = [...(cleanData.location ?? []), ...(cleanData.contact ?? [])];
 
-      const items = await PriceTagItemModel.findMany({
-        where: {
-          catalogue_id: data.catalogue_id,
-          pricetag: pricetagConditions,
+    let pricetagConditions = {};
+
+    // Owner ID
+    if (cleanData.owner_id) {
+      pricetagConditions.owner_id = Array.isArray(cleanData.owner_id) ? { in: cleanData.owner_id } : cleanData.owner_id;
+    }
+
+    // Date range
+    if (cleanData.date) {
+      pricetagConditions.start_date = { lte: cleanData.date };
+      pricetagConditions.end_date = { gte: cleanData.date };
+    }
+
+    // Location + Contact conditions
+    if (allValues.length > 0) {
+      pricetagConditions.pricetag_condition = {
+        some: {
+          value: { in: allValues },
         },
-        include: {
-          pricetag: {
-            include: {
-              pricetag_condition: {
-                include: {
-                  variable_pricetag: true,
-                  operation_pricetag: true,
-                },
+      };
+    }
+
+    const items = await PriceTagItemModel.findMany({
+      where: {
+        ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+        pricetag: pricetagConditions,
+      },
+      include: {
+        pricetag: {
+          include: {
+            pricetag_condition: {
+              include: {
+                variable_pricetag: true,
+                operation_pricetag: true,
               },
             },
           },
         },
-      });
-      delete cleanData.catalogue_id;
+      },
+    });
 
-      const operatorFunctions = {
-        is_equal: (a, b) => a == b,
-        greater_than: (a, b) => a >= b,
-        less_than: (a, b) => a <= b,
-        is_not: (a, b) => a != b,
-      };
+    delete cleanData.catalogue_id;
 
-      let bestMatch = [];
+    // Operator functions
+    const operatorFunctions = {
+      is_equal: (a, b) => a == b,
+      greater_than: (a, b) => a >= b,
+      less_than: (a, b) => a <= b,
+      is_not: (a, b) => a != b,
+    };
 
-      if (items.length > 0) {
-        for (const item of items) {
-          const conditions = item.pricetag.pricetag_condition;
-          let trueConditionCount = 0;
+    let bestMatch = [];
 
-          for (const dbCond of conditions) {
-            const { operation, variable, value } = {
-              operation: dbCond.operation_pricetag.name,
-              variable: dbCond.variable_pricetag.name,
-              value: dbCond.value,
-            };
+    for (const item of items) {
+      const conditions = item.pricetag.pricetag_condition;
+      let trueConditionCount = 0;
 
-            let conditionResult = false;
+      for (const dbCond of conditions) {
+        const operation = dbCond.operation_pricetag.name;
+        const variable = dbCond.variable_pricetag.name;
+        const value = dbCond.value;
 
-            // Handle different variable cases
-            if (variable === "item_quantity" && cleanData.quantity) {
-              conditionResult = operatorFunctions[operation](cleanData.quantity, value);
-            } else if (variable === "location" && cleanData.location) {
-              conditionResult = operatorFunctions[operation](cleanData.location, value);
-              conditionResult = operation === "is_not" ? false : conditionResult;
-            } else if (variable === "contact" && cleanData.contact) {
-              conditionResult = operatorFunctions[operation](cleanData.contact, value);
-              conditionResult = operation === "is_not" ? false : conditionResult;
-            }
-
-            if (conditionResult) {
-              trueConditionCount++;
-            }
-          }
-
-          // Handle best match results
-          if (trueConditionCount >= 1) {
-            bestMatch.push({
-              item: item,
-              trueCount: trueConditionCount,
-            });
-          } else {
-            bestMatch = [];
-          }
-
-          // Determine the final result
-          if (bestMatch.length > 0) {
-            result =
-              bestMatch.length > 1
-                ? [...bestMatch].sort((a, b) => b.trueCount - a.trueCount)[0].item
-                : bestMatch[0].item;
-          }
+        let inputValues = [];
+        if (variable === "item_quantity" && cleanData.quantity) {
+          inputValues = [cleanData.quantity];
+        } else if (variable === "location" && cleanData.location) {
+          inputValues = Array.isArray(cleanData.location) ? cleanData.location : [cleanData.location];
+        } else if (variable === "contact" && cleanData.contact) {
+          inputValues = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
         }
-      } else {
-        result = [];
+
+        if (inputValues.some((input) => operatorFunctions[operation]?.(input, value)) && operation !== "is_not") {
+          trueConditionCount++;
+        }
       }
 
-      // Return response
-      if (!result || result.length === 0) {
-        return res.status(400).json({
-          success: false,
-          message: "Data tidak ditemukan",
-        });
+      if (trueConditionCount > 0) {
+        bestMatch.push({ item, trueCount: trueConditionCount });
       }
     }
 
-    res.status(200).json({
+    // Pilih best match
+    if (bestMatch.length > 0) {
+      bestMatch.sort((a, b) => b.trueCount - a.trueCount);
+      result = bestMatch[0].item;
+    } else {
+      result = [];
+    }
+
+    // Cek apakah semua allValues ada di pricetag_condition
+    const checkValuesExist = (data, valueArray) => {
+      const pricetagValues = data?.pricetag?.pricetag_condition.map((c) => c.value) || [];
+      return valueArray.every((val) => pricetagValues.includes(val));
+    };
+
+    if (!result || result.length === 0 || !checkValuesExist(result, allValues)) {
+      return res.status(400).json({
+        success: false,
+        message: "Data tidak ditemukan",
+      });
+    }
+
+    return res.status(200).json({
       success: true,
       message: "berhasil",
       data: result,
