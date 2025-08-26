@@ -19,7 +19,7 @@ export const HelperPricetagCondition = async (conditions) => {
               break;
 
             default:
-              element.value_data = null;
+              element.value_data = element.value;
               break;
           }
         } else {
@@ -43,7 +43,7 @@ export const HelperPricetagCondition = async (conditions) => {
         break;
 
       default:
-        conditions.value_data = null;
+        conditions.value_data = conditions.value;
         break;
     }
 
