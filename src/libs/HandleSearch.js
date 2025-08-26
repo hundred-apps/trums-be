@@ -105,6 +105,13 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       for (const e of result) {
         if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
       }
+  } else if (table === "pricetag_item") {
+    if (result.length > 0) {
+      for (const e of result) {
+        if (e.pricetag.pricetag_condition)
+          e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+      }
+    }
   }
 
   const total = await config.model.count({

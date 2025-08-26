@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import { validateEntity } from "../libs/ValidityEntity";
@@ -44,7 +45,18 @@ export class ServicePricetagItem {
       where: { unique_id: this.unique_id },
       include: config.includes,
     });
-    return !existingData ? false : existingData;
+
+    if (existingData) {
+      if (existingData.pricetag.pricetag_condition) {
+        existingData.pricetag.pricetag_condition = await HelperPricetagCondition(
+          existingData.pricetag.pricetag_condition
+        );
+      }
+
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -57,6 +69,14 @@ export class ServicePricetagItem {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get.length > 0) {
+      for (const e of get) {
+        if (e.pricetag.pricetag_condition)
+          e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+      }
+    }
+
     return {
       currentPage: parseInt(page),
       total_page: Math.ceil(totalData / limit),
