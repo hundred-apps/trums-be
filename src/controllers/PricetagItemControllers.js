@@ -51,6 +51,10 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
     } else {
       const cleanData = await cleanObject(data);
       if (!cleanData.type) cleanData.type = "single";
+      if (cleanData.quantity === 0) delete cleanData.quantity;
+      if (cleanData.contact?.length === 0) delete cleanData.contact;
+      if (cleanData.location?.length === 0) delete cleanData.location;
+      if (cleanData.owner_id?.length === 0) delete cleanData.owner_id;
 
       if (cleanData.type !== "single" && cleanData.type !== "multi") {
         return res.status(403).json({
@@ -119,53 +123,70 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
       for (const item of items) {
         const conditions = item.pricetag.pricetag_condition;
-        let trueConditionCount = 0;
-        let skipItem = false;
 
-        for (const dbCond of conditions) {
-          const operation = dbCond.operation_pricetag.name;
-          const variable = dbCond.variable_pricetag.name;
-          const value = dbCond.value;
+        // Cek apakah cleanData hanya memiliki quantity
+        const onlyHasQuantity = cleanData.quantity && !cleanData.location && !cleanData.contact;
 
-          let inputValues = [];
+        if (onlyHasQuantity) {
+          // Hanya cek kondisi quantity saja
+          const quantityCondition = conditions.find((cond) => cond.variable_pricetag.name === "item_quantity");
 
-          if (variable === "item_quantity" && cleanData.quantity) {
-            inputValues = [cleanData.quantity];
-          } else if (variable === "location" && cleanData.location) {
-            inputValues = Array.isArray(cleanData.location) ? cleanData.location : [cleanData.location];
-          } else if (variable === "contact" && cleanData.contact) {
-            inputValues = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
+          if (quantityCondition) {
+            const operation = quantityCondition.operation_pricetag.name;
+            const value = quantityCondition.value;
+
+            const conditionResult = operatorFunctions[operation]?.(cleanData.quantity, value);
+            const finalResult = operation === "is_not" ? !conditionResult : conditionResult;
+
+            if (finalResult) {
+              bestMatch.push({ item, trueCount: 1 });
+            }
+          } else {
+            // Jika tidak ada kondisi quantity, masukkan semua
+            bestMatch.push({ item, trueCount: 0 });
           }
+        } else {
+          // Logika normal untuk data yang lengkap
+          let trueConditionCount = 0;
+          let skipItem = false;
 
-          if (inputValues.length > 0) {
-            let conditionResult = inputValues.some((input) => operatorFunctions[operation]?.(input, value));
+          for (const dbCond of conditions) {
+            const operation = dbCond.operation_pricetag.name;
+            const variable = dbCond.variable_pricetag.name;
+            const value = dbCond.value;
 
-            if (operation === "is_not") {
-              conditionResult = !conditionResult;
+            let inputValues = [];
+
+            if (variable === "item_quantity" && cleanData.quantity) {
+              inputValues = [cleanData.quantity];
+            } else if (variable === "location" && cleanData.location) {
+              inputValues = Array.isArray(cleanData.location) ? cleanData.location : [cleanData.location];
+            } else if (variable === "contact" && cleanData.contact) {
+              inputValues = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
             }
 
-            if (variable === "item_quantity") {
-              if (!conditionResult) {
-                skipItem = true;
-                break;
+            if (inputValues.length > 0) {
+              let conditionResult = inputValues.some((input) => operatorFunctions[operation]?.(input, value));
+
+              if (operation === "is_not") {
+                conditionResult = !conditionResult;
               }
-            } else if (conditionResult) {
-              trueConditionCount++;
+
+              if (variable === "item_quantity" && cleanData.quantity) {
+                if (!conditionResult) {
+                  skipItem = true;
+                  break;
+                }
+              } else if (conditionResult) {
+                trueConditionCount++;
+              }
             }
           }
-        }
 
-        if (!skipItem && trueConditionCount > 0) {
-          bestMatch.push({ item, trueCount: trueConditionCount });
+          if (!skipItem && trueConditionCount > 0) {
+            bestMatch.push({ item, trueCount: trueConditionCount });
+          }
         }
-      }
-      // Setelah loop semua items, cari item dengan trueCount tertinggi
-      if (bestMatch.length > 0) {
-        // Urutkan berdasarkan trueCount tertinggi
-        bestMatch.sort((a, b) => b.trueCount - a.trueCount);
-
-        // Ambil item dengan kondisi terbanyak yang terpenuhi
-        const bestItem = bestMatch[0].item;
       }
 
       // Pilih best match
