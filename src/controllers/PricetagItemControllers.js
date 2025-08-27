@@ -94,19 +94,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
           pricetag: pricetagConditions,
         },
-        include: {
-          pricetag: {
-            include: {
-              pricetag_condition: {
-                include: {
-                  variable_pricetag: true,
-                  operation_pricetag: true,
-                },
-              },
-            },
-          },
-          catalogue: true,
-        },
+        include: config.includes,
       });
 
       delete cleanData.catalogue_id;
