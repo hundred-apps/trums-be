@@ -4,9 +4,10 @@ import ps from "../models/PrismaModel";
 import { ServicePricetagItem } from "../services/PricetagItem";
 import PriceTagItemModel from "../models/PriceTagItemModel";
 import cleanObject from "../libs/CleanObject";
+import TableConfig from "../config/TableConfig";
 
 const PricetagItemControllers = express.Router();
-
+const config = TableConfig["pricetag_item"];
 // create
 PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req, res) => {
   try {
@@ -33,7 +34,7 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
 // read
 PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
-    const { type = "single" } = req.query;
+    const { type = "single" } = req.body;
     const { uid } = req.params;
     const data = req.body;
 
@@ -56,6 +57,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       });
     } else {
       const cleanData = await cleanObject(data);
+
       const allValues = [...(cleanData.location ?? []), ...(cleanData.contact ?? [])];
 
       let pricetagConditions = {};
@@ -98,6 +100,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
               },
             },
           },
+          catalogue: true,
         },
       });
 
@@ -116,6 +119,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       for (const item of items) {
         const conditions = item.pricetag.pricetag_condition;
         let trueConditionCount = 0;
+        let skipItem = false;
 
         for (const dbCond of conditions) {
           const operation = dbCond.operation_pricetag.name;
@@ -123,6 +127,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           const value = dbCond.value;
 
           let inputValues = [];
+
           if (variable === "item_quantity" && cleanData.quantity) {
             inputValues = [cleanData.quantity];
           } else if (variable === "location" && cleanData.location) {
@@ -131,14 +136,35 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
             inputValues = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
           }
 
-          if (inputValues.some((input) => operatorFunctions[operation]?.(input, value)) && operation !== "is_not") {
-            trueConditionCount++;
+          if (inputValues.length > 0) {
+            let conditionResult = inputValues.some((input) => operatorFunctions[operation]?.(input, value));
+
+            if (operation === "is_not") {
+              conditionResult = !conditionResult;
+            }
+
+            if (variable === "item_quantity") {
+              if (!conditionResult) {
+                skipItem = true;
+                break;
+              }
+            } else if (conditionResult) {
+              trueConditionCount++;
+            }
           }
         }
 
-        if (trueConditionCount > 0) {
+        if (!skipItem && trueConditionCount > 0) {
           bestMatch.push({ item, trueCount: trueConditionCount });
         }
+      }
+      // Setelah loop semua items, cari item dengan trueCount tertinggi
+      if (bestMatch.length > 0) {
+        // Urutkan berdasarkan trueCount tertinggi
+        bestMatch.sort((a, b) => b.trueCount - a.trueCount);
+
+        // Ambil item dengan kondisi terbanyak yang terpenuhi
+        const bestItem = bestMatch[0].item;
       }
 
       // Pilih best match
