@@ -33,10 +33,18 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
 // read
 PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
+    const { type = "single" } = req.query;
     const { uid } = req.params;
     const data = req.body;
 
     let result;
+
+    if (type !== "single" && type !== "multi") {
+      return res.status(403).json({
+        success: false,
+        message: "type must single or multi",
+      });
+    }
 
     if (uid) {
       result = await new ServicePricetagItem({ unique_id: uid }).get();
@@ -46,111 +54,130 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         message: "berhasil",
         data: result,
       });
-    }
+    } else {
+      const cleanData = await cleanObject(data);
+      const allValues = [...(cleanData.location ?? []), ...(cleanData.contact ?? [])];
 
-    const cleanData = await cleanObject(data);
-    const allValues = [...(cleanData.location ?? []), ...(cleanData.contact ?? [])];
+      let pricetagConditions = {};
 
-    let pricetagConditions = {};
+      // Owner ID
+      if (cleanData.owner_id) {
+        pricetagConditions.owner_id = Array.isArray(cleanData.owner_id)
+          ? { in: cleanData.owner_id }
+          : cleanData.owner_id;
+      }
 
-    // Owner ID
-    if (cleanData.owner_id) {
-      pricetagConditions.owner_id = Array.isArray(cleanData.owner_id) ? { in: cleanData.owner_id } : cleanData.owner_id;
-    }
+      // Date range
+      if (cleanData.date) {
+        pricetagConditions.start_date = { lte: cleanData.date };
+        pricetagConditions.end_date = { gte: cleanData.date };
+      }
 
-    // Date range
-    if (cleanData.date) {
-      pricetagConditions.start_date = { lte: cleanData.date };
-      pricetagConditions.end_date = { gte: cleanData.date };
-    }
+      // Location + Contact conditions
+      if (allValues.length > 0) {
+        pricetagConditions.pricetag_condition = {
+          some: {
+            value: { in: allValues },
+          },
+        };
+      }
 
-    // Location + Contact conditions
-    if (allValues.length > 0) {
-      pricetagConditions.pricetag_condition = {
-        some: {
-          value: { in: allValues },
+      const items = await PriceTagItemModel.findMany({
+        where: {
+          ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+          pricetag: pricetagConditions,
         },
-      };
-    }
-
-    const items = await PriceTagItemModel.findMany({
-      where: {
-        ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
-        pricetag: pricetagConditions,
-      },
-      include: {
-        pricetag: {
-          include: {
-            pricetag_condition: {
-              include: {
-                variable_pricetag: true,
-                operation_pricetag: true,
+        include: {
+          pricetag: {
+            include: {
+              pricetag_condition: {
+                include: {
+                  variable_pricetag: true,
+                  operation_pricetag: true,
+                },
               },
             },
           },
         },
-      },
-    });
-
-    delete cleanData.catalogue_id;
-
-    // Operator functions
-    const operatorFunctions = {
-      is_equal: (a, b) => a == b,
-      greater_than: (a, b) => a >= b,
-      less_than: (a, b) => a <= b,
-      is_not: (a, b) => a != b,
-    };
-
-    let bestMatch = [];
-
-    for (const item of items) {
-      const conditions = item.pricetag.pricetag_condition;
-      let trueConditionCount = 0;
-
-      for (const dbCond of conditions) {
-        const operation = dbCond.operation_pricetag.name;
-        const variable = dbCond.variable_pricetag.name;
-        const value = dbCond.value;
-
-        let inputValues = [];
-        if (variable === "item_quantity" && cleanData.quantity) {
-          inputValues = [cleanData.quantity];
-        } else if (variable === "location" && cleanData.location) {
-          inputValues = Array.isArray(cleanData.location) ? cleanData.location : [cleanData.location];
-        } else if (variable === "contact" && cleanData.contact) {
-          inputValues = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
-        }
-
-        if (inputValues.some((input) => operatorFunctions[operation]?.(input, value)) && operation !== "is_not") {
-          trueConditionCount++;
-        }
-      }
-
-      if (trueConditionCount > 0) {
-        bestMatch.push({ item, trueCount: trueConditionCount });
-      }
-    }
-
-    // Pilih best match
-    if (bestMatch.length > 0) {
-      bestMatch.sort((a, b) => b.trueCount - a.trueCount);
-      result = bestMatch[0].item;
-    } else {
-      result = [];
-    }
-
-    // Cek apakah semua allValues ada di pricetag_condition
-    const checkValuesExist = (data, valueArray) => {
-      const pricetagValues = data?.pricetag?.pricetag_condition.map((c) => c.value) || [];
-      return valueArray.every((val) => pricetagValues.includes(val));
-    };
-
-    if (!result || result.length === 0 || !checkValuesExist(result, allValues)) {
-      return res.status(400).json({
-        success: false,
-        message: "Data tidak ditemukan",
       });
+
+      delete cleanData.catalogue_id;
+
+      // Operator functions
+      const operatorFunctions = {
+        is_equal: (a, b) => a == b,
+        greater_than: (a, b) => a >= b,
+        less_than: (a, b) => a <= b,
+        is_not: (a, b) => a != b,
+      };
+
+      let bestMatch = [];
+
+      for (const item of items) {
+        const conditions = item.pricetag.pricetag_condition;
+        let trueConditionCount = 0;
+
+        for (const dbCond of conditions) {
+          const operation = dbCond.operation_pricetag.name;
+          const variable = dbCond.variable_pricetag.name;
+          const value = dbCond.value;
+
+          let inputValues = [];
+          if (variable === "item_quantity" && cleanData.quantity) {
+            inputValues = [cleanData.quantity];
+          } else if (variable === "location" && cleanData.location) {
+            inputValues = Array.isArray(cleanData.location) ? cleanData.location : [cleanData.location];
+          } else if (variable === "contact" && cleanData.contact) {
+            inputValues = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
+          }
+
+          if (inputValues.some((input) => operatorFunctions[operation]?.(input, value)) && operation !== "is_not") {
+            trueConditionCount++;
+          }
+        }
+
+        if (trueConditionCount > 0) {
+          bestMatch.push({ item, trueCount: trueConditionCount });
+        }
+      }
+
+      // Pilih best match
+      if (bestMatch.length > 0) {
+        if (type === "single") {
+          // Ambil hanya yang terbaik
+          bestMatch.sort((a, b) => b.trueCount - a.trueCount);
+          result = bestMatch[0].item;
+        } else {
+          // Ambil semua hasil yang cocok
+          result = bestMatch.map((match) => match.item);
+        }
+      } else {
+        result = [];
+      }
+
+      // Cek apakah semua allValues ada di pricetag_condition
+      const checkValuesExist = (data, valueArray) => {
+        if (!data) return false;
+
+        if (Array.isArray(data)) {
+          // Kalau data array (multi)
+          return data.some((item) => {
+            const pricetagValues = item?.pricetag?.pricetag_condition.map((c) => c.value) || [];
+            return valueArray.every((val) => pricetagValues.includes(val));
+          });
+        } else {
+          // Kalau data object tunggal (single)
+          const pricetagValues = data?.pricetag?.pricetag_condition.map((c) => c.value) || [];
+          return valueArray.every((val) => pricetagValues.includes(val));
+        }
+      };
+
+      if (!result || (Array.isArray(result) && result.length === 0) || !checkValuesExist(result, allValues)) {
+        return res.status(400).json({
+          success: false,
+          message: "Data tidak ditemukan",
+        });
+      }
     }
 
     return res.status(200).json({
