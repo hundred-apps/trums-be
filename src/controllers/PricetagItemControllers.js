@@ -40,13 +40,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
     let result;
 
-    if (type !== "single" && type !== "multi") {
-      return res.status(403).json({
-        success: false,
-        message: "type must single or multi",
-      });
-    }
-
     if (uid) {
       result = await new ServicePricetagItem({ unique_id: uid }).get();
 
@@ -57,6 +50,14 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       });
     } else {
       const cleanData = await cleanObject(data);
+      if (!cleanData.type) cleanData.type = "single";
+
+      if (cleanData.type !== "single" && cleanData.type !== "multi") {
+        return res.status(403).json({
+          success: false,
+          message: "type must single or multi",
+        });
+      }
 
       const allValues = [...(cleanData.location ?? []), ...(cleanData.contact ?? [])];
 
