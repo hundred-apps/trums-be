@@ -5,6 +5,7 @@ import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import CanvassingVendorTaxModel from "../../models/scm/CanvassingVendorTax";
 import { HandleLog } from "../Log";
+import { ServiceTaxs } from "../Taxs";
 
 const model = CanvassingVendorTaxModel;
 
@@ -87,6 +88,42 @@ export class ServicesCanvassingVendorTax {
     if (!existingData) {
       if (!this.canvassing_vendor_id) throw new Error("canvassign vendor tax error : canvassing_vendor_id is required");
       if (!this.tax_id) throw new Error("canvassign vendor tax error : tax_id is required");
+    }
+
+    // taxs
+    let UpsertTax;
+    if (this.tax_name && !this.tax_id) {
+      // Buat unit baru karena hanya ada nama
+      const TaxCreate = await new ServiceTaxs({
+        ...(this.tax_name && { tax_name: this.tax_name }),
+        ...(this.tax_value && { tax_value: this.tax_value }),
+        created_by: this.created_by,
+      }).upsert(tx);
+      UpsertTax = TaxCreate.message;
+    } else if (this.tax_id) {
+      UpsertTax = await new ServiceTaxs({ unique_id: this.tax_id }).get();
+
+      if (!UpsertTax) {
+        if (this.tax_name) {
+          // Kalau tax_name ada, buat baru
+          const TaxCreate = await new ServiceTaxs({
+            unique_id: this.tax_id,
+            ...(this.tax_name && { tax_name: this.tax_name }),
+            ...(this.tax_value && { tax_value: this.tax_value }),
+            created_by: this.created_by,
+          }).upsert(tx);
+          UpsertTax = TaxCreate.message;
+        } else {
+          // Unit tidak ada dan nama tidak ada → error
+          throw new Error(`Unit dengan ID ${this.tax_id} tidak ditemukan`);
+        }
+      }
+    }
+
+    if (UpsertTax) {
+      this.tax_id = this.tax_id ?? UpsertTax.unique_id;
+      this.tax_name = this.tax_name ?? UpsertTax.tax_name;
+      this.tax_value = this.tax_value ?? UpsertTax.tax_value;
     }
 
     if (!this.unique_id) {
