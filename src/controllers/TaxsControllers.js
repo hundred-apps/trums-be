@@ -2,6 +2,7 @@ import express from "express";
 import TaxsModel from "../models/TaxsModel";
 import { ServiceTaxs } from "../services/Taxs";
 import { VerifyToken } from "../libs/jwt";
+import ps from "../models/PrismaModel";
 
 const TaxsControllers = express.Router();
 
@@ -16,7 +17,9 @@ TaxsControllers.post(`/taxs-create`, VerifyToken(), async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const taxs = await new ServiceTaxs(data);
-    const upsert = await taxs.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await taxs.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,

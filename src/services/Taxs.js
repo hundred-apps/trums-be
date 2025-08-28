@@ -72,7 +72,7 @@ export class ServiceTaxs {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -84,61 +84,59 @@ export class ServiceTaxs {
       data.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.taxs.upsert({
-        where: {
-          unique_id: data.unique_id,
-        },
-        update: {
-          ...data,
-          updated_at: generateDate,
-        },
-        create: {
-          ...data,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      if (tax_item && tax_item.length > 0) {
-        for (const dataTaxItem of tax_item) {
-          dataTaxItem.tax_id = result.unique_id;
-          dataTaxItem.tax_value = result.tax_value;
-          dataTaxItem.created_by = result.created_by;
-
-          const taxItem = await new ServiceTaxsItem(dataTaxItem).upsert(tx);
-        }
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: data,
-        reference: "taxs",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: data.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return await tx.taxs.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
+    // upsert
+    const result = await tx.taxs.upsert({
+      where: {
+        unique_id: data.unique_id,
+      },
+      update: {
+        ...data,
+        updated_at: generateDate,
+      },
+      create: {
+        ...data,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    if (tax_item && tax_item.length > 0) {
+      for (const dataTaxItem of tax_item) {
+        dataTaxItem.tax_id = result.unique_id;
+        dataTaxItem.tax_value = result.tax_value;
+        dataTaxItem.created_by = result.created_by;
+
+        const taxItem = await new ServiceTaxsItem(dataTaxItem).upsert(tx);
+      }
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: data,
+      reference: "taxs",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: data.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    const Find = await tx.taxs.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
 
     return {
       success: true,
-      message: upsert,
+      message: Find,
     };
   }
 

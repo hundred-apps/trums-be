@@ -115,7 +115,7 @@ export class ServicesCanvassingVendorTax {
           UpsertTax = TaxCreate.message;
         } else {
           // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`Unit dengan ID ${this.tax_id} tidak ditemukan`);
+          throw new Error(`Tax dengan ID ${this.tax_id} tidak ditemukan`);
         }
       }
     }
@@ -142,15 +142,6 @@ export class ServicesCanvassingVendorTax {
         this.canvassing_vendor_id,
         "canvassing vendor"
       );
-    }
-
-    // handle tax
-    if (this.tax_id) {
-      const findTax = await validateEntity(tx, "taxs", this.tax_id, "tax");
-      if (findTax) {
-        this.tax_name = this.tax_name ? this.tax_name : findTax.tax_name;
-        this.tax_value = this.tax_value ? this.tax_value : findTax.tax_value;
-      }
     }
 
     // upsert
