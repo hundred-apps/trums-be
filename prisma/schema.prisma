@@ -995,8 +995,8 @@ model canvassing_item {
 }
 
 model canvassing_vendor {
-  id                    Int                 @id @default(autoincrement())
-  unique_id             String              @unique @db.VarChar(255)
+  id                    Int                       @id @default(autoincrement())
+  unique_id             String                    @unique @db.VarChar(255)
   canvassing_item_id    String?
   pricetag_item_id      String?
   pricetag_item_version Int?
@@ -1004,26 +1004,27 @@ model canvassing_vendor {
   vendor_version        Int?
   catalogue_id          String?
   catalogue_version     Int?
-  quantity              Float?              @default(0)
+  quantity              Float?                    @default(0)
   unit_id               String?
   unit_name             String?
   unit_price            Float?
   unit_version          Int?
   total_price           Float?
   is_warranty           Boolean?
-  warranty              Float?              @db.Double
+  warranty              Float?                    @db.Double
   warranty_unit         warranty_unit?
-  discount              Float?              @db.Double
+  discount              Float?                    @db.Double
   discount_unit         discount_unit?
   delivery_time         Int?
   delivery_unit_time    delivery_unit_time?
   delivery_cost         Float?
   sourcing_document     String?
-  addtional_information String?             @db.Text
+  addtional_information String?                   @db.Text
+  status                status_canvassing_vendor?
   created_at            Int
   created_by            String
   updated_at            Int
-  version               Int                 @default(1)
+  version               Int                       @default(1)
 
   people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing_item canvassing_item? @relation(fields: [canvassing_item_id], references: [unique_id], onDelete: Cascade)
@@ -1034,6 +1035,12 @@ model canvassing_vendor {
 
   canvassing_vendor_tax canvassing_vendor_tax[]
   purchase_order_item   purchase_order_item[]
+}
+
+enum status_canvassing_vendor {
+  submitted
+  selected
+  rejected
 }
 
 model canvassing_vendor_tax {

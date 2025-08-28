@@ -39,6 +39,7 @@ export class ServicesCanvassingVendor {
   delivery_cost = 0;
   sourcing_document = "";
   addtional_information = "";
+  status = "";
   created_by = "";
   canvassing_vendor_tax = [];
   location_id = ""; //kebutuhan pricetag
