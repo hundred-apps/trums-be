@@ -1,7 +1,9 @@
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
+import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
 import { ServicesCanvassingItem } from "./CanvassingItem";
 
@@ -16,6 +18,7 @@ export class ServicesCanvassing {
   version = 0;
   created_by = "";
   canvassing_item = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -83,6 +86,7 @@ export class ServicesCanvassing {
   }
 
   async upsert() {
+    let savedFiles = [];
     const [newVersion, generateDate, existingData] = await Promise.all([
       this.#newVersion(),
       GenerateDate(),
@@ -90,49 +94,76 @@ export class ServicesCanvassing {
     ]);
 
     // setup data
-    const { canvassing_items, ...dataWithOutItem } = this;
+    const { canvassing_items, files, ...dataWithOutItem } = this;
     dataWithOutItem.unique_id ||= await GenerateString();
     dataWithOutItem.unique_code ||= existingData.unique_code || (await GenerateUniqueCode("CANVASSING"));
 
     // transaction
     return ps.$transaction(async (tx) => {
-      const result = await tx.canvassing.upsert({
-        where: { unique_id: dataWithOutItem.unique_id },
-        update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
-        create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
-        include: { canvassing_item: true },
-      });
-
-      if (!result) throw new Error(`Failed to upsert ${result}`);
-
-      if (canvassing_items?.length) {
-        await Promise.all(
-          canvassing_items.map((e) => {
-            Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
-            return new ServicesCanvassingItem(e).upsert(tx);
-          })
-        );
-      }
-
-      const logData = {
-        dataLog: dataWithOutItem,
-        reference: "canvassing",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const insertLog = await new HandleLog(logData).create(tx.logs);
-      if (!insertLog?.success) throw new Error(insertLog.message);
-
-      return {
-        success: true,
-        message: await tx.canvassing.findUnique({
+      try {
+        const result = await tx.canvassing.upsert({
           where: { unique_id: dataWithOutItem.unique_id },
+          update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
+          create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
           include: { canvassing_item: true },
-        }),
-      };
+        });
+
+        if (!result) throw new Error(`Failed to upsert ${result}`);
+
+        // handle file
+        if (files?.length >= 1) {
+          for (const dataFIles of files) {
+            const data = {
+              reference: "canvassing",
+              reference_id: result.unique_id,
+              filename: dataFIles.filename,
+              filename_original: dataFIles.originalname,
+              mime_type: dataFIles.mimetype,
+              image_path: "/files",
+            };
+
+            // simpan path untuk rollback jika error
+            savedFiles.push(data);
+
+            const FilesCreate = await new ServicesFiles(data).upsert(tx);
+          }
+        }
+
+        if (canvassing_items?.length) {
+          await Promise.all(
+            canvassing_items.map((e) => {
+              Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
+              return new ServicesCanvassingItem(e).upsert(tx);
+            })
+          );
+        }
+
+        const logData = {
+          dataLog: dataWithOutItem,
+          reference: "canvassing",
+          reference_id: result.unique_id,
+          action: existingData ? "update" : "add",
+          created_by: this.created_by,
+          version: +newVersion,
+        };
+
+        const insertLog = await new HandleLog(logData).create(tx.logs);
+        if (!insertLog?.success) throw new Error(insertLog.message);
+
+        return {
+          success: true,
+          message: await tx.canvassing.findUnique({
+            where: { unique_id: dataWithOutItem.unique_id },
+            include: { canvassing_item: true },
+          }),
+        };
+      } catch (error) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+
+        throw new Error(`canvassing error : Failed to upsert  ${error}`);
+      }
     });
   }
 

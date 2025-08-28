@@ -30,6 +30,7 @@ export class ServiceTransactions {
   updated_at = 0;
   version = 1;
   transaction_items = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {

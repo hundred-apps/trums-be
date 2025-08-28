@@ -104,6 +104,15 @@ export class ServicesCanvassingVendor {
     const { canvassing_vendor_tax, ...data } = await this;
     data.version = +newVersion;
 
+    if (data.quantity) data.quantity = +data.quantity;
+    if (data.unit_price) data.unit_price = +data.unit_price;
+    if (data.total_price) data.total_price = +data.total_price;
+    if (data.warranty) data.warranty = +data.warranty;
+    if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
+    if (data.discount) data.discount = +data.discount;
+    if (data.delivery_time) data.delivery_time = +data.delivery_time;
+    if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;
+
     if (!data.unique_id) {
       const generateId = await GenerateString();
       data.unique_id = generateId;
@@ -114,7 +123,7 @@ export class ServicesCanvassingVendor {
     // vendor (contact)
     if (data.vendor_id) {
       const FindVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
-      data.vendor_version = data.vendor_version ?? FindVendor.version;
+      data.vendor_version = data.vendor_version ? +data.vendor_version : +FindVendor.version;
     }
 
     // catalogue
@@ -214,7 +223,7 @@ export class ServicesCanvassingVendor {
       data.pricetag_item_version = await UpsertPriceTag.message.pricetag_item[0].version;
     } else {
       const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
-      data.pricetag_item_version = data.pricetag_item_version ? data.pricetag_item_version : FindPriceTag.version;
+      data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
     }
 
     // upsert

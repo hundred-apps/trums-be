@@ -1,15 +1,18 @@
 import express from "express";
 import { ServicesCanvassing } from "../../services/scm/Canvassing";
 import { VerifyToken } from "../../libs/jwt";
+import UploadFile from "../../libs/HandleUpload";
 
 const CanvassingControllers = express.Router();
 
 // create
-CanvassingControllers.post(`/canvassing-create`, VerifyToken(), async (req, res) => {
+CanvassingControllers.post(`/canvassing-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    if (files && files.length > 0) data = { ...data, files: files };
 
     const canvassing = new ServicesCanvassing(data);
     const upsert = await canvassing.upsert();
