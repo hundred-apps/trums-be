@@ -230,7 +230,7 @@ export class ServicesCanvassingVendor {
         ...(data.location_id && { location_id: data.location_id }),
         type: "in",
         start_date: generateDate,
-        owner_id: this.created_by,
+        owner_id: this.vendor_id,
         created_by: this.created_by,
         pricetag_item: [
           {
