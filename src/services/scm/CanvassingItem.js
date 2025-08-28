@@ -5,6 +5,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import CanvassingItemModel from "../../models/scm/CanvassingItemModel";
 import { HandleLog } from "../Log";
+import { ServicesUnits } from "../Units";
 import { ServicesCanvassingVendor } from "./CanvassingVendor";
 
 const model = CanvassingItemModel;
@@ -16,6 +17,9 @@ export class ServicesCanvassingItem {
   canvassing_version = 0;
   item_request_id = "";
   item_request_version = 0;
+  unit_id = "";
+  unit_name = "";
+  unit_version = 0;
   created_by = "";
   canvassing_vendor = [];
 
@@ -97,6 +101,39 @@ export class ServicesCanvassingItem {
       const findItemRequest = await validateEntity(tx, "item_request", data.item_request_id, "item request");
       if (findItemRequest)
         data.item_request_version = data.item_request_version ? +data.item_request_version : findItemRequest.version;
+    }
+
+    // unit
+    let UpsertUnit;
+    if (data.unit_name && !data.unit_id) {
+      // Buat unit baru karena hanya ada nama
+      const UnitCreate = await new ServicesUnits({
+        name: data.unit_name,
+      }).upsert(tx);
+      UpsertUnit = UnitCreate.message;
+    } else if (data.unit_id) {
+      UpsertUnit = await new ServicesUnits({ unique_id: data.unit_id }).get();
+
+      if (!UpsertUnit) {
+        if (data.unit_name) {
+          // Kalau unit_name ada, buat baru
+          const UnitCreate = await new ServicesUnits({
+            unique_id: data.unit_id,
+            name: data.unit_name,
+          }).upsert(tx);
+          UpsertUnit = UnitCreate.message;
+        } else {
+          // Unit tidak ada dan nama tidak ada → error
+          throw new Error(`Unit dengan ID ${data.unit_id} tidak ditemukan`);
+        }
+      } else {
+        data.unit_name = data.unit_name ? data.unit_name : UpsertUnit.name;
+      }
+    }
+
+    if (UpsertUnit) {
+      data.unit_name = data.unit_name ?? UpsertUnit.name;
+      data.unit_version = data.unit_version ? +data.unit_version : UpsertUnit.version;
     }
 
     // upsert
