@@ -154,7 +154,7 @@ export class ServicesCanvassingItem {
 
     const insertLog = await log.create(tx.logs);
 
-    if (!insertLog.success) {
+    if (!insertLog?.success) {
       throw new Error(insertLog.message);
     }
 

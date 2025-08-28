@@ -129,7 +129,7 @@ export class CatalogueExample {
     }
 
     try {
-      const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma.catalogues);
+      const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma);
 
       // Jika ada file, proses file catalog
       if (files?.length >= 1) {
@@ -173,7 +173,7 @@ export class CatalogueExample {
 
   async #upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma) {
     // Upsert data katalog ke database
-    return await prisma.upsert({
+    return await prisma.catalogues.upsert({
       where: { unique_id: dataWithoutFiles.unique_id },
       update: {
         ...dataWithoutFiles,

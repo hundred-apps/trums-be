@@ -124,7 +124,7 @@ export class ServicesCanvassing {
       };
 
       const insertLog = await new HandleLog(logData).create(tx.logs);
-      if (!insertLog.success) throw new Error(insertLog.message);
+      if (!insertLog?.success) throw new Error(insertLog.message);
 
       return {
         success: true,

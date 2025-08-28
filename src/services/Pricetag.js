@@ -6,8 +6,6 @@ import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagModel from "../models/PricetagModel";
 import ps from "../models/PrismaModel";
-import { CatalogueExample } from "./Catalogues";
-import { ServiceContact } from "./Contact";
 import { HandleLog } from "./Log";
 import { ServicePricetagCondition } from "./PricetagCondition";
 import { ServicePricetagItem } from "./PricetagItem";
@@ -83,7 +81,7 @@ export class ServicePriceTag {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -96,58 +94,57 @@ export class ServicePriceTag {
       data.unique_id = generateId;
     }
 
-    const requiredFields = ["name", "location_id"];
+    const requiredFields = ["name"];
     for (const field of requiredFields) {
       if (!existingData) {
         if (!data[field]) throw new Error(`pricetag error : ${field} is required`);
       }
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      if (this.owner_id) {
-        const findOwner = await validateEntity(tx, "contacts", this.owner_id, "owner");
-      }
+    if (this.owner_id) {
+      const findOwner = await validateEntity(tx, "contacts", this.owner_id, "owner");
+    }
 
-      const result = await tx.pricetag.upsert({
-        where: { unique_id: data.unique_id },
-        update: { ...data, updated_at: generateDate },
-        create: { ...data, created_at: generateDate, updated_at: generateDate },
-      });
-      if (!result) throw new Error(`Failed to upsert result`);
-
-      if (pricetag_item?.length > 0) {
-        for (const item of pricetag_item) {
-          item.tag_id = result.unique_id;
-
-          const upsertItem = await new ServicePricetagItem(item).upsert(tx);
-        }
-      }
-
-      if (condition?.length > 0) {
-        for (const dataCondition of condition) {
-          dataCondition.tag_id = result.unique_id;
-          const upsertCondition = await new ServicePricetagCondition(dataCondition).upsert(tx);
-        }
-      }
-
-      const dataLog = {
-        dataLog: data,
-        reference: "pricetag",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: data.created_by,
-        version: +newVersion,
-      };
-      const log = await new HandleLog(dataLog);
-      const insertLog = await log.create(tx.logs);
-      if (!insertLog.success) throw new Error(insertLog.message);
-
-      return await tx.pricetag.findUnique({
-        where: { unique_id: result.unique_id },
-        include: { pricetag_item: true, pricetag_condition: true, location: true, owner: true },
-      });
+    const result = await tx.pricetag.upsert({
+      where: { unique_id: data.unique_id },
+      update: { ...data, updated_at: generateDate },
+      create: { ...data, created_at: generateDate, updated_at: generateDate },
     });
-    return { success: true, message: upsert };
+    if (!result) throw new Error(`Failed to upsert result`);
+
+    if (pricetag_item?.length > 0) {
+      for (const item of pricetag_item) {
+        item.tag_id = result.unique_id;
+
+        const upsertItem = await new ServicePricetagItem(item).upsert(tx);
+      }
+    }
+
+    if (condition?.length > 0) {
+      for (const dataCondition of condition) {
+        dataCondition.tag_id = result.unique_id;
+        const upsertCondition = await new ServicePricetagCondition(dataCondition).upsert(tx);
+      }
+    }
+
+    const dataLog = {
+      dataLog: data,
+      reference: "pricetag",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: data.created_by,
+      version: +newVersion,
+    };
+    const log = await new HandleLog(dataLog);
+    const insertLog = await log.create(tx.logs);
+    if (!insertLog.success) throw new Error(insertLog.message);
+
+    const find = await tx.pricetag.findUnique({
+      where: { unique_id: result.unique_id },
+      include: { pricetag_item: true, pricetag_condition: true, location: true, owner: true },
+    });
+
+    return { success: true, message: find };
   }
 
   async save() {

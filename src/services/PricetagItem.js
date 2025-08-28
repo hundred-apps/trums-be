@@ -20,7 +20,6 @@ export class ServicePricetagItem {
   unit_id = "";
   unit_name = "";
   unit_version = 0;
-
   price = 0;
 
   constructor(data) {

@@ -1,15 +1,18 @@
+import TableConfig from "../config/TableConfig";
 import { GenerateDate } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { HandleLog } from "../services/Log";
 
-const generateDate = await GenerateDate();
-
 export const HandleUpsert = async (tx, table, data = {}) => {
+  const config = TableConfig[table];
+  const generateDate = await GenerateDate();
+
   const existingData = await tx[table].findUnique({
     where: {
       unique_id: data.unique_id,
     },
   });
+
   const newVersion = await HandleVersion(existingData);
   data.version = +newVersion;
 

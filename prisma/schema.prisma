@@ -314,11 +314,12 @@ model units {
   updated_at Int
   version    Int     @default(1)
 
-  people           people?            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventories      inventories[]
-  item_request     item_request[]
-  maintenance_item maintenance_item[]
-  invoice_item     invoice_item[]
+  people            people?             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories       inventories[]
+  item_request      item_request[]
+  maintenance_item  maintenance_item[]
+  invoice_item      invoice_item[]
+  canvassing_vendor canvassing_vendor[]
 }
 
 model item_request {
@@ -540,9 +541,10 @@ model pricetag_item {
   unit_version      Int?
   price             Int?
 
-  pricetag  pricetag?    @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
-  catalogue catalogues?  @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
-  inventory inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  pricetag          pricetag?           @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
+  catalogue         catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  inventory         inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  canvassing_vendor canvassing_vendor[]
 }
 
 model pricetag_condition {
@@ -976,6 +978,9 @@ model canvassing_item {
   canvassing_version   Int?
   item_request_id      String?
   item_request_version Int?
+  unit_id              String?
+  unit_name            String?
+  unit_version         Int?
   created_at           Int
   created_by           String
   updated_at           Int
@@ -991,12 +996,17 @@ model canvassing_vendor {
   id                    Int                 @id @default(autoincrement())
   unique_id             String              @unique @db.VarChar(255)
   canvassing_item_id    String?
-  offer_item_id         String?
+  pricetag_item_id      String?
+  pricetag_item_version Int?
   vendor_id             String?
-  offer_item_version    Int?
+  vendor_version        Int?
   catalogue_id          String?
+  catalogue_version     Int?
   quantity              Float?              @default(0)
+  unit_id               String?
+  unit_name             String?
   unit_price            Float?
+  unit_version          Int?
   total_price           Float?
   is_warranty           Boolean?
   warranty              Float?              @db.Double
@@ -1014,9 +1024,11 @@ model canvassing_vendor {
   version               Int                 @default(1)
 
   people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing_item canvassing_item? @relation(fields: [canvassing_item_id], references: [unique_id])
-  vendor          contacts?        @relation(fields: [vendor_id], references: [unique_id])
-  catalogue       catalogues?      @relation(fields: [catalogue_id], references: [unique_id])
+  canvassing_item canvassing_item? @relation(fields: [canvassing_item_id], references: [unique_id], onDelete: Cascade)
+  vendor          contacts?        @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+  catalogue       catalogues?      @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  pricetag_item   pricetag_item?   @relation(fields: [pricetag_item_id], references: [unique_id], onDelete: Cascade)
+  unit            units?           @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
 
   canvassing_vendor_tax canvassing_vendor_tax[]
   purchase_order_item   purchase_order_item[]
@@ -1037,8 +1049,8 @@ model canvassing_vendor_tax {
   version              Int      @default(1)
 
   people            people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id])
-  taxs              taxs?              @relation(fields: [tax_id], references: [unique_id])
+  canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id], onDelete: Cascade)
+  taxs              taxs?              @relation(fields: [tax_id], references: [unique_id], onDelete: Cascade)
 }
 
 model purchase_order {

@@ -11,11 +11,7 @@ const config = TableConfig["units"];
 export class ServicesUnits {
   unique_id = "";
   date = 0;
-  reference = "";
-  reference_id = "";
-  status = "";
-  priority = "";
-  description = "";
+  name = "";
   created_by = "";
 
   constructor(data) {
