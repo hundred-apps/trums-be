@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -8,6 +9,7 @@ import { HandleLog } from "../Log";
 import { ServicesCanvassingItem } from "./CanvassingItem";
 
 const model = CanvassingModel;
+const config = TableConfig["canvassing"];
 
 export class ServicesCanvassing {
   unique_id = "";
@@ -44,9 +46,7 @@ export class ServicesCanvassing {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        canvassing_item: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -65,9 +65,7 @@ export class ServicesCanvassing {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        canvassing_item: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -105,7 +103,6 @@ export class ServicesCanvassing {
           where: { unique_id: dataWithOutItem.unique_id },
           update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
           create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
-          include: { canvassing_item: true },
         });
 
         if (!result) throw new Error(`Failed to upsert ${result}`);
@@ -154,7 +151,7 @@ export class ServicesCanvassing {
           success: true,
           message: await tx.canvassing.findUnique({
             where: { unique_id: dataWithOutItem.unique_id },
-            include: { canvassing_item: true },
+            include: config.includes,
           }),
         };
       } catch (error) {

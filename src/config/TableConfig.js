@@ -938,7 +938,12 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "source_document", "description"],
     model: CanvassingModel,
     includes: {
-      canvassing_item: true,
+      canvassing_item: {
+        include: {
+          canvassing_vendor: true,
+          item_request: true,
+        },
+      },
       people: true,
     },
   },

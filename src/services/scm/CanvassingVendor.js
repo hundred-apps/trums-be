@@ -123,7 +123,7 @@ export class ServicesCanvassingVendor {
     // vendor (contact)
     if (data.vendor_id) {
       const FindVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
-      data.vendor_version = data.vendor_version ? +data.vendor_version : +FindVendor.version;
+      data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
     }
 
     // catalogue
@@ -156,8 +156,6 @@ export class ServicesCanvassingVendor {
     }
 
     if (UpsertCatalogue) {
-      data.catalogue_id = UpsertCatalogue.unique_id;
-      data.catalogue_name = UpsertCatalogue.name;
       data.catalogue_version = UpsertCatalogue.version;
     }
 
