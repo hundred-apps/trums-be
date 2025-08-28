@@ -108,22 +108,13 @@ export class ServicesCanvassingVendor {
       const generateId = await GenerateString();
       data.unique_id = generateId;
 
-      if (!this.total_price && this.unit_price && this.quantity) this.total_price = this.unit_price * this.quantity;
+      if (!data.total_price && data.unit_price && data.quantity) data.total_price = data.unit_price * data.quantity;
     }
 
-    // vendor
+    // vendor (contact)
     if (data.vendor_id) {
-      const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
-    }
-
-    // canvassing item
-    if (data.vendor_id) {
-      const FindCanvassingItem = await validateEntity(
-        tx,
-        "canvassing_item",
-        data.canvassing_item_id,
-        "canvassing item"
-      );
+      const FindVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
+      data.vendor_version = data.vendor_version ?? FindVendor.version;
     }
 
     // catalogue
@@ -135,10 +126,6 @@ export class ServicesCanvassingVendor {
       }).upsert(tx);
 
       UpsertCatalogue = Upsert.message;
-
-      data.catalogue_id = UpsertCatalogue.unique_id;
-      data.catalogue_name = UpsertCatalogue.name;
-      data.created_by = created_by;
     } else if (data.catalogue_id) {
       UpsertCatalogue = await new CatalogueExample({ unique_id: data.catalogue_id }).get();
 
@@ -148,7 +135,7 @@ export class ServicesCanvassingVendor {
           const Upsert = await new CatalogueExample({
             unique_id: data.catalogue_id,
             name: data.catalogue_name,
-            created_by: this.created_by,
+            created_by: data.created_by,
           }).upsert(tx);
 
           UpsertCatalogue = Upsert.message;
@@ -159,37 +146,76 @@ export class ServicesCanvassingVendor {
       }
     }
 
+    if (UpsertCatalogue) {
+      data.catalogue_id = UpsertCatalogue.unique_id;
+      data.catalogue_name = UpsertCatalogue.name;
+      data.catalogue_version = UpsertCatalogue.version;
+    }
+
     // unit
     let UpsertUnit;
     if (data.unit_name && !data.unit_id) {
       // Buat unit baru karena hanya ada nama
-      UpsertUnit = await new ServicesUnits({
+      const UnitCreate = await new ServicesUnits({
         name: data.unit_name,
       }).upsert(tx);
-      data.unit_id = UpsertUnit.message.unique_id;
-      data.unit_name = UpsertUnit.message.name;
-      data.created_by = this.created_by;
+      UpsertUnit = UnitCreate.message;
     } else if (data.unit_id) {
-      const existingUnit = await new ServicesUnits({ unique_id: data.unit_id }).get();
+      UpsertUnit = await new ServicesUnits({ unique_id: data.unit_id }).get();
 
-      if (!existingUnit) {
+      if (!UpsertUnit) {
         if (data.unit_name) {
           // Kalau unit_name ada, buat baru
-          UpsertUnit = await new ServicesUnits({
+          const UnitCreate = await new ServicesUnits({
             unique_id: data.unit_id,
             name: data.unit_name,
           }).upsert(tx);
+          UpsertUnit = UnitCreate.message;
         } else {
           // Unit tidak ada dan nama tidak ada → error
           throw new Error(`Unit dengan ID ${data.unit_id} tidak ditemukan`);
         }
       } else {
-        data.unit_name = data.unit_name ? data.unit_name : existingUnit.name;
+        data.unit_name = data.unit_name ? data.unit_name : UpsertUnit.name;
       }
+    }
+
+    if (UpsertUnit) {
+      data.unit_id = UpsertUnit.unique_id;
+      data.unit_name = UpsertUnit.name;
+      data.unit_version = UpsertUnit.version;
     }
 
     if (data.location_id) delete data.location_id;
     if (data.catalogue_name) delete data.catalogue_name;
+
+    // handle pricetag & pricetag item
+    if (!data.pricetag_item_id) {
+      const dataPricetag = {
+        ...(UpsertCatalogue && { name: UpsertCatalogue?.name }),
+        ...(data.location_id && { location_id: data.location_id }),
+        type: "in",
+        start_date: generateDate,
+        owner_id: data.vendor_id,
+        created_by: data.created_by,
+        pricetag_item: [
+          {
+            catalogue_id: UpsertCatalogue.unique_id,
+            ...(data.unit_id && { unit_id: UpsertUnit.unique_id }),
+            ...(data.unit_name && { unit_name: UpsertUnit.name }),
+            price: data.total_price,
+          },
+        ],
+      };
+
+      const UpsertPriceTag = await new ServicePriceTag(dataPricetag).upsert(tx);
+
+      data.pricetag_item_id = await UpsertPriceTag.message.pricetag_item[0].unique_id;
+      data.pricetag_item_version = await UpsertPriceTag.message.pricetag_item[0].version;
+    } else {
+      const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
+      data.pricetag_item_version = data.pricetag_item_version ? data.pricetag_item_version : FindPriceTag.version;
+    }
 
     // upsert
     const result = await tx.canvassing_vendor.upsert({
@@ -221,31 +247,7 @@ export class ServicesCanvassingVendor {
       }
     }
 
-    // handle pricetag & pricetag item
-    if (!data.pricetag_item_id) {
-      const dataPricetag = {
-        ...(UpsertCatalogue?.success && UpsertCatalogue?.name
-          ? { name: UpsertCatalogue.name }
-          : { name: `canvassing-${this.unique_id}` }),
-        ...(data.location_id && { location_id: data.location_id }),
-        type: "in",
-        start_date: generateDate,
-        owner_id: this.vendor_id,
-        created_by: this.created_by,
-        pricetag_item: [
-          {
-            catalogue_id: UpsertCatalogue.unique_id,
-            ...(data.unit_id && { unit_id: result.unit_id }),
-            ...(data.unit_name && { unit_name: result.unit_name }),
-            price: this.total_price,
-          },
-        ],
-      };
-
-      const UpsertPriceTag = await new ServicePriceTag(dataPricetag).upsert(tx);
-    }
-
-    // offer end
+    // pricetag item end
 
     // insert log
     const dataLog = {

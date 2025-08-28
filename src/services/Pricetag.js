@@ -86,7 +86,6 @@ export class ServicePriceTag {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     const { pricetag_item, condition, ...data } = await this;
-
     data.version = +newVersion;
 
     if (!data.unique_id) {

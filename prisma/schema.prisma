@@ -540,6 +540,7 @@ model pricetag_item {
   unit_name         String?
   unit_version      Int?
   price             Int?
+  version           Int?    @default(1)
 
   pricetag          pricetag?           @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
   catalogue         catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
