@@ -114,7 +114,7 @@ export class ServicesInventoryMovementItem {
           UpsertContact = Upsert.message;
         } else {
           // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`catalogue dengan ID ${this.contact_id} tidak ditemukan`);
+          throw new Error(`contact dengan ID ${this.contact_id} tidak ditemukan`);
         }
       }
     }
