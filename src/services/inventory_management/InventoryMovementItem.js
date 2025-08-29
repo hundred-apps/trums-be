@@ -4,8 +4,10 @@ import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InventoriyMovementItemModel from "../../models/inventory_management/InventoryMovementItemModel";
+import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
+import { ServicesUnits } from "../Units";
 import { ServicesInventories } from "./Inventories";
 
 const model = InventoriyMovementItemModel;
@@ -125,8 +127,70 @@ export class ServicesInventoryMovementItem {
       this.contact_version = this.contact_version ?? UpsertContact.version;
     }
 
-    if (this.location_id) {
-      const FindLocation = await validateEntity(tx, "catalogues", this.location_id, "location");
+    // location
+    let UpsertLocation;
+    if (this.location_name && !this.location_id) {
+      // Buat unit baru karena hanya ada nama
+      const Upsert = await new CatalogueExample({
+        name: this.location_name,
+      }).upsert(tx);
+
+      UpsertLocation = Upsert.message;
+    } else if (this.location_id) {
+      UpsertLocation = await new CatalogueExample({ unique_id: this.location_id }).get();
+
+      if (!UpsertLocation) {
+        if (this.location_name) {
+          // Kalau location_name ada, buat baru
+          const Upsert = await new CatalogueExample({
+            unique_id: this.location_id,
+            name: this.location_name,
+            created_by: this.created_by,
+          }).upsert(tx);
+
+          UpsertLocation = Upsert.message;
+        } else {
+          // Unit tidak ada dan nama tidak ada → error
+          throw new Error(`location dengan ID ${this.location_id} tidak ditemukan`);
+        }
+      }
+    }
+
+    if (UpsertLocation) {
+      this.location_name = this.location_name ?? UpsertLocation.name;
+    }
+
+    // unit
+    let UpsertUnit;
+    if (this.unit_name && !this.unit_id) {
+      // Buat unit baru karena hanya ada nama
+      const Upsert = await new ServicesUnits({
+        name: this.unit_name,
+      }).upsert(tx);
+
+      UpsertUnit = Upsert.message;
+    } else if (this.unit_id) {
+      UpsertUnit = await new ServicesUnits({ unique_id: this.unit_id }).get();
+
+      if (!UpsertUnit) {
+        if (this.unit_name) {
+          // Kalau unit_name ada, buat baru
+          const Upsert = await new ServicesUnits({
+            unique_id: this.unit_id,
+            name: this.unit_name,
+            created_by: this.created_by,
+          }).upsert(tx);
+
+          UpsertUnit = Upsert.message;
+        } else {
+          // Unit tidak ada dan nama tidak ada → error
+          throw new Error(`unit dengan ID ${this.unit_id} tidak ditemukan`);
+        }
+      }
+    }
+
+    if (UpsertUnit) {
+      this.unit_name = this.unit_name ?? UpsertUnit.name;
     }
 
     // handle inventory
