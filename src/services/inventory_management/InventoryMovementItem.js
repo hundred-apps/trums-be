@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InventoriyMovementItemModel from "../../models/inventory_management/InventoryMovementItemModel";
 import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
@@ -122,6 +123,10 @@ export class ServicesInventoryMovementItem {
     if (UpsertContact) {
       this.contact_name = this.contact_name ?? UpsertContact.name;
       this.contact_version = this.contact_version ?? UpsertContact.version;
+    }
+
+    if (this.location_id) {
+      const FindLocation = await validateEntity(tx, "catalogues", this.location_id, "location");
     }
 
     // handle inventory
