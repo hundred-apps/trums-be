@@ -20,6 +20,8 @@ export class ServicesInventoryMovementItem {
   location_name = ""; // untuk location di inventory
   movement_id = "";
   inventory_id = "";
+  reference = "";
+  reference_id = "";
   quantity = 0;
   cost = 0;
   selling_price = 0;

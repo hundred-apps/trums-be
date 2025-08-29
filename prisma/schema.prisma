@@ -304,6 +304,7 @@ model contacts {
   orders                  orders[]
   deliveries              deliveries[]
   canvassing_vendor       canvassing_vendor[]
+  inquiries               inquiries[]
 }
 
 model units {
@@ -1197,23 +1198,27 @@ model inventories {
 }
 
 model inquiries {
-  id           Int                @id @default(autoincrement())
-  unique_id    String?            @unique @db.VarChar(255)
-  unique_code  String?            @unique @db.VarChar(255)
-  date         Int?
-  reference    reference_inquiry?
-  reference_id String?
-  location_id  String?
-  status       status?            @default(draft)
-  priority     priority?
-  description  String?
-  created_at   Int
-  created_by   String?
-  updated_at   Int
-  version      Int                @default(1)
+  id                 Int                @id @default(autoincrement())
+  unique_id          String?            @unique @db.VarChar(255)
+  unique_code        String?            @unique @db.VarChar(255)
+  date               Int?
+  reference          reference_inquiry?
+  reference_id       String?
+  request_by_id      String?
+  request_by_version Int?               @default(1)
+  location_id        String?
+  location_version   Int?               @default(1)
+  status             status?            @default(draft)
+  priority           priority?
+  description        String?
+  created_at         Int
+  created_by         String?
+  updated_at         Int
+  version            Int                @default(1)
 
   people       people?        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  location     catalogues?    @relation(fields: [location_id], references: [unique_id])
+  location     catalogues?    @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  request_by   contacts?      @relation(fields: [request_by_id], references: [unique_id])
   item_request item_request[]
 }
 
@@ -1276,6 +1281,8 @@ model inventory_movement_item {
   unique_id       String? @unique @db.VarChar(255)
   movement_id     String?
   inventory_id    String?
+  reference       String?
+  reference_id    String?
   quantity        Float?  @default(0)
   cost            Float?  @db.Double
   selling_price   Float?  @default(0) @db.Double

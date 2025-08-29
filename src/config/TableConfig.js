@@ -619,6 +619,7 @@ const TableConfig = {
         },
       },
       location: true,
+      request_by: true,
       people: true,
     },
   },

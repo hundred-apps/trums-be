@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import { ServiceContact } from "../Contact";
 import { ServicesItemRequest } from "../ItemRequest";
@@ -18,11 +19,14 @@ export class ServicesInquiries {
   date = 0;
   reference = "";
   reference_id = "";
+  request_by_id = "";
+  request_by_version = "";
   status = "";
   priority = "";
   description = "";
   catalogue_id = "";
   location_id = "";
+  location_version = 0;
   catalogue_name = "";
   created_by = "";
   item_request = [];
@@ -133,13 +137,22 @@ export class ServicesInquiries {
       dataInquiries.unique_code = Ucode;
     }
 
+    if (dataInquiries.request_by_id) {
+      const FindRequest = await validateEntity(tx, "contacts", dataInquiries.request_by_id, "request (contact");
+      dataInquiries.request_by_version = dataInquiries.request_by_version ?? FindRequest.version;
+    }
+
+    if (dataInquiries.location_id) {
+      const FindLocation = await validateEntity(tx, "catalogues", dataInquiries.location_id, "location");
+      dataInquiries.location_version = dataInquiries.location_version ?? FindLocation.version;
+    }
+
     // const upsert = await ps.$transaction(async (tx) => {
     // Upsert inquiries
     let result = await tx.inquiries.upsert({
       where: { unique_id: dataInquiries.unique_id },
       update: { ...dataInquiries, updated_at: generateDate },
       create: { ...dataInquiries, created_at: generateDate, updated_at: generateDate },
-      include: { item_request: true, people: true },
     });
 
     if (!result) throw new Error(`Failed to upsert ${result}`);
@@ -177,7 +190,7 @@ export class ServicesInquiries {
 
     const find = await tx.inquiries.findUnique({
       where: { unique_id: result.unique_id },
-      include: { item_request: true, people: true },
+      include: config.includes,
     });
     // });
 
