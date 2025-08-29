@@ -90,21 +90,38 @@ export class ServicesInventoryMovementItem {
       this.unique_id = generateId;
     }
 
-    if (this.contact_id) {
-      const dataContact = {
-        unique_id: this.contact_id,
+    // catalogue
+    let UpsertContact;
+    if (this.contact_name && !this.contact_id) {
+      // Buat unit baru karena hanya ada nama
+      const Upsert = await new ServiceContact({
         name: this.contact_name,
-        version: this.version,
-      };
+      }).upsert(tx);
 
-      const contact = await new ServiceContact(dataContact);
+      UpsertContact = Upsert.message;
+    } else if (this.contact_id) {
+      UpsertContact = await new ServiceContact({ unique_id: this.contact_id }).get();
 
-      const find = await contact.get(tx);
+      if (!UpsertContact) {
+        if (this.contact_name) {
+          // Kalau contact_name ada, buat baru
+          const Upsert = await new ServiceContact({
+            unique_id: this.contact_id,
+            name: this.contact_name,
+            created_by: this.created_by,
+          }).upsert(tx);
 
-      if (!find) throw new Error(`contact tidak ditemukan`);
+          UpsertContact = Upsert.message;
+        } else {
+          // Unit tidak ada dan nama tidak ada → error
+          throw new Error(`catalogue dengan ID ${this.contact_id} tidak ditemukan`);
+        }
+      }
+    }
 
-      this.contact_name = find.name;
-      this.contact_version = +find.version;
+    if (UpsertContact) {
+      this.contact_name = this.contact_version ?? UpsertContact.name;
+      this.contact_version = this.contact_version ?? UpsertContact.version;
     }
 
     // handle inventory
