@@ -90,7 +90,7 @@ export class ServicesInventoryMovementItem {
       this.unique_id = generateId;
     }
 
-    // catalogue
+    // contact
     let UpsertContact;
     if (this.contact_name && !this.contact_id) {
       // Buat unit baru karena hanya ada nama
@@ -120,7 +120,7 @@ export class ServicesInventoryMovementItem {
     }
 
     if (UpsertContact) {
-      this.contact_name = this.contact_version ?? UpsertContact.name;
+      this.contact_name = this.contact_name ?? UpsertContact.name;
       this.contact_version = this.contact_version ?? UpsertContact.version;
     }
 

@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import CataloguesModel from "../../models/CataloguesModel";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 import ps from "../../models/PrismaModel";
@@ -151,22 +152,38 @@ export class ServicesInventories {
       }
     }
 
-    if (this.contact_id) {
-      const dataContact = {
-        unique_id: this.contact_id,
+    // contact
+    let UpsertContact;
+    if (this.contact_name && !this.contact_id) {
+      // Buat unit baru karena hanya ada nama
+      const Upsert = await new ServiceContact({
         name: this.contact_name,
-        version: this.version,
-      };
+      }).upsert(tx);
 
-      if (this.contact_id) dataContact.unique_id = this.contact_id;
-      const contact = await new ServiceContact(dataContact);
+      UpsertContact = Upsert.message;
+    } else if (this.contact_id) {
+      UpsertContact = await validateEntity(tx, "contacts", this.contact_id, "contact");
 
-      const find = await contact.get(tx);
+      if (!UpsertContact) {
+        if (this.contact_name) {
+          // Kalau contact_name ada, buat baru
+          const Upsert = await new ServiceContact({
+            unique_id: this.contact_id,
+            name: this.contact_name,
+            created_by: this.created_by,
+          }).upsert(tx);
 
-      if (!find) throw new Error(`contact tidak ditemukan`);
+          UpsertContact = Upsert.message;
+        } else {
+          // Unit tidak ada dan nama tidak ada → error
+          throw new Error(`contact dengan ID ${this.contact_id} tidak ditemukan`);
+        }
+      }
+    }
 
-      this.contact_name = find.name;
-      this.contact_version = +find.version;
+    if (UpsertContact) {
+      this.contact_name = this.contact_name ?? UpsertContact.name;
+      this.contact_version = this.contact_version ?? UpsertContact.version;
     }
 
     // Insert or update inventories
