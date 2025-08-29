@@ -93,6 +93,14 @@ export class ServicesInventoryMovementItem {
       this.unique_id = generateId;
     }
 
+    if (this.movement_id) {
+      const FindMovementItem = await validateEntity(tx, "inventory_movement", this.movement_id, "inventory movement");
+    }
+
+    if (this.inventory_id) {
+      const FindInventory = await validateEntity(tx, "inventories", this.inventory_id, "inventories");
+    }
+
     // contact
     let UpsertContact;
     if (this.contact_name && !this.contact_id) {
