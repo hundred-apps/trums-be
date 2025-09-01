@@ -7,6 +7,7 @@ import CanvassingModel from "../../models/scm/CanvassingModel";
 import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
 import { ServicesCanvassingItem } from "./CanvassingItem";
+import { ServiceCanvassingItemVendorSummery } from "./CanvassingItemVendorSummery";
 
 const model = CanvassingModel;
 const config = TableConfig["canvassing"];
@@ -21,6 +22,7 @@ export class ServicesCanvassing {
   created_by = "";
   canvassing_item = [];
   files = [];
+  canvassing_items_vendor_summery = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -92,7 +94,7 @@ export class ServicesCanvassing {
     ]);
 
     // setup data
-    const { canvassing_items, files, ...dataWithOutItem } = this;
+    const { canvassing_items, files, canvassing_items_vendor_summery, ...dataWithOutItem } = this;
     dataWithOutItem.unique_id ||= await GenerateString();
     dataWithOutItem.unique_code ||= existingData.unique_code || (await GenerateUniqueCode("CANVASSING"));
 
@@ -126,11 +128,22 @@ export class ServicesCanvassing {
           }
         }
 
-        if (canvassing_items?.length) {
+        // handle canvassing_items
+        if (canvassing_items?.length > 0) {
           await Promise.all(
             canvassing_items.map((e) => {
               Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
               return new ServicesCanvassingItem(e).upsert(tx);
+            })
+          );
+        }
+
+        // handle canvassing_items_vendor_summery
+        if (canvassing_items_vendor_summery?.length > 0) {
+          await Promise.all(
+            canvassing_items_vendor_summery.map((e) => {
+              Object.assign(e, { created_by: dataWithOutItem.created_by });
+              return new ServiceCanvassingItemVendorSummery(e).upsert(tx);
             })
           );
         }

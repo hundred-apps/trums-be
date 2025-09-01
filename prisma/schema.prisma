@@ -289,22 +289,23 @@ model contacts {
   updated_at  Int
   version     Int      @default(1)
 
-  people                  people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_internal         people?                   @relation("internal", fields: [internal_id], references: [unique_id])
-  address                 address[]
-  purchase_order          purchase_order[]
-  purchase_order_item     purchase_order_item[]
-  inventories             inventories[]
-  inventory_movement_item inventory_movement_item[]
-  transaction_recaps      transaction_recaps[]
-  offers                  offers[]
-  pricelist_contact       pricelist_contact?
-  pricetag                pricetag[]
-  invoices                invoices[]
-  orders                  orders[]
-  deliveries              deliveries[]
-  canvassing_vendor       canvassing_vendor[]
-  inquiries               inquiries[]
+  people                        people?                         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people_internal               people?                         @relation("internal", fields: [internal_id], references: [unique_id])
+  address                       address[]
+  purchase_order                purchase_order[]
+  purchase_order_item           purchase_order_item[]
+  inventories                   inventories[]
+  inventory_movement_item       inventory_movement_item[]
+  transaction_recaps            transaction_recaps[]
+  offers                        offers[]
+  pricelist_contact             pricelist_contact?
+  pricetag                      pricetag[]
+  invoices                      invoices[]
+  orders                        orders[]
+  deliveries                    deliveries[]
+  canvassing_vendor             canvassing_vendor[]
+  inquiries                     inquiries[]
+  canvasing_item_vendor_summery canvasing_item_vendor_summery[]
 }
 
 model units {
@@ -668,89 +669,90 @@ model people {
   updated_at     Int
   version        Int     @default(1)
 
-  user_permissions            user_permissions[]
-  photo                       files?                    @relation(fields: [file_id], references: [unique_id])
-  position                    positions?                @relation(fields: [position_id], references: [unique_id])
-  departement                 departements?             @relation("departement_people", fields: [departement_id], references: [unique_id])
-  parent_people               people?                   @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people                      people[]                  @relation("parent_menu")
-  catalogues                  catalogues[]
-  logs                        logs[]
-  purchase_order              purchase_order[]
-  purchase_order_item         purchase_order_item[]
-  departements_created        departements[]
-  position_created            positions[]               @relation("position_people")
-  recruitments                recruitments[]
-  inventories                 inventories[]
-  inquiries                   inquiries[]
-  inventory_movement          inventory_movement[]
-  inventory_movement_item     inventory_movement_item[]
-  inspections                 inspections[]
-  inspection_item             inspection_item[]         @relation("people")
-  inspection_item_pic         inspection_item[]         @relation("people_pic")
-  maintenances                maintenances[]            @relation("people")
-  maintenances_responsible    maintenances[]            @relation("people_responsible")
-  maintenance_team            maintenance_team[]
-  maintenance_team_member     maintenance_team_member[] @relation("people")
-  maintenance_team_member_pic maintenance_team_member[] @relation("people_pic")
-  contacts_created            contacts[]
-  contacts                    contacts[]                @relation("internal")
-  units                       units[]
-  purchase_request            purchase_request[]
-  item_request                item_request[]
-  brand                       brands[]
-  address                     address[]
-  companies                   companies[]
-  taxs                        taxs[]
-  tax_item                    tax_item[]
-  offers                      offers[]
-  pricelist                   pricelist[]
-  pricelist_variant           pricelist_variant[]
-  pricelist_variant_type      pricelist_variant_type[]
-  orders                      orders[]
-  banks                       banks[]
-  bank_accounts               bank_accounts[]
-  payment_terms               payment_terms[]
-  bills                       bills[]
-  bill_item                   bill_item[]
-  invoices                    invoices[]
-  invoice_item                invoice_item[]
-  invoice_tax                 invoice_tax[]
-  payment                     payment[]
-  budgets                     budgets[]
-  order_item                  order_item[]
-  order_item_tax              order_item_tax[]
-  projects_pic                projects[]                @relation("pic")
-  projects_created            projects[]                @relation("created")
-  contracts_created           contracts[]               @relation("created")
-  contracts_client            contracts[]               @relation("client")
-  deliveries                  deliveries[]              @relation("created")
-  delivery_item               delivery_items[]
-  receives                    receives[]                @relation("created")
-  receives_from               receives[]                @relation("people_from")
-  receive_item                receive_item[]
-  canvassing                  canvassing[]
-  canvassing_item             canvassing_item[]
-  canvassing_vendor           canvassing_vendor[]
-  canvassing_vendor_tax       canvassing_vendor_tax[]
-  purchase_order_item_tax     purchase_order_item_tax[]
-  coordinates                 coordinates[]
-  stok_opname                 stok_opname[]
-  pricelists_item             pricelist_item[]
-  transaction_recap           transaction_recaps[]
-  pricelist_contact           pricelist_contact[]
-  pricelist_promo             pricelist_promo[]
-  template_checklist          template_checklist[]
-  pricetag                    pricetag[]
-  maintenance_jobs            maintenance_jobs[]        @relation("people")
-  maintenance_jobs_pic        maintenance_jobs[]        @relation("people_pic")
-  maintenance_item            maintenance_item[]
-  accounts                    accounts[]
-  transctions                 transactions[]
-  transaction_items           transaction_items[]
-  offers_item_vendor          offers_item_vendor[]
-  company_address             company_address[]
-  offers_item_vendor_tax      offers_item_vendor_tax[]
+  user_permissions              user_permissions[]
+  photo                         files?                          @relation(fields: [file_id], references: [unique_id])
+  position                      positions?                      @relation(fields: [position_id], references: [unique_id])
+  departement                   departements?                   @relation("departement_people", fields: [departement_id], references: [unique_id])
+  parent_people                 people?                         @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people                        people[]                        @relation("parent_menu")
+  catalogues                    catalogues[]
+  logs                          logs[]
+  purchase_order                purchase_order[]
+  purchase_order_item           purchase_order_item[]
+  departements_created          departements[]
+  position_created              positions[]                     @relation("position_people")
+  recruitments                  recruitments[]
+  inventories                   inventories[]
+  inquiries                     inquiries[]
+  inventory_movement            inventory_movement[]
+  inventory_movement_item       inventory_movement_item[]
+  inspections                   inspections[]
+  inspection_item               inspection_item[]               @relation("people")
+  inspection_item_pic           inspection_item[]               @relation("people_pic")
+  maintenances                  maintenances[]                  @relation("people")
+  maintenances_responsible      maintenances[]                  @relation("people_responsible")
+  maintenance_team              maintenance_team[]
+  maintenance_team_member       maintenance_team_member[]       @relation("people")
+  maintenance_team_member_pic   maintenance_team_member[]       @relation("people_pic")
+  contacts_created              contacts[]
+  contacts                      contacts[]                      @relation("internal")
+  units                         units[]
+  purchase_request              purchase_request[]
+  item_request                  item_request[]
+  brand                         brands[]
+  address                       address[]
+  companies                     companies[]
+  taxs                          taxs[]
+  tax_item                      tax_item[]
+  offers                        offers[]
+  pricelist                     pricelist[]
+  pricelist_variant             pricelist_variant[]
+  pricelist_variant_type        pricelist_variant_type[]
+  orders                        orders[]
+  banks                         banks[]
+  bank_accounts                 bank_accounts[]
+  payment_terms                 payment_terms[]
+  bills                         bills[]
+  bill_item                     bill_item[]
+  invoices                      invoices[]
+  invoice_item                  invoice_item[]
+  invoice_tax                   invoice_tax[]
+  payment                       payment[]
+  budgets                       budgets[]
+  order_item                    order_item[]
+  order_item_tax                order_item_tax[]
+  projects_pic                  projects[]                      @relation("pic")
+  projects_created              projects[]                      @relation("created")
+  contracts_created             contracts[]                     @relation("created")
+  contracts_client              contracts[]                     @relation("client")
+  deliveries                    deliveries[]                    @relation("created")
+  delivery_item                 delivery_items[]
+  receives                      receives[]                      @relation("created")
+  receives_from                 receives[]                      @relation("people_from")
+  receive_item                  receive_item[]
+  canvassing                    canvassing[]
+  canvassing_item               canvassing_item[]
+  canvassing_vendor             canvassing_vendor[]
+  canvassing_vendor_tax         canvassing_vendor_tax[]
+  purchase_order_item_tax       purchase_order_item_tax[]
+  coordinates                   coordinates[]
+  stok_opname                   stok_opname[]
+  pricelists_item               pricelist_item[]
+  transaction_recap             transaction_recaps[]
+  pricelist_contact             pricelist_contact[]
+  pricelist_promo               pricelist_promo[]
+  template_checklist            template_checklist[]
+  pricetag                      pricetag[]
+  maintenance_jobs              maintenance_jobs[]              @relation("people")
+  maintenance_jobs_pic          maintenance_jobs[]              @relation("people_pic")
+  maintenance_item              maintenance_item[]
+  accounts                      accounts[]
+  transctions                   transactions[]
+  transaction_items             transaction_items[]
+  offers_item_vendor            offers_item_vendor[]
+  company_address               company_address[]
+  offers_item_vendor_tax        offers_item_vendor_tax[]
+  canvasing_item_vendor_summery canvasing_item_vendor_summery[]
 }
 
 model departements {
@@ -1061,6 +1063,27 @@ model canvassing_vendor_tax {
   people            people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id], onDelete: Cascade)
   taxs              taxs?              @relation(fields: [tax_id], references: [unique_id], onDelete: Cascade)
+}
+
+model canvasing_item_vendor_summery {
+  unique_id      String        @id
+  vendor_id      String?
+  vendor_version Int?
+  note           String?
+  discount_unit  DiscountUnit?
+  discount_value Float?
+  created_at     Int
+  created_by     String
+  updated_at     Int
+  version        Int           @default(1)
+
+  people people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  vendor contacts? @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum DiscountUnit {
+  percent
+  nominal
 }
 
 model purchase_order {
