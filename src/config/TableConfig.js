@@ -79,6 +79,7 @@ import CanvassingVendorTaxModel from "../models/scm/CanvassingVendorTax";
 import PurchaseOrderItemTaxModel from "../models/scm/PurchaseOrderItemTaxModel";
 import OfferItemVendorModel from "../models/OfferItemModel";
 import OfferItemVendorTaxModel from "../models/OfferItemvendorTax";
+import CanvassingItemVendorSummeryModel from "../models/scm/CanvassingItemVendorSummery";
 
 const TableConfig = {
   catalogues: {
@@ -988,6 +989,16 @@ const TableConfig = {
     includes: {
       taxs: true,
       canvassing_vendor: true,
+      people: true,
+    },
+  },
+  canvassing_item_vendor_summery: {
+    oneToMany: [],
+    oneToOne: ["people", "vendor"],
+    searchFields: ["unique_id", "vendor_id", "note"],
+    model: CanvassingItemVendorSummeryModel,
+    includes: {
+      vendor: true,
       people: true,
     },
   },

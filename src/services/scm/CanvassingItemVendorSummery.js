@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -6,6 +7,7 @@ import CanvassingItemVendorSummeryModel from "../../models/scm/CanvassingItemVen
 import { HandleLog } from "../Log";
 
 const model = CanvassingItemVendorSummeryModel;
+const config = TableConfig["canvassing_item_vendor_summery"];
 
 export class ServiceCanvassingItemVendorSummery {
   unique_id = "";
@@ -40,9 +42,7 @@ export class ServiceCanvassingItemVendorSummery {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        people: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -61,9 +61,7 @@ export class ServiceCanvassingItemVendorSummery {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        people: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -111,6 +109,7 @@ export class ServiceCanvassingItemVendorSummery {
         created_at: generateDate,
         updated_at: generateDate,
       },
+      include: config.includes,
     });
 
     if (!result) {
