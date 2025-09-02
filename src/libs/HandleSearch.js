@@ -65,7 +65,16 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     }
   }
 
-  const file = ["people", "recruitments", "invoices", "transactions", "catalogues", "offers", "inventory_movement"];
+  const file = [
+    "people",
+    "recruitments",
+    "invoices",
+    "transactions",
+    "catalogues",
+    "offers",
+    "inventory_movement",
+    "canvassing",
+  ];
 
   const queryOptions = {
     orderBy: order,
