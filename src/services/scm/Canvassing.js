@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -51,7 +52,13 @@ export class ServicesCanvassing {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const findFiles = await HelperGetFiles("canvassing", existingData.unique_id);
+      existingData.files = findFiles;
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -69,6 +76,13 @@ export class ServicesCanvassing {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    const enrichedData = [];
+    for (const item of get) {
+      const findFiles = await HelperGetFiles("canvassing", item.unique_id);
+      item.files = findFiles;
+      enrichedData.push(item);
+    }
 
     return {
       current_page: parseInt(page),
