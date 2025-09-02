@@ -142,7 +142,7 @@ export class ServicesCanvassing {
         if (canvassing_items_vendor_summery?.length > 0) {
           await Promise.all(
             canvassing_items_vendor_summery.map((e) => {
-              Object.assign(e, { created_by: dataWithOutItem.created_by });
+              Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
               return new ServiceCanvassingItemVendorSummery(e).upsert(tx);
             })
           );

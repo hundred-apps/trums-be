@@ -11,6 +11,8 @@ const config = TableConfig["canvassing_item_vendor_summery"];
 
 export class ServiceCanvassingItemVendorSummery {
   unique_id = "";
+  canvassing_id = "";
+  canvassing_version = 0;
   vendor_id = "";
   vendor_version = 0;
   note = "";
@@ -80,6 +82,7 @@ export class ServiceCanvassingItemVendorSummery {
 
     if (!existingData) {
       if (!this.vendor_id) throw new Error("canvasing item vendor summery error : vendor_id is required");
+      if (!this.canvassing_id) throw new Error("canvasing item vendor summery error : canvassing_id is required");
     }
 
     if (!this.unique_id) {
@@ -89,7 +92,13 @@ export class ServiceCanvassingItemVendorSummery {
 
     if (this.discount_value) this.discount_value = +this.discount_value;
 
-    // handle canvassing vendor
+    // handle canvassing
+    if (this.canvassing_id) {
+      const FindCavassing = await validateEntity(tx, "canvassing", this.canvassing_id, "canvassing");
+      this.canvassing_version = this.canvassing_version ? +this.canvassing_version : FindCavassing.version;
+    }
+
+    // handle vendot (contact)
     if (this.vendor_id) {
       const findCanvassingVendor = await validateEntity(tx, "contacts", this.vendor_id, "vendor (contacts) ");
       this.vendor_version = this.vendor_version ? +this.vendor_version : findCanvassingVendor.version;

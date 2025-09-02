@@ -935,7 +935,7 @@ const TableConfig = {
     },
   },
   canvassing: {
-    oneToMany: ["canvassing_item"],
+    oneToMany: ["canvassing_item", "canvasing_item_vendor_summery"],
     oneToOne: ["people"],
     searchFields: ["unique_id", "unique_code", "source_document", "description"],
     model: CanvassingModel,
@@ -946,6 +946,7 @@ const TableConfig = {
           item_request: true,
         },
       },
+      canvasing_item_vendor_summery: true,
       people: true,
     },
   },
@@ -994,10 +995,11 @@ const TableConfig = {
   },
   canvassing_item_vendor_summery: {
     oneToMany: [],
-    oneToOne: ["people", "vendor"],
-    searchFields: ["unique_id", "vendor_id", "note"],
+    oneToOne: ["people", "vendor", "canvasing"],
+    searchFields: ["unique_id", "canvassing_id", "vendor_id", "note"],
     model: CanvassingItemVendorSummeryModel,
     includes: {
+      canvassing: true,
       vendor: true,
       people: true,
     },

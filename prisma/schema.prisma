@@ -972,8 +972,9 @@ model canvassing {
   created_by      String
   updated_at      Int
 
-  people          people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing_item canvassing_item[]
+  people                        people                          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  canvassing_item               canvassing_item[]
+  canvasing_item_vendor_summery canvasing_item_vendor_summery[]
 }
 
 model canvassing_item {
@@ -1066,19 +1067,22 @@ model canvassing_vendor_tax {
 }
 
 model canvasing_item_vendor_summery {
-  unique_id      String        @id
-  vendor_id      String?
-  vendor_version Int?
-  note           String?
-  discount_unit  DiscountUnit?
-  discount_value Float?
-  created_at     Int
-  created_by     String
-  updated_at     Int
-  version        Int           @default(1)
+  unique_id          String        @id
+  canvassing_id      String?
+  canvassing_version Int?
+  vendor_id          String?
+  vendor_version     Int?
+  note               String?
+  discount_unit      DiscountUnit?
+  discount_value     Float?
+  created_at         Int
+  created_by         String
+  updated_at         Int
+  version            Int           @default(1)
 
-  people people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  vendor contacts? @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+  people     people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  canvassing canvassing? @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
+  vendor     contacts?   @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
 }
 
 enum DiscountUnit {
