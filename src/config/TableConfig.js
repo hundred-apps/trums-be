@@ -942,7 +942,13 @@ const TableConfig = {
     includes: {
       canvassing_item: {
         include: {
-          canvassing_vendor: true,
+          canvassing_vendor: {
+            include: {
+              vendor: true,
+              catalogue: true,
+              unit: true,
+            },
+          },
           item_request: true,
         },
       },
@@ -978,6 +984,10 @@ const TableConfig = {
     includes: {
       canvassing_item: true,
       canvassing_vendor_tax: true,
+      vendor: true,
+      catalogue: true,
+      unit: true,
+      pricetag_item: true,
       purchase_order_item: true,
       people: true,
     },
