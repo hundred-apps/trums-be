@@ -306,6 +306,7 @@ model contacts {
   canvassing_vendor             canvassing_vendor[]
   inquiries                     inquiries[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
+  purchase_request              purchase_request[]
 }
 
 model units {
@@ -344,13 +345,14 @@ model item_request {
   updated_at          Int
   version             Int     @default(1)
 
-  people           people?           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue        catalogues?       @relation(fields: [catalogue_id], references: [unique_id])
-  inventory        inventories?      @relation(fields: [inventory_id], references: [unique_id])
-  unit             units?            @relation(fields: [unit_id], references: [unique_id])
-  inquiry          inquiries?        @relation(fields: [inquiry_id], references: [unique_id])
-  purchase_request purchase_request? @relation(fields: [purchase_request_id], references: [unique_id])
-  canvassing_item  canvassing_item[]
+  people                 people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id])
+  inventory              inventories?             @relation(fields: [inventory_id], references: [unique_id])
+  unit                   units?                   @relation(fields: [unit_id], references: [unique_id])
+  inquiry                inquiries?               @relation(fields: [inquiry_id], references: [unique_id])
+  purchase_request       purchase_request?        @relation(fields: [purchase_request_id], references: [unique_id])
+  canvassing_item        canvassing_item[]
+  purchase_request_items purchase_request_items[]
 }
 
 model banks {
@@ -753,6 +755,7 @@ model people {
   company_address               company_address[]
   offers_item_vendor_tax        offers_item_vendor_tax[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
+  purchase_request_items        purchase_request_items[]
 }
 
 model departements {
@@ -945,19 +948,52 @@ model receive_item {
 }
 
 model purchase_request {
-  id              Int       @id @default(autoincrement())
-  unique_id       String    @unique @db.VarChar(255)
-  order_deadline  Int?
-  priority        priority?
-  source_document String?
-  description     String?   @db.Text
-  version         Int?      @default(1)
-  created_at      Int
-  created_by      String
-  updated_at      Int
+  id                Int                      @id @default(autoincrement())
+  unique_id         String                   @unique @db.VarChar(255)
+  unique_code       String?
+  source_document   String?
+  requester_id      String?
+  requester_version Int?                     @default(1)
+  status            status_purchase_request? @default(draft)
+  version           Int?                     @default(1)
+  created_at        Int
+  created_by        String
+  updated_at        Int
 
-  people       people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  item_request item_request[]
+  people                 people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  requester              contacts?                @relation(fields: [requester_id], references: [unique_id], onDelete: Cascade)
+  item_request           item_request[]
+  purchase_request_items purchase_request_items[]
+}
+
+enum status_purchase_request {
+  draft
+  waiting_approval
+  approved
+  rejected
+  canvassing
+}
+
+model purchase_request_items {
+  unique_id                 String                   @unique @db.VarChar(255)
+  unique_code               String?
+  purchase_request_id       String?
+  purchase_request_version  Int?                     @default(1)
+  item_request_id           String?
+  item_request_version      Int?                     @default(1)
+  catalogue_name            String?
+  item_request_number       String?
+  request_quantity          Float?                   @default(0)
+  request_purchase_quantity Float?                   @default(0)
+  status                    status_purchase_request? @default(draft)
+  version                   Int?                     @default(1)
+  created_at                Int
+  created_by                String
+  updated_at                Int
+
+  people       people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  requester    purchase_request? @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
+  item_request item_request?     @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
 }
 
 model canvassing {

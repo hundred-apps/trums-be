@@ -80,6 +80,7 @@ import PurchaseOrderItemTaxModel from "../models/scm/PurchaseOrderItemTaxModel";
 import OfferItemVendorModel from "../models/OfferItemModel";
 import OfferItemVendorTaxModel from "../models/OfferItemvendorTax";
 import CanvassingItemVendorSummeryModel from "../models/scm/CanvassingItemVendorSummery";
+import PurchaseRequestItemsModel from "../models/scm/PurchaseRequestItemsModel";
 
 const TableConfig = {
   catalogues: {
@@ -926,12 +927,31 @@ const TableConfig = {
     },
   },
   purchase_request: {
-    oneToMany: ["item_request"],
+    oneToMany: ["item_request", "purchase_request_items"],
     oneToOne: ["people"],
-    searchFields: ["unique_id", "description", "item_request.some.catalogue_name"],
+    searchFields: ["unique_id", "unique_code", "source_document", "requester_id", "item_request.some.catalogue_name"],
     model: PurchaseRequestModel,
     includes: {
       item_request: true,
+      requester: true,
+      purchase_request_items: true,
+    },
+  },
+  purchase_request_items: {
+    oneToMany: [],
+    oneToOne: ["people", "requester", "item_request"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "purchase_request_id",
+      "item_request_id",
+      "catalogue_name",
+      "item_request_number",
+    ],
+    model: PurchaseRequestItemsModel,
+    includes: {
+      item_request: true,
+      requester: true,
     },
   },
   canvassing: {

@@ -1,21 +1,25 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
-import ps from "../../models/PrismaModel";
+import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
 import { HandleLog } from "../Log";
+import { ServicePurchaseRequestItems } from "./PurchaseRequestItems";
 
 const model = PurchaseRequestModel;
 const config = TableConfig["purchase_request"];
 
 export class ServicePurchaseRequest {
   unique_id = "";
-  order_deadline = "";
-  priority = "";
+  unique_code = "";
   source_document = "";
-  description = "";
+  requester_id = "";
+  requester_version = 0;
+  status = "";
+  version = 1;
   created_by = "";
+  purchase_request_items = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -75,42 +79,64 @@ export class ServicePurchaseRequest {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { purchase_request_items, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      data.unique_id = generateId;
+    }
+
+    if (!data.unique_code && !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("PR");
+      data.unique_code = Ucode;
+    }
+
+    if (data.requester_id) {
+      const findRequester = await validateEntity(tx, "contacts", data.requester_id, "requester (contacts)");
+      data.requester_version = data.requester_version ? +data.requester_version : +findRequester.version;
     }
 
     // upsert
     const result = await tx.purchase_request.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
         version: newVersion,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
         version: newVersion,
       },
+      include: config.includes,
     });
 
     if (!result) {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
+    // handle items
+    if (purchase_request_items && purchase_request_items?.length >= 1) {
+      for (const e of this.purchase_request_items) {
+        e.purchase_request_id = data.unique_id;
+        e.created_by = data.created_by;
+
+        await new ServicePurchaseRequestItems(e).upsert(tx);
+      }
+    }
+
     // insert log
     const dataLog = {
-      dataLog: this,
+      dataLog: data,
       reference: "purchase_request",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: newVersion,
     };
 
@@ -122,9 +148,14 @@ export class ServicePurchaseRequest {
       throw new Error(insertLog.message);
     }
 
+    const find = await tx.purchase_request.findUnique({
+      where: { unique_id: data.unique_id },
+      include: config.includes,
+    });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 
