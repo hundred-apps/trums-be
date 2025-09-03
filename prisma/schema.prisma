@@ -960,6 +960,7 @@ model purchase_request {
   requester_id      String?
   requester_version Int?                     @default(1)
   status            status_purchase_request? @default(draft)
+  note              String?                  @db.Text
   version           Int?                     @default(1)
   created_at        Int
   created_by        String

@@ -20,6 +20,7 @@ export class ServicePurchaseRequest {
   requester_id = "";
   requester_version = 0;
   status = "";
+  note = "";
   version = 1;
   created_by = "";
   purchase_request_items = [];
