@@ -236,6 +236,7 @@ enum reference_files {
   offers
   inventory_movement
   canvassing
+  purchase_request
 }
 
 model file_catalogues {

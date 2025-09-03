@@ -932,7 +932,11 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "source_document", "requester_id", "item_request.some.catalogue_name"],
     model: PurchaseRequestModel,
     includes: {
-      item_request: true,
+      item_request: {
+        include: {
+          catalogue: true,
+        },
+      },
       requester: true,
       purchase_request_items: true,
     },
@@ -950,7 +954,11 @@ const TableConfig = {
     ],
     model: PurchaseRequestItemsModel,
     includes: {
-      item_request: true,
+      item_request: {
+        include: {
+          catalogue: true,
+        },
+      },
       requester: true,
     },
   },
@@ -969,7 +977,9 @@ const TableConfig = {
               unit: true,
             },
           },
-          item_request: true,
+          item_request: {
+            catalogue: true,
+          },
         },
       },
       canvasing_item_vendor_summery: true,

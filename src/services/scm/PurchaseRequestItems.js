@@ -86,6 +86,11 @@ export class ServicePurchaseRequestItems {
       this.unique_id = await GenerateString();
     }
 
+    if (this.purchase_request_version) this.purchase_request_version = +this.purchase_request_version;
+    if (this.item_request_version) this.item_request_version = +this.item_request_version;
+    if (this.request_quantity) this.request_quantity = +this.request_quantity;
+    if (this.request_purchase_quantity) this.request_purchase_quantity = +this.request_purchase_quantity;
+
     if (!existingData) {
       if (!this.purchase_request_id) throw new Error("purchase_request_id is required ");
     }

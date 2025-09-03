@@ -88,7 +88,7 @@ export class ServicesCanvassing {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count
-      query: get,
+      query: enrichedData,
     };
   }
 

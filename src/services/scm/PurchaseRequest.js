@@ -1,9 +1,12 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
+import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
 import { ServicePurchaseRequestItems } from "./PurchaseRequestItems";
 
@@ -20,6 +23,7 @@ export class ServicePurchaseRequest {
   version = 1;
   created_by = "";
   purchase_request_items = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -48,7 +52,13 @@ export class ServicePurchaseRequest {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const findFiles = await HelperGetFiles("purchase_request", existingData.unique_id);
+      existingData.files = findFiles;
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -67,96 +77,133 @@ export class ServicePurchaseRequest {
       include: config.includes,
     });
 
+    const enrichedData = [];
+    for (const item of get) {
+      const findFiles = await HelperGetFiles("purchase_request", item.unique_id);
+      item.files = findFiles;
+      enrichedData.push(item);
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count
-      query: get,
+      query: enrichedData,
     };
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    const newVersion = await HandleVersion(existingData);
-    const { purchase_request_items, ...data } = this;
-    data.version = +newVersion;
+    let savedFiles = [];
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      const newVersion = await HandleVersion(existingData);
+      const { purchase_request_items, files, ...data } = this;
+      data.version = +newVersion;
 
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data.unique_id = generateId;
-    }
+      if (data.requester_version) data.requester_version = +data.requester_version;
 
-    if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("PR");
-      data.unique_code = Ucode;
-    }
-
-    if (data.requester_id) {
-      const findRequester = await validateEntity(tx, "contacts", data.requester_id, "requester (contacts)");
-      data.requester_version = data.requester_version ? +data.requester_version : +findRequester.version;
-    }
-
-    // upsert
-    const result = await tx.purchase_request.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-        version: newVersion,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-        version: newVersion,
-      },
-      include: config.includes,
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    // handle items
-    if (purchase_request_items && purchase_request_items?.length >= 1) {
-      for (const e of this.purchase_request_items) {
-        e.purchase_request_id = data.unique_id;
-        e.created_by = data.created_by;
-
-        await new ServicePurchaseRequestItems(e).upsert(tx);
+      if (!data.unique_id) {
+        const generateId = await GenerateString();
+        data.unique_id = generateId;
       }
+
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await GenerateUniqueCode("PR");
+        data.unique_code = Ucode;
+      }
+
+      if (data.requester_id) {
+        const findRequester = await validateEntity(tx, "contacts", data.requester_id, "requester (contacts)");
+        data.requester_version = data.requester_version ? +data.requester_version : +findRequester.version;
+      }
+
+      // upsert
+      const result = await tx.purchase_request.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+          version: newVersion,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+          version: newVersion,
+        },
+        include: config.includes,
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert  ${result}`);
+      }
+
+      // handle file
+      if (files?.length >= 1) {
+        for (const dataFIles of files) {
+          const data = {
+            reference: "purchase_request",
+            reference_id: result.unique_id,
+            filename: dataFIles.filename,
+            filename_original: dataFIles.originalname,
+            mime_type: dataFIles.mimetype,
+            image_path: "/files",
+          };
+
+          // simpan path untuk rollback jika error
+          savedFiles.push(data);
+
+          const FilesCreate = await new ServicesFiles(data).upsert(tx);
+        }
+      }
+
+      // handle items
+      if (purchase_request_items && purchase_request_items?.length >= 1) {
+        for (const e of this.purchase_request_items) {
+          e.purchase_request_id = data.unique_id;
+          e.created_by = data.created_by;
+
+          await new ServicePurchaseRequestItems(e).upsert(tx);
+        }
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "purchase_request",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      const find = await tx.purchase_request.findUnique({
+        where: { unique_id: data.unique_id },
+        include: config.includes,
+      });
+
+      return {
+        success: true,
+        message: find,
+      };
+    } catch (error) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+
+      throw new Error(`purchase request error : Failed to upsert  ${error}`);
     }
-
-    // insert log
-    const dataLog = {
-      dataLog: data,
-      reference: "purchase_request",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: data.created_by,
-      version: newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-
-    const insertLog = await log.create(tx.logs);
-
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
-
-    const find = await tx.purchase_request.findUnique({
-      where: { unique_id: data.unique_id },
-      include: config.includes,
-    });
-
-    return {
-      success: true,
-      message: find,
-    };
   }
 
   async save() {

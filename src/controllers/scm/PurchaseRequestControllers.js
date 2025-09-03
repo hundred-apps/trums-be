@@ -2,41 +2,48 @@ import express from "express";
 import { ServicePurchaseRequest } from "../../services/scm/PurchaseRequest";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
+import UploadFile from "../../libs/HandleUpload";
 
 const PurchaseRequestControllers = express.Router();
 
 // create
-PurchaseRequestControllers.post(`/purchase-request-create`, VerifyToken(), async (req, res) => {
-  try {
-    var data = await req.body;
-    const { result_token } = await req;
+PurchaseRequestControllers.post(
+  `/purchase-request-create`,
+  VerifyToken(),
+  UploadFile.any("files"),
+  async (req, res) => {
+    try {
+      var data = await req.body;
+      const { result_token } = await req;
+      const files = await req.files;
+      data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+      if (files && files.length > 0) data = { ...data, files: files };
 
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+      const pr = new ServicePurchaseRequest(data);
+      const upsert = await ps.$transaction(async (tx) => {
+        return await pr.upsert(tx);
+      });
 
-    const pr = new ServicePurchaseRequest(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await pr.upsert(tx);
-    });
+      if (!upsert.success) {
+        return res.status(500).json({
+          success: false,
+          message: upsert.message,
+        });
+      }
 
-    if (!upsert.success) {
-      return res.status(500).json({
+      res.status(201).json({
+        success: true,
+        message: "berhasil",
+        data: upsert.message,
+      });
+    } catch (error) {
+      res.status(500).json({
         success: false,
-        message: upsert.message,
+        message: error.message,
       });
     }
-
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
   }
-});
+);
 
 // read
 PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, VerifyToken(), async (req, res) => {
