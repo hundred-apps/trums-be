@@ -932,13 +932,21 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "source_document", "requester_id", "item_request.some.catalogue_name"],
     model: PurchaseRequestModel,
     includes: {
+      purchase_request_items: {
+        include: {
+          item_request: {
+            include: {
+              catalogue: true,
+            },
+          },
+        },
+      },
       item_request: {
         include: {
           catalogue: true,
         },
       },
       requester: true,
-      purchase_request_items: true,
     },
   },
   purchase_request_items: {
