@@ -2,6 +2,7 @@ import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
+import { validateEntity } from "../libs/ValidityEntity";
 import CataloguesModel from "../models/CataloguesModel";
 import ItemRequestModel from "../models/ItemRequestModel";
 import ps from "../models/PrismaModel";
@@ -17,13 +18,17 @@ export class ServicesItemRequest {
   unique_id = "";
   catalogue_id = "";
   catalogue_name = "";
-  inventory_id = "";
   catalogue_version = 0;
+  inventory_id = "";
+  inventory_version = 0;
   unit_id = "";
   unit_name = "";
+  unit_version = 0;
   description = "";
   inquiry_id = "";
+  inquiry_version = 0;
   purchase_request_id = "";
+  purchase_request_version = 0;
   quantity = 0;
   created_by = "";
   sn = "";
@@ -88,13 +93,24 @@ export class ServicesItemRequest {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
-    if (!existingData) {
-      if (!this.inquiry_id) throw new Error(`item request error : inquiry_id harus di isi`);
-    }
-
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = uid;
+    }
+
+    if (this.inquiry_id) {
+      const findInq = await validateEntity(tx, "inquiries", this.inquiry_id, "inquiry");
+      this.inquiry_version = this.inquiry_version ? +this.inquiry_version : findInq.version;
+    }
+
+    if (this.purchase_request_id) {
+      const findPr = await validateEntity(tx, "purchase_request", this.purchase_request_id, "purchase request");
+      this.purchase_request_version = this.purchase_request_version ? +this.purchase_request_version : findPr.version;
+    }
+
+    if (this.inventory_id) {
+      const findInvent = await validateEntity(tx, "inquiries", this.inventory_id, "inquiry");
+      this.inventory_version = this.inventory_version ? +this.inventory_version : findInvent.version;
     }
 
     // const upsert = await ps.$transaction(async (tx) => {
@@ -111,13 +127,14 @@ export class ServicesItemRequest {
 
       this.catalogue_id = this.catalogue_id || (await create.unique_id);
       this.catalogue_name = this.catalogue_name || (await create.name);
-      this.catalogue_version = this.catalogue_version || (await create.version);
+      this.catalogue_version = +this.catalogue_version || (await create.version);
     }
 
     // Handle unit insertion
     if (this.unit_name) {
       const unit = await this.handleUnit(this.unit_id, this.unit_name, this.created_by, tx);
       this.unit_id = unit.unique_id;
+      this.unit_version = this.unit_version ? this.unit_version : unit.version;
     }
 
     // Insert or update inventories

@@ -328,23 +328,27 @@ model units {
 }
 
 model item_request {
-  id                  Int     @id @default(autoincrement())
-  unique_id           String  @unique @db.VarChar(255)
-  catalogue_id        String?
-  catalogue_name      String?
-  inventory_id        String?
-  catalogue_version   Int?
-  sn                  String?
-  unit_id             String?
-  unit_name           String?
-  description         String?
-  inquiry_id          String?
-  purchase_request_id String?
-  quantity            Float?  @default(0)
-  created_at          Int
-  created_by          String? //relasi ke people
-  updated_at          Int
-  version             Int     @default(1)
+  id                       Int     @id @default(autoincrement())
+  unique_id                String  @unique @db.VarChar(255)
+  catalogue_id             String?
+  catalogue_name           String?
+  inventory_id             String?
+  inventory_version        Int?
+  catalogue_version        Int?
+  sn                       String?
+  unit_id                  String?
+  unit_name                String?
+  unit_version             Int?
+  description              String?
+  inquiry_id               String?
+  inquiry_version          Int?
+  purchase_request_id      String?
+  purchase_request_version Int?
+  quantity                 Float?  @default(0)
+  created_at               Int
+  created_by               String? //relasi ke people
+  updated_at               Int
+  version                  Int     @default(1)
 
   people                 people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id])
