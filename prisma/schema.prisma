@@ -1042,9 +1042,9 @@ model canvassing_item {
   version                       Int     @default(1)
 
   people                people                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing            canvassing?             @relation(fields: [canvassing_id], references: [unique_id])
-  unit                  units?                  @relation(fields: [unit_id], references: [unique_id])
-  purchase_request_item purchase_request_items? @relation(fields: [purchase_request_item_id], references: [unique_id])
+  canvassing            canvassing?             @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
+  unit                  units?                  @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  purchase_request_item purchase_request_items? @relation(fields: [purchase_request_item_id], references: [unique_id], onDelete: Cascade)
   canvassing_vendor     canvassing_vendor[]
 }
 
