@@ -939,6 +939,7 @@ const TableConfig = {
               catalogue: true,
             },
           },
+          unit: true,
         },
       },
       item_request: {

@@ -19,6 +19,7 @@ export class ServicesCanvassing {
   source_document = "";
   description = "";
   status = "";
+  note = "";
   version = 0;
   created_by = "";
   canvassing_item = [];
