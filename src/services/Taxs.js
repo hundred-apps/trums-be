@@ -15,6 +15,7 @@ export class ServiceTaxs {
   unique_id = "";
   tax_name = "";
   tax_value = "";
+  unit = "";
   created_by = "";
   tax_item = [];
 

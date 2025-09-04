@@ -189,12 +189,11 @@ const TableConfig = {
     },
   },
   item_request: {
-    oneToMany: ["canvassing_item"],
+    oneToMany: ["purchase_request_items"],
     oneToOne: ["people", "catalogue", "inventory", "unit", "inquiry", "purchase_request"],
     searchFields: ["unique_id", "catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
     model: ItemRequestModel,
     includes: {
-      canvassing_item: true,
       catalogue: true,
       unit: true,
       inventory: {
@@ -204,6 +203,7 @@ const TableConfig = {
       },
       inquiry: true,
       purchase_request: true,
+      purchase_request_items: true,
     },
   },
   address: {
@@ -985,9 +985,7 @@ const TableConfig = {
               unit: true,
             },
           },
-          item_request: {
-            catalogue: true,
-          },
+          purchase_request_item: true,
         },
       },
       canvasing_item_vendor_summery: true,
@@ -996,13 +994,14 @@ const TableConfig = {
   },
   canvassing_item: {
     oneToMany: ["canvassing_vendor"],
-    oneToOne: ["people", "canvassing", "item_request"],
-    searchFields: ["unique_id", "canvassing_id", "item_request_id"],
+    oneToOne: ["people", "canvassing", "purchase_request_item"],
+    searchFields: ["unique_id", "unit_id", "unit_name", "canvassing_id", "purchase_request_item_id"],
     model: CanvassingItemModel,
     includes: {
+      unit: true,
       canvassing: true,
       canvassing_vendor: true,
-      item_request: true,
+      purchase_request_item: true,
       people: true,
     },
   },

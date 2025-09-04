@@ -65,14 +65,15 @@ model address {
 }
 
 model taxs {
-  id         Int     @id @default(autoincrement())
-  unique_id  String  @unique
+  id         Int        @id @default(autoincrement())
+  unique_id  String     @unique
   tax_name   String?
-  tax_value  Float?  @db.Double
+  tax_value  Float?     @db.Double
+  unit       unit_taxs?
   created_at Int
   created_by String
   updated_at Int
-  version    Int     @default(1)
+  version    Int        @default(1)
 
   people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   tax_item                tax_item[]
@@ -80,6 +81,11 @@ model taxs {
   order_item_tax          order_item_tax[]
   canvassing_vendor_tax   canvassing_vendor_tax[]
   purchase_order_item_tax purchase_order_item_tax[]
+}
+
+enum unit_taxs {
+  percentage
+  nominal
 }
 
 model tax_item {
@@ -325,6 +331,7 @@ model units {
   maintenance_item  maintenance_item[]
   invoice_item      invoice_item[]
   canvassing_vendor canvassing_vendor[]
+  canvassing_item   canvassing_item[]
 }
 
 model item_request {
@@ -351,12 +358,11 @@ model item_request {
   version                  Int     @default(1)
 
   people                 people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id])
-  inventory              inventories?             @relation(fields: [inventory_id], references: [unique_id])
-  unit                   units?                   @relation(fields: [unit_id], references: [unique_id])
-  inquiry                inquiries?               @relation(fields: [inquiry_id], references: [unique_id])
-  purchase_request       purchase_request?        @relation(fields: [purchase_request_id], references: [unique_id])
-  canvassing_item        canvassing_item[]
+  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  inventory              inventories?             @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  unit                   units?                   @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  inquiry                inquiries?               @relation(fields: [inquiry_id], references: [unique_id], onDelete: Cascade)
+  purchase_request       purchase_request?        @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
   purchase_request_items purchase_request_items[]
 }
 
@@ -386,7 +392,7 @@ model bank_accounts {
   version        Int     @default(1)
 
   people       people?        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  banks        banks?         @relation(fields: [bank_id], references: [unique_id])
+  banks        banks?         @relation(fields: [bank_id], references: [unique_id], onDelete: Cascade)
   payment      payment[]
   invoices     invoices[]
   transactions transactions[]
@@ -997,9 +1003,10 @@ model purchase_request_items {
   created_by                String
   updated_at                Int
 
-  people       people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  requester    purchase_request? @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
-  item_request item_request?     @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
+  people          people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  requester       purchase_request? @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
+  item_request    item_request?     @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
+  canvassing_item canvassing_item[]
 }
 
 model canvassing {
@@ -1020,24 +1027,25 @@ model canvassing {
 }
 
 model canvassing_item {
-  id                   Int     @id @default(autoincrement())
-  unique_id            String  @unique @db.VarChar(255)
-  canvassing_id        String?
-  canvassing_version   Int?
-  item_request_id      String?
-  item_request_version Int?
-  unit_id              String?
-  unit_name            String?
-  unit_version         Int?
-  created_at           Int
-  created_by           String
-  updated_at           Int
-  version              Int     @default(1)
+  id                            Int     @id @default(autoincrement())
+  unique_id                     String  @unique @db.VarChar(255)
+  canvassing_id                 String?
+  canvassing_version            Int?
+  purchase_request_item_id      String?
+  purchase_request_item_version Int?
+  unit_id                       String?
+  unit_name                     String?
+  unit_version                  Int?
+  created_at                    Int
+  created_by                    String
+  updated_at                    Int
+  version                       Int     @default(1)
 
-  people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing        canvassing?         @relation(fields: [canvassing_id], references: [unique_id])
-  item_request      item_request?       @relation(fields: [item_request_id], references: [unique_id])
-  canvassing_vendor canvassing_vendor[]
+  people                people                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  canvassing            canvassing?             @relation(fields: [canvassing_id], references: [unique_id])
+  unit                  units?                  @relation(fields: [unit_id], references: [unique_id])
+  purchase_request_item purchase_request_items? @relation(fields: [purchase_request_item_id], references: [unique_id])
+  canvassing_vendor     canvassing_vendor[]
 }
 
 model canvassing_vendor {
