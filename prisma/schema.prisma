@@ -65,15 +65,16 @@ model address {
 }
 
 model taxs {
-  id         Int        @id @default(autoincrement())
-  unique_id  String     @unique
-  tax_name   String?
-  tax_value  Float?     @db.Double
-  unit       unit_taxs?
-  created_at Int
-  created_by String
-  updated_at Int
-  version    Int        @default(1)
+  id          Int        @id @default(autoincrement())
+  unique_id   String     @unique
+  tax_name    String?
+  tax_value   Float?     @db.Double
+  unit        unit_taxs?
+  description String?    @db.Text
+  created_at  Int
+  created_by  String
+  updated_at  Int
+  version     Int        @default(1)
 
   people                  people                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   tax_item                tax_item[]
