@@ -959,6 +959,8 @@ const TableConfig = {
       "item_request_id",
       "catalogue_name",
       "item_request_number",
+      "unit_id",
+      "unit_name",
     ],
     model: PurchaseRequestItemsModel,
     includes: {
@@ -969,6 +971,7 @@ const TableConfig = {
       },
       purchase_request: true,
       canvassing_item: true,
+      unit: true,
     },
   },
   canvassing: {

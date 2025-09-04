@@ -22,10 +22,12 @@ export class ServicesInventories {
   catalogue_name = "";
   location_id = "";
   location_name = "";
+  location_version = 0;
   is_traceable = false;
   sn = "";
   unit_id = "";
   unit_name = "";
+  unit_version = 0;
   quantity = 0;
   cost = 0;
   selling_price = 0;
@@ -123,6 +125,7 @@ export class ServicesInventories {
       if (!this.location_id && this.location_name) {
         const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
         this.location_id = await location.unique_id;
+        this.location_version = this.location_name ?? location.version;
       }
     }
 
@@ -130,6 +133,8 @@ export class ServicesInventories {
     if (!this.unit_id && this.unit_name) {
       const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
       this.unit_id = unit.unique_id;
+      this.unit_name = this.unit_name ?? unit.name;
+      this.unit_version = unit.version;
     }
 
     delete this.catalogue_name;
