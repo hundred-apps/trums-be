@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDeleteFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import {
@@ -306,9 +307,7 @@ export class ServicesPeople {
       },
     });
 
-    if (hapus.photo) {
-      await DeleteFiles(hapus.photo.filename);
-    }
+    const DeleteFiles = await HelperDeleteFiles("people", find.unique_id);
 
     return {
       success: true,

@@ -9,7 +9,7 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import { CatalogueExample } from "./Catalogues";
 import TableConfig from "../config/TableConfig";
 import { ServicesFiles } from "./Files";
-import { HelperGetFiles } from "../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles } from "../helper/HelperFiles";
 import { validateEntity } from "../libs/ValidityEntity";
 
 const model = OffersModel;
@@ -255,6 +255,8 @@ export class ServiceOffers {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("offers", find.unique_id);
 
     return {
       success: true,

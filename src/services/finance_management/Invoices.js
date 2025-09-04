@@ -1,5 +1,5 @@
 import TableConfig from "../../config/TableConfig";
-import { HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -313,6 +313,8 @@ export class ServiceInvoices {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("invoices", find.unique_id);
 
     return {
       success: true,

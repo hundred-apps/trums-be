@@ -1,5 +1,5 @@
 import TableConfig from "../../config/TableConfig";
-import { HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -231,6 +231,8 @@ export class ServicePurchaseRequest {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("purchase_request", find.unique_id);
 
     return {
       success: true,

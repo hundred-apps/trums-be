@@ -1,5 +1,5 @@
 import TableConfig from "../../config/TableConfig";
-import { HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -411,18 +411,13 @@ export class ServicesInventoryMovement {
       };
     }
 
-    if (find.files?.length >= 1) {
-      for (const dataFindFiles of find.files) {
-        const FilesInventoryMovement = new ServicesFilesInventoryMovement({ unique_id: dataFindFiles.unique_id });
-        await FilesInventoryMovement.delete();
-      }
-    }
-
     const hapus = await model.delete({
       where: {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("inventory_movement", find.unique_id);
 
     return {
       success: true,

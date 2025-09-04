@@ -1,5 +1,5 @@
 import TableConfig from "../config/TableConfig";
-import { HelperGetFiles } from "../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles } from "../helper/HelperFiles";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
@@ -261,11 +261,7 @@ export class CatalogueExample {
       },
     });
 
-    if (find.files?.length >= 1) {
-      for (const e of find.files) {
-        const deleteImages = await DeleteFiles(e.filename);
-      }
-    }
+    const DeleteFiles = await HelperDeleteFiles("catalogues", find.unique_id);
 
     return {
       success: true,

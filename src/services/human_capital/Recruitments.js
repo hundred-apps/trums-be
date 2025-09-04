@@ -1,3 +1,4 @@
+import { HelperDeleteFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -100,22 +101,6 @@ export class ServiceRecuirtments {
 
     const upsert = await ps.$transaction(async (tx) => {
       try {
-        // Handle file operations
-        if (file) {
-          const previousData = await this.get();
-
-          const fileHandler = new FileHandler({ file, createdBy: this.created_by });
-
-          // Upload new file
-          const newFile = await fileHandler.upload(tx, "recruitments");
-          uploadedFileId = previousData.file || false;
-
-          // Delete previous file
-          await fileHandler.deletePreviousFile(tx, previousData);
-
-          dataWithoutFile.file_id = newFile.unique_id;
-        }
-
         // Insert or update recruitment
         const result = await tx.recruitments.upsert({
           where: { unique_id: this.unique_id },
@@ -134,6 +119,22 @@ export class ServiceRecuirtments {
             file: true,
           },
         });
+
+        // Handle file operations
+        if (file) {
+          const previousData = await this.get();
+
+          const fileHandler = new FileHandler({ file, createdBy: this.unique_id });
+
+          // Upload new file
+          const newFile = await fileHandler.upload(tx, "recruitments");
+          uploadedFileId = previousData.file || false;
+
+          // Delete previous file
+          await fileHandler.deletePreviousFile(tx, previousData);
+
+          dataWithoutFile.file_id = newFile.unique_id;
+        }
 
         const dataLog = {
           reference: "recuirtments",
@@ -191,9 +192,7 @@ export class ServiceRecuirtments {
       },
     });
 
-    if (find.file) {
-      await DeleteFiles(find.file.filename);
-    }
+    const DeleteFiles = await HelperDeleteFiles("recruitments", find.unique_id);
 
     return {
       success: true,
