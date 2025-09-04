@@ -1004,10 +1004,10 @@ model purchase_request_items {
   created_by                String
   updated_at                Int
 
-  people          people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  requester       purchase_request? @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
-  item_request    item_request?     @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
-  canvassing_item canvassing_item[]
+  people           people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  purchase_request purchase_request? @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
+  item_request     item_request?     @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
+  canvassing_item  canvassing_item[]
 }
 
 model canvassing {

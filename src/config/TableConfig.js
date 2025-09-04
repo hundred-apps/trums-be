@@ -967,7 +967,8 @@ const TableConfig = {
           catalogue: true,
         },
       },
-      requester: true,
+      purchase_request: true,
+      canvassing_item: true,
     },
   },
   canvassing: {
