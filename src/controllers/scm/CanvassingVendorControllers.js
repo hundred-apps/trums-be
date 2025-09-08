@@ -77,6 +77,41 @@ CanvassingVendorControllers.get(`/canvassing-vendor-read/:uid?`, VerifyToken(), 
   }
 });
 
+// update many status
+CanvassingVendorControllers.put(`/canvassing-vendor-update-status`, VerifyToken(), async (req, res) => {
+  try {
+    var data = await req.body;
+    const { result_token } = await req;
+
+    let result = [];
+    for (const element of data.unique_id) {
+      const DataUpdate = {
+        unique_id: element,
+        status: data.status,
+        created_by: result_token?.unique_id,
+      };
+
+      const CanvassingVendor = new ServicesCanvassingVendor(DataUpdate);
+      const upsert = await ps.$transaction(async (tx) => {
+        return await CanvassingVendor.upsert(tx);
+      });
+
+      if (upsert.success) result.push(upsert.message);
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 // delete
 CanvassingVendorControllers.post(`/canvassing-vendor-delete`, VerifyToken(), async (req, res) => {
   try {
