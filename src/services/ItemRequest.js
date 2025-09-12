@@ -115,7 +115,7 @@ export class ServicesItemRequest {
     }
 
     if (data.inventory_id) {
-      const findInvent = await validateEntity(tx, "inquiries", data.inventory_id, "inquiry");
+      const findInvent = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
       data.inventory_version = data.inventory_version ? +data.inventory_version : findInvent.version;
     }
 
