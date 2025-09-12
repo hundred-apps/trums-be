@@ -152,7 +152,7 @@ export class ServicesItemRequestTrail {
 
       if (request_qty_from_logs && request_qty_from_logs !== this.quantity) {
         rejected_qty = Math.max(request_qty_from_logs - this.quantity, 0);
-        remaining_qty = rejected_qty; // sisanya dianggap remaining
+        remaining_qty = rejected_qty;
       }
 
       const data = {
@@ -160,6 +160,36 @@ export class ServicesItemRequestTrail {
         approved_qty,
         rejected_qty,
         remaining_qty,
+      };
+
+      const updateItemRequest = await new ServicesItemRequest(data).upsert(tx);
+    } else if (this.status === "rejected") {
+      const item_request_id = existingData.item_request_id ?? this.item_request_id;
+      const findItemRequest = await validateEntity(tx, "item_request", item_request_id, "item request");
+
+      // ambil log yang sesuai
+      const logs = await tx.logs.findMany({
+        where: { reference: "item_request", reference_id: findItemRequest.unique_id },
+        orderBy: { version: "desc" },
+      });
+
+      let request_qty_from_logs = 0;
+
+      // loop semua logs
+      for (const e of logs) {
+        if (e.key === "request_qty") {
+          request_qty_from_logs = Number(e.value);
+          break;
+        }
+
+        if (request_qty_from_logs) break; // cukup ambil yang pertama ketemu (log terbaru)
+      }
+
+      if (this.quantity > request_qty_from_logs) throw new Error("quantity rejected melebihi request");
+
+      const data = {
+        unique_id: item_request_id,
+        rejected_qty: this.quantity,
       };
 
       const updateItemRequest = await new ServicesItemRequest(data).upsert(tx);
