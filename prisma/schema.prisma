@@ -244,6 +244,7 @@ enum reference_files {
   inventory_movement
   canvassing
   purchase_request
+  inquiries
 }
 
 model file_catalogues {
@@ -2351,9 +2352,8 @@ enum delivery_unit_time {
 }
 
 enum reference_inquiry {
-  internal
-  repair
-  sales
+  maintenance
+  non_maintenance
 }
 
 enum type_movement {

@@ -50,24 +50,13 @@ export class ServicesInquiries {
 
   async processGet(existingData) {
     switch (existingData.reference) {
-      case "internal": {
-        let contacts = await new ServiceContact({ unique_id: existingData.reference_id });
-        let find = await contacts.get();
-        existingData.reference_data = find ?? null;
-        break;
-      }
-      case "repair": {
+      case "maintenance": {
         let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
         let find = await maintenances.get();
         existingData.reference_data = find ?? null;
         break;
       }
-      case "sales": {
-        let orders = await new ServicesOrders({ unique_id: existingData.reference_id });
-        let find = await orders.get();
-        existingData.reference_data = find ?? null;
-        break;
-      }
+
       default:
         break;
     }
