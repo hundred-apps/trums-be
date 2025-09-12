@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
-import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
+import { HelperGetTrails, HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -8,7 +8,6 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
 import { ServicesFiles } from "../Files";
-import { ServicesItemRequestTrail } from "../ItemRequestTrail";
 import { HandleLog } from "../Log";
 import { ServicePurchaseRequestItems } from "./PurchaseRequestItems";
 
@@ -59,6 +58,8 @@ export class ServicePurchaseRequest {
     if (existingData) {
       const findFiles = await HelperGetFiles("purchase_request", existingData.unique_id);
       existingData.files = findFiles;
+
+      const findItemRequestTrail = await HelperGetTrails("pr", existingData);
       return existingData;
     } else {
       return false;
@@ -85,6 +86,9 @@ export class ServicePurchaseRequest {
     for (const item of get) {
       const findFiles = await HelperGetFiles("purchase_request", item.unique_id);
       item.files = findFiles;
+
+      const findItemRequestTrail = await HelperGetTrails("pr", item);
+
       enrichedData.push(item);
     }
 

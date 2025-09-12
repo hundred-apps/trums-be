@@ -45,3 +45,14 @@ export const HelperTrailQuantity = async (reference_id, existingData) => {
 
   return existingData;
 };
+
+export const HelperGetTrails = async (reference, existingData) => {
+  const trails = await ItemRequestTrailModel.findMany({
+    where: { reference, reference_id: existingData.unique_id },
+    orderBy: { version: "desc" },
+  });
+
+  existingData.items_request_trail = trails ?? null;
+
+  return trails;
+};

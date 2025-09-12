@@ -960,6 +960,7 @@ const TableConfig = {
       //   },
       // },
       requester: true,
+      people: true,
     },
   },
   // purchase_request_items: {
