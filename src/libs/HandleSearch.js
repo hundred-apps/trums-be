@@ -1,7 +1,7 @@
 import TableConfig from "../config/TableConfig";
 import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../helper/HelperInvoice";
-import { HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
+import { HelperGetTrails, HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
@@ -128,6 +128,12 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     if (result.length > 0) {
       for (const e of result) {
         await HelperTrailQuantity(e.unique_id, e);
+      }
+    }
+  } else if (table === "purchase_request") {
+    if (result.length > 0) {
+      for (const e of result) {
+        await HelperGetTrails("pr", e);
       }
     }
   }
