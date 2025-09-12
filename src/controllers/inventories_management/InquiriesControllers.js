@@ -4,15 +4,20 @@ import { ServicesInquiries } from "../../services/inventory_management/Inquiries
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import ProcessSync from "../../libs/ReadSync";
+import UploadFile from "../../libs/HandleUpload";
 
 const InquiriesControllers = express.Router();
 
 // create
-InquiriesControllers.post(`/inquiries-create`, VerifyToken(), async (req, res) => {
+InquiriesControllers.post(`/inquiries-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
     const { result_token } = await req;
+
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+
+    if (files && files.length > 0) data = { ...data, files: files };
 
     const inquiries = new ServicesInquiries(data);
 

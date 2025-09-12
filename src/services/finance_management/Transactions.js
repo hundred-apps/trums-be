@@ -105,9 +105,11 @@ export class ServiceTransactions {
     const newVersion = await HandleVersion(existingData);
     let savedFiles = [];
     const { transaction_items, files, ...data } = this;
-
     data.version = +newVersion;
     try {
+      // simpan path untuk rollback jika error
+      savedFiles = files;
+
       if (data.date) data.date = +data.date;
       if (data.amount) data.amount = +data.amount;
 
@@ -176,9 +178,6 @@ export class ServiceTransactions {
             mime_type: dataFIles.mimetype,
             image_path: "/files",
           };
-
-          // simpan path untuk rollback jika error
-          savedFiles.push(data);
 
           const FilesCreate = await new ServicesFiles(data).upsert(tx);
         }

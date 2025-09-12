@@ -105,6 +105,9 @@ export class ServicePurchaseRequest {
       const { purchase_request_items, files, item_request_trail, ...data } = this;
       data.version = +newVersion;
 
+      // simpan path untuk rollback jika error
+      savedFiles = files;
+
       if (data.requester_version) data.requester_version = +data.requester_version;
 
       if (!data.unique_id) {
@@ -156,9 +159,6 @@ export class ServicePurchaseRequest {
             mime_type: dataFIles.mimetype,
             image_path: "/files",
           };
-
-          // simpan path untuk rollback jika error
-          savedFiles.push(data);
 
           const FilesCreate = await new ServicesFiles(data).upsert(tx);
         }

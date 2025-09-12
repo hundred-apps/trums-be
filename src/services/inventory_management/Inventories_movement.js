@@ -150,7 +150,7 @@ export class ServicesInventoryMovement {
     const { movement_item, files, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
-    let savedFiles = [];
+    let savedFiles = files;
 
     if (!existingData) {
       if (!data.from_name) throw new Error(`inventory movement error : from_name harus di isi`);
@@ -215,9 +215,6 @@ export class ServicesInventoryMovement {
               mime_type: dataFIles.mimetype,
               image_path: "/files",
             };
-
-            // simpan path untuk rollback jika error
-            savedFiles.push(data);
 
             const FilesCreate = await new ServicesFiles(data).upsert(tx);
           }

@@ -113,6 +113,9 @@ export class ServicesCanvassing {
     dataWithOutItem.unique_id ||= await GenerateString();
     dataWithOutItem.unique_code ||= existingData.unique_code || (await GenerateUniqueCode("CANVASSING"));
 
+    // simpan path untuk rollback jika error
+    savedFiles = files;
+
     // transaction
     return ps.$transaction(async (tx) => {
       try {
@@ -135,9 +138,6 @@ export class ServicesCanvassing {
               mime_type: dataFIles.mimetype,
               image_path: "/files",
             };
-
-            // simpan path untuk rollback jika error
-            savedFiles.push(data);
 
             const FilesCreate = await new ServicesFiles(data).upsert(tx);
           }

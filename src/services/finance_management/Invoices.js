@@ -121,8 +121,10 @@ export class ServiceInvoices {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     const { invoice_items, files, ...data } = this;
-
     data.version = +newVersion;
+
+    // simpan path untuk rollback jika error
+    savedFiles = files;
 
     if (data.total_amount) data.total_amount = +data.total_amount;
     if (data.invoice_date) data.invoice_date = +data.invoice_date;
@@ -242,9 +244,6 @@ export class ServiceInvoices {
               image_path: "/files",
               created_at: generateDate,
             };
-
-            // simpan path untuk rollback jika error
-            savedFiles.push(data);
 
             const FilesCreate = await new ServicesFiles(data).upsert(tx);
           }

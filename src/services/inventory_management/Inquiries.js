@@ -1,14 +1,15 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
-import { ServiceContact } from "../Contact";
+import { ServicesFiles } from "../Files";
 import { ServicesItemRequest } from "../ItemRequest";
 import { HandleLog } from "../Log";
 import { ServicesMaintenances } from "../maintenances_management/Maintenances";
-import { ServicesOrders } from "../sales/Orders";
 
 const model = InquiriesModel;
 const config = TableConfig["inquiries"];
@@ -30,6 +31,7 @@ export class ServicesInquiries {
   catalogue_name = "";
   created_by = "";
   item_request = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -78,6 +80,9 @@ export class ServicesInquiries {
       return false;
     }
 
+    const findFiles = await HelperGetFiles("inquiries", existingData.unique_id);
+    existingData.files = findFiles;
+
     return await this.processGet(existingData);
   }
 
@@ -97,8 +102,10 @@ export class ServicesInquiries {
       include: config.includes,
     });
 
-    for (const data of get) {
-      await this.processGet(data);
+    for (const item of get) {
+      const findFiles = await HelperGetFiles("inquiries", item.unique_id);
+      item.files = findFiles;
+      await this.processGet(item);
     }
 
     return {
@@ -110,83 +117,112 @@ export class ServicesInquiries {
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    let { item_request, ...dataInquiries } = this;
-    const newVersion = await HandleVersion(existingData);
-    dataInquiries.version = +newVersion;
+    let savedFiles;
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      let { item_request, files, ...dataInquiries } = this;
+      const newVersion = await HandleVersion(existingData);
+      dataInquiries.version = +newVersion;
 
-    if (!dataInquiries.unique_id) {
-      const uid = await GenerateString();
-      dataInquiries.unique_id = uid;
-    }
+      // simpan path untuk rollback jika error
+      savedFiles = files;
 
-    if (!dataInquiries.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("INQUIRY");
-      dataInquiries.unique_code = Ucode;
-    }
+      if (dataInquiries.date) dataInquiries.date = +dataInquiries.date;
 
-    if (dataInquiries.request_by_id) {
-      const FindRequest = await validateEntity(tx, "contacts", dataInquiries.request_by_id, "request (contact");
-      dataInquiries.request_by_version = dataInquiries.request_by_version ?? FindRequest.version;
-    }
-
-    if (dataInquiries.location_id) {
-      const FindLocation = await validateEntity(tx, "catalogues", dataInquiries.location_id, "location");
-      dataInquiries.location_version = dataInquiries.location_version ?? FindLocation.version;
-    }
-
-    // const upsert = await ps.$transaction(async (tx) => {
-    // Upsert inquiries
-    let result = await tx.inquiries.upsert({
-      where: { unique_id: dataInquiries.unique_id },
-      update: { ...dataInquiries, updated_at: generateDate },
-      create: { ...dataInquiries, created_at: generateDate, updated_at: generateDate },
-    });
-
-    if (!result) throw new Error(`Failed to upsert ${result}`);
-
-    // handle item request
-    if (item_request?.length >= 1) {
-      for (const e of this.item_request) {
-        e.inquiry_id = dataInquiries.unique_id;
-        e.created_by = this.created_by;
-
-        if (e.catalogue_name) {
-          e.catalogue_name = e.catalogue_name;
-        }
-
-        if (e.unit_name) {
-          e.unit_name = e.unit_name;
-        }
-
-        await new ServicesItemRequest(e).upsert(tx);
+      if (!dataInquiries.unique_id) {
+        const uid = await GenerateString();
+        dataInquiries.unique_id = uid;
       }
+
+      if (!dataInquiries.unique_code && !existingData.unique_code) {
+        const Ucode = await GenerateUniqueCode("INQUIRY");
+        dataInquiries.unique_code = Ucode;
+      }
+
+      if (dataInquiries.request_by_id) {
+        const FindRequest = await validateEntity(tx, "contacts", dataInquiries.request_by_id, "request (contact");
+        dataInquiries.request_by_version = dataInquiries.request_by_version ?? FindRequest.version;
+      }
+
+      if (dataInquiries.location_id) {
+        const FindLocation = await validateEntity(tx, "catalogues", dataInquiries.location_id, "location");
+        dataInquiries.location_version = dataInquiries.location_version ?? FindLocation.version;
+      }
+
+      // const upsert = await ps.$transaction(async (tx) => {
+      // Upsert inquiries
+      let result = await tx.inquiries.upsert({
+        where: { unique_id: dataInquiries.unique_id },
+        update: { ...dataInquiries, updated_at: generateDate },
+        create: { ...dataInquiries, created_at: generateDate, updated_at: generateDate },
+      });
+
+      if (!result) throw new Error(`Failed to upsert ${result}`);
+
+      // handle item request
+      if (item_request?.length >= 1) {
+        for (const e of this.item_request) {
+          e.inquiry_id = dataInquiries.unique_id;
+          e.created_by = this.created_by;
+
+          if (e.catalogue_name) {
+            e.catalogue_name = e.catalogue_name;
+          }
+
+          if (e.unit_name) {
+            e.unit_name = e.unit_name;
+          }
+
+          await new ServicesItemRequest(e).upsert(tx);
+        }
+      }
+
+      // handle file
+      if (files?.length >= 1) {
+        for (const dataFIles of files) {
+          const data = {
+            reference: "inquiries",
+            reference_id: result.unique_id,
+            filename: dataFIles.filename,
+            filename_original: dataFIles.originalname,
+            mime_type: dataFIles.mimetype,
+            image_path: "/files",
+          };
+
+          const FilesCreate = await new ServicesFiles(data).upsert(tx);
+        }
+      }
+
+      // Insert log
+      const logData = {
+        dataLog: dataInquiries,
+        reference: "inquiries",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: dataInquiries.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(logData).create(tx.logs);
+      if (!log.success) throw new Error(log.message);
+
+      const find = await tx.inquiries.findUnique({
+        where: { unique_id: result.unique_id },
+        include: config.includes,
+      });
+
+      return {
+        success: true,
+        message: find,
+      };
+    } catch (error) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+
+      throw new Error(`purchase request error : Failed to upsert  ${error}`);
     }
-
-    // Insert log
-    const logData = {
-      dataLog: this,
-      reference: "inquiries",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: this.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(logData).create(tx.logs);
-    if (!log.success) throw new Error(log.message);
-
-    const find = await tx.inquiries.findUnique({
-      where: { unique_id: result.unique_id },
-      include: config.includes,
-    });
-    // });
-
-    return {
-      success: true,
-      message: find,
-    };
   }
 
   async save() {
@@ -213,6 +249,8 @@ export class ServicesInquiries {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("inquiries", find.unique_id);
 
     return {
       success: true,
