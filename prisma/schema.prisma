@@ -399,8 +399,9 @@ enum reference_item_request_trail {
 }
 
 enum status_item_request_trail {
-  done
   waiting
+  done
+  rejected
 }
 
 model banks {
