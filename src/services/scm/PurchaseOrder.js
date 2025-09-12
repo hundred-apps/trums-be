@@ -9,7 +9,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { ServiceContact } from "../Contact";
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
+import { HelperGetTrails, HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -61,7 +61,13 @@ export class HandlePurchaseOrder {
 
     const existingData = await model.findUnique({ where: { unique_id: this.unique_id }, include: config.includes });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      const findItemRequestTrail = await HelperGetTrails("po", existingData);
+
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -79,6 +85,12 @@ export class HandlePurchaseOrder {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get && get.length > 0) {
+      for (const item of get) {
+        await HelperGetTrails("po", item);
+      }
+    }
 
     return {
       current_page: parseInt(page),

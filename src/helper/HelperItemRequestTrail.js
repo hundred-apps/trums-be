@@ -50,6 +50,15 @@ export const HelperGetTrails = async (reference, existingData) => {
   const trails = await ItemRequestTrailModel.findMany({
     where: { reference, reference_id: existingData.unique_id },
     orderBy: { version: "desc" },
+    include: {
+      item_request: {
+        include: {
+          catalogue: true,
+          inventory: true,
+          inquiry: true,
+        },
+      },
+    },
   });
 
   existingData.items_request_trail = trails ?? null;
