@@ -119,7 +119,7 @@ export class ServicePurchaseRequestItems {
 
     // find item request
     if (this.item_request_id) {
-      const FindPurhaseRequest = await validateEntity(tx, "item_request", this.item_request_id, "purchase request");
+      const FindPurhaseRequest = await validateEntity(tx, "item_request", this.item_request_id, "item request");
       this.item_request_version = this.item_request_version ? +this.item_request_version : +FindPurhaseRequest.version;
     }
 

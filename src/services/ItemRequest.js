@@ -8,6 +8,7 @@ import ItemRequestModel from "../models/ItemRequestModel";
 import ps from "../models/PrismaModel";
 import UnitsModel from "../models/UnitsModel";
 import { CatalogueExample } from "./Catalogues";
+import { ServicesItemRequestTrail } from "./ItemRequestTrail";
 import { HandleLog } from "./Log";
 import { ServicesUnits } from "./Units";
 
@@ -27,11 +28,13 @@ export class ServicesItemRequest {
   description = "";
   inquiry_id = "";
   inquiry_version = 0;
-  purchase_request_id = "";
-  purchase_request_version = 0;
   quantity = 0;
   created_by = "";
   sn = "";
+  request_qty = 0;
+  approved_qty = 0;
+  rejected_qty = 0;
+  remaining_qty = 0;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -91,63 +94,66 @@ export class ServicesItemRequest {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { item_request_trail, ...data } = this;
 
-    if (!this.unique_id) {
+    data.version = +newVersion;
+
+    if (data.approved_qty) data.approved_qty = +data.approved_qty;
+    if (data.request_qty) data.request_qty = +data.request_qty;
+    if (data.rejected_qty) data.rejected_qty = +data.rejected_qty;
+    if (data.remaining_qty) data.remaining_qty = +data.remaining_qty;
+    if (data.quantity) data.quantity = +data.quantity;
+
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
-    if (this.inquiry_id) {
-      const findInq = await validateEntity(tx, "inquiries", this.inquiry_id, "inquiry");
-      this.inquiry_version = this.inquiry_version ? +this.inquiry_version : findInq.version;
+    if (data.inquiry_id) {
+      const findInq = await validateEntity(tx, "inquiries", data.inquiry_id, "inquiry");
+      data.inquiry_version = data.inquiry_version ? +data.inquiry_version : findInq.version;
     }
 
-    if (this.purchase_request_id) {
-      const findPr = await validateEntity(tx, "purchase_request", this.purchase_request_id, "purchase request");
-      this.purchase_request_version = this.purchase_request_version ? +this.purchase_request_version : findPr.version;
-    }
-
-    if (this.inventory_id) {
-      const findInvent = await validateEntity(tx, "inquiries", this.inventory_id, "inquiry");
-      this.inventory_version = this.inventory_version ? +this.inventory_version : findInvent.version;
+    if (data.inventory_id) {
+      const findInvent = await validateEntity(tx, "inquiries", data.inventory_id, "inquiry");
+      data.inventory_version = data.inventory_version ? +data.inventory_version : findInvent.version;
     }
 
     // const upsert = await ps.$transaction(async (tx) => {
     // Handle catalogue insertion
-    if (this.catalogue_name) {
+    if (data.catalogue_name) {
       const create = await this.handleCatalogue(
-        this.catalogue_id,
-        this.catalogue_name,
-        this.sn,
-        this.created_by,
+        data.catalogue_id,
+        data.catalogue_name,
+        data.sn,
+        data.created_by,
         "item",
         tx
       );
 
-      this.catalogue_id = this.catalogue_id || (await create.unique_id);
-      this.catalogue_name = this.catalogue_name || (await create.name);
-      this.catalogue_version = +this.catalogue_version || (await create.version);
+      data.catalogue_id = data.catalogue_id || (await create.unique_id);
+      data.catalogue_name = data.catalogue_name || (await create.name);
+      data.catalogue_version = +data.catalogue_version || (await create.version);
     }
 
     // Handle unit insertion
-    if (this.unit_name) {
-      const unit = await this.handleUnit(this.unit_id, this.unit_name, this.created_by, tx);
-      this.unit_id = unit.unique_id;
-      this.unit_version = this.unit_version ? this.unit_version : unit.version;
+    if (data.unit_name) {
+      const unit = await this.handleUnit(data.unit_id, data.unit_name, data.created_by, tx);
+      data.unit_id = unit.unique_id;
+      data.unit_version = data.unit_version ? data.unit_version : unit.version;
     }
 
     // Insert or update inventories
     const result = await tx.item_request.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -159,21 +165,31 @@ export class ServicesItemRequest {
 
     // Insert log
     await this.insertLog({
-      data: this,
+      data: data,
       reference: "item_request",
       referenceId: result.unique_id,
       action: existingData ? "update" : "add",
-      createdBy: this.created_by,
+      createdBy: data.created_by,
       transaction: tx.logs,
       newVersion,
     });
 
-    // return result;
-    // });
+    if (item_request_trail && item_request_trail.length > 0) {
+      for (const data_item_request_trail of item_request_trail) {
+        data_item_request_trail.item_request_id = result.unique_id;
+        data_item_request_trail.created_by = data.created_by;
+        const upsertCondition = await new ServicesItemRequestTrail(data_item_request_trail).upsert(tx);
+      }
+    }
+
+    const find = await tx.item_request.findUnique({
+      where: { unique_id: result.unique_id },
+      include: config.includes,
+    });
 
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

@@ -1,6 +1,7 @@
 import TableConfig from "../config/TableConfig";
 import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../helper/HelperInvoice";
+import { HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
@@ -120,6 +121,12 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       for (const e of result) {
         if (e.pricetag.pricetag_condition)
           e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+      }
+    }
+  } else if (table === "inventories") {
+    if (result.length > 0) {
+      for (const e of result) {
+        await HelperTrailQuantity(e.unique_id, e);
       }
     }
   }

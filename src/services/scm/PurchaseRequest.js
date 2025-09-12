@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -7,6 +8,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
 import { ServicesFiles } from "../Files";
+import { ServicesItemRequestTrail } from "../ItemRequestTrail";
 import { HandleLog } from "../Log";
 import { ServicePurchaseRequestItems } from "./PurchaseRequestItems";
 
@@ -25,6 +27,7 @@ export class ServicePurchaseRequest {
   created_by = "";
   purchase_request_items = [];
   files = [];
+  item_request_trail = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -99,7 +102,7 @@ export class ServicePurchaseRequest {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
-      const { purchase_request_items, files, ...data } = this;
+      const { purchase_request_items, files, item_request_trail, ...data } = this;
       data.version = +newVersion;
 
       if (data.requester_version) data.requester_version = +data.requester_version;
@@ -187,6 +190,11 @@ export class ServicePurchaseRequest {
 
       if (!insertLog.success) {
         throw new Error(insertLog.message);
+      }
+
+      // handle items request trail
+      if (item_request_trail && item_request_trail?.length >= 1) {
+        const test = await HelperItemRequestTrail(tx, item_request_trail, "pr", data);
       }
 
       const find = await tx.purchase_request.findUnique({

@@ -9,6 +9,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { ServiceContact } from "../Contact";
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
+import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -32,6 +33,8 @@ export class HandlePurchaseOrder {
   additional_information = "";
   status = "draft";
   item = [];
+  item_request_trail = [];
+
   created_by = 0;
 
   constructor(data) {
@@ -91,7 +94,7 @@ export class HandlePurchaseOrder {
 
   async upsert() {
     try {
-      const { item, ...data } = this;
+      const { item, item_request_trail, ...data } = this;
       const timestamp = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
@@ -110,9 +113,26 @@ export class HandlePurchaseOrder {
         // handle po
         const upsertResult = await this.#upsertMainData(tx, data, newVersion, timestamp);
 
+        // handle items request trail
+        let lastTrail = null;
+        if (item_request_trail && item_request_trail?.length >= 1) {
+          const handleItemRequestTrail = await HelperItemRequestTrail(tx, item_request_trail, "po", data);
+
+          lastTrail = handleItemRequestTrail[handleItemRequestTrail.length - 1].message;
+        }
+
         // handle item
         if (item) {
-          const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, item);
+          // jika ada trail, tambahkan field ke setiap item
+          const itemsWithTrail = item.map((e) => ({
+            ...e,
+            ...(lastTrail && {
+              item_request_trail_id: lastTrail.unique_id,
+              item_request_trail_version: lastTrail.version,
+            }),
+          }));
+
+          const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
         }
 
         if (!existingData) delete data.created_by;
@@ -190,6 +210,8 @@ export class HandlePurchaseOrder {
         catalogue_id: e.item_id,
         catalogue_name: e.item_name,
         catalogue_version: e.item_version,
+        item_request_trail_id: e.item_request_trail_id ?? null,
+        item_request_trail_version: e.item_request_trail_version ?? null,
         vendor_id: item.vendor_id,
         vendor_name: item.vendor_name,
         vendor_version: item.vendor_version,

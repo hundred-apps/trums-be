@@ -81,6 +81,7 @@ import OfferItemVendorModel from "../models/OfferItemModel";
 import OfferItemVendorTaxModel from "../models/OfferItemvendorTax";
 import CanvassingItemVendorSummeryModel from "../models/scm/CanvassingItemVendorSummery";
 import PurchaseRequestItemsModel from "../models/scm/PurchaseRequestItemsModel";
+import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
 
 const TableConfig = {
   catalogues: {
@@ -190,20 +191,31 @@ const TableConfig = {
   },
   item_request: {
     oneToMany: ["purchase_request_items"],
-    oneToOne: ["people", "catalogue", "inventory", "unit", "inquiry", "purchase_request"],
+    oneToOne: ["people", "catalogue", "inventory", "unit", "inquiry"],
     searchFields: ["unique_id", "catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
     model: ItemRequestModel,
     includes: {
       catalogue: true,
       unit: true,
+      item_request_trail: true,
       inventory: {
         include: {
           catalogue: true,
         },
       },
       inquiry: true,
-      purchase_request: true,
       purchase_request_items: true,
+    },
+  },
+  item_request_trail: {
+    oneToMany: ["purchase_order_item"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "item_request_id", "reference_id"],
+    model: ItemRequestTrailModel,
+    includes: {
+      item_request: true,
+      purchase_order_item: true,
+      people: true,
     },
   },
   address: {
@@ -927,7 +939,7 @@ const TableConfig = {
     },
   },
   purchase_request: {
-    oneToMany: ["item_request", "purchase_request_items"],
+    oneToMany: ["purchase_request_items"],
     oneToOne: ["people"],
     searchFields: ["unique_id", "unique_code", "source_document", "requester_id", "item_request.some.catalogue_name"],
     model: PurchaseRequestModel,
@@ -942,11 +954,11 @@ const TableConfig = {
           unit: true,
         },
       },
-      item_request: {
-        include: {
-          catalogue: true,
-        },
-      },
+      // item_request: {
+      //   include: {
+      //     catalogue: true,
+      //   },
+      // },
       requester: true,
     },
   },
@@ -1011,7 +1023,7 @@ const TableConfig = {
     },
   },
   canvassing_vendor: {
-    oneToMany: ["canvassing_vendor_tax", "purchase_order_item"],
+    oneToMany: ["canvassing_vendor_tax"],
     oneToOne: ["people", "canvassing_item", "vendor", "catalogue"],
     searchFields: [
       "unique_id",
@@ -1030,7 +1042,7 @@ const TableConfig = {
       catalogue: true,
       unit: true,
       pricetag_item: true,
-      purchase_order_item: true,
+      // purchase_order_item: true,
       people: true,
     },
   },
@@ -1070,12 +1082,12 @@ const TableConfig = {
   },
   purchase_order_item: {
     oneToMany: ["bill_item", "purchase_order_item_tax"],
-    oneToOne: ["purchase_order", "catalogue", "vendor", "canvassing_vendor"],
+    oneToOne: ["purchase_order", "catalogue", "vendor", "item_request_trail"],
     searchFields: [
       "unique_id",
       "order_id",
       "vendor_id",
-      "canvassing_vendor_id",
+      "item_request_trail_id",
       "catalogue_id",
       "catalogue_name",
       "sourcing_document",
@@ -1086,7 +1098,7 @@ const TableConfig = {
       purchase_order: true,
       catalogue: true,
       vendor: true,
-      canvassing_vendor: true,
+      item_request_trail: true,
       purchase_order_item_tax: true,
       bill_item: true,
     },

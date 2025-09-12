@@ -14,9 +14,11 @@ const config = TableConfig["purchase_order_item"];
 export class HandlePurchaseOrderItem {
   unique_id = "";
   order_id = "";
+  order_version = 1;
   vendor_id = "";
   vendor_version = 0;
-  canvassing_vendor_id = "";
+  item_request_trail_id = "";
+  item_request_trail_version = 1;
   catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 0;
@@ -153,32 +155,29 @@ export class HandlePurchaseOrderItem {
       }
 
       // handle vendor
-      if (this.vendor_id) {
-        const findVendor = await validateEntity(tx, "contacts", this.vendor_id, "vendor");
-        if (findVendor) this.vendor_version = this.vendor_version ? +this.vendor_version : +findVendor.version;
+      if (data.vendor_id) {
+        const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor");
+        if (findVendor) data.vendor_version = data.vendor_version ? +data.vendor_version : +findVendor.version;
       }
 
-      // handle canvassing_vendor
-      if (this.canvassing_vendor_id) {
-        const findCanvassingVendor = await validateEntity(
+      // handle item request trail
+      if (data.item_request_trail_id) {
+        const findItemRequestTrail = await validateEntity(
           tx,
-          "canvassing_vendor",
-          this.canvassing_vendor_id,
-          "canvassing vendor"
+          "item_request_trail",
+          data.item_request_trail_id,
+          "item request trail"
         );
-        if (findCanvassingVendor)
-          this.canvassing_vendor_version = this.canvassing_vendor_version
-            ? +this.canvassing_vendor_version
-            : +findCanvassingVendor.version;
+
+        data.item_request_trail_version = data.item_request_trail_version
+          ? +data.item_request_trail_version
+          : findItemRequestTrail.version;
       }
 
       // handle purchase order
-      if (this.order_id) {
-        const findOrder = await validateEntity(tx, "purchase_order", this.order_id, "purchase order");
-        if (findOrder)
-          this.canvassing_vendor_version = this.canvassing_vendor_version
-            ? +this.canvassing_vendor_version
-            : +findOrder.version;
+      if (data.order_id) {
+        const findOrder = await validateEntity(tx, "purchase_order", data.order_id, "purchase order");
+        if (findOrder) data.order_version = data.order_version ? +data.order_version : +findOrder.version;
       }
 
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)

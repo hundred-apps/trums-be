@@ -89,6 +89,7 @@ import LaporanControllers from "./controllers/LaporanControllers";
 import OfferItemVendorTaxControllers from "./controllers/OfferItemVendorTaxControllers";
 import CanvassingItemVendorSummeryControllers from "./controllers/scm/CanvassingItemVendorSummeryControllers";
 import PurchaseRequestItemsControllers from "./controllers/scm/PurchaseRequestItemsControllers";
+import ItemRequestTrailControllers from "./controllers/ItemRequestTrailControllers";
 
 LoadEnv();
 export const app = express();
@@ -125,6 +126,7 @@ app.use("/api", UnitsControllers);
 app.use("/api", PurchaseRequestControllers);
 app.use("/api", PurchaseRequestItemsControllers);
 app.use("/api", ItemRequestControllers);
+app.use("/api", ItemRequestTrailControllers);
 app.use("/api", FilesControllers);
 app.use("/api", BrandControllers);
 app.use("/api", AddressControllers);

@@ -1,5 +1,5 @@
 export const validateEntity = async (tx, table, id, entityName) => {
-  if (!id) return null;
+  if (!id) throw new Error(`${entityName} ID is required`);
 
   const entity = await tx[table].findUnique({ where: { unique_id: id } });
   if (!entity) {

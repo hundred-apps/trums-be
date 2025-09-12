@@ -1,10 +1,13 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperTrailQuantity } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import CataloguesModel from "../../models/CataloguesModel";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
+import ItemRequestModel from "../../models/ItemRequestModel";
+import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
 import ps from "../../models/PrismaModel";
 import UnitsModel from "../../models/UnitsModel";
 import { CatalogueExample } from "../Catalogues";
@@ -63,7 +66,17 @@ export class ServicesInventories {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (!existingData) {
+      return false;
+    }
+    // langsung attach trail quantities
+    await HelperTrailQuantity(existingData.unique_id, existingData);
+
+    if (existingData) {
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -81,6 +94,12 @@ export class ServicesInventories {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get.length > 0) {
+      for (const item of get) {
+        await HelperTrailQuantity(item.unique_id, item);
+      }
+    }
 
     return {
       current_page: parseInt(page),

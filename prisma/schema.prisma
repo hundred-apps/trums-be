@@ -337,35 +337,68 @@ model units {
 }
 
 model item_request {
-  id                       Int     @id @default(autoincrement())
-  unique_id                String  @unique @db.VarChar(255)
-  catalogue_id             String?
-  catalogue_name           String?
-  inventory_id             String?
-  inventory_version        Int?
-  catalogue_version        Int?
-  sn                       String?
-  unit_id                  String?
-  unit_name                String?
-  unit_version             Int?
-  description              String?
-  inquiry_id               String?
-  inquiry_version          Int?
-  purchase_request_id      String?
-  purchase_request_version Int?
-  quantity                 Float?  @default(0)
-  created_at               Int
-  created_by               String? //relasi ke people
-  updated_at               Int
-  version                  Int     @default(1)
+  id                Int     @id @default(autoincrement())
+  unique_id         String  @unique @db.VarChar(255)
+  catalogue_id      String?
+  catalogue_name    String?
+  catalogue_version Int?
+  inventory_id      String?
+  inventory_version Int?
+  sn                String?
+  unit_id           String?
+  unit_name         String?
+  unit_version      Int?
+  description       String?
+  inquiry_id        String?
+  inquiry_version   Int?
+  request_qty       Float?  @db.Double
+  approved_qty      Float?  @db.Double
+  rejected_qty      Float?  @db.Double
+  remaining_qty     Float?  @db.Double
+  created_at        Int
+  created_by        String? //relasi ke people
+  updated_at        Int
+  version           Int     @default(1)
 
   people                 people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
   inventory              inventories?             @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
   unit                   units?                   @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   inquiry                inquiries?               @relation(fields: [inquiry_id], references: [unique_id], onDelete: Cascade)
-  purchase_request       purchase_request?        @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
+  // purchase_request       purchase_request?        @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
   purchase_request_items purchase_request_items[]
+  item_request_trail     item_request_trail[]
+}
+
+model item_request_trail {
+  unique_id            String                        @unique @db.VarChar(255)
+  item_request_id      String?
+  item_request_version Int?
+  reference            reference_item_request_trail?
+  reference_id         String?
+  reference_version    Int?
+  quantity             Int?                          @default(0)
+  status               status_item_request_trail?
+
+  created_at Int
+  created_by String? //relasi ke people
+  updated_at Int
+  version    Int     @default(1)
+
+  people              people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  item_request        item_request?         @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
+  purchase_order_item purchase_order_item[]
+}
+
+enum reference_item_request_trail {
+  inventory
+  po
+  pr
+}
+
+enum status_item_request_trail {
+  done
+  waiting
 }
 
 model banks {
@@ -769,6 +802,7 @@ model people {
   offers_item_vendor_tax        offers_item_vendor_tax[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
   purchase_request_items        purchase_request_items[]
+  item_request_trail            item_request_trail[]
 }
 
 model departements {
@@ -976,8 +1010,8 @@ model purchase_request {
 
   people                 people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   requester              contacts?                @relation(fields: [requester_id], references: [unique_id], onDelete: Cascade)
-  item_request           item_request[]
   purchase_request_items purchase_request_items[]
+  // item_request           item_request[]
 }
 
 enum status_purchase_request {
@@ -1096,7 +1130,6 @@ model canvassing_vendor {
   unit            units?           @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
 
   canvassing_vendor_tax canvassing_vendor_tax[]
-  purchase_order_item   purchase_order_item[]
 }
 
 enum status_canvassing_vendor {
@@ -1180,42 +1213,52 @@ model purchase_order {
 }
 
 model purchase_order_item {
-  id                     Int                 @id @default(autoincrement())
-  unique_id              String              @unique @db.VarChar(255)
-  order_id               String?
-  vendor_id              String?
-  vendor_version         Int?
-  canvassing_vendor_id   String?
-  catalogue_id           String?
-  catalogue_name         String?
-  catalogue_version      Int?
-  quantity               Float?              @default(0)
-  unit_price             Float?
-  total_price            Float?
-  is_warranty            Boolean?
-  warranty               Float?
-  warranty_unit          warranty_unit?
-  is_discount            Boolean?
-  discount               Float?
-  discount_unit          discount_unit?
-  delivery_time          Int?
-  delivery_unit_time     delivery_unit_time?
-  delivery_cost          Float?
-  sourcing_document      String?
-  additional_information String?
-  version                Int                 @default(1)
-  created_at             Int
-  created_by             String
-  updated_at             Int
+  id                         Int                 @id @default(autoincrement())
+  unique_id                  String              @unique @db.VarChar(255)
+  order_id                   String?
+  order_version              Int?
+  vendor_id                  String? // contact
+  vendor_version             Int?
+  item_request_trail_id      String?
+  item_request_trail_version Int?
+  catalogue_id               String?
+  catalogue_name             String?
+  catalogue_version          Int?
+  quantity                   Float?              @default(0)
+  unit_price                 Float?
+  total_price                Float?
+  is_warranty                Boolean?
+  warranty                   Float?
+  warranty_unit              warranty_unit?
+  is_discount                Boolean?
+  discount                   Float?
+  discount_unit              discount_unit?
+  delivery_time              Int?
+  delivery_unit_time         delivery_unit_time?
+  delivery_cost              Float?
+  sourcing_document          String?
+  additional_information     String?
+  status                     status_po_item?
+  version                    Int                 @default(1)
+  created_at                 Int
+  created_by                 String
+  updated_at                 Int
 
-  purchase_order    purchase_order?    @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
-  catalogue         catalogues?        @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
-  people            people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  vendor            contacts?          @relation(fields: [vendor_id], references: [unique_id])
-  canvassing_vendor canvassing_vendor? @relation(fields: [canvassing_vendor_id], references: [unique_id])
+  purchase_order     purchase_order?     @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
+  catalogue          catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
+  people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  vendor             contacts?           @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+  item_request_trail item_request_trail? @relation(fields: [item_request_trail_id], references: [unique_id], onDelete: Cascade)
 
   purchase_order_item_tax purchase_order_item_tax[]
   bill_item               bill_item[]
+}
+
+enum status_po_item {
+  draft
+  waiting_approval
+  done
+  cancelled
 }
 
 model purchase_order_item_tax {
