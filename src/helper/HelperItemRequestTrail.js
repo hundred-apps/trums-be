@@ -1,4 +1,7 @@
+import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
+import PurchaseOrder from "../models/PurchaseOrderModel";
+import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
 import { ServicesItemRequestTrail } from "../services/ItemRequestTrail";
 
 export const HelperItemRequestTrail = async (tx, trails, reference, parentData) => {
@@ -64,4 +67,28 @@ export const HelperGetTrails = async (reference, existingData) => {
   existingData.items_request_trail = trails ?? null;
 
   return trails;
+};
+
+export const HelperRelationGetTrails = async (existingData) => {
+  existingData.data_reference = null;
+
+  switch (existingData.reference) {
+    case "po":
+      const findPO = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
+      existingData.data_reference = findPO ?? null;
+      break;
+    case "pr":
+      const findPr = await PurchaseRequestModel.findUnique({ where: { unique_id: existingData.reference_id } });
+      existingData.data_reference = findPr ?? null;
+      break;
+    case "inventory":
+      const findInventory = await new InventoriesModel.findUnique({
+        where: { unique_id: existingData.reference_id },
+      });
+      existingData.data_reference = findInventory ?? null;
+      break;
+
+    default:
+      break;
+  }
 };

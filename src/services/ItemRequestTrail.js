@@ -1,11 +1,16 @@
 import TableConfig from "../config/TableConfig";
+import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
+import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
+import PurchaseOrder from "../models/PurchaseOrderModel";
+import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
 import { ServicesItemRequest } from "./ItemRequest";
 import { HandleLog } from "./Log";
+import { ServicePurchaseRequest } from "./scm/PurchaseRequest";
 
 const model = ItemRequestTrailModel;
 const config = TableConfig["item_request_trail"];
@@ -43,7 +48,14 @@ export class ServicesItemRequestTrail {
       where: { unique_id: this.unique_id },
       include: config.includes,
     });
-    return !existingData ? false : existingData;
+
+    if (existingData) {
+      await HelperRelationGetTrails(existingData);
+
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -56,6 +68,12 @@ export class ServicesItemRequestTrail {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get && get.length > 0) {
+      for (const item of get) {
+        await HelperRelationGetTrails(item);
+      }
+    }
     return {
       currentPage: parseInt(page),
       total_page: Math.ceil(totalData / limit),

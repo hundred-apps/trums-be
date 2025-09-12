@@ -389,6 +389,7 @@ model item_request_trail {
   people              people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   item_request        item_request?         @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
   purchase_order_item purchase_order_item[]
+  canvassing_item     canvassing_item[]
 }
 
 enum reference_item_request_trail {
@@ -1069,25 +1070,25 @@ model canvassing {
 }
 
 model canvassing_item {
-  id                            Int     @id @default(autoincrement())
-  unique_id                     String  @unique @db.VarChar(255)
-  canvassing_id                 String?
-  canvassing_version            Int?
-  purchase_request_item_id      String?
-  purchase_request_item_version Int?
-  unit_id                       String?
-  unit_name                     String?
-  unit_version                  Int?
-  created_at                    Int
-  created_by                    String
-  updated_at                    Int
-  version                       Int     @default(1)
+  id                         Int     @id @default(autoincrement())
+  unique_id                  String  @unique @db.VarChar(255)
+  canvassing_id              String?
+  canvassing_version         Int?
+  item_request_trail_id      String?
+  item_request_trail_version Int?
+  unit_id                    String?
+  unit_name                  String?
+  unit_version               Int?
+  created_at                 Int
+  created_by                 String
+  updated_at                 Int
+  version                    Int     @default(1)
 
-  people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing        canvassing?         @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
-  unit              units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
-  // purchase_request_item purchase_request_items? @relation(fields: [purchase_request_item_id], references: [unique_id], onDelete: Cascade)
-  canvassing_vendor canvassing_vendor[]
+  people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  canvassing         canvassing?         @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
+  unit               units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  item_request_trail item_request_trail? @relation(fields: [item_request_trail_id], references: [unique_id], onDelete: Cascade)
+  canvassing_vendor  canvassing_vendor[]
 }
 
 model canvassing_vendor {

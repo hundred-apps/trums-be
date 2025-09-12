@@ -15,8 +15,8 @@ export class ServicesCanvassingItem {
   unique_id = "";
   canvassing_id = "";
   canvassing_version = 0;
-  purchase_request_item_id = "";
-  purchase_request_item_version = 0;
+  item_request_trail_id = "";
+  item_request_trail_version = 0;
   unit_id = "";
   unit_name = "";
   unit_version = 0;
@@ -97,18 +97,18 @@ export class ServicesCanvassingItem {
     }
 
     // handle item request
-    // if (data.purchase_request_item_id) {
-    //   const FindPrItems = await validateEntity(
-    //     tx,
-    //     "purchase_request_items",
-    //     data.purchase_request_item_id,
-    //     "purchase request items"
-    //   );
-    //   if (FindPrItems)
-    //     data.purchase_request_item_version = data.purchase_request_item_version
-    //       ? +data.purchase_request_item_version
-    //       : FindPrItems.version;
-    // }
+    if (data.item_request_trail_id) {
+      const FindItemRequestTrail = await validateEntity(
+        tx,
+        "item_request_trail",
+        data.item_request_trail_id,
+        "item request trail"
+      );
+      if (FindItemRequestTrail)
+        data.item_request_trail_version = data.item_request_trail_version
+          ? +data.item_request_trail_version
+          : FindItemRequestTrail.version;
+    }
 
     // unit
     let UpsertUnit;
