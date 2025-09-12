@@ -21,7 +21,7 @@ export class ServicesInquiries {
   reference = "";
   reference_id = "";
   request_by_id = "";
-  request_by_version = "";
+  request_by_version = 0;
   status = "";
   priority = "";
   description = "";
@@ -142,12 +142,16 @@ export class ServicesInquiries {
 
       if (dataInquiries.request_by_id) {
         const FindRequest = await validateEntity(tx, "contacts", dataInquiries.request_by_id, "request (contact");
-        dataInquiries.request_by_version = dataInquiries.request_by_version ?? FindRequest.version;
+        dataInquiries.request_by_version = dataInquiries.request_by_version
+          ? +dataInquiries.request_by_version
+          : FindRequest.version;
       }
 
       if (dataInquiries.location_id) {
         const FindLocation = await validateEntity(tx, "catalogues", dataInquiries.location_id, "location");
-        dataInquiries.location_version = dataInquiries.location_version ?? FindLocation.version;
+        dataInquiries.location_version = dataInquiries.location_version
+          ? +dataInquiries.location_version
+          : FindLocation.version;
       }
 
       // const upsert = await ps.$transaction(async (tx) => {
