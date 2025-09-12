@@ -25,7 +25,7 @@ export class ServicePurchaseRequest {
   note = "";
   version = 1;
   created_by = "";
-  purchase_request_items = [];
+  // purchase_request_items = [];
   files = [];
   item_request_trail = [];
 
@@ -165,14 +165,14 @@ export class ServicePurchaseRequest {
       }
 
       // handle items
-      if (purchase_request_items && purchase_request_items?.length >= 1) {
-        for (const e of this.purchase_request_items) {
-          e.purchase_request_id = data.unique_id;
-          e.created_by = data.created_by;
+      // if (purchase_request_items && purchase_request_items?.length >= 1) {
+      //   for (const e of this.purchase_request_items) {
+      //     e.purchase_request_id = data.unique_id;
+      //     e.created_by = data.created_by;
 
-          await new ServicePurchaseRequestItems(e).upsert(tx);
-        }
-      }
+      //     await new ServicePurchaseRequestItems(e).upsert(tx);
+      //   }
+      // }
 
       // insert log
       const dataLog = {
@@ -207,8 +207,10 @@ export class ServicePurchaseRequest {
         message: find,
       };
     } catch (error) {
-      for (const filePath of savedFiles) {
-        await DeleteFiles(filePath.filename);
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
       }
 
       throw new Error(`purchase request error : Failed to upsert  ${error}`);

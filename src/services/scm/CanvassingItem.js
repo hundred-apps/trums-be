@@ -97,18 +97,18 @@ export class ServicesCanvassingItem {
     }
 
     // handle item request
-    if (data.purchase_request_item_id) {
-      const FindPrItems = await validateEntity(
-        tx,
-        "purchase_request_items",
-        data.purchase_request_item_id,
-        "purchase request items"
-      );
-      if (FindPrItems)
-        data.purchase_request_item_version = data.purchase_request_item_version
-          ? +data.purchase_request_item_version
-          : FindPrItems.version;
-    }
+    // if (data.purchase_request_item_id) {
+    //   const FindPrItems = await validateEntity(
+    //     tx,
+    //     "purchase_request_items",
+    //     data.purchase_request_item_id,
+    //     "purchase request items"
+    //   );
+    //   if (FindPrItems)
+    //     data.purchase_request_item_version = data.purchase_request_item_version
+    //       ? +data.purchase_request_item_version
+    //       : FindPrItems.version;
+    // }
 
     // unit
     let UpsertUnit;

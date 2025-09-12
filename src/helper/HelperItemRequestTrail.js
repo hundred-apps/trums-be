@@ -3,6 +3,7 @@ import { ServicesItemRequestTrail } from "../services/ItemRequestTrail";
 
 export const HelperItemRequestTrail = async (tx, trails, reference, parentData) => {
   var result = [];
+
   if (trails && trails.length > 0) {
     for (const e of trails) {
       e.reference = reference;

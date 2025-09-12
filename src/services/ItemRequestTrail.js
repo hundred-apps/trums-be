@@ -100,6 +100,7 @@ export class ServicesItemRequestTrail {
 
     if (this.item_request_id) {
       const findItemRequest = await validateEntity(tx, "item_request", this.item_request_id, "item request");
+
       this.item_request_version = this.item_request_version ?? findItemRequest.version;
     }
 

@@ -190,7 +190,7 @@ const TableConfig = {
     },
   },
   item_request: {
-    oneToMany: ["purchase_request_items"],
+    oneToMany: [],
     oneToOne: ["people", "catalogue", "inventory", "unit", "inquiry"],
     searchFields: ["unique_id", "catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
     model: ItemRequestModel,
@@ -204,7 +204,7 @@ const TableConfig = {
         },
       },
       inquiry: true,
-      purchase_request_items: true,
+      // purchase_request_items: true,
     },
   },
   item_request_trail: {
@@ -939,21 +939,21 @@ const TableConfig = {
     },
   },
   purchase_request: {
-    oneToMany: ["purchase_request_items"],
+    oneToMany: [],
     oneToOne: ["people"],
     searchFields: ["unique_id", "unique_code", "source_document", "requester_id", "item_request.some.catalogue_name"],
     model: PurchaseRequestModel,
     includes: {
-      purchase_request_items: {
-        include: {
-          item_request: {
-            include: {
-              catalogue: true,
-            },
-          },
-          unit: true,
-        },
-      },
+      // purchase_request_items: {
+      //   include: {
+      //     item_request: {
+      //       include: {
+      //         catalogue: true,
+      //       },
+      //     },
+      //     unit: true,
+      //   },
+      // },
       // item_request: {
       //   include: {
       //     catalogue: true,
@@ -962,31 +962,31 @@ const TableConfig = {
       requester: true,
     },
   },
-  purchase_request_items: {
-    oneToMany: [],
-    oneToOne: ["people", "requester", "item_request"],
-    searchFields: [
-      "unique_id",
-      "unique_code",
-      "purchase_request_id",
-      "item_request_id",
-      "catalogue_name",
-      "item_request_number",
-      "unit_id",
-      "unit_name",
-    ],
-    model: PurchaseRequestItemsModel,
-    includes: {
-      item_request: {
-        include: {
-          catalogue: true,
-        },
-      },
-      purchase_request: true,
-      canvassing_item: true,
-      unit: true,
-    },
-  },
+  // purchase_request_items: {
+  //   oneToMany: [],
+  //   oneToOne: ["people", "requester", "item_request"],
+  //   searchFields: [
+  //     "unique_id",
+  //     "unique_code",
+  //     "purchase_request_id",
+  //     "item_request_id",
+  //     "catalogue_name",
+  //     "item_request_number",
+  //     "unit_id",
+  //     "unit_name",
+  //   ],
+  //   model: PurchaseRequestItemsModel,
+  //   includes: {
+  //     item_request: {
+  //       include: {
+  //         catalogue: true,
+  //       },
+  //     },
+  //     purchase_request: true,
+  //     canvassing_item: true,
+  //     unit: true,
+  //   },
+  // },
   canvassing: {
     oneToMany: ["canvassing_item", "canvasing_item_vendor_summery"],
     oneToOne: ["people"],

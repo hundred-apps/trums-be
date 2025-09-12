@@ -327,14 +327,14 @@ model units {
   updated_at Int
   version    Int     @default(1)
 
-  people                 people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventories            inventories[]
-  item_request           item_request[]
-  maintenance_item       maintenance_item[]
-  invoice_item           invoice_item[]
-  canvassing_vendor      canvassing_vendor[]
-  canvassing_item        canvassing_item[]
-  purchase_request_items purchase_request_items[]
+  people            people?             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories       inventories[]
+  item_request      item_request[]
+  maintenance_item  maintenance_item[]
+  invoice_item      invoice_item[]
+  canvassing_vendor canvassing_vendor[]
+  canvassing_item   canvassing_item[]
+  // purchase_request_items purchase_request_items[]
 }
 
 model item_request {
@@ -361,14 +361,14 @@ model item_request {
   updated_at        Int
   version           Int     @default(1)
 
-  people                 people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
-  inventory              inventories?             @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
-  unit                   units?                   @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
-  inquiry                inquiries?               @relation(fields: [inquiry_id], references: [unique_id], onDelete: Cascade)
+  people             people?              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogue          catalogues?          @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  inventory          inventories?         @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  unit               units?               @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  inquiry            inquiries?           @relation(fields: [inquiry_id], references: [unique_id], onDelete: Cascade)
   // purchase_request       purchase_request?        @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
-  purchase_request_items purchase_request_items[]
-  item_request_trail     item_request_trail[]
+  // purchase_request_items purchase_request_items[]
+  item_request_trail item_request_trail[]
 }
 
 model item_request_trail {
@@ -802,7 +802,7 @@ model people {
   company_address               company_address[]
   offers_item_vendor_tax        offers_item_vendor_tax[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
-  purchase_request_items        purchase_request_items[]
+  // purchase_request_items        purchase_request_items[]
   item_request_trail            item_request_trail[]
 }
 
@@ -1009,9 +1009,9 @@ model purchase_request {
   created_by        String
   updated_at        Int
 
-  people                 people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  requester              contacts?                @relation(fields: [requester_id], references: [unique_id], onDelete: Cascade)
-  purchase_request_items purchase_request_items[]
+  people    people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  requester contacts? @relation(fields: [requester_id], references: [unique_id], onDelete: Cascade)
+  // purchase_request_items purchase_request_items[]
   // item_request           item_request[]
 }
 
@@ -1023,32 +1023,32 @@ enum status_purchase_request {
   canvassing
 }
 
-model purchase_request_items {
-  unique_id                 String                   @unique @db.VarChar(255)
-  unique_code               String?
-  purchase_request_id       String?
-  purchase_request_version  Int?                     @default(1)
-  item_request_id           String?
-  item_request_version      Int?                     @default(1)
-  catalogue_name            String?
-  item_request_number       String?
-  unit_id                   String?
-  unit_name                 String?
-  unit_version              Int?
-  request_quantity          Float?                   @default(0)
-  request_purchase_quantity Float?                   @default(0)
-  status                    status_purchase_request? @default(draft)
-  version                   Int?                     @default(1)
-  created_at                Int
-  created_by                String
-  updated_at                Int
+// model purchase_request_items {
+//   unique_id                 String                   @unique @db.VarChar(255)
+//   unique_code               String?
+//   purchase_request_id       String?
+//   purchase_request_version  Int?                     @default(1)
+//   item_request_id           String?
+//   item_request_version      Int?                     @default(1)
+//   catalogue_name            String?
+//   item_request_number       String?
+//   unit_id                   String?
+//   unit_name                 String?
+//   unit_version              Int?
+//   request_quantity          Float?                   @default(0)
+//   request_purchase_quantity Float?                   @default(0)
+//   status                    status_purchase_request? @default(draft)
+//   version                   Int?                     @default(1)
+//   created_at                Int
+//   created_by                String
+//   updated_at                Int
 
-  people           people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  purchase_request purchase_request? @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
-  item_request     item_request?     @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
-  unit             units?            @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
-  canvassing_item  canvassing_item[]
-}
+//   people           people            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+//   purchase_request purchase_request? @relation(fields: [purchase_request_id], references: [unique_id], onDelete: Cascade)
+//   item_request     item_request?     @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
+//   unit             units?            @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+//   canvassing_item  canvassing_item[]
+// }
 
 model canvassing {
   id              Int                @id @default(autoincrement())
@@ -1083,11 +1083,11 @@ model canvassing_item {
   updated_at                    Int
   version                       Int     @default(1)
 
-  people                people                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  canvassing            canvassing?             @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
-  unit                  units?                  @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
-  purchase_request_item purchase_request_items? @relation(fields: [purchase_request_item_id], references: [unique_id], onDelete: Cascade)
-  canvassing_vendor     canvassing_vendor[]
+  people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  canvassing        canvassing?         @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
+  unit              units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  // purchase_request_item purchase_request_items? @relation(fields: [purchase_request_item_id], references: [unique_id], onDelete: Cascade)
+  canvassing_vendor canvassing_vendor[]
 }
 
 model canvassing_vendor {
