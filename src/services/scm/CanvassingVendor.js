@@ -135,6 +135,11 @@ export class ServicesCanvassingVendor {
     if (data.discount) data.discount = +data.discount;
     if (data.delivery_time) data.delivery_time = +data.delivery_time;
     if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;
+    if (data.pricetag_item_version) data.pricetag_item_version = +data.pricetag_item_version;
+    if (data.vendor_version) data.vendor_version = +data.vendor_version;
+    if (data.canvassing_item_version) data.canvassing_item_version = +data.canvassing_item_version;
+    if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
+    if (data.unit_version) data.unit_version = +data.unit_version;
 
     if (!existingData) {
       if (!data.unique_id) {
@@ -152,11 +157,17 @@ export class ServicesCanvassingVendor {
     }
 
     // canvassing item
-    if (data.vendor_id) {
+    if (data.canvassing_item_id) {
       const FindCanvasItem = await validateEntity(tx, "canvassing_item", data.canvassing_item_id, "canvassing item");
       data.canvassing_item_version = data.canvassing_item_version
         ? data.canvassing_item_version
         : FindCanvasItem.version;
+    }
+
+    // canvassing item
+    if (data.pricetag_item_id) {
+      const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
+      data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
     }
 
     // catalogue
