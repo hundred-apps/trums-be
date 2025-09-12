@@ -225,7 +225,7 @@ export class ServicesInquiries {
         await DeleteFiles(filePath.filename);
       }
 
-      throw new Error(`purchase request error : Failed to upsert  ${error}`);
+      throw new Error(`iquiries error : Failed to upsert  ${error}`);
     }
   }
 
