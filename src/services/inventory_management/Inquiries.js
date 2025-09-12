@@ -221,8 +221,10 @@ export class ServicesInquiries {
         message: find,
       };
     } catch (error) {
-      for (const filePath of savedFiles) {
-        await DeleteFiles(filePath.filename);
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
       }
 
       throw new Error(`iquiries error : Failed to upsert  ${error}`);

@@ -280,8 +280,10 @@ export class ServiceInvoices {
         message: upsert,
       };
     } catch (error) {
-      for (const filePath of savedFiles) {
-        await DeleteFiles(filePath.filename);
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
       }
 
       throw new Error(`invoice error : Failed to upsert  ${error}`);
