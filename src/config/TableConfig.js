@@ -190,7 +190,7 @@ const TableConfig = {
     },
   },
   item_request: {
-    oneToMany: [],
+    oneToMany: ["item_request_trail"],
     oneToOne: ["people", "catalogue", "inventory", "unit", "inquiry"],
     searchFields: ["unique_id", "catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
     model: ItemRequestModel,
@@ -204,7 +204,7 @@ const TableConfig = {
         },
       },
       inquiry: true,
-      // purchase_request_items: true,
+      item_request_trail: true,
     },
   },
   item_request_trail: {
@@ -1005,6 +1005,12 @@ const TableConfig = {
             },
           },
           // purchase_request_item: true,
+        },
+      },
+      item_request: {
+        include: {
+          item_request_trail: true,
+          catalogue: true,
         },
       },
       canvasing_item_vendor_summery: true,
