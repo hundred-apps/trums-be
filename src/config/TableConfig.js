@@ -1086,7 +1086,11 @@ const TableConfig = {
     model: PurchaseOrder,
     includes: {
       address: true,
-      purchase_order_item: true,
+      purchase_order_item: {
+        include: {
+          catalogue: true,
+        },
+      },
       vendor: true,
       bills: true,
     },
