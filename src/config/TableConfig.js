@@ -1089,6 +1089,11 @@ const TableConfig = {
       purchase_order_item: {
         include: {
           catalogue: true,
+          item_request_trail: {
+            include: {
+              item_request: true,
+            },
+          },
         },
       },
       vendor: true,
