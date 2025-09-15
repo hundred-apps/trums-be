@@ -135,11 +135,6 @@ export class HandlePurchaseOrder {
         data.total_price = await this.getTotalPrice();
       }
 
-      if (data.delivery_address_id) {
-        const FindDevliveryAddress = await validateEntity(tx, "address", data.delivery_address_id, "delivery address");
-        data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
-      }
-
       data.unique_id = data.unique_id || (await GenerateString());
       data.unique_code = data.unique_code || existingData.unique_code || (await GenerateUniqueCode("PO"));
 
@@ -149,6 +144,16 @@ export class HandlePurchaseOrder {
 
         // handle po
         const upsertResult = await this.#upsertMainData(tx, data, newVersion, timestamp);
+
+        if (data.delivery_address_id) {
+          const FindDevliveryAddress = await validateEntity(
+            tx,
+            "address",
+            data.delivery_address_id,
+            "delivery address"
+          );
+          data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
+        }
 
         // handle items request trail
         let lastTrail = null;
