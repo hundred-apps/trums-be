@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -147,52 +148,7 @@ export class HandlePurchaseOrderItem {
       if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
-      // handle catalogue
-      let UpsertCatalogue;
-      if (data.catalogue_name && !data.catalogue_id) {
-        // Cek apakah nama catalogue sudah ada
-        const existingCatalogue = await tx.catalogues.findFirst({
-          where: { name: data.catalogue_name },
-        }); // asumsi ada method findOne, kalau tidak bisa pakai getByName
-
-        if (existingCatalogue) {
-          // kalau sudah ada, pakai yang existing
-          UpsertCatalogue = existingCatalogue;
-        } else {
-          // kalau belum ada, buat baru
-          const Upsert = await new CatalogueExample({
-            name: data.catalogue_name,
-            created_by: data.created_by,
-          }).upsert(tx);
-
-          UpsertCatalogue = Upsert.message;
-        }
-      } else if (data.catalogue_id) {
-        UpsertCatalogue = await new CatalogueExample({
-          unique_id: data.catalogue_id,
-        }).get();
-
-        if (!UpsertCatalogue) {
-          if (data.catalogue_name) {
-            // Kalau catalogue_name ada, buat baru
-            const Upsert = await new CatalogueExample({
-              unique_id: data.catalogue_id,
-              name: data.catalogue_name,
-              created_by: data.created_by,
-            }).upsert(tx);
-
-            UpsertCatalogue = Upsert.message;
-          } else {
-            // Unit tidak ada dan nama tidak ada → error
-            throw new Error(`catalogue dengan ID ${data.catalogue_id} tidak ditemukan`);
-          }
-        }
-      }
-
-      if (UpsertCatalogue) {
-        data.catalogue_name = UpsertCatalogue.name;
-        data.catalogue_version = UpsertCatalogue.version;
-      }
+      let UpsertCatalogue = await HelperCatalogue(tx, data);
 
       // handle vendor
       if (data.vendor_id) {

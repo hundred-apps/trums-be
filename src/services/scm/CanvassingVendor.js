@@ -1,4 +1,6 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -171,71 +173,10 @@ export class ServicesCanvassingVendor {
     }
 
     // catalogue
-    let UpsertCatalogue;
-    if (data.catalogue_name && !data.catalogue_id) {
-      // Buat unit baru karena hanya ada nama
-      const Upsert = await new CatalogueExample({
-        name: data.catalogue_name,
-      }).upsert(tx);
-
-      UpsertCatalogue = Upsert.message;
-    } else if (data.catalogue_id) {
-      UpsertCatalogue = await new CatalogueExample({ unique_id: data.catalogue_id }).get();
-
-      if (!UpsertCatalogue) {
-        if (data.catalogue_name) {
-          // Kalau catalogue_name ada, buat baru
-          const Upsert = await new CatalogueExample({
-            unique_id: data.catalogue_id,
-            name: data.catalogue_name,
-            created_by: data.created_by,
-          }).upsert(tx);
-
-          UpsertCatalogue = Upsert.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`catalogue dengan ID ${data.catalogue_id} tidak ditemukan`);
-        }
-      }
-    }
-
-    if (UpsertCatalogue) {
-      data.catalogue_version = UpsertCatalogue.version;
-    }
+    let UpsertCatalogue = await HelperCatalogue(tx, data);
 
     // unit
-    let UpsertUnit;
-    if (data.unit_name && !data.unit_id) {
-      // Buat unit baru karena hanya ada nama
-      const UnitCreate = await new ServicesUnits({
-        name: data.unit_name,
-      }).upsert(tx);
-      UpsertUnit = UnitCreate.message;
-    } else if (data.unit_id) {
-      UpsertUnit = await new ServicesUnits({ unique_id: data.unit_id }).get();
-
-      if (!UpsertUnit) {
-        if (data.unit_name) {
-          // Kalau unit_name ada, buat baru
-          const UnitCreate = await new ServicesUnits({
-            unique_id: data.unit_id,
-            name: data.unit_name,
-          }).upsert(tx);
-          UpsertUnit = UnitCreate.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`Unit dengan ID ${data.unit_id} tidak ditemukan`);
-        }
-      } else {
-        data.unit_name = data.unit_name ? data.unit_name : UpsertUnit.name;
-      }
-    }
-
-    if (UpsertUnit) {
-      data.unit_id = UpsertUnit.unique_id;
-      data.unit_name = UpsertUnit.name;
-      data.unit_version = UpsertUnit.version;
-    }
+    let UpsertUnit = await HelperUnit(tx, data);
 
     if (data.location_id) delete data.location_id;
     if (data.catalogue_name) delete data.catalogue_name;
