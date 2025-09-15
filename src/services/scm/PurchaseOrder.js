@@ -255,8 +255,6 @@ export class HandlePurchaseOrder {
       item.vendor_id = existingContact.unique_id;
       item.vendor_version = existingContact.version;
     }
-
-    delete data.vendor_name;
   }
 
   async #upsertMainData(tx, data, version, timestamp) {
@@ -277,9 +275,9 @@ export class HandlePurchaseOrder {
         catalogue_version: e.item_version,
         item_request_trail_id: e.item_request_trail_id ?? null,
         item_request_trail_version: e.item_request_trail_version ?? null,
-        vendor_id: item.vendor_id,
-        vendor_name: item.vendor_name,
-        vendor_version: item.vendor_version,
+        vendor_id: e.vendor_id,
+        vendor_name: e.vendor_name,
+        vendor_version: e.vendor_version,
         unit_price: e.unit_price,
         quantity: e.quantity,
         total_price: e.total_price ?? null,

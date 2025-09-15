@@ -1222,6 +1222,7 @@ model purchase_order_item {
   order_id                   String?
   order_version              Int?
   vendor_id                  String? // contact
+  vendor_name                String? // contact
   vendor_version             Int?
   item_request_trail_id      String?
   item_request_trail_version Int?

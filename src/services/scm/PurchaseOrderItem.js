@@ -16,6 +16,7 @@ export class HandlePurchaseOrderItem {
   order_id = "";
   order_version = 1;
   vendor_id = "";
+  vendor_name = "";
   vendor_version = 1;
   item_request_trail_id = "";
   item_request_trail_version = 1;
@@ -172,6 +173,7 @@ export class HandlePurchaseOrderItem {
       // handle vendor
       if (data.vendor_id) {
         const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor");
+        if (findVendor) data.vendor_name = data.vendor_name ? data.vendor_name : findVendor.name;
         if (findVendor) data.vendor_version = data.vendor_version ? +data.vendor_version : +findVendor.version;
       }
 
