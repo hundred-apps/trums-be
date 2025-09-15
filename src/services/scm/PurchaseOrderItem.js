@@ -6,6 +6,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseOrderItemModel from "../../models/PurchaseOrderItemModel";
 import { CatalogueExample } from "../Catalogues";
+import { ServicesItemRequestTrail } from "../ItemRequestTrail";
 import { HandleLog } from "../Log";
 import { ServicesPurchaseOrderItemTaxs } from "./PurchaseOrderItemTax";
 
@@ -21,6 +22,8 @@ export class HandlePurchaseOrderItem {
   vendor_version = 1;
   item_request_trail_id = "";
   item_request_trail_version = 1;
+  item_request_id = "";
+  item_request_version = 1;
   catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 1;
@@ -157,19 +160,29 @@ export class HandlePurchaseOrderItem {
         if (findVendor) data.vendor_version = data.vendor_version ? +data.vendor_version : +findVendor.version;
       }
 
-      // handle item request trail
-      if (data.item_request_trail_id) {
-        const findItemRequestTrail = await validateEntity(
-          tx,
-          "item_request_trail",
-          data.item_request_trail_id,
-          "item request trail"
-        );
+      // validasi trail (sekali saja)
+      const trail = await validateEntity(tx, "item_request_trail", data.item_request_trail_id, "item request trail");
 
-        data.item_request_trail_version = data.item_request_trail_version
-          ? +data.item_request_trail_version
-          : findItemRequestTrail.version;
-      }
+      // siapkan payload trail
+      const payload = {
+        item_request_id: data.item_request_id ? data.item_request_id : trail.item_request_id,
+        item_request_version: data.item_request_version,
+        reference: "po",
+        reference_id: data.order_id,
+        reference_version: data.version,
+        quantity: data.quantity,
+        status: data.status === "draft" ? "waiting" : data.status,
+        created_by: data.created_by,
+      };
+
+      // update kalau read, insert kalau tidak
+      if (read) payload.unique_id = data.item_request_trail_id;
+
+      // simpan trail
+      const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
+      data.item_request_trail_version = this.item_request_trail_version
+        ? +this.item_request_trail_version
+        : +dataTrail.message.version;
 
       // handle purchase order
       if (data.order_id) {

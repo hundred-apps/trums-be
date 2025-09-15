@@ -157,23 +157,25 @@ export class HandlePurchaseOrder {
           data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
         }
 
-        // handle items request trail
-        let lastTrail = null;
-        if (item_request_trail && item_request_trail?.length >= 1) {
-          const handleItemRequestTrail = await HelperItemRequestTrail(tx, item_request_trail, "po", data);
+        // // handle items request trail
+        // let lastTrail = null;
+        // if (item_request_trail && item_request_trail?.length >= 1) {
+        //   const handleItemRequestTrail = await HelperItemRequestTrail(tx, item_request_trail, "po", data);
 
-          lastTrail = handleItemRequestTrail[handleItemRequestTrail.length - 1].message;
-        }
+        //   lastTrail = handleItemRequestTrail[handleItemRequestTrail.length - 1].message;
+        // }
 
         // handle item
         if (item) {
           // jika ada trail, tambahkan field ke setiap item
           const itemsWithTrail = item.map((e) => ({
             ...e,
-            ...(lastTrail && {
-              item_request_trail_id: lastTrail.unique_id,
-              item_request_trail_version: lastTrail.version,
-            }),
+            order_id: upsertResult.unique_id,
+            order_version: +upsertResult.version,
+            // ...(lastTrail && {
+            //   item_request_trail_id: lastTrail.unique_id,
+            //   item_request_trail_version: lastTrail.version,
+            // }),
           }));
 
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
