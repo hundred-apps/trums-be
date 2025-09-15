@@ -178,6 +178,7 @@ export class HandlePurchaseOrderItem {
       }
 
       if (UpsertCatalogue) {
+        data.catalogue_name = UpsertCatalogue.name;
         data.catalogue_version = UpsertCatalogue.version;
       }
       // handle vendor
