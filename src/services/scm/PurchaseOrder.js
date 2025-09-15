@@ -269,6 +269,7 @@ export class HandlePurchaseOrder {
     var result = [];
     for (const e of item) {
       const dataForItem = {
+        unique_id: e.unique_id || "",
         order_id: orderId,
         catalogue_id: e.item_id,
         catalogue_name: e.item_name,
