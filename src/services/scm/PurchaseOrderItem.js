@@ -148,17 +148,29 @@ export class HandlePurchaseOrderItem {
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
       // handle catalogue
-      // catalogue
       let UpsertCatalogue;
       if (data.catalogue_name && !data.catalogue_id) {
-        // Buat unit baru karena hanya ada nama
-        const Upsert = await new CatalogueExample({
-          name: data.catalogue_name,
-        }).upsert(tx);
+        // Cek apakah nama catalogue sudah ada
+        const existingCatalogue = await tx.catalogues.findFirst({
+          where: { name: data.catalogue_name },
+        }); // asumsi ada method findOne, kalau tidak bisa pakai getByName
 
-        UpsertCatalogue = Upsert.message;
+        if (existingCatalogue) {
+          // kalau sudah ada, pakai yang existing
+          UpsertCatalogue = existingCatalogue;
+        } else {
+          // kalau belum ada, buat baru
+          const Upsert = await new CatalogueExample({
+            name: data.catalogue_name,
+            created_by: data.created_by,
+          }).upsert(tx);
+
+          UpsertCatalogue = Upsert.message;
+        }
       } else if (data.catalogue_id) {
-        UpsertCatalogue = await new CatalogueExample({ unique_id: data.catalogue_id }).get();
+        UpsertCatalogue = await new CatalogueExample({
+          unique_id: data.catalogue_id,
+        }).get();
 
         if (!UpsertCatalogue) {
           if (data.catalogue_name) {
@@ -181,6 +193,7 @@ export class HandlePurchaseOrderItem {
         data.catalogue_name = UpsertCatalogue.name;
         data.catalogue_version = UpsertCatalogue.version;
       }
+
       // handle vendor
       if (data.vendor_id) {
         const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor");
