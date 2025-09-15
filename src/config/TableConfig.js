@@ -1004,15 +1004,10 @@ const TableConfig = {
               unit: true,
             },
           },
-          // purchase_request_item: true,
-        },
-      },
-      item_request: {
-        include: {
           item_request_trail: true,
-          catalogue: true,
         },
       },
+
       canvasing_item_vendor_summery: true,
       people: true,
     },
