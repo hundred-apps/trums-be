@@ -1004,7 +1004,11 @@ const TableConfig = {
               unit: true,
             },
           },
-          item_request_trail: true,
+          item_request_trail: {
+            include: {
+              item_request: true,
+            },
+          },
         },
       },
 
@@ -1021,7 +1025,11 @@ const TableConfig = {
       unit: true,
       canvassing: true,
       canvassing_vendor: true,
-      item_request_trail: true,
+      item_request_trail: {
+        include: {
+          item_request: true,
+        },
+      },
       people: true,
     },
   },
