@@ -148,28 +148,38 @@ export class HandlePurchaseOrderItem {
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
       // handle catalogue
-      if (data.catalogue_name || data.catalogue_id) {
-        const dataCatalogue = {
-          unique_id: data.catalogue_id ?? undefined,
+      // catalogue
+      let UpsertCatalogue;
+      if (data.catalogue_name && !data.catalogue_id) {
+        // Buat unit baru karena hanya ada nama
+        const Upsert = await new CatalogueExample({
           name: data.catalogue_name,
-          version: data.catalogue_version,
-        };
+        }).upsert(tx);
 
-        const catalogue = await new CatalogueExample(dataCatalogue);
+        UpsertCatalogue = Upsert.message;
+      } else if (data.catalogue_id) {
+        UpsertCatalogue = await new CatalogueExample({ unique_id: data.catalogue_id }).get();
 
-        const find = await catalogue.get({ unique_id: data.catalogue_id });
-        if (!find) {
-          const createCatalogue = await catalogue.upsert(tx);
-          data.catalogue_id = await createCatalogue.message.unique_id;
-        } else {
-          data.catalogue_id = await find.unique_id;
+        if (!UpsertCatalogue) {
+          if (data.catalogue_name) {
+            // Kalau catalogue_name ada, buat baru
+            const Upsert = await new CatalogueExample({
+              unique_id: data.catalogue_id,
+              name: data.catalogue_name,
+              created_by: data.created_by,
+            }).upsert(tx);
+
+            UpsertCatalogue = Upsert.message;
+          } else {
+            // Unit tidak ada dan nama tidak ada → error
+            throw new Error(`catalogue dengan ID ${data.catalogue_id} tidak ditemukan`);
+          }
         }
-
-        // const price = data.unit_price * data.quantity;
-
-        // data.total_price = price;
       }
 
+      if (UpsertCatalogue) {
+        data.catalogue_version = UpsertCatalogue.version;
+      }
       // handle vendor
       if (data.vendor_id) {
         const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor");
