@@ -10,6 +10,10 @@ import { ServiceContact } from "../Contact";
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { HelperGetTrails, HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
+import { ServicesFiles } from "../Files";
+import { DeleteFiles } from "../../libs/DeleteFiles";
+import { validateEntity } from "../../libs/ValidityEntity";
+import { HelperGetFiles } from "../../helper/HelperFiles";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -18,12 +22,12 @@ const config = TableConfig["purchase_order"];
 export class HandlePurchaseOrder {
   unique_id = "";
   unique_code = "";
-  vendor_id = 0;
+  vendor_id = "";
   vendor_name = "";
   vendor_version = 0;
   sourcing_document = "";
   total_price = 0;
-  delivery_address_id = 0;
+  delivery_address_id = "";
   delivery_address_version = 0;
   expected_arrival = 0;
   is_discount = false;
@@ -34,8 +38,8 @@ export class HandlePurchaseOrder {
   status = "draft";
   item = [];
   item_request_trail = [];
-
-  created_by = 0;
+  files = [];
+  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -62,6 +66,9 @@ export class HandlePurchaseOrder {
     const existingData = await model.findUnique({ where: { unique_id: this.unique_id }, include: config.includes });
 
     if (existingData) {
+      const findFiles = await HelperGetFiles("purchase_order", existingData.unique_id);
+      existingData.files = findFiles;
+
       const findItemRequestTrail = await HelperGetTrails("po", existingData);
 
       return existingData;
@@ -88,6 +95,8 @@ export class HandlePurchaseOrder {
 
     if (get && get.length > 0) {
       for (const item of get) {
+        const findFiles = await HelperGetFiles("purchase_order", item.unique_id);
+        item.files = findFiles;
         await HelperGetTrails("po", item);
       }
     }
@@ -105,14 +114,30 @@ export class HandlePurchaseOrder {
   }
 
   async upsert() {
+    let savedFiles = [];
+
     try {
-      const { item, item_request_trail, ...data } = this;
+      const { item, item_request_trail, files, ...data } = this;
       const timestamp = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
+      savedFiles = files;
+
+      if (data.vendor_version) data.vendor_version = +data.vendor_version;
+      if (data.total_price) data.total_price = +data.total_price;
+      if (data.delivery_address_version) data.delivery_address_version = +data.delivery_address_version;
+      if (data.expected_arrival) data.expected_arrival = +data.expected_arrival;
+      if (data.discount) data.discount = +data.discount;
+      if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;
+      if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
       if (item) {
         data.total_price = await this.getTotalPrice();
+      }
+
+      if (data.delivery_address_id) {
+        const FindDevliveryAddress = await validateEntity(tx, "address", data.delivery_address_id, "delivery address");
+        data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
       }
 
       data.unique_id = data.unique_id || (await GenerateString());
@@ -147,6 +172,22 @@ export class HandlePurchaseOrder {
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
         }
 
+        // handle file
+        if (files?.length >= 1) {
+          for (const dataFIles of files) {
+            const data = {
+              reference: "purchase_order",
+              reference_id: upsertResult.unique_id,
+              filename: dataFIles.filename,
+              filename_original: dataFIles.originalname,
+              mime_type: dataFIles.mimetype,
+              image_path: "/files",
+            };
+
+            const FilesCreate = await new ServicesFiles(data).upsert(tx);
+          }
+        }
+
         if (!existingData) delete data.created_by;
 
         await this.#createLog(tx, {
@@ -176,6 +217,11 @@ export class HandlePurchaseOrder {
 
       return { success: true, message: upsert };
     } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
       return { success: false, message: error.message || "An error occurred" };
     }
   }
@@ -350,13 +396,7 @@ export class HandlePurchaseOrder {
       where: {
         unique_id: this.unique_id,
       },
-      include: {
-        purchase_order_item: {
-          include: {
-            catalogue: true,
-          },
-        },
-      },
+      include: config.includes,
     });
 
     if (!read) {
@@ -365,6 +405,9 @@ export class HandlePurchaseOrder {
         message: "data tidak ditemukan",
       };
     }
+
+    const findFiles = await HelperGetFiles("purchase_order", read.unique_id);
+    read.files = findFiles;
 
     return {
       success: true,

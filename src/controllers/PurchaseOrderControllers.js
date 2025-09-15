@@ -2,16 +2,19 @@ import express from "express";
 import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
 import { VerifyToken } from "../libs/jwt";
 import ProcessSync from "../libs/ReadSync";
+import UploadFile from "../libs/HandleUpload";
 
 const PurchaseOrderControllers = express.Router();
 
 // create
-PurchaseOrderControllers.post(`/purchase-order-create`, VerifyToken(), async (req, res) => {
+PurchaseOrderControllers.post(`/purchase-order-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    if (files && files.length > 0) data = { ...data, files: files };
 
     const model = new HandlePurchaseOrder(data);
 

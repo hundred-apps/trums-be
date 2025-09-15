@@ -16,24 +16,24 @@ export class HandlePurchaseOrderItem {
   order_id = "";
   order_version = 1;
   vendor_id = "";
-  vendor_version = 0;
+  vendor_version = 1;
   item_request_trail_id = "";
   item_request_trail_version = 1;
   catalogue_id = "";
   catalogue_name = "";
-  catalogue_version = 0;
-  quantity = "";
-  unit_price = "";
-  total_price = "";
+  catalogue_version = 1;
+  quantity = 0;
+  unit_price = 0;
+  total_price = 0;
   is_warranty = false;
-  warranty = "";
+  warranty = 0;
   warranty_unit = "hari";
   is_discount = false;
-  discount = "";
+  discount = 0;
   discount_unit = "percent";
   delivery_time = 0;
   delivery_unit_time = "hari";
-  delivery_cost = "";
+  delivery_cost = 0;
   sourcing_document = "";
   additional_information = "";
   created_by = "";
@@ -130,6 +130,20 @@ export class HandlePurchaseOrderItem {
       const newVersion = await HandleVersion(read);
       const { purchase_order_item_tax, ...data } = this;
       data.version = +newVersion;
+
+      if (data.order_version) data.order_version = +data.order_version;
+      if (data.vendor_version) data.vendor_version = +data.vendor_version;
+      if (data.item_request_trail_version) data.item_request_trail_version = +data.item_request_trail_version;
+      if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
+      if (data.delivery_time) data.delivery_time = +data.delivery_time;
+      if (data.quantity) data.quantity = +data.quantity;
+      if (data.unit_price) data.unit_price = +data.unit_price;
+      if (data.total_price) data.total_price = +data.total_price;
+      if (data.warranty) data.warranty = +data.warranty;
+      if (data.discount) data.discount = +data.discount;
+      if (data.delivery_costs) data.delivery_costs = +data.delivery_costs;
+      if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
+      if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
       // handle catalogue
       if (data.catalogue_name || data.catalogue_id) {

@@ -245,6 +245,7 @@ enum reference_files {
   canvassing
   purchase_request
   inquiries
+  purchase_order
 }
 
 model file_catalogues {
@@ -1210,8 +1211,8 @@ model purchase_order {
   purchase_order_item      purchase_order_item[]
 
   people  people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  vendor  contacts? @relation(fields: [vendor_id], references: [unique_id])
-  address address?  @relation(fields: [delivery_address_id], references: [unique_id])
+  vendor  contacts? @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+  address address?  @relation(fields: [delivery_address_id], references: [unique_id], onDelete: Cascade)
   bills   bills[]
 }
 

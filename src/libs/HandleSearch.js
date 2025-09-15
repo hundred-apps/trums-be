@@ -77,6 +77,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     "canvassing",
     "purchase_request",
     "inquiries",
+    "purchase_order",
   ];
 
   const queryOptions = {
