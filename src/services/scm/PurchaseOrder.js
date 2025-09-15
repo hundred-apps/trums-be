@@ -36,6 +36,7 @@ export class HandlePurchaseOrder {
   delivery_cost = 0;
   additional_information = "";
   status = "draft";
+  date = 0;
   item = [];
   item_request_trail = [];
   files = [];
@@ -129,6 +130,7 @@ export class HandlePurchaseOrder {
       if (data.expected_arrival) data.expected_arrival = +data.expected_arrival;
       if (data.discount) data.discount = +data.discount;
       if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;
+      if (data.date) data.date = +data.date;
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
       if (item) {
