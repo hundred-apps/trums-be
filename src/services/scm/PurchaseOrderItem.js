@@ -36,6 +36,7 @@ export class HandlePurchaseOrderItem {
   delivery_cost = 0;
   sourcing_document = "";
   additional_information = "";
+  status = "";
   created_by = "";
   purchase_order_item_tax = [];
 
@@ -163,9 +164,9 @@ export class HandlePurchaseOrderItem {
           data.catalogue_id = await find.unique_id;
         }
 
-        const price = data.unit_price * data.quantity;
+        // const price = data.unit_price * data.quantity;
 
-        data.total_price = price;
+        // data.total_price = price;
       }
 
       // handle vendor

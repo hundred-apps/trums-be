@@ -133,9 +133,9 @@ export class HandlePurchaseOrder {
       if (data.date) data.date = +data.date;
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
-      if (item) {
-        data.total_price = await this.getTotalPrice();
-      }
+      // if (item) {
+      //   data.total_price = await this.getTotalPrice();
+      // }
 
       data.unique_id = data.unique_id || (await GenerateString());
       data.unique_code = data.unique_code || existingData.unique_code || (await GenerateUniqueCode("PO"));
@@ -282,6 +282,19 @@ export class HandlePurchaseOrder {
         vendor_version: item.vendor_version,
         unit_price: e.unit_price,
         quantity: e.quantity,
+        total_price: e.total_price ?? null,
+        is_warranty: e.is_warranty ?? false,
+        warranty: e.warranty ?? null,
+        warranty_unit: e.warranty_unit ?? null,
+        is_discount: e.is_discount ?? false,
+        discount: e.discount ?? 0,
+        discount_unit: e.discount_unit ?? "percent",
+        delivery_time: e.delivery_time ?? null,
+        delivery_unit_time: e.delivery_unit_time ?? null,
+        delivery_cost: e.delivery_cost ?? 0,
+        sourcing_document: e.sourcing_document ?? null,
+        additional_information: e.additional_information ?? "",
+        status: e.status ? e.status : this.status,
         created_by: this.created_by,
       };
 
