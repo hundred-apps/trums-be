@@ -169,13 +169,13 @@ export class HandlePurchaseOrderItem {
 
       // siapkan payload trail
       const payload = {
-        item_request_id: data.item_request_id ? data.item_request_id : trail?.item_request_id,
-        item_request_version: +data.item_request_version,
+        item_request_id: data.item_request_id ? data.item_request_id : trail?.item_request_id ?? "",
+        item_request_version: +data.item_request_version ?? "",
         reference: "po",
-        reference_id: data.order_id,
-        reference_version: data.version,
+        reference_id: data.order_id ?? "",
+        reference_version: data.version ?? 0,
         quantity: data.quantity,
-        status: data.status === "draft" ? "waiting" : data.status,
+        status: data.status === "draft" ? "waiting" : data.status === "waiting_approval" ? "waiting" : data.status,
         created_by: data.created_by,
       };
 
@@ -184,7 +184,11 @@ export class HandlePurchaseOrderItem {
 
       // simpan trail
       const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
+
       if (dataTrail.success) {
+        data.item_request_trail_id = data.item_request_trail_id
+          ? data.item_request_trail_id
+          : dataTrail.message.unique_id;
         data.item_request_trail_version = data.item_request_trail_version
           ? +data.item_request_trail_version
           : +dataTrail.message.version;
