@@ -72,23 +72,25 @@ export const HelperGetTrails = async (reference, existingData) => {
 export const HelperRelationGetTrails = async (existingData) => {
   existingData.data_reference = null;
 
-  switch (existingData.reference) {
-    case "po":
-      const findPO = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
-      existingData.data_reference = findPO ?? null;
-      break;
-    case "pr":
-      const findPr = await PurchaseRequestModel.findUnique({ where: { unique_id: existingData.reference_id } });
-      existingData.data_reference = findPr ?? null;
-      break;
-    case "inventory":
-      const findInventory = await new InventoriesModel.findUnique({
-        where: { unique_id: existingData.reference_id },
-      });
-      existingData.data_reference = findInventory ?? null;
-      break;
+  if (existingData.reference_id) {
+    switch (existingData.reference) {
+      case "po":
+        const findPO = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
+        existingData.data_reference = findPO ?? null;
+        break;
+      case "pr":
+        const findPr = await PurchaseRequestModel.findUnique({ where: { unique_id: existingData.reference_id } });
+        existingData.data_reference = findPr ?? null;
+        break;
+      case "inventory":
+        const findInventory = await new InventoriesModel.findUnique({
+          where: { unique_id: existingData.reference_id },
+        });
+        existingData.data_reference = findInventory ?? null;
+        break;
 
-    default:
-      break;
+      default:
+        break;
+    }
   }
 };
