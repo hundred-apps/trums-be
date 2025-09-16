@@ -24,8 +24,8 @@ export class HandlePurchaseOrderItem {
   item_request_trail_version = 1;
   pr_item_request_trail_id = "";
   pr_item_request_trail_version = 1;
-  item_request_id = "";
-  item_request_version = 1;
+  item_request_id = ""; // deleted
+  item_request_version = 1; // deleted
   catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 1;
@@ -184,8 +184,8 @@ export class HandlePurchaseOrderItem {
 
       // simpan trail
       const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
-      data.item_request_trail_version = this.item_request_trail_version
-        ? +this.item_request_trail_version
+      data.item_request_trail_version = data.item_request_trail_version
+        ? +data.item_request_trail_version
         : +dataTrail.message.version;
 
       // handle purchase order
@@ -207,6 +207,9 @@ export class HandlePurchaseOrderItem {
             ? +data.pr_item_request_trail_version
             : +FindPrRequestTrail.version;
       }
+
+      delete data.item_request_id;
+      delete data.item_request_version;
 
       // Melakukan upsert (insert jika data belum ada, update jika sudah ada)
       const result = await tx.purchase_order_item.upsert({
