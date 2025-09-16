@@ -429,7 +429,6 @@ export class HandlePurchaseOrder {
     }
 
     if (read.purchase_order_item && read.purchase_order_item.length > 0) {
-      let item_request_trail = [];
       for (const e of read.purchase_order_item) {
         const FindRequestTrail = await ItemRequestTrailModel.findMany({
           where: {
@@ -439,10 +438,8 @@ export class HandlePurchaseOrder {
           },
         });
 
-        item_request_trail.push(...FindRequestTrail);
+        e.po_item_request_trail = FindRequestTrail;
       }
-
-      read.item_request_trail = item_request_trail;
     }
 
     const findFiles = await HelperGetFiles("purchase_order", read.unique_id);

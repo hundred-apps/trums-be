@@ -215,6 +215,7 @@ const TableConfig = {
     includes: {
       item_request: true,
       purchase_order_item: true,
+      pr_purchase_order_item: true,
       canvassing_item: true,
       people: true,
     },
@@ -1106,7 +1107,7 @@ const TableConfig = {
   },
   purchase_order_item: {
     oneToMany: ["bill_item", "purchase_order_item_tax"],
-    oneToOne: ["purchase_order", "catalogue", "vendor", "item_request_trail"],
+    oneToOne: ["purchase_order", "catalogue", "vendor", "item_request_trail", "pr_item_request_trail"],
     searchFields: [
       "unique_id",
       "order_id",
@@ -1123,6 +1124,7 @@ const TableConfig = {
       catalogue: true,
       vendor: true,
       item_request_trail: true,
+      pr_item_request_trail: true,
       purchase_order_item_tax: true,
       bill_item: true,
     },
