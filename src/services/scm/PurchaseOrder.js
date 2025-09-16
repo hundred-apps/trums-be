@@ -271,36 +271,11 @@ export class HandlePurchaseOrder {
   async #upsertItems(tx, orderId, item) {
     var result = [];
     for (const e of item) {
-      const dataForItem = {
-        unique_id: e.unique_id || "",
-        order_id: orderId,
-        catalogue_id: e.item_id,
-        catalogue_name: e.item_name,
-        catalogue_version: e.item_version,
-        item_request_trail_id: e.item_request_trail_id ?? null,
-        item_request_trail_version: e.item_request_trail_version ?? null,
-        vendor_id: e.vendor_id,
-        vendor_name: e.vendor_name,
-        vendor_version: e.vendor_version,
-        unit_price: e.unit_price,
-        quantity: e.quantity,
-        total_price: e.total_price ?? null,
-        is_warranty: e.is_warranty ?? false,
-        warranty: e.warranty ?? null,
-        warranty_unit: e.warranty_unit ?? null,
-        is_discount: e.is_discount ?? false,
-        discount: e.discount ?? 0,
-        discount_unit: e.discount_unit ?? "percent",
-        delivery_time: e.delivery_time ?? null,
-        delivery_unit_time: e.delivery_unit_time ?? null,
-        delivery_cost: e.delivery_cost ?? 0,
-        sourcing_document: e.sourcing_document ?? null,
-        additional_information: e.additional_information ?? "",
-        status: e.status ? e.status : this.status,
-        created_by: this.created_by,
-      };
+      e.order_id = orderId;
+      e.status = e.status || this.status;
+      e.created_by = this.created_by;
 
-      const po_item = new HandlePurchaseOrderItem(dataForItem);
+      const po_item = new HandlePurchaseOrderItem(e);
       const insert = await po_item.upsert(tx);
 
       if (!insert.success) {
@@ -309,6 +284,7 @@ export class HandlePurchaseOrder {
 
       result.push(insert.message);
     }
+
     delete this.item;
 
     return result;
