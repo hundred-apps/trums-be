@@ -162,35 +162,33 @@ export class HandlePurchaseOrderItem {
         if (findVendor) data.vendor_version = data.vendor_version ? +data.vendor_version : +findVendor.version;
       }
 
-      if (this.item_request_trail_id) {
-        // validasi trail (sekali saja)
-        const trail = await tx.item_request_trail.findUnique({
-          where: {
-            unique_id: data.item_request_trail_id,
-          },
-        });
+      // validasi trail (sekali saja)
+      const trail = await tx.item_request_trail.findUnique({
+        where: {
+          unique_id: data.item_request_trail_id,
+        },
+      });
 
-        // siapkan payload trail
-        const payload = {
-          item_request_id: data.item_request_id ? data.item_request_id : trail.item_request_id,
-          item_request_version: data.item_request_version,
-          reference: "po",
-          reference_id: data.order_id,
-          reference_version: data.version,
-          quantity: data.quantity,
-          status: data.status === "draft" ? "waiting" : data.status,
-          created_by: data.created_by,
-        };
+      // siapkan payload trail
+      const payload = {
+        item_request_id: data.item_request_id ? data.item_request_id : trail.item_request_id,
+        item_request_version: data.item_request_version,
+        reference: "po",
+        reference_id: data.order_id,
+        reference_version: data.version,
+        quantity: data.quantity,
+        status: data.status === "draft" ? "waiting" : data.status,
+        created_by: data.created_by,
+      };
 
-        // update kalau read, insert kalau tidak
-        if (read) payload.unique_id = data.item_request_trail_id;
+      // update kalau read, insert kalau tidak
+      if (read) payload.unique_id = data.item_request_trail_id ?? "";
 
-        // simpan trail
-        const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
-        data.item_request_trail_version = this.item_request_trail_version
-          ? +this.item_request_trail_version
-          : +dataTrail.message.version;
-      }
+      // simpan trail
+      const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
+      data.item_request_trail_version = this.item_request_trail_version
+        ? +this.item_request_trail_version
+        : +dataTrail.message.version;
 
       // handle purchase order
       if (data.order_id) {
