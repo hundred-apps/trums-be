@@ -163,11 +163,9 @@ export class HandlePurchaseOrderItem {
       }
 
       // validasi trail (sekali saja)
-      const trail = await tx.item_request_trail.findUnique({
-        where: {
-          unique_id: data.item_request_trail_id,
-        },
-      });
+      const trail = await new ServicesItemRequestTrail({
+        unique_id: data.item_request_trail_id ?? "",
+      }).get();
 
       // siapkan payload trail
       const payload = {
