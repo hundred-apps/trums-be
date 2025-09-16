@@ -184,9 +184,11 @@ export class HandlePurchaseOrderItem {
 
       // simpan trail
       const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
-      data.item_request_trail_version = data.item_request_trail_version
-        ? +data.item_request_trail_version
-        : +dataTrail.message.version;
+      if (dataTrail) {
+        data.item_request_trail_version = data.item_request_trail_version
+          ? +data.item_request_trail_version
+          : +dataTrail.message.version;
+      }
 
       // handle purchase order
       if (data.order_id) {
