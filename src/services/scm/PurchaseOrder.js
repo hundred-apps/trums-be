@@ -271,9 +271,16 @@ export class HandlePurchaseOrder {
   async #upsertItems(tx, orderId, item) {
     var result = [];
     for (const e of item) {
-      e.order_id = orderId;
+      (e.catalogue_id = e.item_id ?? ""),
+        (e.catalogue_name = e.item_name ?? ""),
+        (e.catalogue_version = e.item_version ?? ""),
+        (e.order_id = orderId);
       e.status = e.status || this.status;
       e.created_by = this.created_by;
+
+      delete e.item_id;
+      delete e.item_name;
+      delete e.item_version;
 
       const po_item = new HandlePurchaseOrderItem(e);
       const insert = await po_item.upsert(tx);
