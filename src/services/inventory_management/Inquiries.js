@@ -83,7 +83,9 @@ export class ServicesInquiries {
 
     if (existingData.item_request && existingData.item_request.length > 0) {
       for (const item of existingData.item_request) {
-        await HelperRelationGetTrails(item);
+        for (const element of item.item_request_trail) {
+          await HelperRelationGetTrails(element);
+        }
       }
     }
 
