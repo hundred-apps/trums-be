@@ -1047,7 +1047,11 @@ const TableConfig = {
     ],
     model: CanvassingVendorModel,
     includes: {
-      canvassing_item: true,
+      canvassing_item: {
+        include: {
+          item_request_trail: true,
+        },
+      },
       canvassing_vendor_tax: true,
       vendor: true,
       catalogue: true,

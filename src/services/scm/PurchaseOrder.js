@@ -14,6 +14,7 @@ import { ServicesFiles } from "../Files";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { validateEntity } from "../../libs/ValidityEntity";
 import { HelperGetFiles } from "../../helper/HelperFiles";
+import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -425,6 +426,23 @@ export class HandlePurchaseOrder {
         success: false,
         message: "data tidak ditemukan",
       };
+    }
+
+    if (read.purchase_order_item && read.purchase_order_item.length > 0) {
+      let item_request_trail = [];
+      for (const e of read.purchase_order_item) {
+        const FindRequestTrail = await ItemRequestTrailModel.findMany({
+          where: {
+            reference: "po",
+            reference_id: read.unique_id,
+            item_request_id: e.item_request_trail.item_request_id,
+          },
+        });
+
+        item_request_trail.push(...FindRequestTrail);
+      }
+
+      read.item_request_trail = item_request_trail;
     }
 
     const findFiles = await HelperGetFiles("purchase_order", read.unique_id);
