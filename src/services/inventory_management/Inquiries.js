@@ -81,7 +81,11 @@ export class ServicesInquiries {
       return false;
     }
 
-    await HelperRelationGetTrails(existingData);
+    if (existingData.item_request && existingData.item_request.length > 0) {
+      for (const item of existingData.item_request) {
+        await HelperRelationGetTrails(item);
+      }
+    }
 
     const findFiles = await HelperGetFiles("inquiries", existingData.unique_id);
     existingData.files = findFiles;
