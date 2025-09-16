@@ -632,6 +632,7 @@ const TableConfig = {
         include: {
           inventory: true,
           catalogue: true,
+          item_request_trail: true,
         },
       },
       location: true,
