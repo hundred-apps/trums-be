@@ -83,7 +83,7 @@ export const HelperRelationGetTrails = async (existingData) => {
         existingData.data_reference = findPr ?? null;
         break;
       case "inventory":
-        const findInventory = await new InventoriesModel.findUnique({
+        const findInventory = await InventoriesModel.findUnique({
           where: { unique_id: existingData.reference_id },
         });
         existingData.data_reference = findInventory ?? null;
