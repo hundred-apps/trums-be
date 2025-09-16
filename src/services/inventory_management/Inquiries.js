@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperRelationGetTrails } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -79,6 +80,8 @@ export class ServicesInquiries {
     if (!existingData) {
       return false;
     }
+
+    await HelperRelationGetTrails(existingData);
 
     const findFiles = await HelperGetFiles("inquiries", existingData.unique_id);
     existingData.files = findFiles;
