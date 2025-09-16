@@ -169,7 +169,7 @@ export class HandlePurchaseOrderItem {
 
       // siapkan payload trail
       const payload = {
-        item_request_id: data.item_request_id ? data.item_request_id : trail.item_request_id,
+        item_request_id: data.item_request_id ? data.item_request_id : trail?.item_request_id,
         item_request_version: data.item_request_version,
         reference: "po",
         reference_id: data.order_id,
