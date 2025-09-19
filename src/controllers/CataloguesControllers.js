@@ -114,7 +114,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, r
 });
 
 // read
-CataloguesControllers.post(`/catalogues-inventory`, async (req, res) => {
+CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, res) => {
   try {
     const { limit = 10, offset = 1 } = req.query;
     const { keyword, location } = req.body;
