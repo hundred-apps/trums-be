@@ -114,71 +114,113 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, r
 });
 
 // read
-CataloguesControllers.post(`/catalogues-read-location`, async (req, res) => {
+CataloguesControllers.post(`/catalogues-inventory`, async (req, res) => {
   try {
-    const { keyword, location, limit = 10, offset = 1 } = req.body;
+    const { limit = 10, offset = 1 } = req.query;
+    const { keyword, location } = req.body;
 
     const parsedLimit = parseInt(limit);
     const parsedOffset = parseInt(offset);
     const skip = (parsedOffset - 1) * parsedLimit;
 
-    // Jalankan query secara paralel untuk mempercepat eksekusi
-    const [totalInventory, totalCatalogue, inventoryData, catalogueData] = await Promise.all([
-      InventoriesModel.count({
-        where: {
-          catalogue: { name: { contains: keyword } },
-          location: { name: { contains: location } },
-        },
-      }),
-      CataloguesModel.count({
-        where: {
-          OR: [
-            { name: { contains: keyword } },
-            { unique_code: { contains: keyword } },
-            { brand: { name: { contains: keyword } } },
-          ],
-          inventories_catalogue: { none: {} },
-        },
-      }),
-      InventoriesModel.findMany({
-        where: {
-          catalogue: { name: { contains: keyword } },
-          location: { name: { contains: location } },
-        },
-        include: {
-          catalogue: { select: { id: true, name: true } },
-          location: { select: { id: true, name: true } },
-        },
-      }),
-      CataloguesModel.findMany({
-        where: {
-          OR: [
-            { name: { contains: keyword } },
-            { unique_code: { contains: keyword } },
-            { brand: { name: { contains: keyword } } },
-          ],
-          inventories_catalogue: { none: {} },
-        },
-        include: {
-          brand: { select: { id: true, name: true } },
-        },
-      }),
-    ]);
+    // Build where conditions untuk search
+    const buildWhereCondition = (keyword, location) => {
+      const whereCondition = {};
 
-    const totalData = totalInventory + totalCatalogue;
+      if (keyword) {
+        whereCondition.OR = [
+          { name: { contains: keyword, mode: "insensitive" } },
+          { sn: { contains: keyword, mode: "insensitive" } },
+        ];
+      }
+
+      return whereCondition;
+    };
+
+    const buildInventoryWhereCondition = (keyword, location) => {
+      const whereCondition = {};
+
+      if (keyword || location) {
+        const conditions = [];
+
+        if (keyword) {
+          conditions.push(
+            { sn: { contains: keyword, mode: "insensitive" } },
+            { catalogue: { name: { contains: keyword, mode: "insensitive" } } }
+          );
+        }
+
+        if (location) {
+          conditions.push({
+            location: { name: { contains: location, mode: "insensitive" } },
+          });
+        }
+
+        whereCondition.OR = conditions;
+      }
+
+      return whereCondition;
+    };
+
+    // Query SEMUA data terlebih dahulu (untuk search yang akurat)
+    const catalogueData = await CataloguesModel.findMany({
+      where: buildWhereCondition(keyword, location),
+      select: {
+        name: true,
+        sn: true,
+      },
+    });
+
+    const inventoryData = await InventoriesModel.findMany({
+      where: buildInventoryWhereCondition(keyword, location),
+      select: {
+        sn: true,
+        catalogue: {
+          select: {
+            name: true,
+          },
+        },
+        location: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    });
+
+    // Transform data
+    const catalogueResults = catalogueData.map((item) => ({
+      catalogue_name: item?.name,
+      sn_number: item?.sn,
+      type: "catalogue",
+      location: "-",
+    }));
+
+    const inventoryResults = inventoryData.map((item) => ({
+      catalogue_name: item.catalogue?.name,
+      sn_number: item?.sn,
+      type: "inventory",
+      location: item?.location?.name ?? "-",
+    }));
+
+    // Gabungkan SEMUA hasil
+    const allResults = [...inventoryResults, ...catalogueResults];
+
+    // Hitung total data
+    const totalData = allResults.length;
     const totalPages = Math.ceil(totalData / parsedLimit);
 
-    // Gabungkan data, lalu lakukan pagination setelah digabung
-    const combinedData = [...inventoryData, ...catalogueData];
-    const paginatedData = combinedData.slice(skip, skip + parsedLimit);
+    // Apply pagination ke hasil gabungan
+    const paginatedResults = allResults.slice(skip, skip + parsedLimit);
 
     res.status(200).json({
       success: true,
-      message: "Berhasil mengambil data",
+      message: "berhasil",
       current_page: parsedOffset,
       total_page: totalPages,
       total_data: totalData,
-      query: paginatedData,
+      limit: parsedLimit,
+      query: paginatedResults, // Ini yang sudah di-paginate dengan benar
     });
   } catch (error) {
     res.status(500).json({
