@@ -398,6 +398,8 @@ enum reference_item_request_trail {
   inventory
   po
   pr
+  checkin
+  checkout
 }
 
 enum status_item_request_trail {

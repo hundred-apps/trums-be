@@ -111,6 +111,17 @@ export class ServicesItemRequestTrail {
           this.reference_version = this.reference_version > 0 ? this.reference_version : findInventory.version;
           break;
 
+        case "checkin":
+        case "checkout":
+          const FindMovementItem = await validateEntity(
+            tx,
+            "inventory_movement_item",
+            this.reference_id,
+            "inventory movement item"
+          );
+          this.reference_version = this.reference_version > 0 ? this.reference_version : FindMovementItem.version;
+          break;
+
         default:
           throw new Error("reference tidak valid");
       }

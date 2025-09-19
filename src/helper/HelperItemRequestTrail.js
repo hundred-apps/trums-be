@@ -1,4 +1,5 @@
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
+import InventoriyMovementItemModel from "../models/inventory_management/InventoryMovementItemModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
@@ -87,6 +88,13 @@ export const HelperRelationGetTrails = async (existingData) => {
           where: { unique_id: existingData.reference_id },
         });
         existingData.data_reference = findInventory ?? null;
+        break;
+      case "checkin":
+      case "checkout":
+        const FindMovementItem = await InventoriyMovementItemModel.findUnique({
+          where: { unique_id: existingData.reference_id },
+        });
+        existingData.data_reference = FindMovementItem ?? null;
         break;
 
       default:
