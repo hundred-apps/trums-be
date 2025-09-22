@@ -128,10 +128,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
       const whereCondition = {};
 
       if (keyword) {
-        whereCondition.OR = [
-          { name: { contains: keyword, mode: "insensitive" } },
-          { sn: { contains: keyword, mode: "insensitive" } },
-        ];
+        whereCondition.OR = [{ name: { contains: keyword } }, { sn: { contains: keyword } }];
       }
 
       return whereCondition;
@@ -144,15 +141,12 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
         const conditions = [];
 
         if (keyword) {
-          conditions.push(
-            { sn: { contains: keyword, mode: "insensitive" } },
-            { catalogue: { name: { contains: keyword, mode: "insensitive" } } }
-          );
+          conditions.push({ sn: { contains: keyword } }, { catalogue: { name: { contains: keyword } } });
         }
 
         if (location) {
           conditions.push({
-            location: { name: { contains: location, mode: "insensitive" } },
+            location: { name: { contains: location } },
           });
         }
 
