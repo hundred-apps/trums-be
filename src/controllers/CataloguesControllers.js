@@ -172,6 +172,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
       select: {
         unique_id: true,
         sn: true,
+        quantity: true,
         catalogue: {
           select: {
             unique_id: true,
@@ -189,21 +190,22 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
 
     // Transform data
     const catalogueResults = catalogueData.map((item) => ({
+      type: "catalogue",
       unique_id: item?.unique_id,
       catalogue_name: item?.name,
       sn_number: item?.sn,
-      type: "catalogue",
       location: "-",
     }));
 
     const inventoryResults = await Promise.all(
       inventoryData.map((item) => {
         const result = {
+          type: "inventory",
           unique_id: item?.unique_id,
+          quantity: item?.quantity ?? 0,
           catalogue_id: item?.catalogue?.unique_id,
           catalogue_name: item.catalogue?.name,
           sn_number: item?.sn,
-          type: "inventory",
           location_id: item?.location?.unique_id,
           location: item?.location?.name ?? "-",
         };
