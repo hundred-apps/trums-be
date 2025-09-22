@@ -140,11 +140,8 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
     const buildInventoryWhereCondition = (keyword, location) => {
       const whereCondition = {};
 
-      if (keyword || location) {
-        const conditions = [];
-
-        if (keyword) {
-          conditions.push(
+      const keywordConditions = keyword
+        ? [
             { unique_id: { contains: keyword } },
             { sn: { contains: keyword } },
             {
@@ -166,12 +163,36 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
               },
             },
             {
-              unit: { OR: [{ unique_id: { contains: keyword } }, { name: { contains: keyword } }] },
-            }
-          );
-        }
+              unit: {
+                OR: [{ unique_id: { contains: keyword } }, { name: { contains: keyword } }],
+              },
+            },
+          ]
+        : [];
 
-        whereCondition.OR = conditions;
+      const locationCondition = location
+        ? {
+            location: {
+              OR: [{ unique_id: { contains: location } }, { name: { contains: location } }],
+            },
+          }
+        : null;
+
+      // syarat wajib: catalogue_id not null
+      const baseCondition = { NOT: [{ catalogue_id: null }, { location_id: null }] };
+
+      if (keywordConditions.length && locationCondition) {
+        // keyword + location
+        whereCondition.AND = [baseCondition, { OR: keywordConditions }, locationCondition];
+      } else if (keywordConditions.length) {
+        // hanya keyword
+        whereCondition.AND = [baseCondition, { OR: keywordConditions }];
+      } else if (locationCondition) {
+        // hanya location
+        whereCondition.AND = [baseCondition, locationCondition];
+      } else {
+        // hanya catalogue_id not null
+        Object.assign(whereCondition, baseCondition);
       }
 
       return whereCondition;
@@ -230,10 +251,10 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
         type: "inventory",
         inventory_id: item?.unique_id,
         quantity: item?.quantity ?? 0,
-        catalogue_id: item?.catalogue?.unique_id,
-        catalogue_name: item.catalogue?.name,
+        catalogue_id: item?.catalogue?.unique_id ?? "-",
+        catalogue_name: item.catalogue?.name ?? "-",
         sn_number: item?.sn,
-        location_id: item?.location?.unique_id,
+        location_id: item?.location?.unique_id ?? "-",
         location_name: item?.location?.name ?? "-",
         unit_id: item?.unit?.unique_id,
         unit_name: item?.unit?.name ?? "-",
