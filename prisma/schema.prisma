@@ -1192,6 +1192,7 @@ model purchase_order {
   id                       Int                   @id @default(autoincrement())
   unique_id                String                @unique @db.VarChar(255)
   unique_code              String?               @unique @db.VarChar(255)
+  type                     type_po?
   vendor_id                String?
   vendor_name              String?
   vendor_version           Int?
@@ -1217,6 +1218,11 @@ model purchase_order {
   vendor  contacts? @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
   address address?  @relation(fields: [delivery_address_id], references: [unique_id], onDelete: Cascade)
   bills   bills[]
+}
+
+enum type_po {
+  po
+  so
 }
 
 model purchase_order_item {

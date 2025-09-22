@@ -23,6 +23,7 @@ const config = TableConfig["purchase_order"];
 export class HandlePurchaseOrder {
   unique_id = "";
   unique_code = "";
+  type = "";
   vendor_id = "";
   vendor_name = "";
   vendor_version = 0;
