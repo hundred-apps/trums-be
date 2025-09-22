@@ -39,6 +39,13 @@ export class HandlePurchaseOrder {
   additional_information = "";
   status = "draft";
   date = 0;
+  is_tempo = "";
+  term_payment = 0;
+  term_payment_unit = "";
+  method_payment = "";
+  bank_account_id = "";
+  bank_account_name = "";
+  bank_account_version = 1;
   item = [];
   item_request_trail = [];
   files = [];
@@ -127,17 +134,15 @@ export class HandlePurchaseOrder {
       savedFiles = files;
 
       if (data.vendor_version) data.vendor_version = +data.vendor_version;
-      if (data.total_price) data.total_price = +data.total_price;
+      if (data.total_price) data.total_price = parseFloat(data.total_price);
       if (data.delivery_address_version) data.delivery_address_version = +data.delivery_address_version;
       if (data.expected_arrival) data.expected_arrival = +data.expected_arrival;
-      if (data.discount) data.discount = +data.discount;
-      if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;
+      if (data.discount) data.discount = parseFloat(data.discount);
+      if (data.delivery_cost) data.delivery_cost = parseFloat(data.delivery_cost);
       if (data.date) data.date = +data.date;
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
-
-      // if (item) {
-      //   data.total_price = await this.getTotalPrice();
-      // }
+      if (data.is_tempo) data.is_tempo = JSON.parse(data.is_tempo);
+      if (data.term_payment) data.term_payment = +data.term_payment;
 
       data.unique_id = data.unique_id || (await GenerateString());
       data.unique_code = data.unique_code || existingData.unique_code || (await GenerateUniqueCode("PO"));
@@ -145,9 +150,6 @@ export class HandlePurchaseOrder {
       const upsert = await ps.$transaction(async (tx) => {
         // handle vendor
         if (data.vendor_name) await this.#handleVendor(tx, data, item);
-
-        // handle po
-        const upsertResult = await this.#upsertMainData(tx, data, newVersion, timestamp);
 
         if (data.delivery_address_id) {
           const FindDevliveryAddress = await validateEntity(
@@ -159,25 +161,21 @@ export class HandlePurchaseOrder {
           data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
         }
 
-        // // handle items request trail
-        // let lastTrail = null;
-        // if (item_request_trail && item_request_trail?.length >= 1) {
-        //   const handleItemRequestTrail = await HelperItemRequestTrail(tx, item_request_trail, "po", data);
+        if (data.bank_account_id) {
+          const FindBankAccount = await validateEntity(tx, "bank_accounts", data.bank_account_id, "bank accounts");
+          data.bank_account_name = data.bank_account_name ?? FindBankAccount.account_name;
+          data.bank_account_version = data.bank_account_version ? +data.bank_account_version : FindBankAccount.version;
+        }
 
-        //   lastTrail = handleItemRequestTrail[handleItemRequestTrail.length - 1].message;
-        // }
+        // handle po
+        const upsertResult = await this.#upsertMainData(tx, data, newVersion, timestamp);
 
         // handle item
         if (item) {
-          // jika ada trail, tambahkan field ke setiap item
           const itemsWithTrail = item.map((e) => ({
             ...e,
             order_id: upsertResult.unique_id,
             order_version: +upsertResult.version,
-            // ...(lastTrail && {
-            //   item_request_trail_id: lastTrail.unique_id,
-            //   item_request_trail_version: lastTrail.version,
-            // }),
           }));
 
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
@@ -239,7 +237,7 @@ export class HandlePurchaseOrder {
 
   async #handleVendor(tx, data, item) {
     const contactData = {
-      unique_id: data.vendor_id ?? null,
+      unique_id: data?.vendor_id ?? null,
       name: data.vendor_name,
       email: data.vendor_email ?? null,
       phone: data.vendor_phone ?? null,
@@ -251,13 +249,17 @@ export class HandlePurchaseOrder {
 
     if (!existingContact) {
       const newContact = await contact.upsert(tx);
+
       data.vendor_id = newContact.message.unique_id;
       item.vendor_id = newContact.message.unique_id;
       item.vendor_version = newContact.message.version;
     } else {
       data.vendor_id = existingContact.unique_id;
-      item.vendor_id = existingContact.unique_id;
-      item.vendor_version = existingContact.version;
+
+      if (item) {
+        item.vendor_id = existingContact.unique_id;
+        item.vendor_version = existingContact.version;
+      }
     }
   }
 

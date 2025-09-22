@@ -491,6 +491,9 @@ const TableConfig = {
     includes: {
       banks: true,
       payment: true,
+      invoices: true,
+      transactions: true,
+      purchase_order: true,
       people: true,
     },
   },
@@ -1088,10 +1091,9 @@ const TableConfig = {
   purchase_order: {
     oneToMany: ["purchase_order_item"],
     oneToOne: ["people", "vendor", "address"],
-    searchFields: ["unique_id", "unique_code", "vendor_name"],
+    searchFields: ["unique_id", "unique_code", "vendor_name", "bank_account_id", "bank_account_name"],
     model: PurchaseOrder,
     includes: {
-      address: true,
       purchase_order_item: {
         include: {
           catalogue: true,
@@ -1102,8 +1104,11 @@ const TableConfig = {
           },
         },
       },
+      address: true,
       vendor: true,
       bills: true,
+      bank: true,
+      people: true,
     },
   },
   purchase_order_item: {
