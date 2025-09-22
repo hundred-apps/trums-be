@@ -7,6 +7,7 @@ import CataloguesModel from "../models/CataloguesModel";
 import ps from "../models/PrismaModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import { VerifyToken } from "../libs/jwt";
+import { HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
 
 const CataloguesControllers = express.Router();
 
@@ -160,6 +161,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
     const catalogueData = await CataloguesModel.findMany({
       where: buildWhereCondition(keyword, location),
       select: {
+        unique_id: true,
         name: true,
         sn: true,
       },
@@ -168,14 +170,17 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
     const inventoryData = await InventoriesModel.findMany({
       where: buildInventoryWhereCondition(keyword, location),
       select: {
+        unique_id: true,
         sn: true,
         catalogue: {
           select: {
+            unique_id: true,
             name: true,
           },
         },
         location: {
           select: {
+            unique_id: true,
             name: true,
           },
         },
@@ -184,18 +189,28 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
 
     // Transform data
     const catalogueResults = catalogueData.map((item) => ({
+      unique_id: item?.unique_id,
       catalogue_name: item?.name,
       sn_number: item?.sn,
       type: "catalogue",
       location: "-",
     }));
 
-    const inventoryResults = inventoryData.map((item) => ({
-      catalogue_name: item.catalogue?.name,
-      sn_number: item?.sn,
-      type: "inventory",
-      location: item?.location?.name ?? "-",
-    }));
+    const inventoryResults = await Promise.all(
+      inventoryData.map((item) => {
+        const result = {
+          unique_id: item?.unique_id,
+          catalogue_id: item?.catalogue?.unique_id,
+          catalogue_name: item.catalogue?.name,
+          sn_number: item?.sn,
+          type: "inventory",
+          location_id: item?.location?.unique_id,
+          location: item?.location?.name ?? "-",
+        };
+
+        return HelperTrailQuantity(result.unique_id, result);
+      })
+    );
 
     // Gabungkan SEMUA hasil
     const allResults = [...inventoryResults, ...catalogueResults];
