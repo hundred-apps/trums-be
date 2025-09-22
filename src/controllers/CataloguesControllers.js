@@ -223,24 +223,25 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
       location: "-",
     }));
 
-    const inventoryResults = await Promise.all(
-      inventoryData.map((item) => {
-        const result = {
-          type: "inventory",
-          inventory_id: item?.unique_id,
-          quantity: item?.quantity ?? 0,
-          catalogue_id: item?.catalogue?.unique_id,
-          catalogue_name: item.catalogue?.name,
-          sn_number: item?.sn,
-          location_id: item?.location?.unique_id,
-          location_name: item?.location?.name ?? "-",
-          unit_id: item?.unit?.unique_id,
-          unit_name: item?.unit?.name ?? "-",
-        };
+    const inventoryResults = [];
 
-        return HelperTrailQuantity(result.unique_id, result);
-      })
-    );
+    for (const item of inventoryData) {
+      const result = {
+        type: "inventory",
+        inventory_id: item?.unique_id,
+        quantity: item?.quantity ?? 0,
+        catalogue_id: item?.catalogue?.unique_id,
+        catalogue_name: item.catalogue?.name,
+        sn_number: item?.sn,
+        location_id: item?.location?.unique_id,
+        location_name: item?.location?.name ?? "-",
+        unit_id: item?.unit?.unique_id,
+        unit_name: item?.unit?.name ?? "-",
+      };
+
+      const res = await HelperTrailQuantity(result.inventory_id, result);
+      inventoryResults.push(res);
+    }
 
     // Gabungkan SEMUA hasil
     const allResults = [...inventoryResults, ...catalogueResults];
