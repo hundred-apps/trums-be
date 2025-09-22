@@ -117,9 +117,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, r
 // read
 CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, res) => {
   try {
-    // const {  } = req.query;
     const { keyword, location, limit = 10, offset = 1 } = req.body;
-
     const parsedLimit = parseInt(limit);
     const parsedOffset = parseInt(offset);
     const skip = (parsedOffset - 1) * parsedLimit;
@@ -129,7 +127,11 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
       const whereCondition = {};
 
       if (keyword) {
-        whereCondition.OR = [{ name: { contains: keyword } }, { sn: { contains: keyword } }];
+        whereCondition.OR = [
+          { unique_id: { contains: keyword } },
+          { name: { contains: keyword } },
+          { sn: { contains: keyword } },
+        ];
       }
 
       return whereCondition;
@@ -142,13 +144,31 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
         const conditions = [];
 
         if (keyword) {
-          conditions.push({ sn: { contains: keyword } }, { catalogue: { name: { contains: keyword } } });
-        }
-
-        if (location) {
-          conditions.push({
-            location: { name: { contains: location } },
-          });
+          conditions.push(
+            { unique_id: { contains: keyword } },
+            { sn: { contains: keyword } },
+            {
+              catalogue: {
+                OR: [
+                  { unique_id: { contains: keyword } },
+                  { name: { contains: keyword } },
+                  { sn: { contains: keyword } },
+                ],
+              },
+            },
+            {
+              location: {
+                OR: [
+                  { unique_id: { contains: keyword } },
+                  { name: { contains: keyword } },
+                  { sn: { contains: keyword } },
+                ],
+              },
+            },
+            {
+              unit: { OR: [{ unique_id: { contains: keyword } }, { name: { contains: keyword } }] },
+            }
+          );
         }
 
         whereCondition.OR = conditions;
@@ -185,6 +205,12 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
             name: true,
           },
         },
+        unit: {
+          select: {
+            unique_id: true,
+            name: true,
+          },
+        },
       },
     });
 
@@ -201,13 +227,15 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
       inventoryData.map((item) => {
         const result = {
           type: "inventory",
-          unique_id: item?.unique_id,
+          inventory_id: item?.unique_id,
           quantity: item?.quantity ?? 0,
           catalogue_id: item?.catalogue?.unique_id,
           catalogue_name: item.catalogue?.name,
           sn_number: item?.sn,
           location_id: item?.location?.unique_id,
-          location: item?.location?.name ?? "-",
+          location_name: item?.location?.name ?? "-",
+          unit_id: item?.unit?.unique_id,
+          unit_name: item?.unit?.name ?? "-",
         };
 
         return HelperTrailQuantity(result.unique_id, result);
