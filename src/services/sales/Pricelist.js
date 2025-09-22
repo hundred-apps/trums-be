@@ -3,6 +3,7 @@ import cleanObject from "../../libs/CleanObject";
 import { handleKeyword } from "../../libs/HandleColumnSearch";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
 import ps from "../../models/PrismaModel";
 import PricelistModel from "../../models/sales/PricelistModel";
@@ -270,14 +271,19 @@ export class ServicesPricelist {
     this.version = +newVersion;
 
     if (!existingData) {
-      if (!this.name) throw new Error(`pricelist error : name harus di isi`);
-      // if (this.location_id) throw new Error(`pricelist error : location_id harus di isi`);
-      if (!this.starting_date) throw new Error(`pricelist error : starting_date harus di isi`);
+      if (!pricelist.name) throw new Error(`pricelist error : name harus di isi`);
+      // if (pricelist.location_id) throw new Error(`pricelist error : location_id harus di isi`);
+      if (!pricelist.starting_date) throw new Error(`pricelist error : starting_date harus di isi`);
     }
 
     if (!pricelist.unique_id) {
       const generateId = await GenerateString();
       pricelist.unique_id = generateId;
+    }
+
+    if (this.location_id) {
+      const FindLocation = await validateEntity(tx, "catalogues", pricelist.location_id, "location");
+      location_version = pricelist.location_version ? +pricelist.location_version : FindLocation.version;
     }
 
     const result = await tx.pricelist.upsert({
