@@ -1,6 +1,6 @@
 import { CatalogueExample } from "../services/Catalogues";
 
-export const HelperCatalogue = async (tx, data) => {
+export const HelperCatalogue = async (tx, data, type = "item") => {
   let UpsertCatalogue;
 
   if (data.catalogue_name && !data.catalogue_id) {
@@ -15,6 +15,7 @@ export const HelperCatalogue = async (tx, data) => {
     } else {
       // kalau belum ada, buat baru
       const Upsert = await new CatalogueExample({
+        type: type,
         name: data.catalogue_name,
         created_by: data.created_by,
       }).upsert(tx);
@@ -32,6 +33,7 @@ export const HelperCatalogue = async (tx, data) => {
         const Upsert = await new CatalogueExample({
           unique_id: data.catalogue_id,
           name: data.catalogue_name,
+          type: type,
           created_by: data.created_by,
         }).upsert(tx);
 

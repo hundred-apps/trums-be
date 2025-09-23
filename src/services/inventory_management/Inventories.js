@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperTrailQuantity } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -131,13 +132,17 @@ export class ServicesInventories {
     if (!existingData) {
       // Handle catalogue insertion
       if (!this.catalogue_id && this.catalogue_name) {
-        const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
-        this.catalogue_id = await catalogue.unique_id;
+        // const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
+        let UpsertCatalogue = await HelperCatalogue(tx, this);
+
+        this.catalogue_id = await UpsertCatalogue.unique_id;
       }
 
       // Handle location
       if (!this.location_id && this.location_name) {
-        const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+        // const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+        let UpsertCatalogue = await HelperCatalogue(tx, this, "place");
+
         this.location_id = await location.unique_id;
         this.location_version = this.location_version ?? location.version;
       }

@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -169,6 +170,10 @@ export class ServicesInventoryMovement {
     if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVENTORY MOVEMENT");
       data.unique_code = Ucode;
+    }
+
+    if (data.reference === "to") {
+      let UpsertCatalogue = await HelperCatalogue(tx, this, "place");
     }
 
     try {

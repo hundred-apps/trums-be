@@ -155,6 +155,7 @@ export class ServicesInventoryMovementItem {
       // Buat unit baru karena hanya ada nama
       const Upsert = await new CatalogueExample({
         name: data.location_name,
+        type: "place",
       }).upsert(tx);
 
       UpsertLocation = Upsert.message;
@@ -167,6 +168,7 @@ export class ServicesInventoryMovementItem {
           const Upsert = await new CatalogueExample({
             unique_id: data.location_id,
             name: data.location_name,
+            type: "place",
             created_by: data.created_by,
           }).upsert(tx);
 
