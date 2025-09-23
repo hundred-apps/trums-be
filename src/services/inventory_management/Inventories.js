@@ -143,8 +143,8 @@ export class ServicesInventories {
         // const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
         let UpsertCatalogue = await HelperCatalogue(tx, this, "place");
 
-        this.location_id = await location.unique_id;
-        this.location_version = this.location_version ?? location.version;
+        this.location_id = await UpsertCatalogue.unique_id;
+        this.location_version = this.location_version ?? UpsertCatalogue.version;
       }
     }
 

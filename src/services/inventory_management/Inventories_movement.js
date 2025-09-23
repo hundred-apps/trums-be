@@ -172,12 +172,22 @@ export class ServicesInventoryMovement {
       data.unique_code = Ucode;
     }
 
-    if (data.reference === "to") {
-      let UpsertCatalogue = await HelperCatalogue(tx, this, "place");
-    }
-
     try {
       const upsert = await ps.$transaction(async (tx) => {
+        if (data.reference_to === "catalogue") {
+          const dataLocation = {
+            catalogue_id: data.to ?? "",
+            catalogue_name: data.to_name ?? "",
+            created_by: data.created_by,
+          };
+
+          const upsertLocation = await HelperCatalogue(tx, dataLocation, "place");
+
+          data.to = data.to ?? upsertLocation.unique_id;
+          data.to_name = data.to_name ?? upsertLocation.name;
+          data.to_version = data.to_version ? +data.to_version : upsertLocation.version;
+        }
+
         // insert invetorie movement
         const result = await tx.inventory_movement.upsert({
           where: {
@@ -238,7 +248,9 @@ export class ServicesInventoryMovement {
               e.location_name = data.to_name;
             }
 
-            if (data.reference_to === "catalogue") e.location_name = data.to_name;
+            if (data.reference_to === "catalogue") {
+              e.location_name = data.to_name;
+            }
 
             if (data.reference_to === "contact") {
               e.contact_id = data.to || "";

@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -150,35 +151,7 @@ export class ServicesInventoryMovementItem {
     }
 
     // location
-    let UpsertLocation;
-    if (data.location_name && !data.location_id) {
-      // Buat unit baru karena hanya ada nama
-      const Upsert = await new CatalogueExample({
-        name: data.location_name,
-        type: "place",
-      }).upsert(tx);
-
-      UpsertLocation = Upsert.message;
-    } else if (data.location_id) {
-      UpsertLocation = await new CatalogueExample({ unique_id: data.location_id }).get();
-
-      if (!UpsertLocation) {
-        if (data.location_name) {
-          // Kalau location_name ada, buat baru
-          const Upsert = await new CatalogueExample({
-            unique_id: data.location_id,
-            name: data.location_name,
-            type: "place",
-            created_by: data.created_by,
-          }).upsert(tx);
-
-          UpsertLocation = Upsert.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`location dengan ID ${data.location_id} tidak ditemukan`);
-        }
-      }
-    }
+    let UpsertLocation = await HelperCatalogue(tx, data, "place");
 
     if (UpsertLocation) {
       data.location_name = data.location_name ?? UpsertLocation.name;
