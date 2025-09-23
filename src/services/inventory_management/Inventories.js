@@ -144,7 +144,7 @@ export class ServicesInventories {
       if (!this.location_id && this.location_name) {
         const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
         this.location_id = await location.unique_id;
-        this.location_version = this.location_name ?? location.version;
+        this.location_version = this.location_version ?? location.version;
       }
     }
 
