@@ -353,10 +353,10 @@ model item_request {
   description       String?
   inquiry_id        String?
   inquiry_version   Int?
-  request_qty       Float?  @db.Double
-  approved_qty      Float?  @db.Double
-  rejected_qty      Float?  @db.Double
-  remaining_qty     Float?  @db.Double
+  request_qty       Float?  @default(0) @db.Double
+  approved_qty      Float?  @default(0) @db.Double
+  rejected_qty      Float?  @default(0) @db.Double
+  remaining_qty     Float?  @default(0) @db.Double
   created_at        Int
   created_by        String? //relasi ke people
   updated_at        Int

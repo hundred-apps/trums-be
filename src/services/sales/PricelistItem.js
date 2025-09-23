@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import PricelistItemModel from "../../models/sales/PricelistItemModel";
 import { HandleLog } from "../Log";
@@ -97,6 +98,15 @@ export class ServicePricelistItem {
     if (!dataItem.unique_id) {
       const generateId = await GenerateString();
       dataItem.unique_id = generateId;
+    }
+
+    if (dataItem.inventory_id) {
+      const findInventory = await validateEntity(tx, "inventories", dataItem.inventory_id, "inventory");
+      dataItem.inventory_version = dataItem.inventory_version ? +dataItem.inventory_version : findInventory.version;
+    }
+
+    if (dataItem.pricelist_id) {
+      const FindPricelist = await validateEntity(tx, "pricelist", dataItem.pricelist_id, "pricelist");
     }
 
     const result = await tx.pricelist_item.upsert({

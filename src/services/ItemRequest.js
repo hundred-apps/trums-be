@@ -101,8 +101,23 @@ export class ServicesItemRequest {
     if (data.approved_qty) data.approved_qty = +data.approved_qty;
     if (data.request_qty) data.request_qty = +data.request_qty;
     if (data.rejected_qty) data.rejected_qty = +data.rejected_qty;
-    if (data.remaining_qty) data.remaining_qty = +data.remaining_qty;
     if (data.quantity) data.quantity = +data.quantity;
+
+    const request = +data.request_qty || existingData.request_qty || 0;
+    const approved = +data.approved_qty || existingData.approved_qty || 0;
+    const rejected = +data.rejected_qty || existingData.rejected_qty || 0;
+
+    const processed = approved + rejected;
+    const remaining = request - processed;
+
+    if (remaining < 0)
+      throw new Error(
+        `Item request error: total approved + rejected (${processed}) melebihi stok yang tersedia (${request})`
+      );
+
+    data.remaining_qty = remaining;
+
+    if (data.remaining_qty < 0) data.remaining_qty = 0; // jaga agar tidak negatif
 
     if (!data.unique_id) {
       const uid = await GenerateString();

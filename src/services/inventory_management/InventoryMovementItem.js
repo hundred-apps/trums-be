@@ -219,6 +219,7 @@ export class ServicesInventoryMovementItem {
     if (data.is_traceable) {
       data.is_traceable = JSON.parse(data.is_traceable);
       const dataInventories = {
+        unique_id: data.inventory_id ?? null,
         catalogue_name: data.name,
         location_name: data.location_name,
         is_traceable: JSON.parse(data.is_traceable ?? "false"), // Default false jika undefined/null
@@ -231,7 +232,6 @@ export class ServicesInventoryMovementItem {
         contact_id: data.contact_id ?? null, // Hanya null jika undefined/null
         contact_name: data.contact_name ?? null,
         contact_version: data.contact_version ?? null,
-        unique_id: data.inventory_id ?? null,
         unit_id: data.unit_id ?? null,
         catalogue_id: data.catalogue_id ?? null,
         location_id: data.location_id ?? null,

@@ -236,7 +236,13 @@ export class ServicesInventoryMovement {
 
             if (data.reference_to === "catalogue") e.location_name = data.to_name;
 
-            const updateInvenMoveItem = await new ServicesInventoryMovementItem(e).upsert(tx);
+            if (data.reference_to === "contact") {
+              e.contact_id = data.to || "";
+              e.contact_name = data.to_name || "";
+              e.contact_version = data.to_version || "";
+            }
+
+            const updateInvenMoveItem = await (await new ServicesInventoryMovementItem(e).upsert(tx)).message;
             if (!updateInvenMoveItem) throw new Error(`Failed to update inventories ${result}`);
 
             // handle upsert new pricelist
@@ -250,7 +256,9 @@ export class ServicesInventoryMovement {
               });
 
               // Cari item pricelist berdasarkan inventory_id
-              const pricelistItemService = new ServicePricelistItem({ inventory_id: e.inventory_id });
+              const pricelistItemService = new ServicePricelistItem({
+                inventory_id: e.inventory_id || updateInvenMoveItem.inventory_id,
+              });
               const FindPricelistItem = await pricelistItemService.getInventoryId();
 
               if (pricelist && FindPricelistItem) {
@@ -272,14 +280,13 @@ export class ServicesInventoryMovement {
                   starting_date: generateDate,
                   pricelist_item: [
                     {
-                      inventory_id: e.inventory_id,
+                      inventory_id: e.inventory_id || updateInvenMoveItem.inventory_id,
                       inventory_version: +e.inventory_version || 1,
                       selling_price: +e.selling_price || 0,
                       stok: +e.quantity || 0,
                     },
                   ],
                 };
-
                 await new ServicesPricelist(newPricelistData).upsert(tx);
               }
             }
@@ -295,7 +302,7 @@ export class ServicesInventoryMovement {
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
               if (e.contact_version) inventoryData.contact_version = e.contact_version;
 
-              if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
+              if (e.inventory_id) inventoryData.unique_id = e.inventory_id || updateInvenMoveItem.inventory_id;
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
 
               const Inventories = await new ServicesInventories(inventoryData);

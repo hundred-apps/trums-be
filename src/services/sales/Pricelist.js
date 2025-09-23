@@ -19,7 +19,7 @@ export class ServicesPricelist {
   unique_id = "";
   name = "";
   location_id = "";
-  location_version = "";
+  location_version = 0;
   created_by = "";
   pricelist_item = [];
   reference = "";
@@ -283,7 +283,7 @@ export class ServicesPricelist {
 
     if (this.location_id) {
       const FindLocation = await validateEntity(tx, "catalogues", pricelist.location_id, "location");
-      location_version = pricelist.location_version ? +pricelist.location_version : FindLocation.version;
+      pricelist.location_version = pricelist.location_version ? +pricelist.location_version : FindLocation.version;
     }
 
     const result = await tx.pricelist.upsert({
