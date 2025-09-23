@@ -13,7 +13,6 @@ import { HandleLog } from "../Log";
 import { ServicesPricelist } from "../sales/Pricelist";
 import { ServicePricelistItem } from "../sales/PricelistItem";
 import { ServicesDeliveries } from "../scm/Deliveries";
-import { ServicesFilesInventoryMovement } from "./FilesInventoryMovement";
 import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
 import { ServicesInventoryMovementItem } from "./InventoryMovementItem";

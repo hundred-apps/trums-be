@@ -3,7 +3,6 @@ import { ServicesInventoryMovement } from "../../services/inventory_management/I
 import { VerifyToken } from "../../libs/jwt";
 import UploadFile from "../../libs/HandleUpload";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
-import { ServiceTransactionRecaps } from "../../services/TransactionRecaps";
 
 const InventoryMovementControllers = express.Router();
 

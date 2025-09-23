@@ -3,7 +3,6 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
-import ps from "../../models/PrismaModel";
 import PricelistItemModel from "../../models/sales/PricelistItemModel";
 import { HandleLog } from "../Log";
 import { ServicesPricelistPromo } from "./PricelistPromo";
