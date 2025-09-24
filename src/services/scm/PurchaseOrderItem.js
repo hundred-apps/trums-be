@@ -180,10 +180,10 @@ export class HandlePurchaseOrderItem {
       };
 
       // update kalau read, insert kalau tidak
-      if (read) payload.unique_id = data.item_request_trail_id ?? "";
+      payload.unique_id = data.item_request_trail_id ?? read.item_request_trail_id ?? "";
 
       // simpan trail
-      if (trail || data.item_request_id) {
+      if (trail || (data.item_request_id && payload.unique_id)) {
         const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
 
         if (dataTrail.success) {
@@ -200,6 +200,19 @@ export class HandlePurchaseOrderItem {
       if (data.order_id) {
         const findOrder = await validateEntity(tx, "purchase_order", data.order_id, "purchase order");
         if (findOrder) data.order_version = data.order_version ? +data.order_version : +findOrder.version;
+      }
+
+      // handle item request trail
+      if (data.item_request_trail_id) {
+        const findIRTrail = await validateEntity(
+          tx,
+          "item_request_trail",
+          data.item_request_trail_id,
+          "item request_trail"
+        );
+        data.item_request_trail_version = data.item_request_trail_version
+          ? +data.item_request_trail_version
+          : +findIRTrail.version;
       }
 
       // handle pr item request trails
