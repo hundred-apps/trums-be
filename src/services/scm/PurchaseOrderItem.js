@@ -170,7 +170,7 @@ export class HandlePurchaseOrderItem {
       // siapkan payload trail
       const payload = {
         item_request_id: data.item_request_id ? data.item_request_id : trail?.item_request_id ?? "",
-        item_request_version: +data.item_request_version ?? "",
+        item_request_version: data.item_request_version ? +data.item_request_version : trail?.item_request_version ?? 0,
         reference: "po",
         reference_id: data.order_id ?? "",
         reference_version: data.version ?? 0,
@@ -183,15 +183,17 @@ export class HandlePurchaseOrderItem {
       if (read) payload.unique_id = data.item_request_trail_id ?? "";
 
       // simpan trail
-      const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
+      if (trail || data.item_request_id) {
+        const dataTrail = await new ServicesItemRequestTrail(payload).upsert(tx);
 
-      if (dataTrail.success) {
-        data.item_request_trail_id = data.item_request_trail_id
-          ? data.item_request_trail_id
-          : dataTrail.message.unique_id;
-        data.item_request_trail_version = data.item_request_trail_version
-          ? +data.item_request_trail_version
-          : +dataTrail.message.version;
+        if (dataTrail.success) {
+          data.item_request_trail_id = data.item_request_trail_id
+            ? data.item_request_trail_id
+            : dataTrail.message.unique_id;
+          data.item_request_trail_version = data.item_request_trail_version
+            ? +data.item_request_trail_version
+            : +dataTrail.message.version;
+        }
       }
 
       // handle purchase order
