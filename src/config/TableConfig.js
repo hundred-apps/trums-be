@@ -1113,7 +1113,7 @@ const TableConfig = {
   },
   purchase_order_item: {
     oneToMany: ["bill_item", "purchase_order_item_tax"],
-    oneToOne: ["purchase_order", "catalogue", "vendor", "item_request_trail", "pr_item_request_trail"],
+    oneToOne: ["purchase_order", "catalogue", "unit", "vendor", "item_request_trail", "pr_item_request_trail"],
     searchFields: [
       "unique_id",
       "order_id",
@@ -1121,6 +1121,8 @@ const TableConfig = {
       "item_request_trail_id",
       "catalogue_id",
       "catalogue_name",
+      "unit_id",
+      "unit_name",
       "sourcing_document",
       "additional_information",
     ],
@@ -1128,6 +1130,7 @@ const TableConfig = {
     includes: {
       purchase_order: true,
       catalogue: true,
+      unit: true,
       vendor: true,
       item_request_trail: true,
       pr_item_request_trail: true,

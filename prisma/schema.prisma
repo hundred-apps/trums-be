@@ -328,14 +328,15 @@ model units {
   updated_at Int
   version    Int     @default(1)
 
-  people            people?             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventories       inventories[]
-  item_request      item_request[]
-  maintenance_item  maintenance_item[]
-  invoice_item      invoice_item[]
-  canvassing_vendor canvassing_vendor[]
-  canvassing_item   canvassing_item[]
+  people              people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories         inventories[]
+  item_request        item_request[]
+  maintenance_item    maintenance_item[]
+  invoice_item        invoice_item[]
+  canvassing_vendor   canvassing_vendor[]
+  canvassing_item     canvassing_item[]
   // purchase_request_items purchase_request_items[]
+  purchase_order_item purchase_order_item[]
 }
 
 model item_request {
@@ -1261,6 +1262,9 @@ model purchase_order_item {
   catalogue_id                  String?
   catalogue_name                String?
   catalogue_version             Int?
+  unit_id                       String?
+  unit_name                     String?
+  unit_version                  Int?
   quantity                      Float?              @default(0)
   unit_price                    Float?
   total_price                   Float?
@@ -1282,7 +1286,8 @@ model purchase_order_item {
   updated_at                    Int
 
   purchase_order        purchase_order?     @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
-  catalogue             catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: SetNull)
+  catalogue             catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  unit                  units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   people                people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   vendor                contacts?           @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
   item_request_trail    item_request_trail? @relation(fields: [item_request_trail_id], references: [unique_id], onDelete: Cascade)

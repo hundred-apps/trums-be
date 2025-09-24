@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -29,6 +30,9 @@ export class HandlePurchaseOrderItem {
   catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 1;
+  unit_id = "";
+  unit_name = "";
+  unit_version = 1;
   quantity = 0;
   unit_price = 0;
   total_price = 0;
@@ -153,7 +157,11 @@ export class HandlePurchaseOrderItem {
       if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
 
+      // catalogue
       let UpsertCatalogue = await HelperCatalogue(tx, data);
+
+      // unit
+      let UpsertUnit = await HelperUnit(tx, data);
 
       // handle vendor
       if (data.vendor_id) {
