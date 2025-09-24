@@ -166,7 +166,7 @@ export class ServicesCanvassingVendor {
         : FindCanvasItem.version;
     }
 
-    // canvassing item
+    // pricetag item
     if (data.pricetag_item_id) {
       const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
       data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;

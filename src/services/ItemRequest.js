@@ -98,22 +98,22 @@ export class ServicesItemRequest {
 
     data.version = +newVersion;
 
-    if (data.approved_qty) data.approved_qty = +data.approved_qty;
-    if (data.request_qty) data.request_qty = +data.request_qty;
-    if (data.rejected_qty) data.rejected_qty = +data.rejected_qty;
-    if (data.quantity) data.quantity = +data.quantity;
+    ["approved_qty", "request_qty", "rejected_qty", "quantity"].forEach((key) => {
+      if (data[key]) data[key] = +data[key];
+    });
 
-    const request = +data.request_qty || existingData.request_qty || 0;
-    const approved = +data.approved_qty || existingData.approved_qty || 0;
-    const rejected = +data.rejected_qty || existingData.rejected_qty || 0;
+    const request = data?.request_qty ?? existingData?.request_qty ?? 0;
+    const approved = data?.approved_qty ?? existingData?.approved_qty ?? 0;
+    const rejected = data?.rejected_qty ?? existingData?.rejected_qty ?? 0;
 
     const processed = approved + rejected;
     const remaining = request - processed;
 
-    if (remaining < 0)
+    if (remaining < 0) {
       throw new Error(
         `Item request error: total approved + rejected (${processed}) melebihi stok yang tersedia (${request})`
       );
+    }
 
     data.remaining_qty = remaining;
 
@@ -136,7 +136,7 @@ export class ServicesItemRequest {
 
     // const upsert = await ps.$transaction(async (tx) => {
     // Handle catalogue insertion
-    if (data.catalogue_name) {
+    if (data.catalogue_name || data.catalogue_id) {
       const create = await this.handleCatalogue(
         data.catalogue_id,
         data.catalogue_name,
@@ -231,7 +231,7 @@ export class ServicesItemRequest {
     const catalogue = new CatalogueExample(dataCatalogue);
     const find = await catalogue.get();
 
-    if (!find) {
+    if (!find || sn) {
       const upsert = await catalogue.upsert(tx);
 
       return upsert.message;
