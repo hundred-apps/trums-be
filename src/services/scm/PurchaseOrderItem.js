@@ -180,7 +180,7 @@ export class HandlePurchaseOrderItem {
       };
 
       // update kalau read, insert kalau tidak
-      payload.unique_id = data.item_request_trail_id ?? read.item_request_trail_id ?? "";
+      payload.unique_id = data?.item_request_trail_id ?? read?.item_request_trail_id ?? "";
 
       // simpan trail
       if (trail || (data.item_request_id && payload.unique_id)) {
