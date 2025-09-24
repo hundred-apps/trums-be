@@ -259,7 +259,7 @@ export class ServicesInventoryMovement {
             }
 
             const updateInvenMoveItem = await (await new ServicesInventoryMovementItem(e).upsert(tx)).message;
-            if (!updateInvenMoveItem) throw new Error(`Failed to update inventories ${result}`);
+            if (!updateInvenMoveItem) throw new Error(`Failed to inventory movement item ${result}`);
 
             // handle upsert new pricelist
             if (data.reference_to === "contact") {

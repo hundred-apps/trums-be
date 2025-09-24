@@ -140,11 +140,16 @@ export class ServicesInventories {
 
       // Handle location
       if (!this.location_id && this.location_name) {
+        const dataLocation = {
+          catalogue_id: this.location_id,
+          catalogue_name: this.location_name,
+          created_by: this.created_by,
+        };
         // const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-        let UpsertCatalogue = await HelperCatalogue(tx, this, "place");
+        let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
 
-        this.location_id = await UpsertCatalogue.unique_id;
-        this.location_version = this.location_version ?? UpsertCatalogue.version;
+        this.location_id = await UpsertLocation.unique_id;
+        this.location_version = this.location_version ?? UpsertLocation.version;
       }
     }
 
