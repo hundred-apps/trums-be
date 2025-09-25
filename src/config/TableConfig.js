@@ -82,6 +82,8 @@ import OfferItemVendorTaxModel from "../models/OfferItemvendorTax";
 import CanvassingItemVendorSummeryModel from "../models/scm/CanvassingItemVendorSummery";
 import PurchaseRequestItemsModel from "../models/scm/PurchaseRequestItemsModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
+import AdjustmentsTransactionModel from "../models/AdjustmentsTransactionModel";
+import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 
 const TableConfig = {
   catalogues: {
@@ -187,6 +189,26 @@ const TableConfig = {
     includes: {
       item_request: true,
       inventories: true,
+    },
+  },
+  adjustments_transaction: {
+    oneToMany: ["reference_transaction_adjustment"],
+    oneToOne: ["people"],
+    searchFields: ["unique_id", "name", "unique_code"],
+    model: AdjustmentsTransactionModel,
+    includes: {
+      reference_transaction_adjustment: true,
+      people: true,
+    },
+  },
+  reference_transaction_adjustment: {
+    oneToMany: [],
+    oneToOne: ["people", "adjustments_transaction"],
+    searchFields: ["unique_id", "reference", "reference_id", "adjustment_id", "party_type", "party_id"],
+    model: ReferenceTransactionAdjustmentModel,
+    includes: {
+      adjustments_transaction: true,
+      people: true,
     },
   },
   item_request: {

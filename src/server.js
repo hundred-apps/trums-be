@@ -90,6 +90,8 @@ import OfferItemVendorTaxControllers from "./controllers/OfferItemVendorTaxContr
 import CanvassingItemVendorSummeryControllers from "./controllers/scm/CanvassingItemVendorSummeryControllers";
 import PurchaseRequestItemsControllers from "./controllers/scm/PurchaseRequestItemsControllers";
 import ItemRequestTrailControllers from "./controllers/ItemRequestTrailControllers";
+import AdjustmentsTransactionControllers from "./controllers/AdjustmentsTransactionControllers";
+import ReferenceTransactionControllers from "./controllers/ReferenceTransactionControllers";
 
 LoadEnv();
 export const app = express();
@@ -189,6 +191,8 @@ app.use("/api", AccountsControllers);
 app.use("/api", TransactionsControllers);
 app.use("/api", TransactionItemsControllers);
 app.use("/api", LaporanControllers);
+app.use("/api", AdjustmentsTransactionControllers);
+app.use("/api", ReferenceTransactionControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {
