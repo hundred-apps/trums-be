@@ -36,7 +36,7 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
 PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { type = "single" } = req.body;
-    const { page = 1, limit = 10 } = req.query;
+    const { page = 1, limit = 10 } = req.body;
 
     const { uid } = req.params;
     const data = req.body;
