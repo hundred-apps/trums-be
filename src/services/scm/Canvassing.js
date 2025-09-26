@@ -1,9 +1,14 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
-import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
+import {
+  GetRefTransaction,
+  HelperGetTransactionRef,
+  HelperRefrenceTransaction,
+} from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
 import { ServicesFiles } from "../Files";
@@ -56,8 +61,22 @@ export class ServicesCanvassing {
     });
 
     if (existingData) {
+      existingData.source = null;
+      if (existingData.source_document) {
+        const findInquiry = await InquiriesModel.findFirst({
+          where: {
+            unique_code: existingData.source_document,
+          },
+        });
+
+        if (findInquiry) existingData.source = findInquiry;
+      }
+
       const findFiles = await HelperGetFiles("canvassing", existingData.unique_id);
       existingData.files = findFiles;
+
+      await HelperGetTransactionRef("canvassing", existingData);
+
       return existingData;
     } else {
       return false;
@@ -82,8 +101,21 @@ export class ServicesCanvassing {
 
     const enrichedData = [];
     for (const item of get) {
+      item.source = null;
+      if (item.source_document) {
+        const findInquiry = await InquiriesModel.findFirst({
+          where: {
+            unique_code: item.source_document,
+          },
+        });
+
+        if (findInquiry) item.source = findInquiry;
+      }
+
       const findFiles = await HelperGetFiles("canvassing", item.unique_id);
       item.files = findFiles;
+      await HelperGetTransactionRef("canvassing", item);
+
       enrichedData.push(item);
     }
 

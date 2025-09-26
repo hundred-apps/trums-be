@@ -1,7 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
-import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
+import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -82,6 +82,8 @@ export class ServiceInvoices {
       const enrichedData = await HelperInvoiceRefence(existingData);
       const findFiles = await HelperGetFiles("invoices", existingData.unique_id);
       enrichedData.files = findFiles;
+      await HelperGetTransactionRef("invoice", existingData);
+
       return enrichedData;
     } else {
       return false;
@@ -105,6 +107,7 @@ export class ServiceInvoices {
     for (const item of results) {
       const findFiles = await HelperGetFiles("invoices", item.unique_id);
       item.files = findFiles;
+      await HelperGetTransactionRef("invoice", item);
 
       enrichedData.push(await HelperInvoiceRefence(item));
     }

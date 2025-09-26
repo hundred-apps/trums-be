@@ -16,7 +16,7 @@ import { validateEntity } from "../../libs/ValidityEntity";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
 import { ServiceRefrenceTransaction } from "../RefrenceTransaction";
-import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
+import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -83,6 +83,7 @@ export class HandlePurchaseOrder {
       existingData.files = findFiles;
 
       const findItemRequestTrail = await HelperGetTrails("po", existingData);
+      await HelperGetTransactionRef("po", existingData);
 
       return existingData;
     } else {
@@ -111,6 +112,7 @@ export class HandlePurchaseOrder {
         const findFiles = await HelperGetFiles("purchase_order", item.unique_id);
         item.files = findFiles;
         await HelperGetTrails("po", item);
+        await HelperGetTransactionRef("po", item);
       }
     }
 

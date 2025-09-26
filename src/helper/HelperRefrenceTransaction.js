@@ -1,5 +1,6 @@
 import InvoicesModel from "../models/finance_management/InvoicesModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
+import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import { ServiceRefrenceTransaction } from "../services/RefrenceTransaction";
 
@@ -21,6 +22,17 @@ export const HelperRefrenceTransaction = async (tx, reference_transaction, data,
   }
 
   return result;
+};
+
+export const HelperGetTransactionRef = async (reference, existingData) => {
+  const trails = await ReferenceTransactionAdjustmentModel.findMany({
+    where: { reference, reference_id: existingData.unique_id },
+    orderBy: { version: "desc" },
+  });
+
+  existingData.reference_transaction = trails ?? null;
+
+  return trails;
 };
 
 export const GetRefTransaction = async (existingData) => {
