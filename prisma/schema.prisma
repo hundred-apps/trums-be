@@ -41,22 +41,28 @@ enum operator_type {
 }
 
 model reference_transaction_adjustment {
-  unique_id          String   @id @db.VarChar(64)
+  unique_id          String              @id @db.VarChar(64)
   reference          String?
   reference_id       String?
-  adjustment_id      String?  @db.VarChar(64)
+  adjustment_id      String?             @db.VarChar(64)
   adjustment_version Int?
-  value              Decimal? @db.Decimal(18, 2)
-  amount             Decimal  @db.Decimal(18, 2)
+  value              Decimal?            @db.Decimal(18, 2)
+  amount             Decimal             @db.Decimal(18, 2)
   party_type         String?
-  party_id           String?  @db.VarChar(64) // relasi tapi dynamic seperti refrence
-  version            Int?     @default(1)
+  party_id           String?             @db.VarChar(64) // relasi tapi dynamic seperti refrence
+  version            Int?                @default(1)
+  type               reference_trx_type?
   created_by         String?
   created_at         Int?
   updated_at         Int?
 
   people                  people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   adjustments_transaction adjustments_transaction? @relation(fields: [adjustment_id], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+enum reference_trx_type {
+  percent
+  amount
 }
 
 model brands {

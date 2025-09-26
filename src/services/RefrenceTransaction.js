@@ -21,6 +21,7 @@ export class ServiceRefrenceTransaction {
   amount = 0;
   party_type = "";
   party_id = ""; // relasi tapi dynamic seperti refrence
+  type = "";
   version = 0;
   created_by = "";
 
