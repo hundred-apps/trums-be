@@ -169,23 +169,37 @@ export class ServicesCanvassing {
         await HelperInsertFiles(tx, files, result, "canvassing");
 
         // handle canvassing_items
-        if (canvassing_items?.length > 0) {
-          await Promise.all(
-            canvassing_items.map((e) => {
-              Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
-              return new ServicesCanvassingItem(e).upsert(tx);
-            })
-          );
+        if (canvassing_items && canvassing_items?.length > 0) {
+          // await Promise.all(
+          //   canvassing_items.map((e) => {
+          //     Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
+          //     return new ServicesCanvassingItem(e).upsert(tx);
+          //   })
+          // );
+
+          for (const item of canvassing_items) {
+            item.canvassing_id = dataWithOutItem.unique_id;
+            item.created_by = dataWithOutItem.created_by;
+
+            const upsertVendorTax = await new ServicesCanvassingItem(item).upsert(tx);
+          }
         }
 
         // handle canvassing_items_vendor_summery
-        if (canvassing_items_vendor_summery?.length > 0) {
-          await Promise.all(
-            canvassing_items_vendor_summery.map((e) => {
-              Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
-              return new ServiceCanvassingItemVendorSummery(e).upsert(tx);
-            })
-          );
+        if (canvassing_items_vendor_summery && canvassing_items_vendor_summery?.length > 0) {
+          // await Promise.all(
+          //   canvassing_items_vendor_summery.map((e) => {
+          //     Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
+          //     return new ServiceCanvassingItemVendorSummery(e).upsert(tx);
+          //   })
+          // );
+
+          for (const item_summery of canvassing_items_vendor_summery) {
+            item_summery.canvassing_id = dataWithOutItem.unique_id;
+            item_summery.created_by = dataWithOutItem.created_by;
+
+            const UpsertItemSummery = await new ServiceCanvassingItemVendorSummery(item_summery).upsert(tx);
+          }
         }
 
         const logData = {
