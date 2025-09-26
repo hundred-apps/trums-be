@@ -156,7 +156,7 @@ export class HandlePurchaseOrderItem {
       if (data.delivery_costs) data.delivery_costs = +data.delivery_costs;
       if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
-
+      if (data.pr_item_request_trail_version) data.pr_item_request_trail_version = +data.pr_item_request_trail_version;
       // catalogue
       let UpsertCatalogue = await HelperCatalogue(tx, data);
 
