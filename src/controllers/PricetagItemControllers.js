@@ -5,6 +5,7 @@ import { ServicePricetagItem } from "../services/PricetagItem";
 import PriceTagItemModel from "../models/PriceTagItemModel";
 import cleanObject from "../libs/CleanObject";
 import TableConfig from "../config/TableConfig";
+import { handleKeyword } from "../libs/HandleColumnSearch";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -36,6 +37,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
   try {
     const { type = "single" } = req.body;
     const { page = 1, limit = 10 } = req.query;
+
     const { uid } = req.params;
     const data = req.body;
 
@@ -51,7 +53,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       });
     } else {
       const cleanData = await cleanObject(data);
-      const { page = 1, limit = 10 } = req.query;
 
       // Convert to numbers and validate
       const pageNumber = parseInt(page, 10);
@@ -96,10 +97,17 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         };
       }
 
+      let orConditions = [];
+
+      if (data.keyword) {
+        orConditions = handleKeyword(config.searchFields, data.keyword);
+      }
+
       const items = await PriceTagItemModel.findMany({
         where: {
           ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
           pricetag: pricetagConditions,
+          ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
         },
         include: config.includes,
       });
@@ -124,10 +132,10 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
         if (onlyHasQuantity) {
           // Hanya cek kondisi quantity saja
-          const quantityCondition = conditions.find((cond) => cond.variable_pricetag.name === "item_quantity");
+          const quantityCondition = conditions.find((cond) => cond.variable_pricetag?.name === "item_quantity");
 
           if (quantityCondition) {
-            const operation = quantityCondition.operation_pricetag.name;
+            const operation = quantityCondition.operation_pricetag?.name;
             const value = quantityCondition.value;
 
             const conditionResult = operatorFunctions[operation]?.(cleanData.quantity, value);
@@ -146,8 +154,8 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           let skipItem = false;
 
           for (const dbCond of conditions) {
-            const operation = dbCond.operation_pricetag.name;
-            const variable = dbCond.variable_pricetag.name;
+            const operation = dbCond.operation_pricetag?.name;
+            const variable = dbCond.variable_pricetag?.name;
             const value = dbCond.value;
 
             let inputValues = [];
@@ -237,20 +245,17 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         paginatedResult = result.slice(startIndex, endIndex);
 
         paginationInfo = {
-          currentPage: pageNumber,
-          totalPages: totalPages,
-          totalItems: totalItems,
-          itemsPerPage: limitNumber,
-          hasNextPage: pageNumber < totalPages,
-          hasPreviousPage: pageNumber > 1,
+          current_page: pageNumber,
+          total_page: totalPages,
+          total_data: totalItems,
         };
       }
 
       return res.status(200).json({
         success: true,
         message: "berhasil",
+        ...(cleanData.type === "multi" && paginationInfo),
         data: paginatedResult,
-        ...(cleanData.type === "multi" && { pagination: paginationInfo }),
       });
     }
   } catch (error) {

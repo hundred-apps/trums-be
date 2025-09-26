@@ -454,9 +454,20 @@ const TableConfig = {
     },
   },
   pricetag_item: {
-    oneToMany: [],
+    oneToMany: ["canvassing_vendor"],
     oneToOne: ["pricetag", "catalogue", "inventory"],
-    searchFields: ["unique_id", "tag_id", "catalogue.name", "inventory.unit_name", "pricetag.name"],
+    searchFields: [
+      "unique_id",
+      "tag_id",
+      "catalogue_id",
+      "inventory_id",
+      "unit_id",
+      "unit_name",
+      "catalogue.name",
+      "inventory.unit_name",
+      "pricetag.name",
+      "pricetag.owner_id",
+    ],
     model: PriceTagItemModel,
     includes: {
       pricetag: {
@@ -473,6 +484,8 @@ const TableConfig = {
       },
       catalogue: true,
       inventory: true,
+      unit: true,
+      canvassing_vendor: true,
     },
   },
   pricetag_variable: {

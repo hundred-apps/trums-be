@@ -108,12 +108,6 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     result = data;
   }
 
-  if (table === "invoices") {
-    for (const item of result) {
-      const enrichedData = await HelperInvoiceRefence(item);
-    }
-  }
-
   if (table === "pricetag") {
     if (result.length > 0)
       for (const e of result) {
@@ -149,6 +143,10 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       for (const e of result) {
         await GetRefTransaction(e);
       }
+    }
+  } else if (table === "invoices") {
+    for (const item of result) {
+      const enrichedData = await HelperInvoiceRefence(item);
     }
   }
 
