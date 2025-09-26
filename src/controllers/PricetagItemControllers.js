@@ -36,7 +36,7 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
 PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { type = "single" } = req.body;
-    const { page = 1, limit = 10 } = req.body;
+    const { offset = 1, limit = 10 } = req.body;
 
     const { uid } = req.params;
     const data = req.body;
@@ -55,7 +55,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       const cleanData = await cleanObject(data);
 
       // Convert to numbers and validate
-      const pageNumber = parseInt(page, 10);
+      const pageNumber = parseInt(offset, 10);
       const limitNumber = parseInt(limit, 10);
 
       if (!cleanData.type) cleanData.type = "single";
