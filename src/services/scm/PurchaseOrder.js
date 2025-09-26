@@ -13,7 +13,7 @@ import { HelperGetTrails, HelperItemRequestTrail } from "../../helper/HelperItem
 import { ServicesFiles } from "../Files";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { validateEntity } from "../../libs/ValidityEntity";
-import { HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
 import { ServiceRefrenceTransaction } from "../RefrenceTransaction";
 import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
@@ -188,20 +188,7 @@ export class HandlePurchaseOrder {
         await HelperRefrenceTransaction(tx, reference_transaction, data, "po");
 
         // handle file
-        if (files?.length >= 1) {
-          for (const dataFIles of files) {
-            const data = {
-              reference: "purchase_order",
-              reference_id: upsertResult.unique_id,
-              filename: dataFIles.filename,
-              filename_original: dataFIles.originalname,
-              mime_type: dataFIles.mimetype,
-              image_path: "/files",
-            };
-
-            const FilesCreate = await new ServicesFiles(data).upsert(tx);
-          }
-        }
+        await HelperInsertFiles(tx, files, upsertResult, "purchase_order");
 
         await this.#createLog(tx, {
           dataLog: data,

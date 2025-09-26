@@ -1,5 +1,30 @@
 import { DeleteFiles } from "../libs/DeleteFiles";
 import FilesModel from "../models/FilesModel";
+import { ServicesFiles } from "../services/Files";
+
+export const HelperInsertFiles = async (tx, files, data, reference) => {
+  var result = [];
+
+  if (!reference) throw new Error("insert files error : reference is required");
+
+  if (files && files.length > 0) {
+    for (const dataFIles of files) {
+      const dataInsert = {
+        reference: reference,
+        reference_id: data.unique_id,
+        filename: dataFIles.filename,
+        filename_original: dataFIles.originalname,
+        mime_type: dataFIles.mimetype,
+        image_path: "/files",
+      };
+
+      const FilesCreate = await new ServicesFiles(dataInsert).upsert(tx);
+      result.push(FilesCreate);
+    }
+  }
+
+  return result;
+};
 
 export const HelperGetFiles = async (reference, reference_id, tx) => {
   const model = tx ? tx.files : FilesModel;

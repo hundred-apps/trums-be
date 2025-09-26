@@ -1,5 +1,5 @@
 import TableConfig from "../../config/TableConfig";
-import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -134,20 +134,7 @@ export class ServicesCanvassing {
         await HelperRefrenceTransaction(tx, reference_transaction, dataWithOutItem, "canvassing");
 
         // handle file
-        if (files?.length >= 1) {
-          for (const dataFIles of files) {
-            const data = {
-              reference: "canvassing",
-              reference_id: result.unique_id,
-              filename: dataFIles.filename,
-              filename_original: dataFIles.originalname,
-              mime_type: dataFIles.mimetype,
-              image_path: "/files",
-            };
-
-            const FilesCreate = await new ServicesFiles(data).upsert(tx);
-          }
-        }
+        await HelperInsertFiles(tx, files, result, "canvassing");
 
         // handle canvassing_items
         if (canvassing_items?.length > 0) {

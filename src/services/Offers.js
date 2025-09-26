@@ -9,7 +9,7 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import { CatalogueExample } from "./Catalogues";
 import TableConfig from "../config/TableConfig";
 import { ServicesFiles } from "./Files";
-import { HelperDeleteFiles, HelperGetFiles } from "../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { validateEntity } from "../libs/ValidityEntity";
 
 const model = OffersModel;
@@ -137,12 +137,12 @@ export class ServiceOffers {
     }
 
     if (this.contact_id) {
-      const findContact = await validateEntity(tx, "contacts", this.contact_id, "contact");
+      const findContact = await validateEntity(tx, "contacts", this.contact_id, "offers error : contact");
       if (findContact) this.contact_version = this.contact_version ? +this.contact_version : findContact.version;
     }
 
     if (this.location_id) {
-      const findLocation = await validateEntity(tx, "catalogues", this.location_id, "location");
+      const findLocation = await validateEntity(tx, "catalogues", this.location_id, "offers error : ");
       if (findLocation) this.location_version = this.location_version ? +this.location_version : findLocation.version;
     }
 
@@ -164,21 +164,8 @@ export class ServiceOffers {
       });
       if (!result) throw new Error(`Failed to upsert  ${result}`);
 
-      // handle files
-      if (files?.length >= 1) {
-        for (const dataFIles of files) {
-          const data = {
-            reference: "offers",
-            reference_id: result.unique_id,
-            filename: dataFIles.filename,
-            filename_original: dataFIles.originalname,
-            mime_type: dataFIles.mimetype,
-            image_path: "/files",
-          };
-
-          const FilesCreate = await new ServicesFiles(data).upsert(tx);
-        }
-      }
+      // handle file
+      await HelperInsertFiles(tx, files, result, "offers");
 
       if (offer_item_vendor) {
         for (const dataItemVendor of offer_item_vendor) {

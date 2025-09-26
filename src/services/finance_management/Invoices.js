@@ -1,5 +1,5 @@
 import TableConfig from "../../config/TableConfig";
-import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
 import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
@@ -238,21 +238,7 @@ export class ServiceInvoices {
         }
 
         // handle file
-        if (files?.length >= 1) {
-          for (const dataFIles of files) {
-            const data = {
-              reference: "invoices",
-              reference_id: result.unique_id,
-              filename: dataFIles.filename,
-              filename_original: dataFIles.originalname,
-              mime_type: dataFIles.mimetype,
-              image_path: "/files",
-              created_at: generateDate,
-            };
-
-            const FilesCreate = await new ServicesFiles(data).upsert(tx);
-          }
-        }
+        await HelperInsertFiles(tx, files, result, "invoices");
 
         // insert log
         const dataLog = {

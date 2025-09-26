@@ -1,5 +1,5 @@
 import TableConfig from "../config/TableConfig";
-import { HelperDeleteFiles, HelperGetFiles } from "../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
@@ -131,25 +131,8 @@ export class CatalogueExample {
     try {
       const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma);
 
-      // Jika ada file, proses file catalog
-      if (files?.length >= 1) {
-        for (const dataFIles of files) {
-          const data = {
-            reference: "catalogues",
-            reference_id: upsertResult.unique_id,
-            filename: dataFIles.filename,
-            filename_original: dataFIles.originalname,
-            mime_type: dataFIles.mimetype,
-            image_path: "/files",
-          };
-
-          // simpan path untuk rollback jika error
-          // savedFiles.push(data);
-
-          const FilesCreate = await new ServicesFiles(data).upsert(prisma);
-          if (!FilesCreate.success) throw new Error(fileCatalog.message);
-        }
-      }
+      // handle file
+      await HelperInsertFiles(prisma, files, upsertResult, "catalogues");
 
       // Buat log untuk operasi upsert
       const log = await this.#handleLog(upsertResult.unique_id, newVersion, cekData, prisma.logs);
@@ -191,25 +174,6 @@ export class CatalogueExample {
         files: true,
       },
     });
-  }
-
-  async #handleFileCatalog(files, catalogueId, prisma) {
-    const fileCatalogue = await Promise.all(
-      files.map(async (file) => {
-        return {
-          reference: "catalogues",
-          reference_id: catalogueId,
-          filename: file.filename,
-          filename_original: file.originalname,
-          mime_type: file.mimetype,
-          image_path: "/files",
-        };
-      })
-    );
-
-    const FilesCreate = await new ServicesFiles(data).upsert(prisma);
-
-    return FilesCreate ? { success: true, message: "berhasil" } : { success: false, message: create };
   }
 
   async #handleLog(referenceId, newVersion, cekData, prisma) {

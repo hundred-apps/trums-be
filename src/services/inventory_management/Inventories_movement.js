@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
-import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -218,21 +218,8 @@ export class ServicesInventoryMovement {
           const inq = await new ServicesInquiries(dataInq).upsert(tx);
         }
 
-        // handle files
-        if (files?.length >= 1) {
-          for (const dataFIles of files) {
-            const data = {
-              reference: "inventory_movement",
-              reference_id: result.unique_id,
-              filename: dataFIles.filename,
-              filename_original: dataFIles.originalname,
-              mime_type: dataFIles.mimetype,
-              image_path: "/files",
-            };
-
-            const FilesCreate = await new ServicesFiles(data).upsert(tx);
-          }
-        }
+        // handle file
+        await HelperInsertFiles(tx, files, result, "inventory_movement");
 
         // update inventory_movement_item dan quantity
         if (movement_item) {
