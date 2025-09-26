@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
+import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -24,7 +25,8 @@ export class ServicesCanvassing {
   created_by = "";
   canvassing_item = [];
   files = [];
-  canvassing_items_vendor_summery = [];
+  files = [];
+  reference_transaction = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -109,7 +111,8 @@ export class ServicesCanvassing {
     ]);
 
     // setup data
-    const { canvassing_items, files, canvassing_items_vendor_summery, ...dataWithOutItem } = this;
+    const { canvassing_items, files, canvassing_items_vendor_summery, reference_transaction, ...dataWithOutItem } =
+      this;
     dataWithOutItem.unique_id ||= await GenerateString();
     dataWithOutItem.unique_code ||= existingData.unique_code || (await GenerateUniqueCode("CANVASSING"));
 
@@ -126,6 +129,9 @@ export class ServicesCanvassing {
         });
 
         if (!result) throw new Error(`Failed to upsert ${result}`);
+
+        // handle reference_transaction
+        await HelperRefrenceTransaction(tx, reference_transaction, dataWithOutItem, "canvassing");
 
         // handle file
         if (files?.length >= 1) {
@@ -168,7 +174,7 @@ export class ServicesCanvassing {
           reference: "canvassing",
           reference_id: result.unique_id,
           action: existingData ? "update" : "add",
-          created_by: this.created_by,
+          created_by: dataWithOutItem.created_by,
           version: +newVersion,
         };
 

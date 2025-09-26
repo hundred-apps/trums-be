@@ -165,7 +165,7 @@ export class HandlePurchaseOrderItem {
 
       // handle vendor
       if (data.vendor_id) {
-        const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor");
+        const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "po item error : vendor_id");
         if (findVendor) data.vendor_name = data.vendor_name ? data.vendor_name : findVendor.name;
         if (findVendor) data.vendor_version = data.vendor_version ? +data.vendor_version : +findVendor.version;
       }

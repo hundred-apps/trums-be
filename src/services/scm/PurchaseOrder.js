@@ -15,6 +15,8 @@ import { DeleteFiles } from "../../libs/DeleteFiles";
 import { validateEntity } from "../../libs/ValidityEntity";
 import { HelperGetFiles } from "../../helper/HelperFiles";
 import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
+import { ServiceRefrenceTransaction } from "../RefrenceTransaction";
+import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -48,6 +50,7 @@ export class HandlePurchaseOrder {
   bank_account_version = 1;
   item = [];
   item_request_trail = [];
+  reference_transaction = [];
   files = [];
   created_by = "";
 
@@ -127,7 +130,7 @@ export class HandlePurchaseOrder {
     let savedFiles = [];
 
     try {
-      const { item, item_request_trail, files, ...data } = this;
+      const { item, item_request_trail, files, reference_transaction, ...data } = this;
       const timestamp = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
@@ -181,6 +184,9 @@ export class HandlePurchaseOrder {
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
         }
 
+        // handle reference_transaction
+        await HelperRefrenceTransaction(tx, reference_transaction, data, "po");
+
         // handle file
         if (files?.length >= 1) {
           for (const dataFIles of files) {
@@ -197,14 +203,12 @@ export class HandlePurchaseOrder {
           }
         }
 
-        if (!existingData) delete data.created_by;
-
         await this.#createLog(tx, {
           dataLog: data,
           reference: "purchase_order",
           reference_id: data.unique_id,
           action: existingData ? "update" : "add",
-          created_by: this.created_by,
+          created_by: data.created_by,
           version: +newVersion,
         });
 

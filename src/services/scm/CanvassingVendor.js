@@ -168,7 +168,12 @@ export class ServicesCanvassingVendor {
 
     // pricetag item
     if (data.pricetag_item_id) {
-      const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
+      const FindPriceTag = await validateEntity(
+        tx,
+        "pricetag_item",
+        data.pricetag_item_id,
+        "canvassing vendor error : price_tag_item_id"
+      );
       data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
     }
 

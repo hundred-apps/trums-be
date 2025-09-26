@@ -3,6 +3,7 @@ import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../helper/HelperInvoice";
 import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
+import { GetRefTransaction } from "../helper/HelperRefrenceTransaction";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
 function HandleFilter(input) {
@@ -141,6 +142,12 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     if (result.length > 0) {
       for (const e of result) {
         await HelperRelationGetTrails(e);
+      }
+    }
+  } else if (table === "reference_transaction_adjustment") {
+    if (result.length > 0) {
+      for (const e of result) {
+        await GetRefTransaction(e);
       }
     }
   }

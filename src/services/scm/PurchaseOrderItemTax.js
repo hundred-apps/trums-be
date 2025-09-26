@@ -80,6 +80,9 @@ export class ServicesPurchaseOrderItemTaxs {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (this.tax_amount) this.tax_amount = +this.tax_amount;
+    if (this.include) this.include = JSON.parse(this.include);
+
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;

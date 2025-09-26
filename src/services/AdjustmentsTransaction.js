@@ -89,7 +89,7 @@ export class ServiceAdjustmentsTransaction {
     }
 
     if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("AMS-TRANSACTION");
+      const Ucode = await GenerateUniqueCode("ADJ_TRX");
       data.unique_code = Ucode;
     }
 

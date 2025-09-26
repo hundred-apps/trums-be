@@ -6,6 +6,7 @@ import cleanObject from "../libs/CleanObject";
 import TableConfig from "../config/TableConfig";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import { validateEntity } from "../libs/ValidityEntity";
+import { GetRefTransaction } from "../helper/HelperRefrenceTransaction";
 
 const model = ReferenceTransactionAdjustmentModel;
 const config = TableConfig["reference_transaction_adjustment"];
@@ -50,7 +51,13 @@ export class ServiceRefrenceTransaction {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      await GetRefTransaction(existingData);
+
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {
@@ -68,6 +75,12 @@ export class ServiceRefrenceTransaction {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get && get.length > 0) {
+      for (const item of get) {
+        await GetRefTransaction(item);
+      }
+    }
 
     return {
       current_page: parseInt(page),
@@ -93,7 +106,7 @@ export class ServiceRefrenceTransaction {
         tx,
         "adjustments_transaction",
         this.adjustment_id,
-        "adjustments transaction"
+        "reference_transaction error : adjustments_transaction_id"
       );
       this.adjustment_version = +this.adjustment_version ?? FindAdjust.version;
     }

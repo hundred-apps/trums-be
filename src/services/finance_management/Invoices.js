@@ -1,6 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles } from "../../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
+import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -48,6 +49,7 @@ export class ServiceInvoices {
   created_by = "";
   invoice_items = [];
   files = [];
+  reference_transaction = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -120,7 +122,7 @@ export class ServiceInvoices {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { invoice_items, files, ...data } = this;
+    const { invoice_items, files, reference_transaction, ...data } = this;
     data.version = +newVersion;
 
     // simpan path untuk rollback jika error
@@ -196,7 +198,7 @@ export class ServiceInvoices {
         if (data.account_id) {
           const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
           if (!findAccount) {
-            throw new Error(`Account with ID ${data.account_id} not found`);
+            throw new Error(`invoice error: account_id ${data.account_id} not found`);
           }
           data.account_name = data.account_name || findAccount.name;
           data.account_version = +(data.account_version || findAccount.version);
@@ -221,6 +223,9 @@ export class ServiceInvoices {
         if (!result) {
           throw new Error(`Failed to upsert  ${result}`);
         }
+
+        // handle reference_transaction
+        await HelperRefrenceTransaction(tx, reference_transaction, data, "invoice");
 
         if (invoice_items?.length > 0) {
           for (const dataItem of invoice_items) {
