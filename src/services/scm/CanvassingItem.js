@@ -24,6 +24,7 @@ export class ServicesCanvassingItem {
   catalogue_version = 0;
   unit_id = "";
   unit_name = "";
+  unit_selling_price = 0;
   unit_version = 0;
   quantity = 0;
   created_by = "";
@@ -91,6 +92,10 @@ export class ServicesCanvassingItem {
     data.version = +newVersion;
 
     if (data.quantity) data.quantity = +data.quantity;
+    if (data.unit_selling_price) data.unit_selling_price = +data.unit_selling_price;
+    if (data.canvassing_version) data.canvassing_version = +data.canvassing_version;
+    if (data.item_request_trail_version) data.item_request_trail_version = +data.item_request_trail_version;
+    if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
 
     if (!data.unique_id) {
       const uid = await GenerateString();
