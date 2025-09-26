@@ -1058,10 +1058,19 @@ const TableConfig = {
   },
   canvassing_item: {
     oneToMany: ["canvassing_vendor"],
-    oneToOne: ["people", "canvassing", "item_request_trail", "unit"],
-    searchFields: ["unique_id", "unit_id", "unit_name", "canvassing_id", "item_request_trail_id"],
+    oneToOne: ["people", "canvassing", "item_request_trail", "catalogue", "unit"],
+    searchFields: [
+      "unique_id",
+      "unit_id",
+      "unit_name",
+      "catalogue_id",
+      "catalogue_name",
+      "canvassing_id",
+      "item_request_trail_id",
+    ],
     model: CanvassingItemModel,
     includes: {
+      catalogue: true,
       unit: true,
       canvassing: true,
       canvassing_vendor: true,

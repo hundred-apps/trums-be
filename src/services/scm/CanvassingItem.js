@@ -1,4 +1,6 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -17,9 +19,13 @@ export class ServicesCanvassingItem {
   canvassing_version = 0;
   item_request_trail_id = "";
   item_request_trail_version = 0;
+  catalogue_id = "";
+  catalogue_name = "";
+  catalogue_version = 0;
   unit_id = "";
   unit_name = "";
   unit_version = 0;
+  quantity = 0;
   created_by = "";
   canvassing_vendor = [];
 
@@ -84,6 +90,8 @@ export class ServicesCanvassingItem {
     const { canvassing_vendor, ...data } = this;
     data.version = +newVersion;
 
+    if (data.quantity) data.quantity = +data.quantity;
+
     if (!data.unique_id) {
       const uid = await GenerateString();
       data.unique_id = uid;
@@ -91,10 +99,17 @@ export class ServicesCanvassingItem {
 
     // handle canvassing
     if (data.canvassing_id) {
-      const findCanvassing = await validateEntity(tx, "canvassing", data.canvassing_id, "canvassing");
+      const findCanvassing = await validateEntity(
+        tx,
+        "canvassing",
+        data.canvassing_id,
+        "canvassing item error : canvassing_id"
+      );
       if (findCanvassing)
         data.canvassing_version = data.canvassing_version ? +data.canvassing_version : findCanvassing.version;
     }
+
+    let UpsertCatalogue = await HelperCatalogue(tx, data);
 
     // handle item request
     if (data.item_request_trail_id) {
@@ -111,37 +126,7 @@ export class ServicesCanvassingItem {
     }
 
     // unit
-    let UpsertUnit;
-    if (data.unit_name && !data.unit_id) {
-      // Buat unit baru karena hanya ada nama
-      const UnitCreate = await new ServicesUnits({
-        name: data.unit_name,
-      }).upsert(tx);
-      UpsertUnit = UnitCreate.message;
-    } else if (data.unit_id) {
-      UpsertUnit = await new ServicesUnits({ unique_id: data.unit_id }).get();
-
-      if (!UpsertUnit) {
-        if (data.unit_name) {
-          // Kalau unit_name ada, buat baru
-          const UnitCreate = await new ServicesUnits({
-            unique_id: data.unit_id,
-            name: data.unit_name,
-          }).upsert(tx);
-          UpsertUnit = UnitCreate.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`Unit dengan ID ${data.unit_id} tidak ditemukan`);
-        }
-      } else {
-        data.unit_name = data.unit_name ? data.unit_name : UpsertUnit.name;
-      }
-    }
-
-    if (UpsertUnit) {
-      data.unit_name = data.unit_name ?? UpsertUnit.name;
-      data.unit_version = data.unit_version ? +data.unit_version : UpsertUnit.version;
-    }
+    let UpsertUnit = await HelperUnit(tx, data);
 
     // upsert
     const result = await tx.canvassing_item.upsert({

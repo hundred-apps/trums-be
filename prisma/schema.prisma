@@ -263,6 +263,7 @@ model catalogues {
   maintenances            maintenances[]
   offers_item_vendor      offers_item_vendor[]
   canvassing_vendor       canvassing_vendor[]
+  canvassing_item         canvassing_item[]
 }
 
 model files {
@@ -1134,9 +1135,13 @@ model canvassing_item {
   canvassing_version         Int?
   item_request_trail_id      String?
   item_request_trail_version Int?
+  catalogue_id               String?
+  catalogue_name             String?
+  catalogue_version          Int?
   unit_id                    String?
   unit_name                  String?
   unit_version               Int?
+  quantity                   Float?  @db.Double
   created_at                 Int
   created_by                 String
   updated_at                 Int
@@ -1144,6 +1149,7 @@ model canvassing_item {
 
   people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing         canvassing?         @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
+  catalogue          catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
   unit               units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   item_request_trail item_request_trail? @relation(fields: [item_request_trail_id], references: [unique_id], onDelete: Cascade)
   canvassing_vendor  canvassing_vendor[]
@@ -1163,9 +1169,10 @@ model canvassing_vendor {
   quantity                Float?                    @default(0)
   unit_id                 String?
   unit_name               String?
-  unit_price              Float?
+  unit_price              Float?                    @db.Double
   unit_version            Int?
-  total_price             Float?
+  total_price             Float?                    @db.Double
+  selling_price           Float?                    @db.Double
   is_warranty             Boolean?
   warranty                Float?                    @db.Double
   warranty_unit           warranty_unit?

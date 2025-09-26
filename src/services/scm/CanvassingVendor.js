@@ -32,6 +32,7 @@ export class ServicesCanvassingVendor {
   quantity = 0;
   unit_price = 0;
   total_price = 0;
+  selling_price = 0;
   is_warranty = false;
   warranty = 0;
   warranty_unit = "";
@@ -132,6 +133,7 @@ export class ServicesCanvassingVendor {
     if (data.quantity) data.quantity = +data.quantity;
     if (data.unit_price) data.unit_price = +data.unit_price;
     if (data.total_price) data.total_price = +data.total_price;
+    if (data.selling_price) data.selling_price = +data.selling_price;
     if (data.warranty) data.warranty = +data.warranty;
     if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
     if (data.discount) data.discount = +data.discount;
