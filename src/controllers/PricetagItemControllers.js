@@ -35,6 +35,7 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
 PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { type = "single" } = req.body;
+    const { page = 1, limit = 10 } = req.query;
     const { uid } = req.params;
     const data = req.body;
 
@@ -50,6 +51,12 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       });
     } else {
       const cleanData = await cleanObject(data);
+      const { page = 1, limit = 10 } = req.query;
+
+      // Convert to numbers and validate
+      const pageNumber = parseInt(page, 10);
+      const limitNumber = parseInt(limit, 10);
+
       if (!cleanData.type) cleanData.type = "single";
       if (cleanData.quantity === 0) delete cleanData.quantity;
       if (cleanData.contact?.length === 0) delete cleanData.contact;
@@ -178,6 +185,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       }
 
       // Pilih best match
+      let result = [];
       if (bestMatch.length > 0) {
         if (type === "single") {
           // Ambil hanya yang terbaik
@@ -212,15 +220,39 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         return res.status(400).json({
           success: false,
           message: "Data tidak ditemukan",
+          data: [],
         });
       }
-    }
 
-    return res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+      // Apply pagination only for multi type
+      let paginatedResult = result;
+      let paginationInfo = {};
+
+      if (cleanData.type === "multi" && Array.isArray(result)) {
+        const totalItems = result.length;
+        const totalPages = Math.ceil(totalItems / limitNumber);
+        const startIndex = (pageNumber - 1) * limitNumber;
+        const endIndex = startIndex + limitNumber;
+
+        paginatedResult = result.slice(startIndex, endIndex);
+
+        paginationInfo = {
+          currentPage: pageNumber,
+          totalPages: totalPages,
+          totalItems: totalItems,
+          itemsPerPage: limitNumber,
+          hasNextPage: pageNumber < totalPages,
+          hasPreviousPage: pageNumber > 1,
+        };
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "berhasil",
+        data: paginatedResult,
+        ...(cleanData.type === "multi" && { pagination: paginationInfo }),
+      });
+    }
   } catch (error) {
     res.status(500).json({
       success: false,
