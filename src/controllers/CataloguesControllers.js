@@ -238,7 +238,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
     // Transform data
     const catalogueResults = catalogueData.map((item) => ({
       type: "catalogue",
-      unique_id: item?.unique_id,
+      catalogue_id: item?.unique_id,
       catalogue_name: item?.name,
       sn_number: item?.sn,
       location: "-",
