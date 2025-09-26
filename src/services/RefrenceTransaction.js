@@ -108,7 +108,7 @@ export class ServiceRefrenceTransaction {
         this.adjustment_id,
         "reference_transaction error : adjustments_transaction_id"
       );
-      this.adjustment_version = +this.adjustment_version ?? FindAdjust.version;
+      this.adjustment_version = this.adjustment_version ? +this.adjustment_version : FindAdjust.version;
     }
 
     // upsert
