@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
-import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
+import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -77,7 +77,12 @@ export class ServicesCanvassingVendor {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (existingData) {
+      await HelperGetTransactionRef("canvassing_vendor", existingData);
+      return existingData;
+    } else {
+      return false;
+    }
   }
 
   async getAll() {

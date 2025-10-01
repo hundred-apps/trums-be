@@ -38,6 +38,22 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
 
   existingData.reference_transaction = trails ?? null;
 
+  if (existingData.canvassing_item && existingData.canvassing_item.length > 0) {
+    for (const e of existingData.canvassing_item) {
+      if (e.canvassing_vendor && e.canvassing_vendor.length > 0) {
+        for (const v of e.canvassing_vendor) {
+          const trails = await ReferenceTransactionAdjustmentModel.findMany({
+            where: { reference: "canvassing_vendor", reference_id: v?.unique_id },
+            orderBy: { version: "desc" },
+            include: config.includes,
+          });
+
+          v.reference_transaction = trails ?? [];
+        }
+      }
+    }
+  }
+
   return trails;
 };
 
