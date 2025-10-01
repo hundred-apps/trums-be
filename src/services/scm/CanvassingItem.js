@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -29,6 +30,7 @@ export class ServicesCanvassingItem {
   quantity = 0;
   created_by = "";
   canvassing_vendor = [];
+  reference_transaction = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -88,7 +90,7 @@ export class ServicesCanvassingItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { canvassing_vendor, ...data } = this;
+    const { canvassing_vendor, reference_transaction, ...data } = this;
     data.version = +newVersion;
 
     if (data.quantity) data.quantity = +data.quantity;
@@ -153,6 +155,9 @@ export class ServicesCanvassingItem {
     if (!result) {
       throw new Error(`Failed to upsert  ${result}`);
     }
+
+    // handle reference_transaction
+    await HelperRefrenceTransaction(tx, reference_transaction, data, "canvassing_item");
 
     // handle canvassing vendor
     if (canvassing_vendor && canvassing_vendor.length > 0) {

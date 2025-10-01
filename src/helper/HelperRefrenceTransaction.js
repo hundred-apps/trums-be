@@ -2,7 +2,9 @@ import TableConfig from "../config/TableConfig";
 import InvoicesModel from "../models/finance_management/InvoicesModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
+import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
+import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 import { ServiceRefrenceTransaction } from "../services/RefrenceTransaction";
 
 const config = TableConfig["reference_transaction_adjustment"];
@@ -51,6 +53,18 @@ export const GetRefTransaction = async (existingData) => {
       case "canvassing":
         const findCanvassing = await CanvassingModel.findUnique({ where: { unique_id: existingData.reference_id } });
         existingData.data_reference = findCanvassing ?? null;
+        break;
+      case "canvassing_item":
+        const findCanvassingItem = await CanvassingItemModel.findUnique({
+          where: { unique_id: existingData.reference_id },
+        });
+        existingData.data_reference = findCanvassingItem ?? null;
+        break;
+      case "canvassing_vendor":
+        const findCanvassingVendor = await CanvassingVendorModel.findUnique({
+          where: { unique_id: existingData.reference_id },
+        });
+        existingData.data_reference = findCanvassingVendor ?? null;
         break;
       case "invoice":
         const findInvoice = await InvoicesModel.findUnique({

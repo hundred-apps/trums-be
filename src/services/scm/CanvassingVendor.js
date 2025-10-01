@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -46,6 +47,7 @@ export class ServicesCanvassingVendor {
   status = "";
   created_by = "";
   canvassing_vendor_tax = [];
+  reference_transaction = [];
   location_id = ""; //kebutuhan pricetag
 
   constructor(data) {
@@ -125,7 +127,7 @@ export class ServicesCanvassingVendor {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { canvassing_vendor_tax, ...data } = await this;
+    const { canvassing_vendor_tax, reference_transaction, ...data } = await this;
     data.version = +newVersion;
 
     const cek = await this.checkOnlyUniqueAndStatus(data);
@@ -236,6 +238,9 @@ export class ServicesCanvassingVendor {
     if (!result) {
       throw new Error(`Failed to upsert  ${result}`);
     }
+
+    // handle reference_transaction
+    await HelperRefrenceTransaction(tx, reference_transaction, data, "canvassing_vendor");
 
     // handle canvassing vendor tax
     if (canvassing_vendor_tax && canvassing_vendor_tax.length > 0) {
