@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import ContactModel from "../models/ContactModel";
 import InvoicesModel from "../models/finance_management/InvoicesModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
@@ -36,6 +37,10 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
     include: config.includes,
   });
 
+  for (const item of trails) {
+    await GetRefTransaction(item);
+  }
+
   existingData.reference_transaction = trails ?? null;
 
   if (existingData.canvassing_item && existingData.canvassing_item.length > 0) {
@@ -47,6 +52,10 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
             orderBy: { version: "desc" },
             include: config.includes,
           });
+
+          // for (const item of trails) {
+          //   await GetRefTransaction(item);
+          // }
 
           v.reference_transaction = trails ?? [];
         }
@@ -60,6 +69,10 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
         include: config.includes,
       });
 
+      // for (const item of trails) {
+      //   await GetRefTransaction(item);
+      // }
+
       v.reference_transaction = trails ?? [];
     }
   }
@@ -69,8 +82,9 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
 
 export const GetRefTransaction = async (existingData) => {
   existingData.data_reference = null;
+  existingData.data_party = null;
 
-  if (existingData.reference_id) {
+  if (existingData?.reference_id) {
     switch (existingData.reference) {
       case "po":
         const findPO = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
@@ -97,6 +111,18 @@ export const GetRefTransaction = async (existingData) => {
           where: { unique_id: existingData.reference_id },
         });
         existingData.data_reference = findInvoice ?? null;
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  if (existingData?.party_type && existingData?.party_id) {
+    switch (existingData.party_type) {
+      case "contact":
+        const findContact = await ContactModel.findUnique({ where: { unique_id: existingData.party_id } });
+        existingData.data_party = findContact ?? null;
         break;
 
       default:
