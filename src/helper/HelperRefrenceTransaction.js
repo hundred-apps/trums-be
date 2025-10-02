@@ -82,7 +82,7 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
 
 export const GetRefTransaction = async (existingData) => {
   existingData.data_reference = null;
-  existingData.data_party = null;
+  existingData.party = null;
 
   if (existingData?.reference_id) {
     switch (existingData.reference) {
@@ -122,7 +122,7 @@ export const GetRefTransaction = async (existingData) => {
     switch (existingData.party_type) {
       case "contact":
         const findContact = await ContactModel.findUnique({ where: { unique_id: existingData.party_id } });
-        existingData.data_party = findContact ?? null;
+        existingData.party = findContact ?? null;
         break;
 
       default:
