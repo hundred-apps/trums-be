@@ -45,6 +45,12 @@ export class ServicesCanvassingVendor {
   sourcing_document = "";
   addtional_information = "";
   status = "";
+  profit = 0;
+  profit_unit = "";
+  fee = 0;
+  fee_unit = "";
+  ongkir = 0;
+  ongkir_unit = "";
   created_by = "";
   canvassing_vendor_tax = [];
   reference_transaction = [];
@@ -141,6 +147,9 @@ export class ServicesCanvassingVendor {
 
     const cek = await this.checkOnlyUniqueAndStatus(data);
 
+    if (data.profit) data.profit = +data.profit;
+    if (data.fee) data.fee = +data.fee;
+    if (data.ongkir) data.ongkir = +data.ongkir;
     if (data.quantity) data.quantity = +data.quantity;
     if (data.unit_price) data.unit_price = +data.unit_price;
     if (data.total_price) data.total_price = +data.total_price;

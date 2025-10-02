@@ -1190,6 +1190,12 @@ model canvassing_vendor {
   sourcing_document       String?
   addtional_information   String?                   @db.Text
   status                  status_canvassing_vendor?
+  profit                  Float?                    @db.Double
+  profit_unit             profit_canvassing_vendor?
+  fee                     Float?                    @db.Double
+  fee_unit                profit_canvassing_vendor?
+  ongkir                  Float?                    @db.Double
+  ongkir_unit             profit_canvassing_vendor?
   created_at              Int
   created_by              String
   updated_at              Int
@@ -1203,6 +1209,11 @@ model canvassing_vendor {
   unit            units?           @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
 
   canvassing_vendor_tax canvassing_vendor_tax[]
+}
+
+enum profit_canvassing_vendor {
+  percent
+  amount
 }
 
 enum status_canvassing_vendor {
