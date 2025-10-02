@@ -101,6 +101,10 @@ export class ServicesCanvassingVendor {
       include: config.includes,
     });
 
+    for (const element of get) {
+      await HelperGetTransactionRef("canvassing_vendor", element);
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
