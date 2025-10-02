@@ -53,9 +53,9 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
             include: config.includes,
           });
 
-          // for (const item of trails) {
-          //   await GetRefTransaction(item);
-          // }
+          for (const item of trails) {
+            await GetRefTransaction(item);
+          }
 
           v.reference_transaction = trails ?? [];
         }
@@ -69,9 +69,9 @@ export const HelperGetTransactionRef = async (reference, existingData) => {
         include: config.includes,
       });
 
-      // for (const item of trails) {
-      //   await GetRefTransaction(item);
-      // }
+      for (const item of trails) {
+        await GetRefTransaction(item);
+      }
 
       v.reference_transaction = trails ?? [];
     }
