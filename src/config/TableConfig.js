@@ -1037,6 +1037,7 @@ const TableConfig = {
     includes: {
       canvassing_item: {
         include: {
+          catalogue: true,
           canvassing_vendor: {
             include: {
               vendor: true,
