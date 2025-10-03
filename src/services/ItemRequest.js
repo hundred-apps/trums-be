@@ -242,11 +242,16 @@ export class ServicesItemRequest {
 
   // handle unit
   async handleUnit(unitId, unitName, createdBy, tx) {
-    const find = await UnitsModel.findUnique({
-      where: {
-        unique_id: unitId,
-      },
-    });
+    var find;
+    if (unitId) {
+      find = await UnitsModel.findUnique({
+        where: {
+          unique_id: unitId,
+        },
+      });
+    } else {
+      find = false;
+    }
 
     if (find) {
       return find.unique_id;
