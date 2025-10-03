@@ -67,6 +67,9 @@ export class ServicesCanvassing {
           where: {
             unique_code: existingData.source_document,
           },
+          include: {
+            request_by: true,
+          },
         });
 
         if (findInquiry) existingData.source = findInquiry;
@@ -106,6 +109,9 @@ export class ServicesCanvassing {
         const findInquiry = await InquiriesModel.findFirst({
           where: {
             unique_code: item.source_document,
+          },
+          include: {
+            request_by: true,
           },
         });
 
