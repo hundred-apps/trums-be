@@ -250,7 +250,7 @@ export class ServicesItemRequest {
         },
       });
 
-      find = cek ?? false;
+      find = cek ? cek : false;
     } else {
       find = false;
     }
