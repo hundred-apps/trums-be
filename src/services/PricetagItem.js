@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
@@ -20,6 +21,8 @@ export class ServicePricetagItem {
   unit_id = "";
   unit_name = "";
   unit_version = 0;
+  reference = "";
+  reference_id = "";
   price = 0;
 
   constructor(data) {
@@ -51,6 +54,8 @@ export class ServicePricetagItem {
           existingData.pricetag.pricetag_condition
         );
       }
+
+      await HelperRelationGetTrails(existingData);
 
       return existingData;
     } else {

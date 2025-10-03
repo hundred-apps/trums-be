@@ -644,7 +644,7 @@ model pricetag {
 }
 
 model pricetag_item {
-  unique_id         String  @id @unique
+  unique_id         String                   @id @unique
   tag_id            String?
   catalogue_id      String?
   catalogue_version Int?
@@ -653,14 +653,20 @@ model pricetag_item {
   unit_id           String?
   unit_name         String?
   unit_version      Int?
+  reference         reference_pricetag_item?
+  reference_id      String?
   price             Int?
-  version           Int?    @default(1)
+  version           Int?                     @default(1)
 
   pricetag          pricetag?           @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
   catalogue         catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
   inventory         inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
   unit              units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   canvassing_vendor canvassing_vendor[]
+}
+
+enum reference_pricetag_item {
+  canvassing_vendor
 }
 
 model pricetag_condition {

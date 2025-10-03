@@ -2,6 +2,7 @@ import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import InventoriyMovementItemModel from "../models/inventory_management/InventoryMovementItemModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
+import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
 import { ServicesItemRequestTrail } from "../services/ItemRequestTrail";
 
@@ -95,6 +96,12 @@ export const HelperRelationGetTrails = async (existingData) => {
           where: { unique_id: existingData.reference_id },
         });
         existingData.data_reference = FindMovementItem ?? null;
+        break;
+      case "canvassing_vendor":
+        const FIndCanvasVendor = await CanvassingVendorModel.findUnique({
+          where: { unique_id: existingData.reference_id },
+        });
+        existingData.data_reference = FIndCanvasVendor ?? null;
         break;
 
       default:

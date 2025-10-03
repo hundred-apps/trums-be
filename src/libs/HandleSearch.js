@@ -148,6 +148,14 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     for (const item of result) {
       const enrichedData = await HelperInvoiceRefence(item);
     }
+  } else if (table === "pricetag_item") {
+    for (const item of result) {
+      if (item.pricetag_item && item.pricetag_item.length > 0) {
+        for (const v of item.pricetag_item) {
+          await HelperRelationGetTrails(v);
+        }
+      }
+    }
   }
 
   const total = await config.model.count({
