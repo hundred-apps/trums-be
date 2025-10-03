@@ -1100,6 +1100,7 @@ const TableConfig = {
       canvassing_item: {
         include: {
           item_request_trail: true,
+          canvassing: true,
         },
       },
       canvassing_vendor_tax: true,
