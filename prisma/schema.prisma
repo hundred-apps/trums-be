@@ -2477,6 +2477,7 @@ enum delivery_unit_time {
 enum reference_inquiry {
   maintenance
   non_maintenance
+  so
 }
 
 enum type_movement {

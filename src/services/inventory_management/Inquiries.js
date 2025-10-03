@@ -7,6 +7,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
+import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { ServicesFiles } from "../Files";
 import { ServicesItemRequest } from "../ItemRequest";
 import { HandleLog } from "../Log";
@@ -56,7 +57,18 @@ export class ServicesInquiries {
       case "maintenance": {
         let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
         let find = await maintenances.get();
-        existingData.reference_data = find ?? null;
+        existingData.reference_data = find ? find : null;
+        break;
+      }
+      case "so": {
+        let FindSo = await PurchaseOrder.findUnique({
+          where: {
+            unique_id: existingData.reference_id,
+            type: "so",
+          },
+        });
+
+        existingData.reference_data = FindSo ?? null;
         break;
       }
 
