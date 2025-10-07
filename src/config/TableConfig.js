@@ -663,7 +663,14 @@ const TableConfig = {
   inquiries: {
     oneToMany: ["item_request"],
     oneToOne: ["people", "location"],
-    searchFields: ["unique_id", "unique_code", "description", "item_request.some.catalogue_name", "location.name"],
+    searchFields: [
+      "unique_id",
+      "unique_code",
+      "description",
+      "item_request.some.catalogue_name",
+      "location.name",
+      "request_by.name",
+    ],
     model: InquiriesModel,
     includes: {
       item_request: {

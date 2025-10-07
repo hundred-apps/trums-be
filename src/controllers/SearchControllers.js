@@ -48,8 +48,10 @@ SearchControllers.post(`/search-test`, VerifyToken(), async (req, res) => {
 SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
   try {
     const { result_token, body } = await req;
-    const { table, keyword, column, sort, limit, offset, filter } = req.body;
+    const { table, keyword, column, sort, limit = 10, offset = 1, filter } = req.body;
     const skip = (+offset - 1) * +limit;
+
+    console.log(limit);
 
     if (limit === null) {
       throw new Error("limit is required");
