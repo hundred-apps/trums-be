@@ -70,11 +70,11 @@ export class ServicesFiles {
   }
 
   async upsert(tx) {
+    const generateId = await GenerateString();
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
     if (!this.unique_id) {
-      const generateId = await GenerateString();
       this.unique_id = generateId;
     }
 
@@ -82,6 +82,8 @@ export class ServicesFiles {
       if (!this.reference) throw new Error("reference is required ");
       if (!this.reference_id) throw new Error("reference_id is required ");
     }
+
+    this.filename = generateId;
 
     // upsert
     const result = await tx.files.upsert({
