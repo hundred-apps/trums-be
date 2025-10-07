@@ -1452,7 +1452,7 @@ model inventories {
 model inquiries {
   id                 Int                @id @default(autoincrement())
   unique_id          String?            @unique @db.VarChar(255)
-  unique_code        String?            @unique @db.VarChar(255)
+  unique_code        String?            @db.VarChar(255)
   date               Int?
   reference          reference_inquiry?
   reference_id       String?

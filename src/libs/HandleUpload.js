@@ -17,7 +17,16 @@ const uploadStorage = multer.diskStorage({
   },
   filename: async (req, file, cb) => {
     const generateName = await GenerateString();
-    cb(null, `${generateName}.${file.originalname.split(".")[1]}`);
+    const ext = path.extname(file.originalname) || ""; // ambil .jpeg, .xlsx, dst
+
+    // Optional: bersihkan nama file asli (tanpa karakter aneh)
+    const cleanOriginal = path
+      .basename(file.originalname, ext)
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 30); // maksimal 30 karakter
+
+    // contoh hasil: abc123_false_120363318345844862.jpeg
+    cb(null, `${generateName}${ext}`);
   },
 });
 
