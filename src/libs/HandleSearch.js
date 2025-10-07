@@ -51,6 +51,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   var searchConditions = {
     OR: [...(orConditions.length ? orConditions : [])],
+    AND: [],
   };
 
   if (dataColumn) {
@@ -62,8 +63,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   if (filter) {
     const newFilter = HandleFilter(filter);
+
     if (Object.keys(newFilter).length > 0) {
-      searchConditions.OR.push(newFilter);
+      searchConditions.AND.push(newFilter);
     }
   }
 
