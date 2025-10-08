@@ -405,7 +405,7 @@ model item_request {
   unit_id           String?
   unit_name         String?
   unit_version      Int?
-  description       String?
+  description       String? @db.Text
   inquiry_id        String?
   inquiry_version   Int?
   request_qty       Float?  @default(0) @db.Double
