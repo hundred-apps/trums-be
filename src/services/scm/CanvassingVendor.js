@@ -7,10 +7,8 @@ import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import CanvassingVendorModel from "../../models/scm/CanvassingVendorModel";
-import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
 import { ServicePriceTag } from "../Pricetag";
-import { ServicesUnits } from "../Units";
 import { ServicesCanvassingVendorTax } from "./CanvassingVendorTax";
 
 const model = CanvassingVendorModel;

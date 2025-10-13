@@ -2,21 +2,26 @@ import express from "express";
 import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
 import { ServicePriceTag } from "../services/Pricetag";
+import UploadFile from "../libs/HandleUpload";
 
 const PricetagControllers = express.Router();
 
 // create
-PricetagControllers.post(`/pricetag-create`, VerifyToken(), async (req, res) => {
+PricetagControllers.post(`/pricetag-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
+    const files = await req.files;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    if (files && files.length > 0) data = { ...data, files: files };
 
     const Pricetag = await new ServicePriceTag(data);
     const upsert = await ps.$transaction(async (tx) => {
       return await Pricetag.upsert(tx);
     });
+
+    if (!upsert.success) throw new Error(upsert.message);
 
     res.status(201).json({
       success: true,

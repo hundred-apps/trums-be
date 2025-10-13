@@ -1,3 +1,4 @@
+import ps from "../models/PrismaModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
 
@@ -52,4 +53,22 @@ export const HelperPricetagCondition = async (conditions) => {
 
   // kalau ternyata string langsung, return apa adanya
   return conditions;
+};
+
+export const HelperRefrencePricetag = async (existingData) => {
+  existingData.data_reference = null;
+
+  if (existingData.reference) {
+    if (existingData.reference === "canvassing" && existingData.reference_id) {
+      const findCanvassing = await ps.canvassing.findUnique({ where: { unique_id: existingData.reference_id } });
+      existingData.reference_data = findCanvassing || null;
+    } else if (existingData.reference === "document" && existingData.reference_id) {
+      const findDocument = await ps.files.findUnique({
+        where: { unique_id: existingData.reference_id, reference: "pricetag" },
+      });
+      existingData.reference_data = findDocument || null;
+    }
+  }
+
+  return existingData;
 };
