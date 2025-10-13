@@ -1087,6 +1087,7 @@ const TableConfig = {
           item_request: true,
         },
       },
+      equivalent: true,
       canvassing_item_equivalent: true,
       canvassing_vendor_equivalent: true,
       people: true,
