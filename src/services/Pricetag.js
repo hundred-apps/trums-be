@@ -27,6 +27,7 @@ export class ServicePriceTag {
   end_date = 0;
   owner_id = "";
   type = "";
+  note = "";
   version = 1;
   pricetag_item = [];
   condition = [];
