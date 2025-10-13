@@ -665,6 +665,7 @@ model pricetag_item {
   reference         reference_pricetag_item?
   reference_id      String?
   price             Int?
+  quantity          Float?                   @default(0) @db.Double
   version           Int?                     @default(1)
 
   pricetag          pricetag?           @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)

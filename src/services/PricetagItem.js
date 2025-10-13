@@ -24,6 +24,7 @@ export class ServicePricetagItem {
   reference = "";
   reference_id = "";
   price = 0;
+  quantity = 0;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -96,6 +97,12 @@ export class ServicePricetagItem {
       const generateId = await GenerateString();
       this.unique_id = generateId;
     }
+
+    if (this.catalogue_version) this.catalogue_version = +this.catalogue_version;
+    if (this.inventory_version) this.inventory_version = +this.inventory_version;
+    if (this.unit_version) this.unit_version = +this.unit_version;
+    if (this.price) this.price = +this.price;
+    if (this.quantity) this.quantity = +this.quantity;
 
     const requiredFields = ["tag_id", "catalogue_id", "price"];
     for (const field of requiredFields) {
