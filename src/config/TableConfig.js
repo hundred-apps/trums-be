@@ -1065,7 +1065,7 @@ const TableConfig = {
     },
   },
   canvassing_item: {
-    oneToMany: ["canvassing_vendor"],
+    oneToMany: ["canvassing_vendor", "canvassing_item_equivalent", "canvassing_vendor_equivalent"],
     oneToOne: ["people", "canvassing", "item_request_trail", "catalogue", "unit"],
     searchFields: [
       "unique_id",
@@ -1087,12 +1087,14 @@ const TableConfig = {
           item_request: true,
         },
       },
+      canvassing_item_equivalent: true,
+      canvassing_vendor_equivalent: true,
       people: true,
     },
   },
   canvassing_vendor: {
     oneToMany: ["canvassing_vendor_tax"],
-    oneToOne: ["people", "canvassing_item", "vendor", "catalogue"],
+    oneToOne: ["people", "canvassing_item", "vendor", "catalogue", "equivalent"],
     searchFields: [
       "unique_id",
       "canvassing_item_id",
@@ -1115,7 +1117,7 @@ const TableConfig = {
       catalogue: true,
       unit: true,
       pricetag_item: true,
-      // purchase_order_item: true,
+      equivalent: true,
       people: true,
     },
   },

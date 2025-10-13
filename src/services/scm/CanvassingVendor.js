@@ -49,6 +49,8 @@ export class ServicesCanvassingVendor {
   fee_unit = "";
   ongkir = 0;
   ongkir_unit = "";
+  type_item = "";
+  equivalent_id = "";
   created_by = "";
   canvassing_vendor_tax = [];
   reference_transaction = [];
@@ -170,6 +172,16 @@ export class ServicesCanvassingVendor {
       }
 
       if (!data.total_price && data.unit_price && data.quantity) data.total_price = data.unit_price * data.quantity;
+    }
+
+    // canvassing item (equivalent)
+    if (data.equivalent_id) {
+      const findEquivalent = await validateEntity(
+        tx,
+        "canvassing_item",
+        data.equivalent_id,
+        "canvassing item error : canvassing_item"
+      );
     }
 
     // vendor (contact)

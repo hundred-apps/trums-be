@@ -28,6 +28,8 @@ export class ServicesCanvassingItem {
   unit_selling_price = 0;
   unit_version = 0;
   quantity = 0;
+  type_item = "";
+  equivalent_id = "";
   created_by = "";
   canvassing_vendor = [];
   reference_transaction = [];
@@ -123,6 +125,15 @@ export class ServicesCanvassingItem {
       );
       if (findCanvassing)
         data.canvassing_version = data.canvassing_version ? +data.canvassing_version : findCanvassing.version;
+    }
+
+    if (data.equivalent_id) {
+      const findEquivalent = await validateEntity(
+        tx,
+        "canvassing_item",
+        data.equivalent_id,
+        "canvassing item error : canvassing_item"
+      );
     }
 
     let UpsertCatalogue = await HelperCatalogue(tx, data);
