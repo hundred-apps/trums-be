@@ -91,6 +91,8 @@ export class ServicePriceTag {
             await HelperRelationGetTrails(v);
           }
         }
+
+        await HelperRefrencePricetag(e);
       }
     }
 

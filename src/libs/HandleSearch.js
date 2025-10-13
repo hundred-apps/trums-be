@@ -2,7 +2,7 @@ import TableConfig from "../config/TableConfig";
 import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../helper/HelperInvoice";
 import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
-import { HelperPricetagCondition } from "../helper/HelperPricetag";
+import { HelperPricetagCondition, HelperRefrencePricetag } from "../helper/HelperPricetag";
 import { GetRefTransaction } from "../helper/HelperRefrenceTransaction";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
@@ -114,6 +114,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     if (result.length > 0)
       for (const e of result) {
         if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
+        await HelperRefrencePricetag(e);
       }
   } else if (table === "pricetag_item") {
     if (result.length > 0) {
