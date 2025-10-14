@@ -334,27 +334,29 @@ model logs {
 }
 
 model contacts {
-  id          Int      @id @default(autoincrement())
-  unique_id   String   @unique @db.VarChar(255)
-  unique_code String?  @unique @db.VarChar(255)
-  ownership   Boolean? @default(false)
-  is_personal Boolean?
-  is_company  Boolean?
-  internal_id String?
-  name        String?
-  email       String?
-  phone       String?
-  tax_id      String?
-  website     String?
-  title       String?
-  tags        String?
-  created_at  Int
-  created_by  String? //relasi ke people
-  updated_at  Int
-  version     Int      @default(1)
+  id             Int      @id @default(autoincrement())
+  unique_id      String   @unique @db.VarChar(255)
+  unique_code    String?  @unique @db.VarChar(255)
+  parent_id      String?
+  parent_version Int?
+  ownership      Boolean? @default(false)
+  is_personal    Boolean?
+  is_company     Boolean?
+  internal_id    String?
+  name           String?
+  email          String?
+  phone          String?
+  tax_id         String?
+  website        String?
+  title          String?
+  tags           String?
+  created_at     Int
+  created_by     String? //relasi ke people
+  updated_at     Int
+  version        Int      @default(1)
 
   people                        people?                         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_internal               people?                         @relation("internal", fields: [internal_id], references: [unique_id])
+  people_internal               people?                         @relation("internal", fields: [internal_id], references: [unique_id], onDelete: Cascade)
   address                       address[]
   purchase_order                purchase_order[]
   purchase_order_item           purchase_order_item[]
@@ -371,6 +373,10 @@ model contacts {
   inquiries                     inquiries[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
   purchase_request              purchase_request[]
+  inquiries_request_to          inquiries[]                     @relation("request_to")
+
+  parent   contacts?  @relation("parent", fields: [parent_id], references: [unique_id])
+  children contacts[] @relation("parent")
 }
 
 model units {
@@ -630,7 +636,7 @@ model pricetag {
   location_id       String?
   reference         reference_pricetag?
   reference_id      String?
-  reference_version Int?                @default(1)
+  reference_version Int?                @default(0)
   start_date        Int?
   end_date          Int?
   owner_id          String?
@@ -1083,7 +1089,7 @@ model purchase_request {
   unique_code       String?
   source_document   String?
   requester_id      String?
-  requester_version Int?                     @default(1)
+  requester_version Int?                     @default(0)
   status            status_purchase_request? @default(draft)
   note              String?                  @db.Text
   version           Int?                     @default(1)
@@ -1437,14 +1443,14 @@ model inventories {
   unique_id         String?  @unique @db.VarChar(255)
   unique_code       String?  @unique @db.VarChar(255)
   catalogue_id      String?
-  catalogue_version Int?     @default(1)
+  catalogue_version Int?     @default(0)
   location_id       String?
-  location_version  Int?     @default(1)
+  location_version  Int?     @default(0)
   is_traceable      Boolean?
   sn                String?
   unit_id           String?
   unit_name         String?
-  unit_version      Int?     @default(1)
+  unit_version      Int?     @default(0)
   quantity          Float?   @default(0) @db.Double
   cost              Float?   @db.Double
   selling_price     Float?   @default(0) @db.Double
@@ -1482,21 +1488,31 @@ model inquiries {
   reference          reference_inquiry?
   reference_id       String?
   request_by_id      String?
-  request_by_version Int?               @default(1)
+  request_by_version Int?               @default(0)
   location_id        String?
-  location_version   Int?               @default(1)
+  location_version   Int?               @default(0)
   status             status?            @default(draft)
   priority           priority?
+  type               type_inquiry?
+  request_to_id      String?
+  request_to_version Int?
   description        String?
-  created_at         Int
-  created_by         String?
-  updated_at         Int
-  version            Int                @default(1)
+
+  created_at Int
+  created_by String?
+  updated_at Int
+  version    Int     @default(1)
 
   people       people?        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   location     catalogues?    @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
-  request_by   contacts?      @relation(fields: [request_by_id], references: [unique_id])
+  request_by   contacts?      @relation(fields: [request_by_id], references: [unique_id], onDelete: Cascade)
+  request_to   contacts?      @relation("request_to", fields: [request_to_id], references: [unique_id], onDelete: Cascade)
   item_request item_request[]
+}
+
+enum type_inquiry {
+  sales_inquiry
+  internal
 }
 
 model inventory_movement {
@@ -2026,7 +2042,7 @@ model invoice_item {
   unique_code     String? @unique
   item_id         String?
   item_name       String?
-  item_version    Int?    @default(1)
+  item_version    Int?    @default(0)
   unit_id         String?
   unit_name       String?
   quantity        Float?  @default(0)

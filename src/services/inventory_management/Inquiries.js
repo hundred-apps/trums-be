@@ -31,6 +31,11 @@ export class ServicesInquiries {
   location_id = "";
   location_version = 0;
   catalogue_name = "";
+
+  type = "";
+  request_to_id = "";
+  request_to_version = 1;
+
   created_by = "";
   item_request = [];
   files = [];
@@ -161,13 +166,28 @@ export class ServicesInquiries {
         dataInquiries.unique_code = Ucode;
       }
 
+      // request_by
       if (dataInquiries.request_by_id) {
-        const FindRequest = await validateEntity(tx, "contacts", dataInquiries.request_by_id, "request (contact");
+        const FindRequest = await validateEntity(
+          tx,
+          "contacts",
+          dataInquiries.request_by_id,
+          "inquiries error : request_by (contact)"
+        );
         dataInquiries.request_by_version = dataInquiries.request_by_version
           ? +dataInquiries.request_by_version
           : FindRequest.version;
       }
 
+      // request_to
+      if (dataInquiries.request_to_id) {
+        const FindRequestTo = await validateEntity(tx, "contacts", dataInquiries.request_to_id, "request_to (contact)");
+        dataInquiries.request_to_version = dataInquiries.request_to_version
+          ? +dataInquiries.request_to_version
+          : FindRequestTo.version;
+      }
+
+      // location
       if (dataInquiries.location_id) {
         const FindLocation = await validateEntity(tx, "catalogues", dataInquiries.location_id, "location");
         dataInquiries.location_version = dataInquiries.location_version

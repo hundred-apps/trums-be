@@ -2,6 +2,7 @@ import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
+import { validateEntity } from "../libs/ValidityEntity";
 import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
 import { ServiceAddress } from "./Address";
@@ -23,6 +24,8 @@ export class ServiceContact {
   tax_id = "";
   website = "";
   title = "";
+  parent_id = "";
+  parent_version = 0;
   created_by = "";
   address = [];
 
@@ -109,6 +112,12 @@ export class ServiceContact {
     if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("CONTACT");
       data.unique_code = Ucode;
+    }
+
+    // parent
+    if (data.parent_id) {
+      const FindParent = await validateEntity(tx, "contacts", data.parent_id, "contact error : parent_id");
+      data.parent_version = data.parent_version ? +data.parent_version : FindParent.version;
     }
 
     // upsert

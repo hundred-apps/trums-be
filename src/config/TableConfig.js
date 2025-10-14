@@ -151,8 +151,9 @@ const TableConfig = {
       "pricetag",
       "invoices",
       "orders",
+      "children",
     ],
-    oneToOne: ["people"],
+    oneToOne: ["people", "parent"],
     searchFields: ["unique_id", "unique_code", "internal_id", "name", "email", "phone", "website", "title", "tags"],
     model: ContactModel,
     includes: {
@@ -171,6 +172,7 @@ const TableConfig = {
           },
         },
       },
+
       inventories: true,
       inventory_movement_item: true,
       transaction_recaps: true,
@@ -179,6 +181,8 @@ const TableConfig = {
       pricetag: true,
       invoices: true,
       orders: true,
+      parent: true,
+      children: true,
     },
   },
   units: {
@@ -662,7 +666,7 @@ const TableConfig = {
   },
   inquiries: {
     oneToMany: ["item_request"],
-    oneToOne: ["people", "location"],
+    oneToOne: ["people", "location", "request_to", "request_by"],
     searchFields: [
       "unique_id",
       "unique_code",
@@ -670,6 +674,7 @@ const TableConfig = {
       "item_request.some.catalogue_name",
       "location.name",
       "request_by.name",
+      "request_to.name",
     ],
     model: InquiriesModel,
     includes: {
@@ -682,6 +687,7 @@ const TableConfig = {
       },
       location: true,
       request_by: true,
+      request_to: true,
       people: true,
     },
   },
