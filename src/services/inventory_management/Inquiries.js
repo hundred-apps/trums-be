@@ -31,11 +31,9 @@ export class ServicesInquiries {
   location_id = "";
   location_version = 0;
   catalogue_name = "";
-
   type = "";
   request_to_id = "";
   request_to_version = 1;
-
   created_by = "";
   item_request = [];
   files = [];
