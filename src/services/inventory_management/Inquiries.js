@@ -155,6 +155,9 @@ export class ServicesInquiries {
       savedFiles = files;
 
       if (dataInquiries.date) dataInquiries.date = +dataInquiries.date;
+      if (dataInquiries.request_by_version) dataInquiries.request_by_version = +dataInquiries.request_by_version;
+      if (dataInquiries.request_to_version) dataInquiries.request_to_version = +dataInquiries.request_to_version;
+      if (dataInquiries.location_version) dataInquiries.location_version = +dataInquiries.location_version;
 
       if (!dataInquiries.unique_id) {
         const uid = await GenerateString();
