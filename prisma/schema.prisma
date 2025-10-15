@@ -375,8 +375,9 @@ model contacts {
   purchase_request              purchase_request[]
   inquiries_request_to          inquiries[]                     @relation("request_to")
 
-  parent   contacts?  @relation("parent", fields: [parent_id], references: [unique_id])
-  children contacts[] @relation("parent")
+  parent      contacts?  @relation("parent", fields: [parent_id], references: [unique_id])
+  children    contacts[] @relation("parent")
+  pricetag_to pricetag[] @relation("pricetag_to")
 }
 
 model units {
@@ -642,6 +643,9 @@ model pricetag {
   owner_id          String?
   type              type_invoice?       @default(in)
   note              String?             @db.Text
+  category          category_pricetag?
+  to_id             String?
+  to_version        Int?                @default(0)
   version           Int                 @default(1)
   created_at        Int
   created_by        String
@@ -650,6 +654,7 @@ model pricetag {
   people             people?              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   owner              contacts?            @relation(fields: [owner_id], references: [unique_id], onDelete: Cascade)
   location           catalogues?          @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  to                 contacts?            @relation("pricetag_to", fields: [to_id], references: [unique_id], onDelete: Cascade)
   pricetag_item      pricetag_item[]
   pricetag_condition pricetag_condition[]
 }
@@ -657,6 +662,11 @@ model pricetag {
 enum reference_pricetag {
   document
   canvassing
+}
+
+enum category_pricetag {
+  penawaran
+  pricetag
 }
 
 model pricetag_item {
@@ -2446,6 +2456,8 @@ enum status_canvassing {
   pending_approval
   cancel
   done
+  canvassing
+  rab
 }
 
 enum status_inspections {

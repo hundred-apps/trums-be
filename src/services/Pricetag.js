@@ -28,6 +28,9 @@ export class ServicePriceTag {
   owner_id = "";
   type = "";
   note = "";
+  category = "";
+  to_id = "";
+  to_version = 0;
   version = 1;
   pricetag_item = [];
   condition = [];
@@ -118,6 +121,7 @@ export class ServicePriceTag {
     if (data.end_date) data.end_date = +data.end_date;
     if (data.version) data.version = +data.version;
     if (data.reference_version) data.reference_version = +data.reference_version;
+    if (data.to_version) data.to_version = +data.to_version;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -134,6 +138,11 @@ export class ServicePriceTag {
 
       if (data.owner_id) {
         const findOwner = await validateEntity(tx, "contacts", data.owner_id, "pricetag error : owner");
+      }
+
+      if (data.to_id) {
+        const FindTo = await validateEntity(tx, "contacts", data.owner_id, "pricetag error : to");
+        this.to_version = data.to_version ? +data.to_version : FindTo.version;
       }
 
       if (data.reference === "canvassing") {
@@ -195,7 +204,7 @@ export class ServicePriceTag {
 
       const find = await tx.pricetag.findUnique({
         where: { unique_id: result.unique_id },
-        include: { pricetag_item: true, pricetag_condition: true, location: true, owner: true },
+        include: { pricetag_item: true, pricetag_condition: true, location: true, owner: true, to: true },
       });
 
       return { success: true, message: find };

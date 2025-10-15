@@ -9,6 +9,7 @@ import { handleKeyword } from "../libs/HandleColumnSearch";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
+
 // create
 PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req, res) => {
   try {
@@ -76,10 +77,17 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let pricetagConditions = {};
 
       // Owner ID
-      if (cleanData.owner_id) {
+      if (cleanData.owner_id && cleanData.owner_id.length > 0) {
         pricetagConditions.owner_id = Array.isArray(cleanData.owner_id)
           ? { in: cleanData.owner_id }
           : cleanData.owner_id;
+      }
+
+      // category pricetag
+      if (cleanData.category && cleanData.category.length > 0) {
+        pricetagConditions.category = Array.isArray(cleanData.category)
+          ? { in: cleanData.category }
+          : cleanData.category;
       }
 
       // Date range
