@@ -175,13 +175,38 @@ export class ServicesCanvassing {
         await HelperInsertFiles(tx, files, result, "canvassing");
 
         // handle canvassing_items
-        if (canvassing_items && canvassing_items?.length > 0) {
-          for (const item of canvassing_items) {
-            item.canvassing_id = dataWithOutItem.unique_id;
-            item.created_by = dataWithOutItem.created_by;
+        if (canvassing_items?.length > 0) {
+          const baseData = {
+            canvassing_id: dataWithOutItem.unique_id,
+            created_by: dataWithOutItem.created_by,
+          };
 
-            const upsertVendorTax = await new ServicesCanvassingItem(item).upsert(tx);
-          }
+          // Process request items dan simpan mapping
+          const catalogueMap = new Map();
+          await Promise.all(
+            canvassing_items
+              .filter((item) => item.type_item === "request")
+              .map(async (item) => {
+                Object.assign(item, baseData);
+                const upsertCanvasItem = await new ServicesCanvassingItem(item).upsert(tx);
+
+                catalogueMap.set(upsertCanvasItem.message.catalogue_id, upsertCanvasItem.message.unique_id);
+              })
+          );
+
+          // Process equivalent items
+          await Promise.all(
+            canvassing_items
+              .filter((item) => item.type_item === "equivalent")
+              .map(async (item) => {
+                Object.assign(item, baseData);
+                if (catalogueMap.has(item.equivalent_id)) {
+                  item.equivalent_id = catalogueMap.get(item.equivalent_id);
+                }
+                const upsertEquivalent = await new ServicesCanvassingItem(item).upsert(tx);
+                return upsertEquivalent;
+              })
+          );
         }
 
         // handle canvassing_items_vendor_summery
