@@ -176,13 +176,6 @@ export class ServicesCanvassing {
 
         // handle canvassing_items
         if (canvassing_items && canvassing_items?.length > 0) {
-          // await Promise.all(
-          //   canvassing_items.map((e) => {
-          //     Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
-          //     return new ServicesCanvassingItem(e).upsert(tx);
-          //   })
-          // );
-
           for (const item of canvassing_items) {
             item.canvassing_id = dataWithOutItem.unique_id;
             item.created_by = dataWithOutItem.created_by;

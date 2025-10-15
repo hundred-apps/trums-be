@@ -174,13 +174,17 @@ export class ServicesCanvassingVendor {
       if (!data.total_price && data.unit_price && data.quantity) data.total_price = data.unit_price * data.quantity;
     }
 
+    if (data.type_item === "equivalent") {
+      data.equivalent_id = data.canvassing_item_id;
+    }
+
     // canvassing item (equivalent)
     if (data.equivalent_id) {
       const findEquivalent = await validateEntity(
         tx,
         "canvassing_item",
         data.equivalent_id,
-        "canvassing item error : canvassing_item"
+        "canvassing item error : equivalent_id"
       );
     }
 
