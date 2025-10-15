@@ -90,6 +90,13 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           : cleanData.category;
       }
 
+      // pricetag_type (type in or out)
+      if (cleanData.pricetag_type && cleanData.pricetag_type.length > 0) {
+        pricetagConditions.type = Array.isArray(cleanData.pricetag_type)
+          ? { in: cleanData.pricetag_type }
+          : cleanData.pricetag_type;
+      }
+
       // Date range
       if (cleanData.date) {
         pricetagConditions.start_date = { lte: cleanData.date };
