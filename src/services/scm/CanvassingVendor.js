@@ -174,6 +174,25 @@ export class ServicesCanvassingVendor {
       if (!data.total_price && data.unit_price && data.quantity) data.total_price = data.unit_price * data.quantity;
     }
 
+    // vendor (contact)
+    if (data.vendor_id) {
+      const FindVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
+      data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
+    }
+
+    // canvassing item
+    if (data.canvassing_item_id) {
+      const FindCanvasItem = await validateEntity(
+        tx,
+        "canvassing_item",
+        data.canvassing_item_id,
+        "canvassing vendor error : canvassing_item"
+      );
+      data.canvassing_item_version = data.canvassing_item_version
+        ? data.canvassing_item_version
+        : FindCanvasItem.version;
+    }
+
     if (data.type_item === "equivalent") {
       data.equivalent_id = data.canvassing_item_id;
     }
@@ -184,22 +203,8 @@ export class ServicesCanvassingVendor {
         tx,
         "canvassing_item",
         data.equivalent_id,
-        "canvassing item error : equivalent_id"
+        "canvassing vendor error : equivalent_id"
       );
-    }
-
-    // vendor (contact)
-    if (data.vendor_id) {
-      const FindVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
-      data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
-    }
-
-    // canvassing item
-    if (data.canvassing_item_id) {
-      const FindCanvasItem = await validateEntity(tx, "canvassing_item", data.canvassing_item_id, "canvassing item");
-      data.canvassing_item_version = data.canvassing_item_version
-        ? data.canvassing_item_version
-        : FindCanvasItem.version;
     }
 
     // pricetag item
