@@ -141,7 +141,7 @@ export class ServicePriceTag {
       }
 
       if (data.to_id) {
-        const FindTo = await validateEntity(tx, "contacts", data.owner_id, "pricetag error : to");
+        const FindTo = await validateEntity(tx, "contacts", data.to_id, "pricetag error : to");
         this.to_version = data.to_version ? +data.to_version : FindTo.version;
       }
 
