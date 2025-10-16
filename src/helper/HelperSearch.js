@@ -1,30 +1,105 @@
-import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import { HelperInvoiceRefence } from "./HelperInvoice";
+import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity } from "./HelperItemRequestTrail";
+import { HelperPricetagCondition, HelperRefrencePricetag } from "./HelperPricetag";
+import { GetRefTransaction } from "./HelperRefrenceTransaction";
+import { GetInquirySource } from "./HelperCanvassing";
+import { HelperGetFiles } from "./HelperFiles";
 
-export const attachInquirySource = async (table, dataColumn, data) => {
-  if (
-    table === "canvassing" &&
-    Array.isArray(dataColumn) &&
-    dataColumn.some((d) => d.source_document) &&
-    Array.isArray(data) &&
-    data.length > 0
-  ) {
-    // for (const { source_document } of dataColumn) {
-    //   if (!source_document?.in?.length) continue;
-    //   for (const value of source_document.in) {
-    //     const inquiry = await InquiriesModel.findFirst({
-    //       where: { unique_code: value, type: "sales_inquiry" },
-    //       include: { request_by: true },
-    //     });
-    //     if (!inquiry) continue;
-    //     for (const item of data) {
-    //       item.source = null;
-    //       if (item.source_document === value) {
-    //         item.source = inquiry;
-    //       }
-    //     }
-    //   }
-    // }
+const file = [
+  "people",
+  "recruitments",
+  "invoices",
+  "transactions",
+  "catalogues",
+  "offers",
+  "inventory_movement",
+  "canvassing",
+  "purchase_request",
+  "inquiries",
+  "purchase_order",
+];
+
+export const HelperFilter = async (input) => {
+  const output = {};
+
+  for (const key in input) {
+    const value = input[key];
+
+    if (typeof value === "object" && value !== null) {
+      const result = {};
+
+      if ("min" in value) {
+        result.gte = value.min;
+      }
+
+      if ("max" in value) {
+        result.lte = value.max;
+      }
+
+      if ("min" in value && "max" in value && value.min > value.max) {
+        throw new Error(`min lebih besar dari max`);
+      }
+
+      output[key] = Object.keys(result).length > 0 ? result : value;
+    } else {
+      output[key] = value;
+    }
   }
 
-  return data;
+  return output;
+};
+
+export const HelperRelation = async (data, table) => {
+  if (data.length > 0) {
+    if (file.includes(table)) {
+      for (const element of data) {
+        const findFiles = await HelperGetFiles(table, element.unique_id);
+        element.files = findFiles;
+      }
+    }
+
+    if (table === "pricetag") {
+      for (const e of data) {
+        if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
+        await HelperRefrencePricetag(e);
+      }
+    } else if (table === "pricetag_item") {
+      for (const e of data) {
+        if (e.pricetag.pricetag_condition)
+          e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+      }
+    } else if (table === "inventories") {
+      for (const e of data) {
+        await HelperTrailQuantity(e.unique_id, e);
+      }
+    } else if (table === "purchase_request") {
+      for (const e of data) {
+        await HelperGetTrails("pr", e);
+      }
+    } else if (table === "item_request_trail") {
+      for (const e of data) {
+        await HelperRelationGetTrails(e);
+      }
+    } else if (table === "reference_transaction_adjustment") {
+      for (const e of data) {
+        await GetRefTransaction(e);
+      }
+    } else if (table === "invoices") {
+      for (const item of data) {
+        const enrichedData = await HelperInvoiceRefence(item);
+      }
+    } else if (table === "pricetag_item") {
+      for (const item of data) {
+        if (item.pricetag_item && item.pricetag_item.length > 0) {
+          for (const v of item.pricetag_item) {
+            await HelperRelationGetTrails(v);
+          }
+        }
+      }
+    } else if (table === "canvassing") {
+      for (const item of data) {
+        await GetInquirySource(item);
+      }
+    }
+  }
 };

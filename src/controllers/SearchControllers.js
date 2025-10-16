@@ -83,7 +83,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
       current_page: +offset,
       total_page: Math.ceil(HandleSearch.total / +limit),
       total_data: HandleSearch.total,
-      data: HandleSearch.result,
+      data: HandleSearch.data,
     });
   } catch (error) {
     res.status(500).json({
