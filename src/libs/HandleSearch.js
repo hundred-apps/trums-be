@@ -6,6 +6,7 @@ import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter) => {
   const config = TableConfig[table];
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
+  const InquiryCanvassing = [];
 
   if (!config) throw new Error(`Table configuration not found for ${table}`);
 
@@ -24,8 +25,6 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   if (dataColumn) {
     // handle canvassing jika ada type untuk inquiries
     if (table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
-      const InquiryCanvassing = [];
-
       for (const col of dataColumn) {
         if (col.inquiries) {
           const findInquiry = await InquiriesModel.findMany({
@@ -42,9 +41,11 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
     const srcDocs = searchConditions.source_document?.in || [];
 
-    searchConditions.source_document = {
-      in: srcDocs.length ? srcDocs.filter((src) => InquiryCanvassing.includes(src)) : [...InquiryCanvassing],
-    };
+    if (table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
+      searchConditions.source_document = {
+        in: srcDocs.length ? srcDocs.filter((src) => InquiryCanvassing.includes(src)) : [...InquiryCanvassing],
+      };
+    }
   }
 
   if (filter) {
