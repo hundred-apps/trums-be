@@ -1,17 +1,13 @@
 import TableConfig from "../../config/TableConfig";
+import { GetInquirySource } from "../../helper/HelperCanvassing";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
-import {
-  GetRefTransaction,
-  HelperGetTransactionRef,
-  HelperRefrenceTransaction,
-} from "../../helper/HelperRefrenceTransaction";
+import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
-import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
 import { ServicesCanvassingItem } from "./CanvassingItem";
 import { ServiceCanvassingItemVendorSummery } from "./CanvassingItemVendorSummery";
@@ -61,19 +57,7 @@ export class ServicesCanvassing {
     });
 
     if (existingData) {
-      existingData.source = null;
-      if (existingData.source_document) {
-        const findInquiry = await InquiriesModel.findFirst({
-          where: {
-            unique_code: existingData.source_document,
-          },
-          include: {
-            request_by: true,
-          },
-        });
-
-        if (findInquiry) existingData.source = findInquiry;
-      }
+      await GetInquirySource(existingData);
 
       const findFiles = await HelperGetFiles("canvassing", existingData.unique_id);
       existingData.files = findFiles;
@@ -104,19 +88,7 @@ export class ServicesCanvassing {
 
     const enrichedData = [];
     for (const item of get) {
-      item.source = null;
-      if (item.source_document) {
-        const findInquiry = await InquiriesModel.findFirst({
-          where: {
-            unique_code: item.source_document,
-          },
-          include: {
-            request_by: true,
-          },
-        });
-
-        if (findInquiry) item.source = findInquiry;
-      }
+      await GetInquirySource(item);
 
       const findFiles = await HelperGetFiles("canvassing", item.unique_id);
       item.files = findFiles;

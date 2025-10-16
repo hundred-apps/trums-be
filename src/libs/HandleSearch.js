@@ -1,9 +1,12 @@
 import TableConfig from "../config/TableConfig";
+import { GetInquirySource } from "../helper/HelperCanvassing";
 import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperInvoiceRefence } from "../helper/HelperInvoice";
 import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition, HelperRefrencePricetag } from "../helper/HelperPricetag";
 import { GetRefTransaction } from "../helper/HelperRefrenceTransaction";
+import { attachInquirySource } from "../helper/HelperSearch";
+import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
 function HandleFilter(input) {
@@ -39,6 +42,7 @@ function HandleFilter(input) {
 export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter) => {
   const config = TableConfig[table];
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
+  const InquiryCanvassing = [];
 
   if (!config) throw new Error(`Table configuration not found for ${table}`);
 
@@ -55,9 +59,26 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   };
 
   if (dataColumn) {
-    searchConditions = {
-      ...searchConditions,
-      ...Object.assign({}, ...dataColumn),
+    // handle canvassing jika ada type untuk inquiries
+    if (table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
+      for (const col of dataColumn) {
+        if (col.inquiries) {
+          const findInquiry = await InquiriesModel.findMany({
+            where: col.inquiries,
+            select: { unique_code: true },
+          });
+          InquiryCanvassing.push(...findInquiry.map((f) => f.unique_code));
+          delete col.inquiries;
+        }
+      }
+    }
+
+    searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
+
+    const srcDocs = searchConditions.source_document?.in || [];
+
+    searchConditions.source_document = {
+      in: srcDocs.length ? srcDocs.filter((src) => InquiryCanvassing.includes(src)) : [...InquiryCanvassing],
     };
   }
 
@@ -158,6 +179,10 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
           await HelperRelationGetTrails(v);
         }
       }
+    }
+  } else if (table === "canvassing") {
+    for (const item of result) {
+      await GetInquirySource(item);
     }
   }
 
