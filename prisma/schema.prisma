@@ -2454,6 +2454,7 @@ enum priority {
 enum status_canvassing {
   draft
   pending_approval
+  pending_approval_rab
   cancel
   done
   canvassing
