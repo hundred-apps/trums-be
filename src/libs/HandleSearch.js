@@ -45,6 +45,12 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       searchConditions.source_document = {
         in: srcDocs.length ? srcDocs.filter((src) => InquiryCanvassing.includes(src)) : [...InquiryCanvassing],
       };
+    } else {
+      return {
+        data: [],
+        total: 0,
+        total_page: Math.ceil(0 / +limit),
+      };
     }
   }
 
