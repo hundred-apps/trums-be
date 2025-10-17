@@ -114,6 +114,7 @@ model address {
   invoices           invoices[]
   delivery_orders    orders[]             @relation("delivery_address")
   billing_orders     orders[]             @relation("billing_address")
+  inquiries          inquiries[]
 }
 
 model taxs {
@@ -1506,6 +1507,8 @@ model inquiries {
   type               type_inquiry?
   request_to_id      String?
   request_to_version Int?
+  address_id         String?
+  address_version    Int?
   description        String?
 
   created_at Int
@@ -1516,6 +1519,7 @@ model inquiries {
   people       people?        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   location     catalogues?    @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
   request_by   contacts?      @relation(fields: [request_by_id], references: [unique_id], onDelete: Cascade)
+  address      address?       @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
   request_to   contacts?      @relation("request_to", fields: [request_to_id], references: [unique_id], onDelete: Cascade)
   item_request item_request[]
 }

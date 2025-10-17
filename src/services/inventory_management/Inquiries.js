@@ -34,6 +34,8 @@ export class ServicesInquiries {
   type = "";
   request_to_id = "";
   request_to_version = 1;
+  address_id = "";
+  address_version = 1;
   created_by = "";
   item_request = [];
   files = [];
@@ -156,6 +158,7 @@ export class ServicesInquiries {
       if (dataInquiries.request_by_version) dataInquiries.request_by_version = +dataInquiries.request_by_version;
       if (dataInquiries.request_to_version) dataInquiries.request_to_version = +dataInquiries.request_to_version;
       if (dataInquiries.location_version) dataInquiries.location_version = +dataInquiries.location_version;
+      if (dataInquiries.address_version) dataInquiries.address_version = +dataInquiries.address_version;
 
       if (!dataInquiries.unique_id) {
         const uid = await GenerateString();
@@ -186,6 +189,14 @@ export class ServicesInquiries {
         dataInquiries.request_to_version = dataInquiries.request_to_version
           ? +dataInquiries.request_to_version
           : FindRequestTo.version;
+      }
+
+      // address
+      if (dataInquiries.address_id) {
+        const FindAddress = await validateEntity(tx, "address", dataInquiries.address_id, "address");
+        dataInquiries.address_version = dataInquiries.address_version
+          ? +dataInquiries.address_version
+          : FindAddress.version;
       }
 
       // location

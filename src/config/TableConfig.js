@@ -667,7 +667,7 @@ const TableConfig = {
   },
   inquiries: {
     oneToMany: ["item_request"],
-    oneToOne: ["people", "location", "request_to", "request_by"],
+    oneToOne: ["people", "location", "request_to", "request_by", "address"],
     searchFields: [
       "unique_id",
       "unique_code",
@@ -676,9 +676,16 @@ const TableConfig = {
       "location.name",
       "request_by.name",
       "request_to.name",
+      "address.street",
+      "address.village",
+      "address.city",
+      "address.regency",
+      "address.province",
+      "address.country",
     ],
     model: InquiriesModel,
     includes: {
+      address: true,
       item_request: {
         include: {
           inventory: true,

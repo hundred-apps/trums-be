@@ -41,7 +41,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
     const srcDocs = searchConditions.source_document?.in || [];
 
-    if (table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
+    if (InquiryCanvassing.length > 0) {
       searchConditions.source_document = {
         in: srcDocs.length ? srcDocs.filter((src) => InquiryCanvassing.includes(src)) : [...InquiryCanvassing],
       };
