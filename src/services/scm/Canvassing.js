@@ -21,6 +21,10 @@ export class ServicesCanvassing {
   source_document = "";
   description = "";
   status = "";
+  payment_term = "";
+  tempo_value = 0;
+  tempo_unit = "";
+
   note = "";
   version = 0;
   created_by = "";
@@ -128,6 +132,8 @@ export class ServicesCanvassing {
 
     // simpan path untuk rollback jika error
     savedFiles = files;
+
+    if (dataWithOutItem.tempo_value) dataWithOutItem.tempo_value = +dataWithOutItem.tempo_value;
 
     // transaction
     return ps.$transaction(async (tx) => {

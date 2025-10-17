@@ -1156,15 +1156,34 @@ model canvassing {
   source_document String?
   description     String?            @db.Text
   status          status_canvassing? @default(draft)
-  note            String?            @db.Text
-  version         Int?               @default(1)
-  created_at      Int
-  created_by      String
-  updated_at      Int
+
+  payment_term payemnt_term_canvassing?
+  tempo_value  Int?
+  tempo_unit   tempo_unit_canvassing?
+
+  note String? @db.Text
+
+  version    Int?   @default(1)
+  created_at Int
+  created_by String
+  updated_at Int
 
   people                        people                          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing_item               canvassing_item[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
+}
+
+enum payemnt_term_canvassing {
+  cash
+  cod
+  cbd
+  tempo
+}
+
+enum tempo_unit_canvassing {
+  day
+  month
+  year
 }
 
 model canvassing_item {
