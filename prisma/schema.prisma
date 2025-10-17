@@ -115,6 +115,7 @@ model address {
   delivery_orders    orders[]             @relation("delivery_address")
   billing_orders     orders[]             @relation("billing_address")
   inquiries          inquiries[]
+  canvassing         canvassing[]
 }
 
 model taxs {
@@ -1156,6 +1157,8 @@ model canvassing {
   source_document String?
   description     String?            @db.Text
   status          status_canvassing? @default(draft)
+  address_id      String?
+  address_version Int?
 
   payment_term payemnt_term_canvassing?
   tempo_value  Int?
@@ -1169,6 +1172,7 @@ model canvassing {
   updated_at Int
 
   people                        people                          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  address                       address?                        @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
   canvassing_item               canvassing_item[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
 }

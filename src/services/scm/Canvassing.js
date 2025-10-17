@@ -5,6 +5,7 @@ import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
@@ -24,6 +25,8 @@ export class ServicesCanvassing {
   payment_term = "";
   tempo_value = 0;
   tempo_unit = "";
+  address_id = "";
+  address_version = 0;
 
   note = "";
   version = 0;
@@ -138,6 +141,15 @@ export class ServicesCanvassing {
     // transaction
     return ps.$transaction(async (tx) => {
       try {
+        // handle address
+        if (dataWithOutItem.address_id) {
+          const findAddress = await validateEntity(tx, "address", dataWithOutItem.address_id, "address");
+          if (findAddress)
+            dataWithOutItem.address_version = dataWithOutItem.address_version
+              ? +dataWithOutItem.address_version
+              : findAddress.version;
+        }
+
         const result = await tx.canvassing.upsert({
           where: { unique_id: dataWithOutItem.unique_id },
           update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },

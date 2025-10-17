@@ -1052,10 +1052,11 @@ const TableConfig = {
   // },
   canvassing: {
     oneToMany: ["canvassing_item", "canvasing_item_vendor_summery"],
-    oneToOne: ["people"],
+    oneToOne: ["people", "address"],
     searchFields: ["unique_id", "unique_code", "source_document", "description"],
     model: CanvassingModel,
     includes: {
+      address: true,
       canvassing_item: {
         include: {
           catalogue: true,
