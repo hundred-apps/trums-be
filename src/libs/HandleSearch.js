@@ -41,11 +41,11 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
     const srcDocs = searchConditions.source_document?.in || [];
 
-    if (InquiryCanvassing.length > 0) {
+    if (InquiryCanvassing.length > 0 && table === "canvassing") {
       searchConditions.source_document = {
         in: srcDocs.length ? srcDocs.filter((src) => InquiryCanvassing.includes(src)) : [...InquiryCanvassing],
       };
-    } else {
+    } else if (InquiryCanvassing.length === 0 && table === "canvassing") {
       return {
         data: [],
         total: 0,
