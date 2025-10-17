@@ -45,7 +45,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       searchConditions.source_document = {
         in: srcDocs.length ? srcDocs.filter((src) => InquiryCanvassing.includes(src)) : [...InquiryCanvassing],
       };
-    } else if (InquiryCanvassing.length === 0 && table === "canvassing" && Object.keys(searchConditions).length <= 2) {
+    } else if (InquiryCanvassing.length === 0 && table === "canvassing") {
       return {
         data: [],
         total: 0,
