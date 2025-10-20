@@ -17,6 +17,7 @@ const file = [
   "purchase_request",
   "inquiries",
   "purchase_order",
+  "pricetag",
 ];
 
 export const HelperFilter = async (input) => {

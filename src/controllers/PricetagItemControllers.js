@@ -6,6 +6,7 @@ import PriceTagItemModel from "../models/PriceTagItemModel";
 import cleanObject from "../libs/CleanObject";
 import TableConfig from "../config/TableConfig";
 import { handleKeyword } from "../libs/HandleColumnSearch";
+import { HelperGetFiles } from "../helper/HelperFiles";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -257,6 +258,13 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         const startIndex = (pageNumber - 1) * limitNumber;
         const endIndex = startIndex + limitNumber;
 
+        for (const e of result) {
+          if (e.pricetag) {
+            const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
+            e.pricetag.files = findFiles;
+          }
+        }
+
         paginatedResult = result.slice(startIndex, endIndex);
 
         paginationInfo = {
@@ -264,6 +272,11 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           total_page: totalPages,
           total_data: totalItems,
         };
+      } else {
+        if (paginatedResult.pricetag) {
+          const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
+          paginatedResult.pricetag.files = findFiles;
+        }
       }
 
       return res.status(200).json({
