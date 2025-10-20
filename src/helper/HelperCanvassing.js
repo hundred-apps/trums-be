@@ -9,6 +9,8 @@ export const GetInquirySource = async (data) => {
       },
       include: {
         request_by: true,
+        address: true,
+        item_request: true,
       },
     });
 
