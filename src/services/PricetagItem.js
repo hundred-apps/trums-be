@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
@@ -56,6 +57,11 @@ export class ServicePricetagItem {
         );
       }
 
+      if (existingData.pricetag) {
+        const findFiles = await HelperGetFiles("pricetag", existingData.unique_id);
+        existingData.pricetag.files = findFiles;
+      }
+
       await HelperRelationGetTrails(existingData);
 
       return existingData;
@@ -79,6 +85,11 @@ export class ServicePricetagItem {
       for (const e of get) {
         if (e.pricetag.pricetag_condition)
           e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+
+        if (e.pricetag) {
+          const findFiles = await HelperGetFiles("pricetag", e.unique_id);
+          e.pricetag.files = findFiles;
+        }
       }
     }
 
