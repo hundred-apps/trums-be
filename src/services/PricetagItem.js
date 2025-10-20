@@ -58,7 +58,7 @@ export class ServicePricetagItem {
       }
 
       if (existingData.pricetag) {
-        const findFiles = await HelperGetFiles("pricetag", existingData.unique_id);
+        const findFiles = await HelperGetFiles("pricetag", existingData.pricetag.unique_id);
         existingData.pricetag.files = findFiles;
       }
 
@@ -87,7 +87,7 @@ export class ServicePricetagItem {
           e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
 
         if (e.pricetag) {
-          const findFiles = await HelperGetFiles("pricetag", e.unique_id);
+          const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
           e.pricetag.files = findFiles;
         }
       }
