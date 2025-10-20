@@ -33,7 +33,6 @@ export class ServicesCanvassing {
   created_by = "";
   canvassing_item = [];
   files = [];
-  files = [];
   reference_transaction = [];
 
   constructor(data) {
