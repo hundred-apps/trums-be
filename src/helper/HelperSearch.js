@@ -68,7 +68,7 @@ export const HelperRelation = async (data, table) => {
       for (const e of data) {
         if (e.pricetag) {
           const findFiles = await HelperGetFiles("pricetag", e.unique_id);
-          e.files = findFiles;
+          e.pricetag.files = findFiles;
         }
 
         if (e.pricetag.pricetag_condition)
