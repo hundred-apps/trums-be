@@ -457,6 +457,7 @@ const TableConfig = {
         },
       },
     },
+    to: true,
   },
   pricetag_item: {
     oneToMany: ["canvassing_vendor"],
@@ -486,13 +487,13 @@ const TableConfig = {
           },
           location: true,
           owner: true,
+          to: true,
         },
       },
       catalogue: true,
       inventory: true,
       unit: true,
       canvassing_vendor: true,
-      to: true,
     },
   },
   pricetag_variable: {
