@@ -176,7 +176,12 @@ export class ServicesCanvassingVendor {
 
     // vendor (contact)
     if (data.vendor_id) {
-      const FindVendor = await validateEntity(tx, "contacts", data.vendor_id, "vendor (contact)");
+      const FindVendor = await validateEntity(
+        tx,
+        "contacts",
+        data.vendor_id,
+        "canvassing vendor error : vendor (contact)"
+      );
       data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
     }
 
@@ -273,7 +278,7 @@ export class ServicesCanvassingVendor {
     });
 
     if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
+      throw new Error(`canvassing vendor error : failed to upsert  ${result}`);
     }
 
     // handle reference_transaction

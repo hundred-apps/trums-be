@@ -164,49 +164,42 @@ export class ServicesCanvassing {
         await HelperInsertFiles(tx, files, result, "canvassing");
 
         // handle canvassing_items
+        // handle canvassing_items
         if (canvassing_items?.length > 0) {
           const baseData = {
             canvassing_id: dataWithOutItem.unique_id,
             created_by: dataWithOutItem.created_by,
           };
 
-          // Process request items dan simpan mapping
           const catalogueMap = new Map();
-          await Promise.all(
-            canvassing_items
-              .filter((item) => item.type_item === "request")
-              .map(async (item) => {
-                Object.assign(item, baseData);
-                const upsertCanvasItem = await new ServicesCanvassingItem(item).upsert(tx);
+          const equivalentItems = [];
 
-                catalogueMap.set(upsertCanvasItem.message.catalogue_id, upsertCanvasItem.message.unique_id);
-              })
-          );
+          // First pass: process request items and collect equivalent items
+          for (const item of canvassing_items) {
+            Object.assign(item, baseData);
 
-          // Process equivalent items
-          await Promise.all(
-            canvassing_items
-              .filter((item) => item.type_item === "equivalent")
-              .map(async (item) => {
-                Object.assign(item, baseData);
-                if (catalogueMap.has(item.equivalent_id)) {
-                  item.equivalent_id = catalogueMap.get(item.equivalent_id);
-                }
-                const upsertEquivalent = await new ServicesCanvassingItem(item).upsert(tx);
-                return upsertEquivalent;
-              })
-          );
+            if (item.type_item === "request") {
+              const upsertCanvasItem = await new ServicesCanvassingItem(item).upsert(tx);
+              catalogueMap.set(upsertCanvasItem.message.catalogue_id, upsertCanvasItem.message.unique_id);
+            } else if (item.type_item === "equivalent") {
+              equivalentItems.push(item);
+            } else {
+              // Items without type_item or other types
+              await new ServicesCanvassingItem(item).upsert(tx);
+            }
+          }
+
+          // Second pass: process equivalent items
+          for (const item of equivalentItems) {
+            if (catalogueMap.has(item.equivalent_id)) {
+              item.equivalent_id = catalogueMap.get(item.equivalent_id);
+            }
+            await new ServicesCanvassingItem(item).upsert(tx);
+          }
         }
 
         // handle canvassing_items_vendor_summery
         if (canvassing_items_vendor_summery && canvassing_items_vendor_summery?.length > 0) {
-          // await Promise.all(
-          //   canvassing_items_vendor_summery.map((e) => {
-          //     Object.assign(e, { canvassing_id: dataWithOutItem.unique_id, created_by: dataWithOutItem.created_by });
-          //     return new ServiceCanvassingItemVendorSummery(e).upsert(tx);
-          //   })
-          // );
-
           for (const item_summery of canvassing_items_vendor_summery) {
             item_summery.canvassing_id = dataWithOutItem.unique_id;
             item_summery.created_by = dataWithOutItem.created_by;
@@ -241,7 +234,7 @@ export class ServicesCanvassing {
           }
         }
 
-        throw new Error(`canvassing error : Failed to upsert  ${error}`);
+        throw new Error(`canvassing error : Failed to upsert  ${error.message}`);
       }
     });
   }

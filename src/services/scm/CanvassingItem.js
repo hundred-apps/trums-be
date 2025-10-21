@@ -207,9 +207,14 @@ export class ServicesCanvassingItem {
       throw new Error(insertLog.message);
     }
 
+    const find = await tx.canvassing_item.findUnique({
+      where: { unique_id: data.unique_id },
+      include: config.includes,
+    });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

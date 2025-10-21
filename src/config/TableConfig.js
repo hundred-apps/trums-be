@@ -472,6 +472,7 @@ const TableConfig = {
       "inventory.unit_name",
       "pricetag.name",
       "pricetag.owner_id",
+      "pricetag.to_id",
     ],
     model: PriceTagItemModel,
     includes: {
@@ -491,6 +492,7 @@ const TableConfig = {
       inventory: true,
       unit: true,
       canvassing_vendor: true,
+      to: true,
     },
   },
   pricetag_variable: {
