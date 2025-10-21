@@ -189,12 +189,14 @@ export class ServicesCanvassing {
             }
           }
 
-          // Second pass: process equivalent items
-          for (const item of equivalentItems) {
-            if (catalogueMap.has(item.equivalent_id)) {
-              item.equivalent_id = catalogueMap.get(item.equivalent_id);
+          if (equivalentItems.length > 0) {
+            // Second pass: process equivalent items
+            for (const item of equivalentItems) {
+              if (catalogueMap.has(item.equivalent_id)) {
+                item.equivalent_id = catalogueMap.get(item.equivalent_id);
+              }
+              await new ServicesCanvassingItem(item).upsert(tx);
             }
-            await new ServicesCanvassingItem(item).upsert(tx);
           }
         }
 
