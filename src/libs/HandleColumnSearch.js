@@ -99,15 +99,30 @@ const buildCondition = (key, value, isRelation = false) => {
   if (value === null) return null;
 
   if (Array.isArray(value)) {
-    // Process all values and separate nulls from non-nulls
-    const processed = value.map((v) => processValue(v));
-    const hasNull = processed.includes(null) || value.includes("null") || value.includes("");
-    const nonNullValues = processed.filter((v) => v !== null && v !== "");
+    // Process all values and filter out empty strings and whitespace
+    const processed = value
+      .filter((v) => {
+        // Filter string kosong, whitespace, dan nilai falsy kecuali boolean false
+        if (typeof v === "string") {
+          return v.trim() !== ""; // 👈 Pakai trim() untuk deteksi whitespace
+        }
+        return v !== null && v !== undefined;
+      })
+      .map((v) => {
+        // 👇 Trim string values sebelum process
+        if (typeof v === "string") {
+          v = v.trim();
+        }
+        return processValue(v);
+      });
+
+    const hasNull = processed.includes(null) || value.includes("null");
+    const nonNullValues = processed.filter((v) => v !== null);
 
     // If only empty values, return null
-    if (nonNullValues.length === 0 && !hasNull) return null;
+    if (processed.length === 0) return null;
 
-    // Case 1: Only null values (including "null", "", or actual null)
+    // Case 1: Only null values (including "null" or actual null)
     if (nonNullValues.length === 0 && hasNull) {
       return { [key]: { equals: null } };
     }
