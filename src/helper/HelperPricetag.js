@@ -60,7 +60,10 @@ export const HelperRefrencePricetag = async (existingData) => {
 
   if (existingData.reference) {
     if (existingData.reference === "canvassing" && existingData.reference_id) {
-      const findCanvassing = await ps.canvassing.findUnique({ where: { unique_id: existingData.reference_id } });
+      const findCanvassing = await ps.canvassing.findUnique(
+        { where: { unique_id: existingData.reference_id } },
+        { include: { address: true } }
+      );
       existingData.reference_data = findCanvassing || null;
     } else if (existingData.reference === "document" && existingData.reference_id) {
       const findDocument = await ps.files.findUnique({
