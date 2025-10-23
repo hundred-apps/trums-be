@@ -7,12 +7,13 @@ import { CatalogueExample } from "../services/Catalogues";
 
 export const HelperInvoiceRefence = async (existingData) => {
   let relatedData = null;
+  existingData.data_reference = null;
 
   if (existingData?.reference && existingData?.reference_id) {
     switch (existingData.reference) {
       case "transaction_recap":
         relatedData = await TransactionRecaps.findUnique({ where: { unique_id: existingData.reference_id } });
-        if (relatedData) existingData.transaction_recap = relatedData;
+        if (relatedData) existingData.data_reference = relatedData;
 
         for (const e of existingData.invoice_item) {
           const item = await HelperInvoiceItemRefence(e, existingData.reference);
@@ -20,7 +21,7 @@ export const HelperInvoiceRefence = async (existingData) => {
         break;
       case "purchase_order":
         relatedData = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
-        if (relatedData) existingData.purchase_order = relatedData;
+        if (relatedData) existingData.data_reference = relatedData;
 
         for (const e of existingData.invoice_item) {
           const item = await HelperInvoiceItemRefence(e, existingData.reference);
@@ -58,16 +59,17 @@ export const HelperInvoiceRefence = async (existingData) => {
 
 export const HelperInvoiceItemRefence = async (existingData, reference) => {
   let relatedData = null;
+  existingData.data_reference = null;
 
   if (existingData.item_id) {
     switch (reference) {
       case "transaction_recap":
         relatedData = await TransactionRecapsItemsModels.findUnique({ where: { unique_id: existingData.item_id } });
-        if (relatedData) existingData.transaction_recap_item = relatedData;
+        if (relatedData) existingData.data_reference = relatedData;
         break;
       case "purchase_order":
         relatedData = await PurchaseOrderItemModel.findUnique({ where: { unique_id: existingData.item_id } });
-        if (relatedData) existingData.purchase_order = relatedData;
+        if (relatedData) existingData.data_reference = relatedData;
         break;
       case "sales":
         // TODO: Implementasi nanti
