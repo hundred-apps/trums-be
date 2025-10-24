@@ -207,8 +207,8 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
     };
 
     const grandTotal = {
-      hutang: { 30: 0, 60: 0, 90: 0, total: 0 },
-      piutang: { 30: 0, 60: 0, 90: 0, total: 0 },
+      hutang: { 0: 0, 30: 0, 60: 0, 90: 0, total: 0 },
+      piutang: { 0: 0, 30: 0, 60: 0, 90: 0, total: 0 },
     };
 
     // Loop data
@@ -225,6 +225,7 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
         target[customerId] = {
           customer_id: customerId,
           customer_name: customerName,
+          0: 0,
           30: 0,
           60: 0,
           90: 0,
@@ -233,7 +234,11 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
       }
 
       let amount = inv.total_amount || 0;
-      if (days >= 30 && days <= 60) {
+
+      if (days >= 0 && days <= 30) {
+        target[customerId]["0"] += amount;
+        targetTotal["0"] += amount;
+      } else if (days > 30 && days <= 60) {
         target[customerId]["30"] += amount;
         targetTotal["30"] += amount;
       } else if (days > 60 && days <= 90) {
