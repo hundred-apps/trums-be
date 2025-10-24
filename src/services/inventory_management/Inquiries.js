@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
+import { GetCanvassingInquiries } from "../../helper/HelperInquiries";
 import { HelperRelationGetTrails } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -8,7 +9,6 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
-import { ServicesFiles } from "../Files";
 import { ServicesItemRequest } from "../ItemRequest";
 import { HandleLog } from "../Log";
 import { ServicesMaintenances } from "../maintenances_management/Maintenances";
@@ -106,6 +106,8 @@ export class ServicesInquiries {
       }
     }
 
+    await GetCanvassingInquiries(existingData);
+
     const findFiles = await HelperGetFiles("inquiries", existingData.unique_id);
     existingData.files = findFiles;
 
@@ -131,6 +133,8 @@ export class ServicesInquiries {
     for (const item of get) {
       const findFiles = await HelperGetFiles("inquiries", item.unique_id);
       item.files = findFiles;
+      await GetCanvassingInquiries(item);
+
       await this.processGet(item);
     }
 

@@ -192,11 +192,13 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
         received_date: { not: null },
       },
       select: {
+        unique_id: true,
         customer_id: true,
         customer_name: true,
         total_amount: true,
         received_date: true,
         type: true,
+        status: true,
       },
       skip: parseInt(skip),
       take: parseInt(limit),
@@ -251,7 +253,33 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
       }
 
       target[customerId].total += amount;
-      targetTotal.total += amount;
+
+      // handle piutang dikurangi pembayaran yang sudah dibayar
+      let piutang = 0;
+      const typeMap = {
+        in: "expense", // hutang
+        out: "income", // piutang
+      };
+
+      if (!typeMap[inv.type]) continue;
+
+      const findTransactionItem = await TransactionItemsModel.findFirst({
+        where: {
+          reference_id: inv.unique_id,
+          transaction: {
+            type: typeMap[inv.type],
+          },
+        },
+        select: { amount: true },
+      });
+
+      const transaksiAmount = findTransactionItem?.amount || 0;
+      const sisa = (inv.total_amount || 0) - transaksiAmount;
+
+      if (inv.type === "out") piutang += sisa;
+      // end handle piutang dikurangi pembayaran yang sudah dibayar
+
+      targetTotal.total += amount - piutang;
     }
 
     res.status(200).json({
