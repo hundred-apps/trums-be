@@ -21,9 +21,12 @@ InquiriesControllers.post(`/inquiries-create`, VerifyToken(), UploadFile.any("fi
 
     const inquiries = new ServicesInquiries(data);
 
-    const upsert = await ps.$transaction(async (tx) => {
-      return await inquiries.upsert(tx);
-    });
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await inquiries.upsert(tx);
+      },
+      { timeout: 20000, maxWait: 30000 }
+    );
 
     res.status(201).json({
       success: true,
