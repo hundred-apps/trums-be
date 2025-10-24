@@ -109,10 +109,13 @@ LaporanControllers.get(`/laporan-pengeluaran`, VerifyToken(), async (req, res) =
       where: { amount: { not: null } },
     });
 
+    console.log("woi");
+
     const grouped = await TransactionItemsModel.groupBy({
       by: ["reference"],
       _sum: { amount: true },
       where: { amount: { not: null } },
+      orderBy: { created_at: "desc" },
       skip: parseInt(skip),
       take: parseInt(limit),
     });
