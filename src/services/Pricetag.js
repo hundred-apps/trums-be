@@ -1,7 +1,7 @@
 import TableConfig from "../config/TableConfig";
 import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
-import { HelperPricetagCondition, HelperRefrencePricetag } from "../helper/HelperPricetag";
+import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
@@ -61,19 +61,7 @@ export class ServicePriceTag {
 
     if (!existingData) return false;
 
-    if (existingData.pricetag_condition)
-      existingData.pricetag_condition = await HelperPricetagCondition(existingData.pricetag_condition);
-
-    if (existingData.pricetag_item && existingData.pricetag_item.length > 0) {
-      for (const e of existingData.pricetag_item) {
-        await HelperRelationGetTrails(e);
-      }
-    }
-
-    await HelperRefrencePricetag(existingData);
-
-    const findFiles = await HelperGetFiles("pricetag", existingData.unique_id);
-    existingData.files = findFiles;
+    await PricetagRelation(existingData);
 
     return existingData;
   }
@@ -91,17 +79,7 @@ export class ServicePriceTag {
 
     if (get.length > 0) {
       for (const e of get) {
-        if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
-
-        if (e.pricetag_item && e.pricetag_item.length > 0) {
-          for (const v of e.pricetag_item) {
-            await HelperRelationGetTrails(v);
-            const findFiles = await HelperGetFiles("pricetag", v.unique_id);
-            v.files = findFiles;
-          }
-        }
-
-        await HelperRefrencePricetag(e);
+        await PricetagRelation(e);
       }
     }
 

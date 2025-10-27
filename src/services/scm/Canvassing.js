@@ -1,5 +1,5 @@
 import TableConfig from "../../config/TableConfig";
-import { GetInquirySource } from "../../helper/HelperCanvassing";
+import { CanvassingRelation, GetInquirySource } from "../../helper/HelperCanvassing";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
@@ -63,12 +63,7 @@ export class ServicesCanvassing {
     });
 
     if (existingData) {
-      await GetInquirySource(existingData);
-
-      const findFiles = await HelperGetFiles("canvassing", existingData.unique_id);
-      existingData.files = findFiles;
-
-      await HelperGetTransactionRef("canvassing", existingData);
+      await CanvassingRelation(existingData);
 
       return existingData;
     } else {
@@ -94,11 +89,7 @@ export class ServicesCanvassing {
 
     const enrichedData = [];
     for (const item of get) {
-      await GetInquirySource(item);
-
-      const findFiles = await HelperGetFiles("canvassing", item.unique_id);
-      item.files = findFiles;
-      await HelperGetTransactionRef("canvassing", item);
+      await CanvassingRelation(item);
 
       enrichedData.push(item);
     }

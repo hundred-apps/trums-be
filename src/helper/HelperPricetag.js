@@ -1,6 +1,24 @@
 import ps from "../models/PrismaModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
+import { HelperGetFiles } from "./HelperFiles";
+import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
+
+export const PricetagRelation = async (existingData) => {
+  if (existingData.pricetag_condition)
+    existingData.pricetag_condition = await HelperPricetagCondition(existingData.pricetag_condition);
+
+  if (existingData.pricetag_item && existingData.pricetag_item.length > 0) {
+    for (const e of existingData.pricetag_item) {
+      await HelperRelationGetTrails(e);
+    }
+  }
+
+  await HelperRefrencePricetag(existingData);
+
+  const findFiles = await HelperGetFiles("pricetag", existingData.unique_id);
+  existingData.files = findFiles;
+};
 
 export const HelperPricetagCondition = async (conditions) => {
   if (!conditions) return conditions;

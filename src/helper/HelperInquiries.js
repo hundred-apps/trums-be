@@ -2,6 +2,9 @@ import TableConfig from "../config/TableConfig";
 import PriceTagModel from "../models/PricetagModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
+import { CanvassingRelation } from "./HelperCanvassing";
+import { PricetagRelation } from "./HelperPricetag";
+import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 
 const configCanvassing = TableConfig["canvassing"];
 const configPricetag = TableConfig["pricetag"];
@@ -18,6 +21,7 @@ export const GetCanvassingInquiries = async (existingData) => {
   });
 
   if (findCanvassing) {
+    await CanvassingRelation(findCanvassing);
     existingData.canvassing = findCanvassing;
 
     const findPricetag = await PriceTagModel.findMany({
@@ -27,6 +31,7 @@ export const GetCanvassingInquiries = async (existingData) => {
 
     if (findPricetag.length > 0) {
       for (const element of findPricetag) {
+        await PricetagRelation(element);
         existingData.pricetag.push(element);
 
         if (element.to_id === null) continue;
@@ -38,6 +43,8 @@ export const GetCanvassingInquiries = async (existingData) => {
 
         if (findPurchaseOrder.length > 0) {
           for (const value of findPurchaseOrder) {
+            await PurchaseOrderRelation(value);
+
             existingData.purchase_order.push(value);
           }
         }

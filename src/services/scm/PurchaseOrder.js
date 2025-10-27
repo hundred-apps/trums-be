@@ -9,14 +9,12 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { ServiceContact } from "../Contact";
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { HelperGetTrails, HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
-import { ServicesFiles } from "../Files";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { validateEntity } from "../../libs/ValidityEntity";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
-import { ServiceRefrenceTransaction } from "../RefrenceTransaction";
-import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
+import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
+import { PurchaseOrderRelation } from "../../helper/HelperPurchaseOrder";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -79,11 +77,7 @@ export class HandlePurchaseOrder {
     const existingData = await model.findUnique({ where: { unique_id: this.unique_id }, include: config.includes });
 
     if (existingData) {
-      const findFiles = await HelperGetFiles("purchase_order", existingData.unique_id);
-      existingData.files = findFiles;
-
-      const findItemRequestTrail = await HelperGetTrails("po", existingData);
-      await HelperGetTransactionRef("po", existingData);
+      await PurchaseOrderRelation(existingData);
 
       return existingData;
     } else {
@@ -109,10 +103,7 @@ export class HandlePurchaseOrder {
 
     if (get && get.length > 0) {
       for (const item of get) {
-        const findFiles = await HelperGetFiles("purchase_order", item.unique_id);
-        item.files = findFiles;
-        await HelperGetTrails("po", item);
-        await HelperGetTransactionRef("po", item);
+        await PurchaseOrderRelation(item);
       }
     }
 
