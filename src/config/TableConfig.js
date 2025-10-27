@@ -84,6 +84,7 @@ import PurchaseRequestItemsModel from "../models/scm/PurchaseRequestItemsModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
 import AdjustmentsTransactionModel from "../models/AdjustmentsTransactionModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
+import PurchaseOrderBankModel from "../models/scm/PurchaseOrderBankModel";
 
 const TableConfig = {
   catalogues: {
@@ -1165,7 +1166,7 @@ const TableConfig = {
   purchase_order: {
     oneToMany: ["purchase_order_item"],
     oneToOne: ["people", "vendor", "address"],
-    searchFields: ["unique_id", "unique_code", "vendor_name", "bank_account_id", "bank_account_name"],
+    searchFields: ["unique_id", "unique_code", "vendor_name"],
     model: PurchaseOrder,
     includes: {
       purchase_order_item: {
@@ -1181,7 +1182,6 @@ const TableConfig = {
       address: true,
       vendor: true,
       bills: true,
-      bank: true,
       people: true,
     },
   },
@@ -1220,6 +1220,16 @@ const TableConfig = {
     includes: {
       purchase_order_item: true,
       taxs: true,
+      people: true,
+    },
+  },
+  purchase_order_bank: {
+    oneToMany: [],
+    oneToOne: ["people", "bank"],
+    searchFields: ["unique_id", "bank_account_id", "reference_id", "bank_account_name"],
+    model: PurchaseOrderBankModel,
+    includes: {
+      bank: true,
       people: true,
     },
   },

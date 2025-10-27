@@ -498,12 +498,12 @@ model bank_accounts {
   updated_at     Int
   version        Int     @default(1)
 
-  people         people?          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  banks          banks?           @relation(fields: [bank_id], references: [unique_id], onDelete: Cascade)
-  payment        payment[]
-  invoices       invoices[]
-  transactions   transactions[]
-  purchase_order purchase_order[]
+  people              people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  banks               banks?                @relation(fields: [bank_id], references: [unique_id], onDelete: Cascade)
+  payment             payment[]
+  invoices            invoices[]
+  transactions        transactions[]
+  purchase_order_bank purchase_order_bank[]
 }
 
 model payment_terms {
@@ -904,6 +904,7 @@ model people {
   item_request_trail               item_request_trail[]
   reference_transaction_adjustment reference_transaction_adjustment[]
   adjustments_transaction          adjustments_transaction[]
+  purchase_order_bank              purchase_order_bank[]
 }
 
 model departements {
@@ -1357,23 +1358,28 @@ model purchase_order {
   additional_information   String?
   status                   status_po             @default(draft)
   is_tempo                 Boolean?
-  term_payment             Int?
+  tempo_value              Int?
+  term_payment             po_term_payment?
   term_payment_unit        po_term_payment_unit?
   method_payment           po_method?
-  bank_account_id          String?
-  bank_account_name        String?
-  bank_account_version     Int?
-  version                  Int?                  @default(1)
-  created_at               Int
-  created_by               String
-  updated_at               Int
-  purchase_order_item      purchase_order_item[]
-  bills                    bills[]
 
-  people  people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  vendor  contacts?      @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
-  address address?       @relation(fields: [delivery_address_id], references: [unique_id], onDelete: Cascade)
-  bank    bank_accounts? @relation(fields: [bank_account_id], references: [unique_id], onDelete: Cascade)
+  version             Int?                  @default(1)
+  created_at          Int
+  created_by          String
+  updated_at          Int
+  purchase_order_item purchase_order_item[]
+  bills               bills[]
+
+  people  people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  vendor  contacts? @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+  address address?  @relation(fields: [delivery_address_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum po_term_payment {
+  cash
+  cbd
+  cod
+  tempo
 }
 
 enum po_method {
@@ -1391,6 +1397,27 @@ enum po_term_payment_unit {
 enum po_type {
   po
   so
+}
+
+model purchase_order_bank {
+  unique_id            String             @id @unique @db.VarChar(255)
+  reference            reference_po_bank?
+  reference_id         String?
+  bank_account_id      String?
+  bank_account_name    String?
+  bank_account_version Int?
+  version              Int?               @default(1)
+  created_at           Int
+  created_by           String
+  updated_at           Int
+
+  people people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  bank   bank_accounts? @relation(fields: [bank_account_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum reference_po_bank {
+  purchase_order
+  invoice
 }
 
 model purchase_order_item {

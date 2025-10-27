@@ -15,6 +15,7 @@ import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
 import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { PurchaseOrderRelation } from "../../helper/HelperPurchaseOrder";
+import { ServicePurchaseOrderBank } from "./PurchaseOrderBank";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -40,15 +41,14 @@ export class HandlePurchaseOrder {
   status = "draft";
   date = 0;
   is_tempo = "";
-  term_payment = 0;
+  tempo_value = 0;
+  term_payment = "";
   term_payment_unit = "";
   method_payment = "";
-  bank_account_id = "";
-  bank_account_name = "";
-  bank_account_version = 1;
   item = [];
   item_request_trail = [];
   reference_transaction = [];
+  purchase_order_bank = [];
   files = [];
   created_by = "";
 
@@ -123,7 +123,7 @@ export class HandlePurchaseOrder {
     let savedFiles = [];
 
     try {
-      const { item, item_request_trail, files, reference_transaction, ...data } = this;
+      const { item, item_request_trail, files, reference_transaction, purchase_order_bank, ...data } = this;
       const timestamp = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
@@ -138,7 +138,7 @@ export class HandlePurchaseOrder {
       if (data.date) data.date = +data.date;
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
       if (data.is_tempo) data.is_tempo = JSON.parse(data.is_tempo);
-      if (data.term_payment) data.term_payment = +data.term_payment;
+      if (data.tempo_value) data.tempo_value = +data.tempo_value;
 
       data.unique_id = data.unique_id || (await GenerateString());
       data.unique_code = data.unique_code || existingData.unique_code || (await GenerateUniqueCode("PO"));
@@ -157,14 +157,19 @@ export class HandlePurchaseOrder {
           data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
         }
 
-        if (data.bank_account_id) {
-          const FindBankAccount = await validateEntity(tx, "bank_accounts", data.bank_account_id, "bank accounts");
-          data.bank_account_name = data.bank_account_name ?? FindBankAccount.account_name;
-          data.bank_account_version = data.bank_account_version ? +data.bank_account_version : FindBankAccount.version;
-        }
-
         // handle po
         const upsertResult = await this.#upsertMainData(tx, data, newVersion, timestamp);
+
+        // handle po bank
+        if (purchase_order_bank.length > 0) {
+          for (const bank of purchase_order_bank) {
+            bank.created_by = data.created_by;
+            bank.reference = bank.reference ?? "purchase_order";
+            bank.reference_id = bank.reference_id ?? upsertResult.unique_id;
+
+            const po_bank = await new ServicePurchaseOrderBank(bank).upsert(tx);
+          }
+        }
 
         // handle item
         if (item) {
