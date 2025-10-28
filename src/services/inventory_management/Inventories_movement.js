@@ -1,12 +1,16 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
+import { RelationInventoryMovement } from "../../helper/HelperInventoryMovement";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
+import PurchaseOrder from "../../models/PurchaseOrderModel";
+import ReceivesModel from "../../models/scm/ReceivesModel";
 import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
 import { ServicesFiles } from "../Files";
@@ -81,48 +85,9 @@ export class ServicesInventoryMovement {
       include: config.includes,
     });
 
-    if (existingData?.reference_to) {
-      if (existingData?.reference_to === "catalogue") {
-        if (existingData?.to) {
-          const catalogue = new CatalogueExample({ unique_id: existingData.to });
-          const findCatalogue = await catalogue.get();
-
-          if (findCatalogue) existingData.catalogue = findCatalogue;
-        }
-      } else if (existingData?.reference_to === "contact") {
-        if (existingData.to) {
-          const Contact = new ServiceContact({ unique_id: existingData.to });
-          const findContact = await Contact.get();
-
-          if (findContact) existingData.catalogue = findContact;
-          existingData.contact = findContact;
-        }
-      }
-    }
-
-    if (existingData?.reference_from) {
-      if (existingData?.reference_from === "catalogue") {
-        if (existingData?.from) {
-          const catalogue = new CatalogueExample({ unique_id: existingData.from });
-          const findCatalogue = await catalogue.get();
-
-          if (findCatalogue) existingData.catalogue = findCatalogue;
-          existingData.catalogue = findCatalogue;
-        }
-      } else if (existingData?.reference_from === "contact") {
-        if (existingData.from) {
-          const Contact = new ServiceContact({ unique_id: existingData.from });
-          const findContact = await Contact.get();
-
-          if (findContact) existingData.catalogue = findContact;
-          existingData.contact = findContact;
-        }
-      }
-    }
-
     if (existingData) {
-      const findFiles = await HelperGetFiles("inventory_movement", existingData.unique_id);
-      existingData.files = findFiles;
+      await RelationInventoryMovement(existingData);
+
       return existingData;
     } else {
       return false;
@@ -136,8 +101,8 @@ export class ServicesInventoryMovement {
 
     const enrichedData = [];
     for (const item of get) {
-      const findFiles = await HelperGetFiles("inventory_movement", item.unique_id);
-      item.files = findFiles;
+      await RelationInventoryMovement(item);
+
       enrichedData.push(item);
     }
 
