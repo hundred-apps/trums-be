@@ -60,6 +60,13 @@ model reference_transaction_adjustment {
   adjustments_transaction adjustments_transaction? @relation(fields: [adjustment_id], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
 }
 
+// enum ref_reference_transaction_adjustment {
+//   canvassing
+//   canvassing_item
+//   canvassing_vendor
+//   po
+// }
+
 enum reference_trx_type {
   percent
   amount

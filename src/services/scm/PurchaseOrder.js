@@ -403,24 +403,23 @@ export class HandlePurchaseOrder {
       };
     }
 
-    if (read.purchase_order_item && read.purchase_order_item.length > 0) {
-      for (const e of read.purchase_order_item) {
-        if (e.item_request_trail?.item_request_id) {
-          const FindRequestTrail = await ItemRequestTrailModel.findMany({
-            where: {
-              reference: "po",
-              reference_id: read.unique_id,
-              item_request_id: e.item_request_trail.item_request_id,
-            },
-          });
+    // if (read.purchase_order_item && read.purchase_order_item.length > 0) {
+    //   for (const e of read.purchase_order_item) {
+    //     if (e.item_request_trail?.item_request_id) {
+    //       const FindRequestTrail = await ItemRequestTrailModel.findMany({
+    //         where: {
+    //           reference: "po",
+    //           reference_id: read.unique_id,
+    //           item_request_id: e.item_request_trail.item_request_id,
+    //         },
+    //       });
 
-          e.po_item_request_trail = FindRequestTrail;
-        }
-      }
-    }
+    //       e.po_item_request_trail = FindRequestTrail;
+    //     }
+    //   }
+    // }
 
-    const findFiles = await HelperGetFiles("purchase_order", read.unique_id);
-    read.files = findFiles;
+    await PurchaseOrderRelation(read);
 
     return {
       success: true,
