@@ -30,13 +30,18 @@ export const RelationInventoryMovement = async (existingData) => {
   };
 
   const Model = refMap[existingData.reference];
+
   if (Model) {
     const where =
-      existingData.reference === "po" || existingData.reference === "so"
+      existingData.reference === "po"
+        ? { unique_id: existingData.reference_id, type: "po" }
+        : existingData.reference === "so"
         ? { unique_id: existingData.reference_id, type: "so" }
         : { unique_id: existingData.reference_id };
 
-    existingData.data_reference = await Model.findUnique({ where });
+    const find = await Model.findUnique({ where });
+
+    existingData.data_reference = find;
   }
 
   const findFiles = await HelperGetFiles("inventory_movement", existingData.unique_id);
