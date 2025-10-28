@@ -217,6 +217,8 @@ export class ServicesInventoryMovementItem {
       delete data.is_traceable;
       delete data.name;
       delete data.catalogue_id;
+      delete data.catalogue_name;
+      delete data.catalogue_version;
       delete data.unit_id;
       delete data.unit_name;
       delete data.location_id;
