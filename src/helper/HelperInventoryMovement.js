@@ -5,19 +5,19 @@ import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
 import { HelperGetFiles } from "./HelperFiles";
 
+const getData = async (type, id) => {
+  if (!id) return null;
+  const Model = type === "catalogue" ? CatalogueExample : type === "contact" ? ServiceContact : null;
+  if (!Model) return null;
+  const instance = new Model({ unique_id: id });
+
+  const find = await instance.get();
+
+  return find ? find : null;
+};
+
 export const RelationInventoryMovement = async (existingData) => {
   existingData.data_reference = existingData.data_reference_to = existingData.data_reference_from = null;
-
-  const getData = async (type, id) => {
-    if (!id) return null;
-    const Model = type === "catalogue" ? CatalogueExample : type === "contact" ? ServiceContact : null;
-    if (!Model) return null;
-    const instance = new Model({ unique_id: id });
-
-    const find = await instance.get();
-
-    return find ? find : null;
-  };
 
   existingData.data_reference_to = await getData(existingData?.reference_to, existingData?.to);
   existingData.data_reference_from = await getData(existingData?.reference_from, existingData?.from);
