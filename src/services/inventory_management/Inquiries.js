@@ -1,7 +1,6 @@
 import TableConfig from "../../config/TableConfig";
-import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
-import { GetCanvassingInquiries } from "../../helper/HelperInquiries";
-import { HelperRelationGetTrails } from "../../helper/HelperItemRequestTrail";
+import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
+import { RelationInquiries } from "../../helper/HelperInquiries";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -98,18 +97,7 @@ export class ServicesInquiries {
       return false;
     }
 
-    if (existingData.item_request && existingData.item_request.length > 0) {
-      for (const item of existingData.item_request) {
-        for (const element of item.item_request_trail) {
-          await HelperRelationGetTrails(element);
-        }
-      }
-    }
-
-    await GetCanvassingInquiries(existingData);
-
-    const findFiles = await HelperGetFiles("inquiries", existingData.unique_id);
-    existingData.files = findFiles;
+    await RelationInquiries(existingData);
 
     return await this.processGet(existingData);
   }
@@ -131,9 +119,7 @@ export class ServicesInquiries {
     });
 
     for (const item of get) {
-      const findFiles = await HelperGetFiles("inquiries", item.unique_id);
-      item.files = findFiles;
-      await GetCanvassingInquiries(item);
+      await RelationInquiries(item);
 
       await this.processGet(item);
     }

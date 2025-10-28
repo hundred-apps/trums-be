@@ -2596,4 +2596,6 @@ enum type_movement {
 enum reference_inventory_movement {
   inquiry
   receives
+  po
+  so
 }

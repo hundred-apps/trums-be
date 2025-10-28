@@ -1,11 +1,10 @@
 import TableConfig from "../config/TableConfig";
+import { CountStokItemRequest } from "../helper/HelperItemRequest";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
-import CataloguesModel from "../models/CataloguesModel";
 import ItemRequestModel from "../models/ItemRequestModel";
-import ps from "../models/PrismaModel";
 import UnitsModel from "../models/UnitsModel";
 import { CatalogueExample } from "./Catalogues";
 import { ServicesItemRequestTrail } from "./ItemRequestTrail";
@@ -63,6 +62,8 @@ export class ServicesItemRequest {
       include: config.includes,
     });
 
+    await CountStokItemRequest(existingData);
+
     return existingData;
   }
 
@@ -81,6 +82,12 @@ export class ServicesItemRequest {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get.length > 0) {
+      for (const item of get) {
+        await CountStokItemRequest(item);
+      }
+    }
 
     return {
       current_page: parseInt(page),

@@ -3,12 +3,36 @@ import PriceTagModel from "../models/PricetagModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import { CanvassingRelation } from "./HelperCanvassing";
+import { HelperGetFiles } from "./HelperFiles";
+import { CountStokItemRequest } from "./HelperItemRequest";
+import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
 import { PricetagRelation } from "./HelperPricetag";
 import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 
 const configCanvassing = TableConfig["canvassing"];
 const configPricetag = TableConfig["pricetag"];
 const configPo = TableConfig["purchase_order"];
+
+export const RelationInquiries = async (existingData) => {
+  if (existingData.item_request && existingData.item_request.length > 0) {
+    for (const item of existingData.item_request) {
+      for (const element of item.item_request_trail) {
+        await HelperRelationGetTrails(element);
+      }
+    }
+  }
+
+  const findFiles = await HelperGetFiles("inquiries", existingData.unique_id);
+  existingData.files = findFiles;
+
+  await GetCanvassingInquiries(existingData);
+
+  if (existingData.item_request.length > 0) {
+    for (const value of existingData.item_request) {
+      await CountStokItemRequest(value);
+    }
+  }
+};
 
 export const GetCanvassingInquiries = async (existingData) => {
   existingData.canvassing = null;
