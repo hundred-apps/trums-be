@@ -41,7 +41,7 @@ export class HandlePurchaseOrder {
   status = "draft";
   date = 0;
   is_tempo = "";
-  tempo_value = 0;
+  term_payment_value = 0;
   term_payment = "";
   term_payment_unit = "";
   method_payment = "";
@@ -138,7 +138,7 @@ export class HandlePurchaseOrder {
       if (data.date) data.date = +data.date;
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
       if (data.is_tempo) data.is_tempo = JSON.parse(data.is_tempo);
-      if (data.tempo_value) data.tempo_value = +data.tempo_value;
+      if (data.term_payment_value) data.term_payment_value = +data.term_payment_value;
 
       data.unique_id = data.unique_id || (await GenerateString());
       data.unique_code = data.unique_code || existingData.unique_code || (await GenerateUniqueCode("PO"));
