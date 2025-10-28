@@ -1365,7 +1365,7 @@ model purchase_order {
   additional_information   String?
   status                   status_po             @default(draft)
   is_tempo                 Boolean?
-  tempo_value              Int?
+  term_payment_value       Int?
   term_payment             po_term_payment?
   term_payment_unit        po_term_payment_unit?
   method_payment           po_method?
