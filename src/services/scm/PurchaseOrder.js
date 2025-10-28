@@ -161,7 +161,7 @@ export class HandlePurchaseOrder {
         const upsertResult = await this.#upsertMainData(tx, data, newVersion, timestamp);
 
         // handle po bank
-        if (purchase_order_bank.length > 0) {
+        if (purchase_order_bank && purchase_order_bank.length > 0) {
           for (const bank of purchase_order_bank) {
             bank.created_by = data.created_by;
             bank.reference = bank.reference ?? "purchase_order";
