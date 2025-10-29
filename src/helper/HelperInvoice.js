@@ -6,6 +6,7 @@ import TransactionRecaps from "../models/TransactionRecapsModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { HelperGetFiles } from "./HelperFiles";
 import { RelationPoOrderbank } from "./HelperPoOrderBank";
+import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
 export const HelpeInvoiceRelation = async (existingData) => {
@@ -37,7 +38,9 @@ export const HelperInvoiceRefence = async (existingData) => {
 
         for (const e of existingData.invoice_item) {
           const item = await HelperInvoiceItemRefence(e, existingData.reference);
+          await PurchaseOrderRelation(e);
         }
+
         break;
 
       default:
