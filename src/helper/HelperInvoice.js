@@ -4,6 +4,17 @@ import PurchaseOrder from "../models/PurchaseOrderModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
 import { CatalogueExample } from "../services/Catalogues";
+import { HelperGetFiles } from "./HelperFiles";
+import { RelationPoOrderbank } from "./HelperPoOrderBank";
+import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
+
+export const HelpeInvoiceRelation = async (existingData) => {
+  await HelperInvoiceRefence(existingData);
+  const findFiles = await HelperGetFiles("invoices", existingData.unique_id);
+  existingData.files = findFiles;
+  await HelperGetTransactionRef("invoice", existingData);
+  await RelationPoOrderbank("invoice", existingData);
+};
 
 export const HelperInvoiceRefence = async (existingData) => {
   let relatedData = null;

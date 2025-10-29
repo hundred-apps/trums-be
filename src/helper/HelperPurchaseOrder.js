@@ -1,5 +1,6 @@
 import { HelperGetFiles } from "./HelperFiles";
 import { HelperGetTrails } from "./HelperItemRequestTrail";
+import { RelationPoOrderbank } from "./HelperPoOrderBank";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
 export const PurchaseOrderRelation = async (existingData) => {
@@ -7,4 +8,5 @@ export const PurchaseOrderRelation = async (existingData) => {
   existingData.files = findFiles;
   await HelperGetTrails("po", existingData);
   await HelperGetTransactionRef("po", existingData);
+  await RelationPoOrderbank("purchase_order", existingData);
 };
