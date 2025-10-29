@@ -107,7 +107,7 @@ export class ServicePurchaseOrderBank {
       if (data.reference === "purchase_order") {
         const findPo = await validateEntity(tx, "purchase_order", data.reference_id, "purchase order");
       } else if (data.reference === "invoice") {
-        const findInvoice = await validateEntity(tx, "invoice", data.reference_id, "invoice");
+        const findInvoice = await validateEntity(tx, "invoices", data.reference_id, "invoice");
       }
 
       // upsert
