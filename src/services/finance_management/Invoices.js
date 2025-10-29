@@ -10,6 +10,7 @@ import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
 import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
+import { ServicePurchaseOrderBank } from "../scm/PurchaseOrderBank";
 import { ServicesFilesInvoice } from "./FilesInvoice";
 import { ServiceInvoiceItem } from "./InvoiceItem";
 
@@ -50,6 +51,7 @@ export class ServiceInvoices {
   invoice_items = [];
   files = [];
   reference_transaction = [];
+  purchase_order_bank = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -117,7 +119,7 @@ export class ServiceInvoices {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { invoice_items, files, reference_transaction, ...data } = this;
+    const { invoice_items, files, reference_transaction, purchase_order_bank, ...data } = this;
     data.version = +newVersion;
 
     // simpan path untuk rollback jika error
@@ -209,6 +211,17 @@ export class ServiceInvoices {
           throw new Error(`Failed to upsert  ${result}`);
         }
 
+        // handle po bank
+        if (purchase_order_bank && purchase_order_bank.length > 0) {
+          for (const bank of purchase_order_bank) {
+            bank.created_by = data.created_by;
+            bank.reference = bank.reference ?? "invoice";
+            bank.reference_id = bank.reference_id.length > 0 ? bank.reference_id : result.unique_id;
+
+            const po_bank = await new ServicePurchaseOrderBank(bank).upsert(tx);
+          }
+        }
+
         // handle reference_transaction
         await HelperRefrenceTransaction(tx, reference_transaction, data, "invoice");
 
@@ -245,8 +258,7 @@ export class ServiceInvoices {
 
         const find = await tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
 
-        const findFiles = await HelperGetFiles("invoices", find.unique_id, tx);
-        find.files = findFiles;
+        await HelpeInvoiceRelation(find);
 
         return find;
       });
