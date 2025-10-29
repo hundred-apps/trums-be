@@ -31,16 +31,13 @@ export const HelperInvoiceRefence = async (existingData) => {
         }
         break;
       case "purchase_order":
+      case "sales":
         relatedData = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
         if (relatedData) existingData.data_reference = relatedData;
 
         for (const e of existingData.invoice_item) {
           const item = await HelperInvoiceItemRefence(e, existingData.reference);
         }
-        break;
-
-      case "sales":
-        // TODO: Implementasi nanti
         break;
 
       default:
