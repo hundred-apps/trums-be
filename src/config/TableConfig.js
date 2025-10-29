@@ -1461,7 +1461,7 @@ const TableConfig = {
   },
   invoices: {
     oneToMany: ["invoice_item"],
-    oneToOne: ["people", "customer", "account", "bank_account", "billing_address", "payment_term"],
+    oneToOne: ["people", "customer", "account", "bank_account", "billing_address"],
     searchFields: [
       "unique_id",
       "reference_id",
@@ -1473,7 +1473,6 @@ const TableConfig = {
       "billing_address_id",
       "account_id",
       "account_name",
-      "payment_term_id",
       "payment_term_unit",
       "recipient_bank",
       "account_bank_name",
@@ -1485,7 +1484,6 @@ const TableConfig = {
       people: true,
       account: true,
       customer: true,
-      payment_term: true,
       invoice_item: true,
       billing_address: true,
       bank_account: true,

@@ -35,7 +35,7 @@ export class ServiceInvoices {
   account_id = "";
   account_name = "";
   account_version = "";
-  payment_term_id = "";
+  payment_term = "";
   payment_term_value = 0;
   payment_term_unit = "";
   payment_method = "";
@@ -175,16 +175,6 @@ export class ServiceInvoices {
             throw new Error(`Address with ID ${data.billing_address_id} not found`);
           }
           data.billing_address_version = +(data.billing_address_version || address.version);
-        }
-
-        // Handle payment terms
-        if (data.payment_term_id) {
-          const paymentTerms = await tx.payment_terms.findUnique({ where: { unique_id: data.payment_term_id } });
-          if (!paymentTerms) {
-            throw new Error(`Payment terms with ID ${data.payment_term_id} not found`);
-          }
-          data.payment_term_value = +(data.payment_term_value || paymentTerms.value);
-          data.payment_term_unit = data.payment_term_unit || paymentTerms.unit;
         }
 
         // Handle bank

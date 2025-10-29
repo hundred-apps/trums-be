@@ -523,10 +523,9 @@ model payment_terms {
   updated_at Int
   version    Int          @default(1)
 
-  people   people?    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  bills    bills[]
-  invoices invoices[]
-  orders   orders[]
+  people people?  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  bills  bills[]
+  orders orders[]
 }
 
 model coordinates {
@@ -2031,8 +2030,8 @@ model bill_item {
 }
 
 model invoices {
-  id                      Int                @id @default(autoincrement())
-  unique_id               String?            @unique
+  id                      Int                    @id @default(autoincrement())
+  unique_id               String?                @unique
   reference               reference_invoice?
   reference_id            String?
   reference_number        String?
@@ -2050,30 +2049,36 @@ model invoices {
   account_id              String?
   account_name            String?
   account_version         Int?
-  payment_term_id         String?
+  payment_term            payment_term_invoices?
   payment_term_value      Float?
   payment_term_unit       String?
   payment_method          payment_method?
   recipient_bank          String?
   account_bank_name       String?
   account_bank_number     String?
-  status                  status_invoice?    @default(draft)
+  status                  status_invoice?        @default(draft)
   received_date           Int?
   type                    type_invoice?
-  notes                   String?            @db.Text
+  notes                   String?                @db.Text
   created_at              Int
   created_by              String
   updated_at              Int
-  version                 Int                @default(1)
+  version                 Int                    @default(1)
 
   people          people          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   customer        contacts?       @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
   account         accounts?       @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
   bank_account    bank_accounts?  @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
   billing_address address?        @relation(fields: [billing_address_id], references: [unique_id], onDelete: Cascade)
-  payment_term    payment_terms?  @relation(fields: [payment_term_id], references: [unique_id], onDelete: Cascade)
   invoice_item    invoice_item[]
   files           files_invoice[]
+}
+
+enum payment_term_invoices {
+  cod
+  cbd
+  cash
+  tempo
 }
 
 model files_invoice {
