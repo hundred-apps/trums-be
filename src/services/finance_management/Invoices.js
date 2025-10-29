@@ -258,8 +258,6 @@ export class ServiceInvoices {
 
         const find = await tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
 
-        await HelpeInvoiceRelation(find);
-
         return find;
       });
 
