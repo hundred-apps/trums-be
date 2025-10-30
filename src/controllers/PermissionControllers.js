@@ -4,6 +4,7 @@ import { ServicePermissions } from "../services/Permission";
 import { GenerateMd5 } from "../libs/HandleGenerate";
 import { VerifyToken } from "../libs/jwt";
 import { ServicesNotification } from "../libs/handleNotification";
+import ps from "../models/PrismaModel";
 
 const PermissionControllers = express.Router();
 
@@ -16,12 +17,14 @@ PermissionControllers.post(`/permission-create`, VerifyToken(), async (req, res)
 
     const permission = new ServicePermissions(data);
 
-    const insert = await permission.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await permission.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: insert.message,
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

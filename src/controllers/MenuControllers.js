@@ -2,6 +2,7 @@ import express from "express";
 import MenuModel from "../models/MenuModel";
 import { ServicesMenu } from "../services/Menu";
 import { VerifyToken } from "../libs/jwt";
+import ps from "../models/PrismaModel";
 
 const MenuControllers = express.Router();
 
@@ -14,12 +15,14 @@ MenuControllers.post(`/menu-create`, VerifyToken(), async (req, res) => {
 
     const menu = new ServicesMenu(data);
 
-    const create = await menu.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await menu.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: create,
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({

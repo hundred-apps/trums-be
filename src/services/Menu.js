@@ -1,19 +1,23 @@
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
+import { validateEntity } from "../libs/ValidityEntity";
 import MenuModel from "../models/MenuModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
+import { ServicePermissions } from "./Permission";
 
 const model = MenuModel;
 
 export class ServicesMenu {
   unique_id = "";
   name = "";
-  parent_id = 0;
+  parent_id = "";
   route = "";
   icon = "";
+  order = 0;
   created_by = "";
+  permission = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -62,55 +66,68 @@ export class ServicesMenu {
     return get;
   }
 
-  async upsert() {
+  async upsert(tx) {
     const cekData = await this.get();
     const newVersion = await HandleVersion(cekData);
-    this.version = +newVersion;
+    const { permission, ...data } = await this;
+
+    data.version = +newVersion;
     const generateDate = await GenerateDate();
 
     const date = await GenerateDate();
 
-    if (!this.unique_id) {
-      const generateId = await GenerateMd5(`${this.name}-${date}`);
-      this.unique_id = generateId;
+    if (!data.unique_id) {
+      const generateId = await GenerateMd5(`${data.name}-${date}`);
+      data.unique_id = generateId;
     }
 
-    const result = await ps.$transaction(async (prisma) => {
-      // Upsert data
-      const result = await prisma.menus.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          unique_id: this.unique_id,
-          created_at: generateDate,
-          updated_at: generateDate,
-          created_by: this.created_by,
-        },
-      });
+    if (data.parent_id) {
+      const findParent = await validateEntity(tx, "menus", data.parent_id, "menu error: parent");
+    }
 
-      // Prepare data for logging
-      const dataLog = {
-        reference: "menu",
-        reference_id: result.id,
-        dataLog: this,
-        action: cekData ? "update" : "add",
-        version: newVersion,
-        created_by: this.created_by,
-      };
-
-      const Loghandle = new HandleLog(dataLog);
-
-      // Insert log
-      await Loghandle.create(prisma.logs);
-
-      return result;
+    // Upsert data
+    const result = await tx.menus.upsert({
+      where: {
+        unique_id: data.unique_id,
+      },
+      update: {
+        ...data,
+        updated_at: generateDate,
+      },
+      create: {
+        ...data,
+        unique_id: data.unique_id,
+        created_at: generateDate,
+        updated_at: generateDate,
+        created_by: data.created_by,
+      },
     });
+
+    if (!result) throw new Error(`menu error upsert: ${result}`);
+
+    if (permission && permission.length > 0) {
+      for (const perm of permission) {
+        perm.menu_id = result.unique_id;
+        perm.created_by = data.created_by;
+
+        await new ServicePermissions(perm).upsert(tx);
+      }
+    }
+
+    // Prepare data for logging
+    const dataLog = {
+      reference: "menu",
+      reference_id: result.id,
+      dataLog: data,
+      action: cekData ? "update" : "add",
+      version: newVersion,
+      created_by: data.created_by,
+    };
+
+    const Loghandle = new HandleLog(dataLog);
+
+    // Insert log
+    await Loghandle.create(tx.logs);
 
     return {
       success: true,
