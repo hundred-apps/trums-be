@@ -13,6 +13,9 @@ export class ServicePermissions {
   menu_id = "";
   permission_name = "";
   slug = "";
+  type = "";
+  approval_type = "";
+  approval_length = 0;
   created_by = "";
 
   constructor(data) {
@@ -55,6 +58,8 @@ export class ServicePermissions {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (this.approval_length) this.approval_length = +this.approval_length;
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

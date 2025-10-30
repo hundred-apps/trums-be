@@ -51,9 +51,23 @@ export class ServiceUserPermissions {
 
   async upsert() {
     const generateDate = await GenerateDate();
-    // const cekData = await this.get();
 
     const transaction = await ps.$transaction(async (tx) => {
+      const cekData = await tx.user_permissions.findFirst({
+        where: {
+          people_id: this.people_id,
+        },
+      });
+
+      // cek jika ada sebelumnya hapus semua
+      if (cekData) {
+        const deleteUserPermissionBefore = await tx.user_permissions.deleteMany({
+          where: {
+            people_id: this.people_id,
+          },
+        });
+      }
+
       for (const element of this.permissions) {
         const ucode = await GenerateMd5(`${this.people_id}-${element}`);
 
