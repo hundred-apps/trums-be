@@ -94,6 +94,8 @@ export class ServiceBrands {
       this.unique_id = uid;
     }
 
+    if (this.name) this.name = this.name.toLowerCase();
+
     const upsert = await ps.$transaction(async (tx) => {
       // upsert
       const result = await tx.brands.upsert({

@@ -5,8 +5,10 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import CataloguesModel from "../models/CataloguesModel";
+import { ServiceBrands } from "./Brands";
 import { ServicesFiles } from "./Files";
 import { HandleLog } from "./Log";
+import { ServicesUnits } from "./Units";
 
 const model = CataloguesModel;
 const config = TableConfig["catalogues"];
@@ -29,6 +31,8 @@ export class CatalogueExample {
   files = [];
   is_asset = false;
   created_by = "";
+  brand_name = "";
+  unit_name = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -129,6 +133,51 @@ export class CatalogueExample {
     }
 
     try {
+      // handle brand
+      if (dataWithoutFiles.brand_name) {
+        const brand_name = dataWithoutFiles.brand_name.toLowerCase();
+
+        const findBrand = await prisma.brands.findFirst({
+          where: {
+            name: brand_name,
+          },
+        });
+
+        if (findBrand) {
+          dataWithoutFiles.brand_id = findBrand.unique_id;
+        } else {
+          const data = {
+            name: brand_name,
+            created_by: dataWithoutFiles.created_by,
+          };
+          const upsert = await new ServiceBrands(data).upsert();
+          if (upsert.success) dataWithoutFiles.brand_id = upsert.message.unique_id;
+        }
+      }
+
+      // handle unit
+      if (dataWithoutFiles.unit_name) {
+        const unit_name = dataWithoutFiles.unit_name.toLowerCase();
+
+        const findUnits = await prisma.units.findFirst({
+          where: {
+            name: unit_name,
+          },
+        });
+
+        if (findUnits) {
+        } else {
+          const data = {
+            name: unit_name,
+            created_by: dataWithoutFiles.created_by,
+          };
+          const upsert = await new ServicesUnits(data).upsert(prisma);
+        }
+      }
+
+      delete dataWithoutFiles.brand_name;
+      delete dataWithoutFiles.unit_name;
+
       const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma);
 
       // handle file

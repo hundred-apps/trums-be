@@ -78,6 +78,8 @@ export class ServicesUnits {
       if (!this.name) throw new Error(`unit error : name harus di isi`);
     }
 
+    if (this.name) this.name = this.name.toLowerCase();
+
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;
