@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -8,6 +9,7 @@ import { HandleLog } from "./Log";
 import { ServicePermissions } from "./Permission";
 
 const model = MenuModel;
+const config = TableConfig["menus"];
 
 export class ServicesMenu {
   unique_id = "";
@@ -37,7 +39,7 @@ export class ServicesMenu {
   }
 
   async getter() {
-    const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
+    const existingData = await model.findUnique({ where: { unique_id: this.unique_id }, include: config.includes });
     // this.#set(existingData);
 
     if (!existingData) {
@@ -51,7 +53,10 @@ export class ServicesMenu {
     if (!this.unique_id) {
       return false;
     }
-    const existingData = await model.findUnique({ where: { unique_id: this.unique_id } });
+    const existingData = await model.findUnique({
+      where: { unique_id: this.unique_id },
+      include: config.includes,
+    });
 
     if (!existingData) {
       return false;
@@ -61,7 +66,9 @@ export class ServicesMenu {
   }
 
   async getAll() {
-    const get = await model.findMany({ include: { permissions: true, parent: true } });
+    const get = await model.findMany({
+      include: config.includes,
+    });
 
     return get;
   }
@@ -99,7 +106,6 @@ export class ServicesMenu {
         unique_id: data.unique_id,
         created_at: generateDate,
         updated_at: generateDate,
-        created_by: data.created_by,
       },
     });
 
@@ -129,9 +135,11 @@ export class ServicesMenu {
     // Insert log
     await Loghandle.create(tx.logs);
 
+    const find = await tx.menus.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
+
     return {
       success: true,
-      message: result,
+      message: find,
     };
   }
 

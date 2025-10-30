@@ -823,6 +823,7 @@ model people {
   version        Int     @default(1)
 
   user_permissions                 user_permissions[]
+  // created_menu                     user_permissions[]                 @relation("created_menu")
   photo                            files?                             @relation(fields: [file_id], references: [unique_id])
   position                         positions?                         @relation(fields: [position_id], references: [unique_id])
   departement                      departements?                      @relation("departement_people", fields: [departement_id], references: [unique_id])
@@ -911,6 +912,10 @@ model people {
   reference_transaction_adjustment reference_transaction_adjustment[]
   adjustments_transaction          adjustments_transaction[]
   purchase_order_bank              purchase_order_bank[]
+  menus                            menus[]
+  permissions                      permissions[]
+  position_permissions             position_permissions[]
+  created_user_permission          user_permissions[]                 @relation("created_user_permission")
 }
 
 model departements {
@@ -972,12 +977,14 @@ model menus {
   route       String?
   icon        String?
   order       Int?
+  created_by  String?
   created_at  Int
   updated_at  Int
   permissions permissions[]
   version     Int           @default(1)
 
-  parent menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id])
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  parent menus?  @relation("parent_menu", fields: [parent_id], references: [unique_id], onDelete: Cascade)
   menus  menus[] @relation("parent_menu")
 }
 
@@ -988,37 +995,45 @@ model permissions {
   menu_id         String?
   permission_name String
   slug            String
+  created_by      String?
   created_at      Int
   updated_at      Int
   version         Int     @default(1)
 
-  menu                 menus?                 @relation(fields: [menu_id], references: [unique_id])
+  people               people?                @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  menu                 menus?                 @relation(fields: [menu_id], references: [unique_id], onDelete: Cascade)
   user_permissions     user_permissions[]
   position_permissions position_permissions[]
 }
 
 model position_permissions {
-  id            Int    @id @default(autoincrement())
-  unique_id     String @unique
+  id            Int     @id @default(autoincrement())
+  unique_id     String  @unique
   position_id   String
   permission_id String
+  created_by    String?
   created_at    Int
   updated_at    Int
-  version       Int    @default(1)
+  version       Int     @default(1)
 
-  permission permissions @relation(fields: [permission_id], references: [unique_id])
-  position   positions   @relation(fields: [position_id], references: [unique_id])
+  permission permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
+  position   positions   @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)
+  people     people?     @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
 }
 
 model user_permissions {
-  id            Int    @id @default(autoincrement())
-  unique_code   String @unique
+  id            Int     @id @default(autoincrement())
+  unique_code   String  @unique
   people_id     String
   permission_id String
-  version       Int    @default(1)
+  created_by    String?
+  created_at    Int
+  updated_at    Int
+  version       Int     @default(1)
 
-  people     people      @relation(fields: [people_id], references: [unique_id])
-  permission permissions @relation(fields: [permission_id], references: [unique_id])
+  created_permission people?     @relation("created_user_permission", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people             people      @relation(fields: [people_id], references: [unique_id], onDelete: Cascade)
+  permission         permissions @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
 }
 
 // permission end

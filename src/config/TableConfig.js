@@ -605,6 +605,8 @@ const TableConfig = {
     includes: {
       parent: true,
       menus: true,
+      permissions: true,
+      people: true,
     },
   },
   permissions: {
@@ -616,6 +618,7 @@ const TableConfig = {
       user_permissions: true,
       position_permissions: true,
       menu: true,
+      people: true,
     },
   },
   position_permissions: {
@@ -626,6 +629,7 @@ const TableConfig = {
     includes: {
       permission: true,
       position: true,
+      people: true,
     },
   },
   user_permissions: {
@@ -636,6 +640,7 @@ const TableConfig = {
     includes: {
       people: true,
       permission: true,
+      people: true,
     },
   },
   logs: {
