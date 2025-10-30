@@ -7,7 +7,7 @@ LoadEnv();
 const model = PeopleModel;
 
 export const SignJwt = (payload) => {
-  return jwt.sign(payload, process.env.SECRET_KEY);
+  return jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "7d" });
 };
 
 export const VerifyToken = (action) => async (req, res, next) => {
