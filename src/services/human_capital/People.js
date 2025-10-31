@@ -137,9 +137,9 @@ export class ServicesPeople {
 
     // handle hanya gid
     if (Object.keys(this).length === 1 && this.gid && existingData) {
-      await menuPeople(existingData);
+      const finalResult = await this.processData(existingData);
 
-      const token = await SignJwt({ app: "trums", user: existingData });
+      const token = await SignJwt({ app: "trums", user: finalResult });
       return {
         success: true,
         message: existingData,
