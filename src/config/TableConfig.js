@@ -810,6 +810,11 @@ const TableConfig = {
                   parent: true,
                 },
               },
+              position_permissions: {
+                include: {
+                  position: true,
+                },
+              },
             },
           },
         },
