@@ -605,12 +605,12 @@ const TableConfig = {
     includes: {
       parent: {
         include: {
-          permission: true,
+          permissions: true,
         },
       },
       menus: {
         include: {
-          permission: true,
+          permissions: true,
         },
       },
       permissions: true,
