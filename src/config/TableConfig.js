@@ -604,12 +604,12 @@ const TableConfig = {
     model: MenuModel,
     includes: {
       parent: {
-        includes: {
+        include: {
           permission: true,
         },
       },
       menus: {
-        includes: {
+        include: {
           permission: true,
         },
       },
