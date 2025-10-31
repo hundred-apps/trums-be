@@ -98,18 +98,14 @@ MenuControllers.put(`/menu-update/:uid`, async (req, res) => {
 });
 
 // delete
-MenuControllers.post(`/menu-delete/:uid`, async (req, res) => {
+MenuControllers.post(`/menu-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const menu = new ServicesMenu({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await menu.delete();
+    for (const uid of data) {
+      const menu = new ServicesMenu({ unique_id: uid });
 
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await menu.delete();
     }
 
     res.status(200).json({
