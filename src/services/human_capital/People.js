@@ -199,6 +199,19 @@ export class ServicesPeople {
           contacts: true,
           departement: { select: { name: true } },
           position: { select: { name: true } },
+          user_permissions: {
+            include: {
+              permission: {
+                include: {
+                  menu: {
+                    include: {
+                      parent: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
         },
       });
 
