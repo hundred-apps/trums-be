@@ -815,7 +815,15 @@ const TableConfig = {
             include: {
               menu: {
                 include: {
-                  parent: true,
+                  parent: {
+                    include: {
+                      menus: {
+                        orderBy: {
+                          order: "asc",
+                        },
+                      },
+                    },
+                  },
                 },
               },
               position_permissions: {

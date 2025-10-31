@@ -101,8 +101,6 @@ export class ServicesPeople {
       return false;
     }
 
-    await menuPeople(existingData);
-
     return this.processData(existingData);
   }
 
