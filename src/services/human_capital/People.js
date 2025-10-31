@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles } from "../../helper/HelperFiles";
+import { menuPeople } from "../../helper/HelperPeople";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import {
@@ -12,6 +13,7 @@ import {
 import { HandleVersion } from "../../libs/HandleVersion";
 import { SignJwt } from "../../libs/jwt";
 import PeopleModel from "../../models/PeopleModel";
+import UserPermissionModel from "../../models/UserPermissionModel";
 import { ServiceContact } from "../Contact";
 import { FileHandler } from "../File";
 import { ServicesFiles } from "../Files";
@@ -60,6 +62,8 @@ export class ServicesPeople {
       data.position_name = data.position ? data.position.name : null;
       delete data.position;
 
+      await menuPeople(data);
+
       return data;
     }
     return false;
@@ -97,6 +101,8 @@ export class ServicesPeople {
       return false;
     }
 
+    await menuPeople(existingData);
+
     return this.processData(existingData);
   }
 
@@ -133,6 +139,8 @@ export class ServicesPeople {
 
     // handle hanya gid
     if (Object.keys(this).length === 1 && this.gid && existingData) {
+      await menuPeople(existingData);
+
       const token = await SignJwt({ app: "trums", user: existingData });
       return {
         success: true,
