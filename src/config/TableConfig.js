@@ -603,8 +603,16 @@ const TableConfig = {
     searchFields: ["unique_id", "name", "parent_id", "route", "icon"],
     model: MenuModel,
     includes: {
-      parent: true,
-      menus: true,
+      parent: {
+        includes: {
+          permission: true,
+        },
+      },
+      menus: {
+        includes: {
+          permission: true,
+        },
+      },
       permissions: true,
       people: true,
     },
