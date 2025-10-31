@@ -99,22 +99,16 @@ UserPermissionControllers.put(`/user-permission-update/:uid`, async (req, res) =
 });
 
 // delete
-UserPermissionControllers.post(`/user-permission-delete/:uid`, async (req, res) => {
+UserPermissionControllers.post(`/user-permission-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const user_permission = new ServiceUserPermissions({
-      unique_code: uid,
-    });
-
-    const hapus = await user_permission.delete();
-
-    if (!hapus.success) {
-      res.status(200).json({
-        success: false,
-        message: hapus.message,
+    for (const uid of data) {
+      const user_permission = new ServiceUserPermissions({
+        unique_code: uid,
       });
-      return;
+
+      const hapus = await user_permission.delete();
     }
 
     res.status(200).json({

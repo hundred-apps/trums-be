@@ -118,19 +118,14 @@ PermissionControllers.put(`/permission-update/:uid`, async (req, res) => {
 });
 
 // delete
-PermissionControllers.post(`/permission-delete/:uid`, async (req, res) => {
+PermissionControllers.post(`/permission-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const data = await req.body;
 
-    const permission = new ServicePermissions({ unique_id: uid });
+    for (const uid of data) {
+      const permission = new ServicePermissions({ unique_id: uid });
 
-    const hapus = await permission.delete();
-
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await permission.delete();
     }
 
     res.status(200).json({
