@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { HelperCatalogue } from "../helper/HelperCatalogues";
 import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
@@ -16,6 +17,7 @@ export class ServicePricetagItem {
   unique_id = "";
   tag_id = "";
   catalogue_id = "";
+  catalogue_name = "";
   catalogue_version = 0;
   inventory_id = "";
   inventory_version = 0;
@@ -115,7 +117,7 @@ export class ServicePricetagItem {
     if (this.price) this.price = +this.price;
     if (this.quantity) this.quantity = +this.quantity;
 
-    const requiredFields = ["tag_id", "catalogue_id", "price"];
+    const requiredFields = ["tag_id", "price"];
     for (const field of requiredFields) {
       if (!existingData) {
         if (this[field] === undefined || this[field] === null || this[field] === "") {
@@ -130,10 +132,9 @@ export class ServicePricetagItem {
       const findTag = await validateEntity(tx, "pricetag", this.tag_id, "pricetag");
     }
 
-    if (this.catalogue_id) {
-      const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogues");
-      this.catalogue_version = +this.catalogue_version ? +this.catalogue_version : +findCatalogue.version;
-    }
+    // catalogue
+    let UpsertCatalogue = await HelperCatalogue(tx, this);
+    delete this.catalogue_name;
 
     if (this.inventory_id) {
       const findInvetories = await validateEntity(tx, "inventories", this.inventory_id, "inventory");
