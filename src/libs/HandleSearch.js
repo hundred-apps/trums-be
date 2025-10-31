@@ -22,6 +22,11 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     AND: [],
   };
 
+  // handle menu
+  if (table === "menus" && keyword.length === 0 && !dataColumn) {
+    searchConditions = { ...searchConditions, parent_id: null };
+  }
+
   if (dataColumn) {
     // handle canvassing jika ada type untuk inquiries
     if (table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
