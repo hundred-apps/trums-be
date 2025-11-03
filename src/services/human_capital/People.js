@@ -135,9 +135,16 @@ export class ServicesPeople {
 
     let { photo, contacts, ...dataWithoutPhoto } = this;
 
+    const DataJwt = {
+      unique_id: existingData.unique_id ?? null,
+      unique_code: existingData.unique_code ?? null,
+      gid: existingData.gid ?? null,
+      photo: existingData.photo ?? null,
+    };
+
     // handle hanya gid
     if (Object.keys(this).length === 1 && this.gid && existingData) {
-      const token = await SignJwt({ app: "trums", user: existingData });
+      const token = await SignJwt({ app: "trums", user: DataJwt });
       return {
         success: true,
         message: existingData,
@@ -249,7 +256,7 @@ export class ServicesPeople {
       if (!logResult.success) throw new Error(logResult.message);
 
       const finalResult = await this.processData(result);
-      const token = await SignJwt({ app: "trums", user: finalResult });
+      const token = await SignJwt({ app: "trums", user: DataJwt });
 
       return {
         success: true,
