@@ -2,13 +2,18 @@ export const menuPeople = async (existingData) => {
   const menu = [];
 
   for (const e of existingData.user_permissions) {
-    const parent = e.permission.menu.parent;
+    const currentMenu = e.permission?.menu;
+    const parent = currentMenu?.parent;
 
-    if (parent && !menu.some((m) => m.unique_id === parent.unique_id)) {
-      menu.push(parent);
+    // Tentukan yang mau dimasukkan: parent jika ada, kalau tidak pakai menu itu sendiri
+    const targetMenu = parent ?? currentMenu;
+
+    if (targetMenu && !menu.some((m) => m.unique_id === targetMenu.unique_id)) {
+      menu.push(targetMenu);
     }
 
-    delete e.permission.menu;
+    // Hapus menu dari permission agar tidak duplikat data
+    delete e.permission?.menu;
   }
 
   existingData.menu = menu;
