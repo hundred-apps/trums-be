@@ -5,7 +5,7 @@ export const menuPeople = async (existingData) => {
     const currentMenu = e.permission?.menu;
     const parent = currentMenu?.parent;
 
-    // Tentukan yang mau dimasukkan: parent jika ada, kalau tidak pakai menu itu sendiri
+    // Gunakan parent jika ada, kalau tidak pakai menu itu sendiri
     const targetMenu = parent ?? currentMenu;
 
     if (targetMenu && !menu.some((m) => m.unique_id === targetMenu.unique_id)) {
@@ -16,5 +16,10 @@ export const menuPeople = async (existingData) => {
     delete e.permission?.menu;
   }
 
-  existingData.menu = menu;
+  // Urutkan berdasarkan 'order' dari kecil ke besar
+  existingData.menu = menu.sort((a, b) => {
+    const orderA = a.order ?? 0;
+    const orderB = b.order ?? 0;
+    return orderA - orderB;
+  });
 };
