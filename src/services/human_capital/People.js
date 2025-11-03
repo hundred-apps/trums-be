@@ -205,25 +205,7 @@ export class ServicesPeople {
           updated_at: generateDate,
           join_date: generateDate,
         },
-        include: {
-          photo: true,
-          contacts: true,
-          departement: { select: { name: true } },
-          position: { select: { name: true } },
-          user_permissions: {
-            include: {
-              permission: {
-                include: {
-                  menu: {
-                    include: {
-                      parent: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
+        include: config.includes,
       });
 
       // handle contact
