@@ -3,6 +3,7 @@ import { ServicePurchaseRequest } from "../../services/scm/PurchaseRequest";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import UploadFile from "../../libs/HandleUpload";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const PurchaseRequestControllers = express.Router();
 

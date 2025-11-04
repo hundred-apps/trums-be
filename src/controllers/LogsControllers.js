@@ -4,6 +4,7 @@ import { VerifyToken } from "../libs/jwt";
 import LogModel from "../models/LogModel";
 import { HandleLog } from "../services/Log";
 import redisClient from "../config/redis";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const LogsControllers = express.Router();
 
