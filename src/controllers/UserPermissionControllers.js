@@ -3,6 +3,7 @@ import UserPermissionModel from "../models/UserPermissionModel";
 import { ServiceUserPermissions } from "../services/UserPermission";
 import { GenerateMd5 } from "../libs/HandleGenerate";
 import CekUserAgent from "../libs/CekUserAgent";
+import ps from "../models/PrismaModel";
 
 const UserPermissionControllers = express.Router();
 
@@ -18,12 +19,14 @@ UserPermissionControllers.post(`/user-permission-create`, async (req, res) => {
 
     const user_permission = new ServiceUserPermissions(data);
 
-    const create = await user_permission.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await user_permission.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: create.message,
+      data: upsert.message,
     });
   } catch (error) {
     res.status(500).json({
