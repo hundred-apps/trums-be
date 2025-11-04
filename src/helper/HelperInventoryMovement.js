@@ -39,6 +39,8 @@ export const RelationInventoryMovement = async (existingData) => {
         ? { unique_id: existingData.reference_id, type: "so" }
         : { unique_id: existingData.reference_id };
 
+    if (where.unique_id === null) where.unique_id = existingData.unique_id;
+
     const find = await Model.findUnique({ where });
 
     existingData.data_reference = find;

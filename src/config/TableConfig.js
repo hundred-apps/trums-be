@@ -618,7 +618,7 @@ const TableConfig = {
     },
   },
   permissions: {
-    oneToMany: ["user_permissions", "position_permissions"],
+    oneToMany: ["user_permissions", "position_permissions", "approval_permission_pic"],
     oneToOne: ["menu"],
     searchFields: ["unique_id", "menu_id", "permission_name", "slug"],
     model: PermissionModel,
@@ -626,6 +626,7 @@ const TableConfig = {
       user_permissions: true,
       position_permissions: true,
       menu: true,
+      approval_permission_pic: true,
       people: true,
     },
   },
@@ -647,6 +648,15 @@ const TableConfig = {
     model: UserPermissionModel,
     includes: {
       people: true,
+      permission: true,
+    },
+  },
+  approval_permission_pic: {
+    oneToMany: [],
+    oneToOne: ["permission", "people"],
+    searchFields: ["unique_id", "people_id", "permission_id"],
+    model: UserPermissionModel,
+    includes: {
       permission: true,
       people: true,
     },

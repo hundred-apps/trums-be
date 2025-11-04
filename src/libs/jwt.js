@@ -12,6 +12,7 @@ export const SignJwt = (payload) => {
 
 export const VerifyToken = (action) => async (req, res, next) => {
   try {
+    const data = await req.body;
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
@@ -47,10 +48,24 @@ export const VerifyToken = (action) => async (req, res, next) => {
       }
 
       if (action) {
-        const cekAction = cekUser.user_permissions.some((e) => e.permission.slug === action);
+        // Cek apakah user punya permission sesuai action
+        const hasBaseAction = cekUser.user_permissions.some((e) => e.permission.slug === action);
 
-        if (!cekAction) {
+        if (!hasBaseAction) {
           return res.status(403).json({ success: false, message: "action not permitted" });
+        }
+
+        // Jika ada unique_id, pastikan juga punya permission update_XXX
+        if (data.unique_id && action.startsWith("create_")) {
+          const updateAction = action.replace("create_", "update_");
+          const hasUpdateAction = cekUser.user_permissions.some((e) => e.permission.slug === updateAction);
+
+          if (!hasUpdateAction) {
+            return res.status(403).json({
+              success: false,
+              message: "update action not permitted",
+            });
+          }
         }
       }
 
