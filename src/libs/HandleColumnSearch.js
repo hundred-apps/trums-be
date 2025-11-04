@@ -89,7 +89,7 @@ export const handleColumn = (column, oneToManyFields = []) => {
 const processValue = (value) => {
   if (value === "true") return true;
   if (value === "false") return false;
-  if (value === "null") return null;
+  // if (value === "null") return null;
   if (value === "") return null;
   return value;
 };
@@ -110,8 +110,9 @@ const buildCondition = (key, value, isRelation = false) => {
     const processed = value
       .filter((v) => {
         if (typeof v === "string") {
-          return v.trim() !== "" && v.trim().toLowerCase() !== "null" && v.trim().toLowerCase() !== "not null";
+          return v.trim() !== "";
         }
+
         return v !== null && v !== undefined;
       })
       .map((v) => {
@@ -121,7 +122,7 @@ const buildCondition = (key, value, isRelation = false) => {
         return processValue(v);
       });
 
-    const hasNull = value.includes(null) || value.includes("null");
+    const hasNull = value.includes("null");
     const hasNotNull = value.includes("not null");
 
     const nonNullValues = processed.filter((v) => v !== null);
@@ -134,11 +135,11 @@ const buildCondition = (key, value, isRelation = false) => {
       conditions.push({ [key]: { not: null } });
     }
 
-    if (hasNull && nonNullValues.length === 0) {
-      conditions.push({ [key]: { equals: null } });
+    if (hasNull) {
+      conditions.push({ [key]: null });
     }
 
-    if (nonNullValues.length > 0) {
+    if (nonNullValues.length > 0 && !hasNotNull && !hasNull) {
       conditions.push({ [key]: { in: nonNullValues } });
     }
 
@@ -165,6 +166,7 @@ export const handleColumn2 = (column, oneToMany = [], oneToOne = []) => {
       // case 1: kolom langsung
       if (Array.isArray(value) || typeof value !== "object" || value === null) {
         const conditionResult = buildCondition(key, value, false, oneToMany, oneToOne);
+
         if (conditionResult) {
           Object.assign(newCondition, conditionResult);
         }
