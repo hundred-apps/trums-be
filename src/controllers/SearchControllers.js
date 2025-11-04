@@ -33,6 +33,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
       current_page: +offset,
       total_page: Math.ceil(HandleSearch.total / +limit),
       total_data: HandleSearch.total,
+      data: HandleSearch.data,
     };
 
     await BaseResponse(res, 200, req.result_token, HandleSearch.data, "berhasil", true, extra);
