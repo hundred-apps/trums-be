@@ -916,6 +916,7 @@ model people {
   permissions                      permissions[]
   position_permissions             position_permissions[]
   approval_permission_pic          approval_permission_pic[]
+  created_approval_permission_pic  approval_permission_pic[]          @relation("created_by")
 }
 
 model departements {
@@ -928,8 +929,9 @@ model departements {
   updated_at  Int
   version     Int     @default(1)
 
-  created people?  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people  people[] @relation("departement_people")
+  created                 people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people                  people[]                  @relation("departement_people")
+  approval_permission_pic approval_permission_pic[]
 }
 
 model positions {
@@ -942,9 +944,10 @@ model positions {
   updated_at  Int
   version     Int     @default(1)
 
-  created              people?                @relation("position_people", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  position_permissions position_permissions[]
-  people               people[]
+  created                 people?                   @relation("position_people", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  position_permissions    position_permissions[]
+  people                  people[]
+  approval_permission_pic approval_permission_pic[]
 }
 
 model recruitments {
@@ -1046,14 +1049,23 @@ model user_permissions {
 }
 
 model approval_permission_pic {
-  unique_id     String               @unique
-  permission_id String?
-  pic_id        String? //ke people 
-  step          Int?
-  status        status_approval_pic?
+  unique_id      String               @unique
+  permission_id  String?
+  pic_id         String? //ke people 
+  step           Int?
+  status         status_approval_pic?
+  departement_id String?
+  position_id    String?
+  created_by     String?
+  created_at     Int
+  updated_at     Int
+  version        Int
 
-  people     people?      @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
-  permission permissions? @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
+  created     people?       @relation("created_by", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people      people?       @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
+  permission  permissions?  @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
+  departement departements? @relation(fields: [departement_id], references: [unique_id], onDelete: Cascade)
+  position    positions?    @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)
 }
 
 enum status_approval_pic {

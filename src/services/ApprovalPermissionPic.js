@@ -1,5 +1,6 @@
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5, GenerateString } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import ps from "../models/PrismaModel";
@@ -13,6 +14,9 @@ export class ServiceApprovalPermissionPic {
   pic_id = "";
   step = 0;
   status = "";
+  departement_id = "";
+  position_id = "";
+  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -56,6 +60,8 @@ export class ServiceApprovalPermissionPic {
   async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+    this.version = +newVersion;
 
     if (this.step) this.step = +this.step;
 
@@ -82,6 +88,24 @@ export class ServiceApprovalPermissionPic {
       const FindPermission = await validateEntity(tx, "people", this.pic_id, "approve permission pic error : people");
     }
 
+    if (this.departement_id) {
+      const FindDepartement = await validateEntity(
+        tx,
+        "departements",
+        this.departement_id,
+        "approve permission pic error : departement"
+      );
+    }
+
+    if (this.position_id) {
+      const FindPosition = await validateEntity(
+        tx,
+        "positions",
+        this.position_id,
+        "approve permission pic error : positions"
+      );
+    }
+
     // upsert
     const result = await tx.approval_permission_pic.upsert({
       where: {
@@ -89,12 +113,12 @@ export class ServiceApprovalPermissionPic {
       },
       update: {
         ...this,
-        // updated_at: generateDate,
+        updated_at: generateDate,
       },
       create: {
         ...this,
-        // created_at: generateDate,
-        // updated_at: generateDate,
+        created_at: generateDate,
+        updated_at: generateDate,
       },
     });
 
@@ -109,7 +133,7 @@ export class ServiceApprovalPermissionPic {
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
       created_by: this.created_by,
-      version: 1,
+      version: +newVersion,
     };
 
     const log = await new HandleLog(dataLog);

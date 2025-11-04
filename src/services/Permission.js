@@ -3,6 +3,7 @@ import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import PermissionModel from "../models/PermissionModel";
 import ps from "../models/PrismaModel";
+import { ServiceApprovalPermissionPic } from "./ApprovalPermissionPic";
 import { HandleLog } from "./Log";
 
 const model = PermissionModel;
@@ -17,6 +18,7 @@ export class ServicePermissions {
   approval_type = "";
   approval_length = 0;
   created_by = "";
+  approval_permission_pic = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -57,32 +59,33 @@ export class ServicePermissions {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { approval_permission_pic, ...data } = this;
+    data.version = +newVersion;
 
-    if (this.approval_length) this.approval_length = +this.approval_length;
+    if (data.approval_length) data.approval_length = +data.approval_length;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const generateId = await GenerateString();
-      this.unique_id = generateId;
+      data.unique_id = generateId;
     }
 
-    if (this.permission_name) {
-      const slug = this.permission_name.toLowerCase().replace(/ /g, "_");
-      this.slug = slug;
+    if (data.permission_name) {
+      const slug = data.permission_name.toLowerCase().replace(/ /g, "_");
+      data.slug = slug;
     }
 
     // insert permission
     const result = await tx.permissions.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
       },
       create: {
-        ...this,
-        unique_id: this.unique_id,
+        ...data,
+        unique_id: data.unique_id,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -92,13 +95,22 @@ export class ServicePermissions {
       throw new Error(`Failed to upsert departements item  ${result}`);
     }
 
+    if (approval_permission_pic && approval_permission_pic.length > 0) {
+      for (const e of approval_permission_pic) {
+        e.permission_id = await result.unique_id;
+        e.created_by = await data.created_by;
+
+        await new ServiceApprovalPermissionPic(e).upsert(tx);
+      }
+    }
+
     // insert log
     const dataLog = {
       dataLog: this,
       reference: "permission",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: +newVersion,
     };
 
