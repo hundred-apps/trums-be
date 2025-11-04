@@ -1,5 +1,6 @@
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { validateEntity } from "../libs/ValidityEntity";
 import ps from "../models/PrismaModel";
 import UserPermissionModel from "../models/UserPermissionModel";
 import { ServiceApprovalPermissionPic } from "./ApprovalPermissionPic";
@@ -73,45 +74,49 @@ export class ServiceUserPermissions {
 
     const DataResult = [];
 
-    for (const element of data.permissions) {
-      const ucode = await GenerateMd5(`${data.people_id}-${element}`);
+    if (data.permissions && data.permissions.length > 0) {
+      for (const element of data.permissions) {
+        const ucode = await GenerateMd5(`${data.people_id}-${element}`);
 
-      let obj = {
-        unique_code: ucode,
-        people_id: data.people_id,
-        permission_id: element,
-      };
-
-      const result = await tx.user_permissions.upsert({
-        where: {
+        let obj = {
           unique_code: ucode,
-        },
-        create: obj,
-        update: obj,
-      });
+          people_id: data.people_id,
+          permission_id: element,
+        };
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+        const findPermission = await validateEntity(tx, "permissions", element, "user permission error : permission");
+
+        const result = await tx.user_permissions.upsert({
+          where: {
+            unique_code: ucode,
+          },
+          create: obj,
+          update: obj,
+        });
+
+        if (!result) {
+          throw new Error(`Failed to upsert  ${result}`);
+        }
+
+        const dataLog = {
+          reference: "user_permission",
+          reference_id: result.unique_code,
+          dataLog: obj,
+          action: "add",
+          version: 1,
+          created_by: data.created_by,
+        };
+
+        const Loghandle = new HandleLog(dataLog);
+
+        const insertLog = await Loghandle.create(tx.logs);
+
+        if (!insertLog) {
+          throw new Error(`Failed to logs  ${insertLog}`);
+        }
+
+        DataResult.push(result);
       }
-
-      const dataLog = {
-        reference: "user_permission",
-        reference_id: result.unique_code,
-        dataLog: obj,
-        action: "add",
-        version: 1,
-        created_by: data.created_by,
-      };
-
-      const Loghandle = new HandleLog(dataLog);
-
-      const insertLog = await Loghandle.create(tx.logs);
-
-      if (!insertLog) {
-        throw new Error(`Failed to logs  ${insertLog}`);
-      }
-
-      DataResult.push(result);
     }
 
     if (approval_permission_pic && approval_permission_pic.length > 0) {
