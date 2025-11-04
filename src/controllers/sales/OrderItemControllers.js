@@ -3,6 +3,7 @@ import { ServicesOrderItem } from "../../services/sales/OrderItem";
 import { VerifyToken } from "../../libs/jwt";
 import ProcessSync from "../../libs/ReadSync";
 import ps from "../../models/PrismaModel";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const OrderItemControllers = express.Router();
 
@@ -18,11 +19,7 @@ OrderItemControllers.post(`/order-item-create`, VerifyToken(), async (req, res) 
       return await order_item.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -52,10 +49,8 @@ OrderItemControllers.get(`/order-item-read/:uid?`, VerifyToken(), async (req, re
       const find = await order_item.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -67,11 +62,7 @@ OrderItemControllers.get(`/order-item-read/:uid?`, VerifyToken(), async (req, re
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -91,10 +82,7 @@ OrderItemControllers.post(`/order-item-delete`, VerifyToken(), async (req, res) 
       const hapus = await order_item.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

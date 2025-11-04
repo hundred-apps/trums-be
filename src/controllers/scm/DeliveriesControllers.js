@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesDeliveries } from "../../services/scm/Deliveries";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const DeliveriesControllers = express.Router();
 
@@ -17,11 +18,7 @@ DeliveriesControllers.post(`/deliveries-create`, VerifyToken(), async (req, res)
       return await deliveries.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -51,10 +48,8 @@ DeliveriesControllers.get(`/deliveries-read/:uid?`, VerifyToken(), async (req, r
       const find = await deliveries.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -64,11 +59,7 @@ DeliveriesControllers.get(`/deliveries-read/:uid?`, VerifyToken(), async (req, r
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -87,10 +78,7 @@ DeliveriesControllers.post(`/deliveries-delete`, VerifyToken(), async (req, res)
       const hapus = await deliveries.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

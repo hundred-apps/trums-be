@@ -2,6 +2,7 @@ import express from "express";
 import { VerifyToken } from "../../libs/jwt";
 import { ServicePricelistItem } from "../../services/sales/PricelistItem";
 import ps from "../../models/PrismaModel";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const PricelistItemControllers = express.Router();
 
@@ -17,11 +18,7 @@ PricelistItemControllers.post(`/pricelist-item-create`, VerifyToken(), async (re
       return await pricelistItem.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -51,10 +48,8 @@ PricelistItemControllers.get(`/pricelist-item-read/:uid?`, VerifyToken(), async 
       const find = await pricelistItem.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -64,11 +59,7 @@ PricelistItemControllers.get(`/pricelist-item-read/:uid?`, VerifyToken(), async 
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -88,10 +79,7 @@ PricelistItemControllers.post(`/pricelist-item-delete`, VerifyToken(), async (re
       const hapus = await pricelistItem.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

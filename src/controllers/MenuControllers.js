@@ -3,6 +3,7 @@ import MenuModel from "../models/MenuModel";
 import { ServicesMenu } from "../services/Menu";
 import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const MenuControllers = express.Router();
 
@@ -22,11 +23,7 @@ MenuControllers.post(`/menu-create`, VerifyToken(), async (req, res) => {
       return await menu.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -46,10 +43,8 @@ MenuControllers.get(`/menu-read/:uid?`, async (req, res) => {
       const find = await menu.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -59,36 +54,7 @@ MenuControllers.get(`/menu-read/:uid?`, async (req, res) => {
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// update
-MenuControllers.put(`/menu-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -108,10 +74,7 @@ MenuControllers.post(`/menu-delete`, async (req, res) => {
       const hapus = await menu.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

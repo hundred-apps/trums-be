@@ -3,6 +3,7 @@ import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
 import { VerifyToken } from "../libs/jwt";
 import ProcessSync from "../libs/ReadSync";
 import UploadFile from "../libs/HandleUpload";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -27,11 +28,7 @@ PurchaseOrderControllers.post(`/purchase-order-create`, VerifyToken(), UploadFil
       });
     }
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -62,10 +59,7 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, VerifyToken(), async 
       result = await find.read_by_unique_id();
 
       if (!result.success) {
-        return res.status(404).json({
-          success: false,
-          message: result.message,
-        });
+        return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
       }
 
       for (const e of result.message.purchase_order_item) {
@@ -77,11 +71,7 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, VerifyToken(), async 
       result = await find.getAll();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -98,10 +88,7 @@ PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, VerifyToken(), a
     const filter = req.body;
 
     if (parseInt(limit) > 100) {
-      return res.status(403).json({
-        success: false,
-        message: "max limit 100",
-      });
+      return await BaseResponse(res, 403, req.result_token, false, "max limit 100", false);
     }
 
     const data = {
@@ -116,17 +103,10 @@ PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, VerifyToken(), a
     const result = await find.readSync();
 
     if (!result.success) {
-      return res.status(404).json({
-        success: false,
-        message: result.message,
-      });
+      return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -146,10 +126,7 @@ PurchaseOrderControllers.post(`/purchase-order-delete`, VerifyToken(), async (re
       const hapus = await po.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

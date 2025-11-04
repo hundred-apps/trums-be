@@ -2,6 +2,7 @@ import express from "express";
 import { ServiceTaxsItem } from "../services/TaxItem";
 import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const TaxItemControllers = express.Router();
 
@@ -20,11 +21,7 @@ TaxItemControllers.post(`/tax-item-create`, VerifyToken(), async (req, res) => {
       return await tax_item.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -54,10 +51,8 @@ TaxItemControllers.get(`/tax-item-read/:uid?`, async (req, res) => {
       const find = await tax_item.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -67,36 +62,7 @@ TaxItemControllers.get(`/tax-item-read/:uid?`, async (req, res) => {
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// update
-TaxItemControllers.put(`/tax-item-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -114,16 +80,10 @@ TaxItemControllers.post(`/tax-item-delete/:uid`, async (req, res) => {
     const hapus = await tax_item.delete();
 
     if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      return await BaseResponse(res, 404, req.result_token, false, "data tidak ditemukan", false);
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

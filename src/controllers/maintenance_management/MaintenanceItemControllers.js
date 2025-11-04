@@ -1,12 +1,10 @@
 import express from "express";
-import MaintenanceItemModel from "../../models/maintenances/MaintenanceItemModel";
 import { ServiceMaintenanceItem } from "../../services/maintenances_management/MaintenanceItem";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const MaintenanceItemControllers = express.Router();
-
-const model = MaintenanceItemModel;
 
 // create
 MaintenanceItemControllers.post(`/maintenance-item-create`, VerifyToken(), async (req, res) => {
@@ -20,11 +18,7 @@ MaintenanceItemControllers.post(`/maintenance-item-create`, VerifyToken(), async
       return await maintenance_item.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -53,11 +47,7 @@ MaintenanceItemControllers.get(`/maintenance-item-read/:uid?`, VerifyToken(), as
       const find = await jobs.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
-        return;
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
       }
 
       result = find;
@@ -66,11 +56,7 @@ MaintenanceItemControllers.get(`/maintenance-item-read/:uid?`, VerifyToken(), as
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -89,10 +75,7 @@ MaintenanceItemControllers.post(`/maintenance-item-delete`, VerifyToken(), async
       await item.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

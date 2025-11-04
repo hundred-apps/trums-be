@@ -1,6 +1,7 @@
 import express from "express";
 import { VerifyToken } from "../libs/jwt";
 import { ServiceMaintenanceOptions } from "../services/MaintenanceOptions";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const MaintenanceOptionControllers = express.Router();
 
@@ -12,11 +13,7 @@ MaintenanceOptionControllers.post(`/maintenance-option-create`, VerifyToken(), a
     const maintenance_option = new ServiceMaintenanceOptions(data);
     const create = await maintenance_option.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: create.message,
-    });
+    await BaseResponse(res, 201, req.result_token, create.message, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -46,10 +43,8 @@ MaintenanceOptionControllers.get(`/maintenance-option-read/:uid?`, VerifyToken()
       const find = await maintenance_option.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -59,11 +54,7 @@ MaintenanceOptionControllers.get(`/maintenance-option-read/:uid?`, VerifyToken()
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -82,10 +73,7 @@ MaintenanceOptionControllers.post(`/maintenance-option-delete`, VerifyToken(), a
       const hapus = await maintenance_option.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

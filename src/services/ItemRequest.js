@@ -62,6 +62,10 @@ export class ServicesItemRequest {
       include: config.includes,
     });
 
+    if (!existingData) {
+      return false;
+    }
+
     await CountStokItemRequest(existingData);
 
     return existingData;

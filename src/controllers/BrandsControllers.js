@@ -2,13 +2,14 @@ import express from "express";
 import BrandsModel from "../models/BrandsModel";
 import { ServiceBrands } from "../services/Brands";
 import { VerifyToken } from "../libs/jwt";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const BrandControllers = express.Router();
 
 const model = BrandsModel;
 
 // create
-BrandControllers.post(`/brands-create`, VerifyToken(), async (req, res) => {
+BrandControllers.post(`/brands-create`, VerifyToken("create_brands"), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -18,11 +19,7 @@ BrandControllers.post(`/brands-create`, VerifyToken(), async (req, res) => {
     const contact = await new ServiceBrands(data);
     const upsert = await contact.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -32,7 +29,7 @@ BrandControllers.post(`/brands-create`, VerifyToken(), async (req, res) => {
 });
 
 // read
-BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
+BrandControllers.get(`/brands-read/:uid?`, VerifyToken("view_brands"), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -52,10 +49,8 @@ BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
       const find = await contact.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -65,11 +60,7 @@ BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -79,7 +70,7 @@ BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
 });
 
 // delete
-BrandControllers.post(`/brands-delete`, VerifyToken(), async (req, res) => {
+BrandControllers.post(`/brands-delete`, VerifyToken("delete_brands"), async (req, res) => {
   try {
     const data = await req.body;
 
@@ -89,10 +80,7 @@ BrandControllers.post(`/brands-delete`, VerifyToken(), async (req, res) => {
       const hapus = await contact.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token);
   } catch (error) {
     res.status(500).json({
       success: false,

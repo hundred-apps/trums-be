@@ -31,11 +31,7 @@ PurchaseRequestControllers.post(
         });
       }
 
-      res.status(201).json({
-        success: true,
-        message: "berhasil",
-        data: upsert.message,
-      });
+      await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
     } catch (error) {
       res.status(500).json({
         success: false,
@@ -67,10 +63,7 @@ PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, VerifyToken(), as
       result = await find.get();
 
       if (!result) {
-        return res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
       }
 
       result = result;
@@ -78,11 +71,7 @@ PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, VerifyToken(), as
       result = await find.getAll();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -102,10 +91,7 @@ PurchaseRequestControllers.post(`/purchase-request-delete`, VerifyToken(), async
       const hapus = await pr.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

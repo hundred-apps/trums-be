@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesCanvassingVendorTax } from "../../services/scm/CanvassingVendorTax";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const CanvassingVendorTaxControllers = express.Router();
 
@@ -17,11 +18,7 @@ CanvassingVendorTaxControllers.post(`/canvassing-vendor-tax-create`, VerifyToken
       return await canvassing_vendor_tax.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -51,10 +48,8 @@ CanvassingVendorTaxControllers.get(`/canvassing-vendor-tax-read/:uid?`, VerifyTo
       const find = await canvassing_vendor_tax.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -64,11 +59,7 @@ CanvassingVendorTaxControllers.get(`/canvassing-vendor-tax-read/:uid?`, VerifyTo
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -88,10 +79,7 @@ CanvassingVendorTaxControllers.post(`/canvassing-vendor-tax-delete`, VerifyToken
       const hapus = await canvassing_vendor_tax.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

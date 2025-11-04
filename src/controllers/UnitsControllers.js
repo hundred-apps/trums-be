@@ -3,6 +3,7 @@ import UnitsModel from "../models/UnitsModel";
 import { ServicesUnits } from "../services/Units";
 import ps from "../models/PrismaModel";
 import { VerifyToken } from "../libs/jwt";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const UnitsControllers = express.Router();
 
@@ -21,11 +22,7 @@ UnitsControllers.post(`/unit-create`, VerifyToken(), async (req, res) => {
       return await units.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -55,10 +52,8 @@ UnitsControllers.get(`/unit-read/:uid?`, VerifyToken(), async (req, res) => {
       const find = await units.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -68,11 +63,7 @@ UnitsControllers.get(`/unit-read/:uid?`, VerifyToken(), async (req, res) => {
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -92,10 +83,7 @@ UnitsControllers.post(`/unit-delete`, VerifyToken(), async (req, res) => {
       const hapus = await units.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete ",
-    });
+    await BaseResponse(res, 200, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

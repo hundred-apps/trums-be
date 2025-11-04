@@ -8,71 +8,70 @@ import ps from "../models/PrismaModel";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import { VerifyToken } from "../libs/jwt";
 import { HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const CataloguesControllers = express.Router();
 
 // create
-CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
-  try {
-    let data = await req.body;
-    const files = await req.files;
-    const { result_token } = await req;
+CataloguesControllers.post(
+  `/catalogues-create`,
+  UploadFile.any("files"),
+  VerifyToken("create_catalogues"),
+  async (req, res) => {
+    try {
+      let data = await req.body;
+      const files = await req.files;
+      const { result_token } = await req;
 
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+      data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const find = await CataloguesModel.findMany();
+      const find = await CataloguesModel.findMany();
 
-    const cekName = find.some((e) => e.name?.toLowerCase() === data.name?.trim().toLowerCase());
+      const cekName = find.some((e) => e.name?.toLowerCase() === data.name?.trim().toLowerCase());
 
-    if (cekName) {
-      if (data.sn) {
-        const cekSn = find.find((e) => e?.sn === data.sn?.trim());
+      if (cekName) {
+        if (data.sn) {
+          const cekSn = find.find((e) => e?.sn === data.sn?.trim());
 
-        if (!cekSn) {
-          const generateId = await GenerateString();
-          data = { ...data, unique_id: generateId };
-        } else {
-          return res.status(200).json({
-            success: true,
-            message: "berhasil",
-            data: cekSn,
-          });
+          if (!cekSn) {
+            const generateId = await GenerateString();
+            data = { ...data, unique_id: generateId };
+          } else {
+            await BaseResponse(res, 200, req.result_token, cekSn, "berhasil");
+            return;
+          }
         }
       }
-    }
 
-    // Jika ada file, tambahkan file ke dalam data
-    if (files?.length >= 1) {
-      data = { ...data, files: files };
-    }
+      // Jika ada file, tambahkan file ke dalam data
+      if (files?.length >= 1) {
+        data = { ...data, files: files };
+      }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      const catalogue = new CatalogueExample(data);
-      return await catalogue.upsert(tx);
-    });
+      const upsert = await ps.$transaction(async (tx) => {
+        const catalogue = new CatalogueExample(data);
+        return await catalogue.upsert(tx);
+      });
 
-    if (!upsert.success) {
-      return res.status(500).json({
+      if (!upsert.success) {
+        return res.status(500).json({
+          success: false,
+          message: upsert.message,
+        });
+      }
+
+      await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
+    } catch (error) {
+      res.status(500).json({
         success: false,
-        message: upsert.message,
+        message: error.message,
       });
     }
-
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
   }
-});
+);
 
 // read
-CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, res) => {
+CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken("view_catalogues"), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -92,20 +91,13 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, r
       result = await catalogue.get();
 
       if (!result) {
-        return res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, false, "data tidak ditemukan", false);
       }
     } else {
       result = await catalogue.getAll();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -115,7 +107,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, r
 });
 
 // read
-CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, res) => {
+CataloguesControllers.post(`/catalogues-inventory`, VerifyToken("view_catalogues"), async (req, res) => {
   try {
     const { keyword, location, limit = 10, offset = 1 } = req.body;
     const parsedLimit = parseInt(limit);
@@ -274,15 +266,14 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
     // Apply pagination ke hasil gabungan
     const paginatedResults = allResults.slice(skip, skip + parsedLimit);
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
+    const extra = {
       current_page: parsedOffset,
       total_page: totalPages,
       total_data: totalData,
       limit: parsedLimit,
       query: paginatedResults, // Ini yang sudah di-paginate dengan benar
-    });
+    };
+    await BaseResponse(res, 201, req.result_token, false, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -292,7 +283,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
 });
 
 // delete
-CataloguesControllers.post(`/catalogues-delete`, VerifyToken(), async (req, res) => {
+CataloguesControllers.post(`/catalogues-delete`, VerifyToken("delete_catalogues"), async (req, res) => {
   try {
     const data = await req.body;
 
@@ -302,10 +293,7 @@ CataloguesControllers.post(`/catalogues-delete`, VerifyToken(), async (req, res)
       const hapus = await catalogue.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

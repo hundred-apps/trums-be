@@ -3,47 +3,9 @@ import { VerifyToken } from "../libs/jwt";
 import { handleTableSearch, search } from "../libs/HandleSearch";
 import DistrictModel from "../models/DistrictsModel";
 import VillageModel from "../models/VillageModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const SearchControllers = express.Router();
-
-// SEARCH
-SearchControllers.post(`/search-test`, VerifyToken(), async (req, res) => {
-  try {
-    const { result_token, body } = await req;
-    const { table, keyword, column, sort, limit, offset } = req.body;
-    const skip = (+offset - 1) * +limit;
-    // const cekAction = result_token.user_permissions.some((e) => e.permission.slug === `read_${body.table}`);
-
-    // if (!cekAction) {
-    //   return res.status(403).json({
-    //     success: false,
-    //     message: "not permitted",
-    //   });
-    // }
-
-    const HandleSearch = await search(table, keyword, column, sort, skip, +limit);
-
-    if (!HandleSearch) {
-      return res.status(500).json({
-        success: false,
-        message: "table not found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      current_page: +offset,
-      total_page: Math.ceil(HandleSearch.total / +limit),
-      total_data: HandleSearch.total,
-      data: HandleSearch.result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
 
 SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
   try {
@@ -60,31 +22,20 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
       }
     }
 
-    // const cekAction = result_token.user_permissions.some((e) => e.permission.slug === `read_${body.table}`);
-
-    // if (!cekAction) {
-    //   return res.status(403).json({
-    //     success: false,
-    //     message: "not permitted",
-    //   });
-    // }
-
     const HandleSearch = await handleTableSearch(table, column, keyword, sort, skip, +limit, filter);
 
     if (!HandleSearch) {
-      return res.status(500).json({
-        success: false,
-        message: "table not found",
-      });
+      await BaseResponse(res, 404, req.result_token, false, "table not found", false);
+      return;
     }
 
-    res.status(200).json({
-      success: true,
+    const extra = {
       current_page: +offset,
       total_page: Math.ceil(HandleSearch.total / +limit),
       total_data: HandleSearch.total,
-      data: HandleSearch.data,
-    });
+    };
+
+    await BaseResponse(res, 200, req.result_token, HandleSearch.data, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -181,13 +132,14 @@ SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
 
     const total = await VillageModel.count({ where: whereClause });
 
-    res.status(200).json({
-      success: true,
+    const extra = {
       current_page: +offset,
       total_page: Math.ceil(total / +limit),
       total_data: total,
       data: formattedResult,
-    });
+    };
+
+    return await BaseResponse(res, 200, req.result_token, false, "berhasil", extra);
   } catch (error) {
     res.status(500).json({
       success: false,

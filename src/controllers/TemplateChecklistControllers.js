@@ -1,6 +1,7 @@
 import express from "express";
 import { VerifyToken } from "../libs/jwt";
 import { ServiceTemplateChecklist } from "../services/TemplateChecklist";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const TemplateChecklistControllers = express.Router();
 
@@ -15,11 +16,7 @@ TemplateChecklistControllers.post(`/template-checklist-create`, VerifyToken(), a
     const Templatechecklist = new ServiceTemplateChecklist(data);
     const create = await Templatechecklist.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: create.message,
-    });
+    await BaseResponse(res, 201, req.result_token, create.message, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -49,10 +46,8 @@ TemplateChecklistControllers.get(`/template-checklist-read/:uid?`, VerifyToken()
       const find = await TemplateChecklist.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -62,11 +57,7 @@ TemplateChecklistControllers.get(`/template-checklist-read/:uid?`, VerifyToken()
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -85,10 +76,7 @@ TemplateChecklistControllers.post(`/template-checklist-delete`, VerifyToken(), a
       const hapus = await TemplateChecklist.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

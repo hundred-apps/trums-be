@@ -5,6 +5,7 @@ import { VerifyToken } from "../libs/jwt";
 import { ServiceAdjustmentsTransaction } from "../services/AdjustmentsTransaction";
 import { ServiceRefrenceTransaction } from "../services/RefrenceTransaction";
 import ps from "../models/PrismaModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const ReferenceTransactionControllers = express.Router();
 
@@ -23,11 +24,7 @@ ReferenceTransactionControllers.post(`/reference-transaction-create`, VerifyToke
       return await RfTransaction.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -57,10 +54,8 @@ ReferenceTransactionControllers.get(`/reference-transaction-read/:uid?`, VerifyT
       const find = await RfTransaction.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -70,11 +65,7 @@ ReferenceTransactionControllers.get(`/reference-transaction-read/:uid?`, VerifyT
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -94,10 +85,7 @@ ReferenceTransactionControllers.post(`/reference-transaction-delete`, VerifyToke
       const hapus = await RfTransaction.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

@@ -3,6 +3,7 @@ import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 import { ServiceTransactions } from "../../services/finance_management/Transactions";
 import UploadFile from "../../libs/HandleUpload";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const TransactionsControllers = express.Router();
 
@@ -21,11 +22,7 @@ TransactionsControllers.post(`/transaction-create`, VerifyToken(), UploadFile.an
       return await transaction.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -55,10 +52,8 @@ TransactionsControllers.get(`/transaction-read/:uid?`, VerifyToken(), async (req
       const find = await transaction.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -68,11 +63,7 @@ TransactionsControllers.get(`/transaction-read/:uid?`, VerifyToken(), async (req
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -92,10 +83,7 @@ TransactionsControllers.post(`/transaction-delete`, VerifyToken(), async (req, r
       const hapus = await transaction.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

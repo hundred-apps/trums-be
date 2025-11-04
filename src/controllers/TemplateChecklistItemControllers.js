@@ -2,6 +2,7 @@ import express from "express";
 import { VerifyToken } from "../libs/jwt";
 import { ServiceTemplateChecklistItem } from "../services/TemplateChecklistItem";
 import ps from "../models/PrismaModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const TemplateCheklistItemControllers = express.Router();
 
@@ -18,11 +19,7 @@ TemplateCheklistItemControllers.post(`/template-checklist-item-create`, VerifyTo
       return await ChecklistItem.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -52,10 +49,8 @@ TemplateCheklistItemControllers.get(`/template-checklist-item-read/:uid?`, Verif
       const find = await ChecklistItem.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -65,11 +60,7 @@ TemplateCheklistItemControllers.get(`/template-checklist-item-read/:uid?`, Verif
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -88,10 +79,7 @@ TemplateCheklistItemControllers.post(`/template-checklist-item-delete`, VerifyTo
       const hapus = await ChecklistItem.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

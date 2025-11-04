@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesCanvassingVendor } from "../../services/scm/CanvassingVendor";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const CanvassingVendorControllers = express.Router();
 
@@ -17,11 +18,7 @@ CanvassingVendorControllers.post(`/canvassing-vendor-create`, VerifyToken(), asy
       return await CanvassingVendor.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -51,10 +48,8 @@ CanvassingVendorControllers.get(`/canvassing-vendor-read/:uid?`, VerifyToken(), 
       const find = await CanvassingVendor.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -64,11 +59,7 @@ CanvassingVendorControllers.get(`/canvassing-vendor-read/:uid?`, VerifyToken(), 
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -99,11 +90,7 @@ CanvassingVendorControllers.put(`/canvassing-vendor-update-status`, VerifyToken(
       if (upsert.success) result.push(upsert.message);
     }
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 201, req.result_token, result, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -123,10 +110,7 @@ CanvassingVendorControllers.post(`/canvassing-vendor-delete`, VerifyToken(), asy
       const hapus = await CanvassingVendor.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

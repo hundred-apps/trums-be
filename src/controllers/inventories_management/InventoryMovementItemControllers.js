@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesInventoryMovementItem } from "../../services/inventory_management/InventoryMovementItem";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const InventoryMovementItemControllers = express.Router();
 
@@ -18,11 +19,7 @@ InventoryMovementItemControllers.post(`/inventory-movement-item-create`, VerifyT
       return await inventory_movement.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -42,10 +39,8 @@ InventoryMovementItemControllers.get(`/inventory-movement-item-read/:uid?`, Veri
       const find = await inventories.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -55,11 +50,7 @@ InventoryMovementItemControllers.get(`/inventory-movement-item-read/:uid?`, Veri
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -79,10 +70,7 @@ InventoryMovementItemControllers.post(`/inventory-movement-item-delete`, VerifyT
       const hapus = await inventoryMovementItem.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

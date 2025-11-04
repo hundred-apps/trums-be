@@ -2,6 +2,7 @@ import express from "express";
 import { ServiceInvoiceItem } from "../../services/finance_management/InvoiceItem";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const InvoiceItemControllers = express.Router();
 
@@ -18,11 +19,7 @@ InvoiceItemControllers.post(`/invoice-item-create`, VerifyToken(), async (req, r
       return await invoice_item.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -52,10 +49,8 @@ InvoiceItemControllers.get(`/invoice-item-read/:uid?`, VerifyToken(), async (req
       const find = await invoice_item.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -65,11 +60,7 @@ InvoiceItemControllers.get(`/invoice-item-read/:uid?`, VerifyToken(), async (req
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -89,10 +80,7 @@ InvoiceItemControllers.post(`/invoice-item-delete`, VerifyToken(), async (req, r
       const hapus = await invoiceItem.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

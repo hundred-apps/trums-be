@@ -7,6 +7,7 @@ import cleanObject from "../libs/CleanObject";
 import TableConfig from "../config/TableConfig";
 import { handleKeyword } from "../libs/HandleColumnSearch";
 import { HelperGetFiles } from "../helper/HelperFiles";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -21,11 +22,7 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
       return await PricetagItem.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -48,11 +45,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
     if (uid) {
       result = await new ServicePricetagItem({ unique_id: uid }).get();
 
-      return res.status(200).json({
-        success: true,
-        message: "berhasil",
-        data: result,
-      });
+      await BaseResponse(res, 200, req.result_token, result, "berhasil");
     } else {
       const cleanData = await cleanObject(data);
 
@@ -67,10 +60,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       if (cleanData.owner_id?.length === 0) delete cleanData.owner_id;
 
       if (cleanData.type !== "single" && cleanData.type !== "multi") {
-        return res.status(403).json({
-          success: false,
-          message: "type must single or multi",
-        });
+        return await BaseResponse(res, 403, req.result_token, false, "type must single or multi", false);
       }
 
       const allValues = [...(cleanData.location ?? []), ...(cleanData.contact ?? [])];
@@ -241,11 +231,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       };
 
       if (!result || (Array.isArray(result) && result.length === 0) || !checkValuesExist(result, allValues)) {
-        return res.status(400).json({
-          success: false,
-          message: "Data tidak ditemukan",
-          data: [],
-        });
+        return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
       }
 
       // Apply pagination only for multi type
@@ -279,12 +265,12 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         }
       }
 
-      return res.status(200).json({
-        success: true,
-        message: "berhasil",
+      const extra = {
         ...(cleanData.type === "multi" && paginationInfo),
         data: paginatedResult,
-      });
+      };
+
+      return await BaseResponse(res, 200, req.result_token, false, "berhasil", extra);
     }
   } catch (error) {
     res.status(500).json({
@@ -305,10 +291,7 @@ PricetagItemControllers.post(`/pricetag-item-delete`, VerifyToken(), async (req,
       const hapus = await PricetagItem.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

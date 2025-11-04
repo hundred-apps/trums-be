@@ -1,6 +1,7 @@
 import express from "express";
 import { VerifyToken } from "../libs/jwt";
 import { ServiceMaintenanceChecklist } from "../services/MaintenanceChecklist";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const MaintenanceChecklistControllers = express.Router();
 
@@ -12,11 +13,7 @@ MaintenanceChecklistControllers.post(`/maintenance-checklist-create`, VerifyToke
     const maintenance_checklist = new ServiceMaintenanceChecklist(data);
     const create = await maintenance_checklist.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: create.message,
-    });
+    await BaseResponse(res, 201, req.result_token, create.message, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -46,11 +43,7 @@ MaintenanceChecklistControllers.get(`/maintenance-checklist-read/:uid?`, VerifyT
       const find = await maintenance_checklist.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
-        return;
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
       }
 
       result = find;
@@ -59,11 +52,7 @@ MaintenanceChecklistControllers.get(`/maintenance-checklist-read/:uid?`, VerifyT
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -82,10 +71,7 @@ MaintenanceChecklistControllers.post(`/maintenance-checklist-delete`, VerifyToke
       const hapus = await maintenance_checklist.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

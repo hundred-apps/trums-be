@@ -3,14 +3,15 @@ import { ServicesInventoryMovement } from "../../services/inventory_management/I
 import { VerifyToken } from "../../libs/jwt";
 import UploadFile from "../../libs/HandleUpload";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const InventoryMovementControllers = express.Router();
 
 // create
 InventoryMovementControllers.post(
   `/inventory-movement-create`,
-  VerifyToken(),
   UploadFile.any("files"),
+  VerifyToken("create_inventory_movement"),
   async (req, res) => {
     try {
       var data = await req.body;
@@ -23,11 +24,7 @@ InventoryMovementControllers.post(
       const inventory_movement = new ServicesInventoryMovement(data);
       const upsert = await inventory_movement.upsert();
 
-      res.status(201).json({
-        success: true,
-        message: "berhasil",
-        data: upsert.message,
-      });
+      await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
     } catch (error) {
       res.status(500).json({
         success: false,
@@ -38,44 +35,44 @@ InventoryMovementControllers.post(
 );
 
 // read
-InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken(), async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const inventories = new ServicesInventoryMovement({ unique_id: uid });
-    var result;
+InventoryMovementControllers.get(
+  `/inventory-movement-read/:uid?`,
+  VerifyToken("view_inventory_movement"),
+  async (req, res) => {
+    try {
+      const { uid } = await req.params;
+      const inventories = new ServicesInventoryMovement({ unique_id: uid });
+      var result;
 
-    if (uid) {
-      const find = await inventories.get();
+      if (uid) {
+        const find = await inventories.get();
 
-      if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
-        return;
+        if (!find) {
+          res.status(404).json({
+            success: false,
+            message: "data tidak ditemukan",
+          });
+          return;
+        }
+
+        result = find;
+      } else {
+        const find = await inventories.getAll();
+        result = find;
       }
 
-      result = find;
-    } else {
-      const find = await inventories.getAll();
-      result = find;
+      await BaseResponse(res, 200, req.result_token, result, "berhasil");
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
     }
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
   }
-});
+);
 
 // read
-InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (req, res) => {
+InventoryMovementControllers.post(`/inventory-movement`, VerifyToken("view_inventory_movement"), async (req, res) => {
   try {
     const { contact_id, start_date, end_date } = await req.body;
     var where = { created_at: {} };
@@ -110,10 +107,7 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
     });
 
     if (find.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "data tidak ditemukan",
-      });
+      return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
     }
 
     const result = Object.values(
@@ -152,11 +146,7 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
       }, {})
     );
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -166,26 +156,27 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
 });
 
 // delete
-InventoryMovementControllers.post(`/inventory-movement-delete`, VerifyToken(), async (req, res) => {
-  try {
-    const data = await req.body;
+InventoryMovementControllers.post(
+  `/inventory-movement-delete`,
+  VerifyToken("delete_inventory_movement"),
+  async (req, res) => {
+    try {
+      const data = await req.body;
 
-    for (const e of data) {
-      const inventoryMovement = new ServicesInventoryMovement({ unique_id: e });
+      for (const e of data) {
+        const inventoryMovement = new ServicesInventoryMovement({ unique_id: e });
 
-      const hapus = await inventoryMovement.delete();
+        const hapus = await inventoryMovement.delete();
+      }
+
+      await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
     }
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
   }
-});
+);
 
 export default InventoryMovementControllers;

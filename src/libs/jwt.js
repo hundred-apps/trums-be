@@ -35,7 +35,16 @@ export const VerifyToken = (action) => async (req, res, next) => {
             include: {
               permission: {
                 include: {
-                  menu: true,
+                  menu: {
+                    select: {
+                      unique_id: true,
+                      name: true,
+                      parent_id: true,
+                      route: true,
+                      icon: true,
+                      order: true,
+                    },
+                  },
                 },
               },
             },
@@ -67,6 +76,15 @@ export const VerifyToken = (action) => async (req, res, next) => {
             });
           }
         }
+      }
+
+      const permission = [];
+      if (cekUser.user_permissions) {
+        for (const e of cekUser.user_permissions) {
+          permission.push({ name: e.permission.slug, menu: e.permission.menu });
+        }
+
+        cekUser.user_permissions = permission;
       }
 
       req.result_token = cekUser;

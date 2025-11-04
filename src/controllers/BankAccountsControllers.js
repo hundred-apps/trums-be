@@ -1,6 +1,7 @@
 import express from "express";
 import BankAccountsModel from "../models/BankAccountsModel";
 import { ServiceBankAccounts } from "../services/BankAccounts";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const BanksAccountsControllers = express.Router();
 
@@ -17,11 +18,7 @@ BanksAccountsControllers.post(`/bank-accounts-create`, async (req, res) => {
     const bankAccounts = await new ServiceBankAccounts(data);
     const upsert = await bankAccounts.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -51,10 +48,8 @@ BanksAccountsControllers.get(`/bank-accounts-read/:uid?`, async (req, res) => {
       const find = await bankAccounts.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -64,36 +59,7 @@ BanksAccountsControllers.get(`/bank-accounts-read/:uid?`, async (req, res) => {
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// update
-BanksAccountsControllers.put(`/bank-accounts-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -103,24 +69,17 @@ BanksAccountsControllers.put(`/bank-accounts-update/:uid`, async (req, res) => {
 });
 
 // delete
-BanksAccountsControllers.post(`/bank-accounts-delete/:uid`, async (req, res) => {
+BanksAccountsControllers.post(`/bank-accounts-delete`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const bankAccounts = await new ServiceBankAccounts({ unique_id: uid });
+    const data = await req.body;
 
-    const hapus = await bankAccounts.delete();
+    for (const uid of data) {
+      const BankAccount = await new ServiceBankAccounts({ unique_id: uid });
 
-    if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      const hapus = await BankAccount.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

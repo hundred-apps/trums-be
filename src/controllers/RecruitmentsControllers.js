@@ -4,6 +4,7 @@ import { ServiceRecuirtments } from "../services/human_capital/Recruitments";
 import { GenerateDate } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 import { VerifyToken } from "../libs/jwt";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const RecruitmentsControllers = express.Router();
 
@@ -37,11 +38,7 @@ RecruitmentsControllers.post(`/recuirtment-create`, VerifyToken(), UploadFile.si
 
     const upsert = await recuirtment.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -72,10 +69,8 @@ RecruitmentsControllers.get(`/recuirtment-read/:uid?`, VerifyToken(), async (req
       const find = await recuirtment.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -86,11 +81,7 @@ RecruitmentsControllers.get(`/recuirtment-read/:uid?`, VerifyToken(), async (req
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -109,10 +100,7 @@ RecruitmentsControllers.post(`/recuirtment-delete`, VerifyToken(), async (req, r
       const hapus = await recuirtment.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

@@ -3,6 +3,7 @@ import OfferItemVendorModel from "../models/OfferItemModel";
 import { ServiceOfferItemVendor } from "../services/OfferItemVendor";
 import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const OfferItemVendorControllers = express.Router();
 
@@ -21,11 +22,7 @@ OfferItemVendorControllers.post(`/offer-item-vendor-create`, VerifyToken(), asyn
       return await offer_item_vendor.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -55,10 +52,8 @@ OfferItemVendorControllers.get(`/offer-item-vendor-read/:uid?`, async (req, res)
       const find = await taxs.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -68,36 +63,7 @@ OfferItemVendorControllers.get(`/offer-item-vendor-read/:uid?`, async (req, res)
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-// update
-OfferItemVendorControllers.put(`/offer-item-vendor-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -115,16 +81,10 @@ OfferItemVendorControllers.post(`/offer-item-vendor-delete/:uid`, async (req, re
     const hapus = await taxs.delete();
 
     if (!hapus.success) {
-      return res.status(404).json({
-        success: false,
-        message: hapus.message,
-      });
+      return await BaseResponse(res, 404, req.result_token, false, "data tidak ditemukan", false);
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

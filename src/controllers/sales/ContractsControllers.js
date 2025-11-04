@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesContacts } from "../../services/sales/Contracts";
 import { VerifyToken } from "../../libs/jwt";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const ContractsControllers = express.Router();
 
@@ -14,11 +15,7 @@ ContractsControllers.post(`/contracts-create`, VerifyToken(), async (req, res) =
     const contracts = new ServicesContacts(data);
     const upsert = await contracts.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -48,10 +45,8 @@ ContractsControllers.get(`/contracts-read/:uid?`, VerifyToken(), async (req, res
       const find = await contract.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -61,11 +56,7 @@ ContractsControllers.get(`/contracts-read/:uid?`, VerifyToken(), async (req, res
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -85,10 +76,7 @@ ContractsControllers.post(`/contracts-delete`, VerifyToken(), async (req, res) =
       const hapus = await contracts.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

@@ -3,6 +3,7 @@ import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 import { ServiceMaintenanceJobs } from "../../services/maintenances_management/MaintenanceJobs";
 import MaintenanceJobsModel from "../../models/maintenances/MaintenanceJobsModel";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const MaintenanceJobsControllers = express.Router();
 
@@ -20,11 +21,7 @@ MaintenanceJobsControllers.post(`/maintenance-jobs-create`, VerifyToken(), async
       return await maintenance_item.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -53,10 +50,8 @@ MaintenanceJobsControllers.get(`/maintenance-jobs-read/:uid?`, VerifyToken(), as
       const find = await jobs.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -66,11 +61,7 @@ MaintenanceJobsControllers.get(`/maintenance-jobs-read/:uid?`, VerifyToken(), as
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -89,10 +80,7 @@ MaintenanceJobsControllers.post(`/maintenance-jobs-delete`, VerifyToken(), async
       await item.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

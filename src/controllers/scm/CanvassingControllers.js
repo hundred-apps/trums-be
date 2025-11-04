@@ -2,6 +2,7 @@ import express from "express";
 import { ServicesCanvassing } from "../../services/scm/Canvassing";
 import { VerifyToken } from "../../libs/jwt";
 import UploadFile from "../../libs/HandleUpload";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const CanvassingControllers = express.Router();
 
@@ -17,11 +18,7 @@ CanvassingControllers.post(`/canvassing-create`, VerifyToken(), UploadFile.any("
     const canvassing = new ServicesCanvassing(data);
     const upsert = await canvassing.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -51,10 +48,8 @@ CanvassingControllers.get(`/canvassing-read/:uid?`, VerifyToken(), async (req, r
       const find = await canvassing.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -64,11 +59,7 @@ CanvassingControllers.get(`/canvassing-read/:uid?`, VerifyToken(), async (req, r
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -88,10 +79,7 @@ CanvassingControllers.post(`/canvassing-delete`, VerifyToken(), async (req, res)
       const hapus = await canvassing.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

@@ -1,6 +1,7 @@
 import express from "express";
 import { ServicesMaintenancesTeam } from "../../services/maintenances_management/MaintenancesTeam";
 import { VerifyToken } from "../../libs/jwt";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const MaintenancesTeamControllers = express.Router();
 
@@ -14,11 +15,7 @@ MaintenancesTeamControllers.post(`/maintenances-team-create`, VerifyToken(), asy
     const maintenances = new ServicesMaintenancesTeam(data);
     const upsert = await maintenances.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -38,10 +35,8 @@ MaintenancesTeamControllers.get(`/maintenances-team-read/:uid?`, VerifyToken(), 
       const find = await inspection.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -51,11 +46,7 @@ MaintenancesTeamControllers.get(`/maintenances-team-read/:uid?`, VerifyToken(), 
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -75,10 +66,7 @@ MaintenancesTeamControllers.post(`/maintenances-team-delete`, VerifyToken(), asy
       const hapus = await inspection.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

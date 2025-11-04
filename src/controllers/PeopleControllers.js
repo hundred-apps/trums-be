@@ -83,11 +83,7 @@ PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -123,11 +119,7 @@ PeopleControllers.post(`/read-people-team`, VerifyToken(), async (req, res) => {
       team: findTeam,
     };
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -229,10 +221,7 @@ PeopleControllers.post(`/people-delete`, VerifyToken(), async (req, res) => {
       const hapus = await people.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

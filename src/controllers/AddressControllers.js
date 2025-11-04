@@ -4,6 +4,7 @@ import { VerifyToken } from "../libs/jwt";
 import UploadFile from "../libs/HandleUpload";
 import { uploadFiles } from "../libs/UploadFiles";
 import ps from "../models/PrismaModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const AddressControllers = express.Router();
 
@@ -21,32 +22,7 @@ AddressControllers.post(`/address-create`, VerifyToken(), async (req, res) => {
       return await address.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
-AddressControllers.post(`/test-upload`, UploadFile.any("files"), async (req, res) => {
-  try {
-    var data = await req.body;
-    const files = await req.files;
-
-    if (files || files.length >= 1) {
-      const result = await uploadFiles(files);
-    }
-
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -76,11 +52,7 @@ AddressControllers.get(`/address-read/:uid?`, VerifyToken(), async (req, res) =>
       const find = await contact.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
-        return;
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
       }
 
       result = find;
@@ -89,11 +61,7 @@ AddressControllers.get(`/address-read/:uid?`, VerifyToken(), async (req, res) =>
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -113,10 +81,7 @@ AddressControllers.post(`/address-delete`, VerifyToken(), async (req, res) => {
       const hapus = await contact.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    return await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

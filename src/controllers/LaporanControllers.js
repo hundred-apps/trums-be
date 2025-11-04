@@ -3,6 +3,7 @@ import ContactModel from "../models/ContactModel";
 import TransactionItemsModel from "../models/finance_management/TransactionItemsModel";
 import { VerifyToken } from "../libs/jwt";
 import InvoicesModel from "../models/finance_management/InvoicesModel";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const LaporanControllers = express.Router();
 
@@ -85,13 +86,14 @@ LaporanControllers.get(`/laporan-invoice`, VerifyToken(), async (req, res) => {
       enrichedData.push(data);
     }
 
-    res.status(200).json({
-      success: true,
+    const extra = {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
       query: enrichedData,
-    });
+    };
+
+    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -154,13 +156,14 @@ LaporanControllers.get(`/laporan-pengeluaran`, VerifyToken(), async (req, res) =
       })
     );
 
-    res.status(200).json({
-      success: true,
+    const extra = {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
       query: results,
-    });
+    };
+
+    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -282,8 +285,7 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
       targetTotal.total += amount - piutang;
     }
 
-    res.status(200).json({
-      success: true,
+    const extra = {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
@@ -292,7 +294,9 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
         piutang: Object.values(report.piutang),
         grand_total: grandTotal,
       },
-    });
+    };
+
+    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,

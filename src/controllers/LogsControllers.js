@@ -43,10 +43,8 @@ LogsControllers.get(`/logs-read/:uid?`, async (req, res) => {
       const find = await logs.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 

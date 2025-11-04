@@ -3,6 +3,7 @@ import PositionModel from "../models/PositionModel";
 import { ServicesPosition } from "../services/human_capital/Position";
 import CekUserAgent from "../libs/CekUserAgent";
 import { VerifyToken } from "../libs/jwt";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const PositionControllers = express.Router();
 
@@ -19,11 +20,7 @@ PositionControllers.post(`/position-create`, VerifyToken(), async (req, res) => 
     const position = new ServicesPosition(data);
     const upsert = await position.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -43,10 +40,8 @@ PositionControllers.get(`/position-read/:uid?`, VerifyToken(), async (req, res) 
       const find = await position.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -56,11 +51,7 @@ PositionControllers.get(`/position-read/:uid?`, VerifyToken(), async (req, res) 
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -80,10 +71,7 @@ PositionControllers.post(`/position-delete`, VerifyToken(), async (req, res) => 
       const hapus = await position.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete ",
-    });
+    await BaseResponse(res, 200, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

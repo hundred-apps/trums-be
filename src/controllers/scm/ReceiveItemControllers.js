@@ -2,6 +2,7 @@ import express from "express";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 import { ServicesReceiveItem } from "../../services/scm/ReceiveItem";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const ReceiveItemControllers = express.Router();
 
@@ -18,11 +19,7 @@ ReceiveItemControllers.post(`/receive-item-create`, VerifyToken(), async (req, r
       return await receive_item.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -52,10 +49,8 @@ ReceiveItemControllers.get(`/receive-item-read/:uid?`, VerifyToken(), async (req
       const find = await receive_item.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -65,36 +60,7 @@ ReceiveItemControllers.get(`/receive-item-read/:uid?`, VerifyToken(), async (req
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// update
-ReceiveItemControllers.put(`/receive-item-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -113,10 +79,7 @@ ReceiveItemControllers.post(`/receive-item-delete`, VerifyToken(), async (req, r
       const hapus = await receive_item.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

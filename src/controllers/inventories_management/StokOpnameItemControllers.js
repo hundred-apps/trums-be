@@ -2,6 +2,7 @@ import express from "express";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 import { ServiceStokOpnameItem } from "../../services/inventory_management/StokOpanameItem";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const StokOpnameItemControllers = express.Router();
 
@@ -19,11 +20,7 @@ StokOpnameItemControllers.post(`/stok-opname-item-create`, VerifyToken(), async 
       return await StokOpnameItem.upsert(tx);
     });
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -53,10 +50,8 @@ StokOpnameItemControllers.get(`/stok-opname-item-read/:uid?`, VerifyToken(), asy
       const find = await StokOpnameItem.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -66,11 +61,7 @@ StokOpnameItemControllers.get(`/stok-opname-item-read/:uid?`, VerifyToken(), asy
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -89,10 +80,7 @@ StokOpnameItemControllers.post(`/stok-opname-item-delete`, VerifyToken(), async 
       const hapus = await StokOpnameItem.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

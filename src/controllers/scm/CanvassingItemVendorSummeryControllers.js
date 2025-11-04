@@ -2,6 +2,7 @@ import express from "express";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { ServiceCanvassingItemVendorSummery } from "../../services/scm/CanvassingItemVendorSummery";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const CanvassingItemVendorSummeryControllers = express.Router();
 
@@ -20,11 +21,7 @@ CanvassingItemVendorSummeryControllers.post(
         return await canvassing_item_vendor_summery.upsert(tx);
       });
 
-      res.status(201).json({
-        success: true,
-        message: "berhasil",
-        data: upsert.message,
-      });
+      await BaseResponse(res, 201, req.result_token, upsert.message, "berhasil");
     } catch (error) {
       res.status(500).json({
         success: false,
@@ -71,11 +68,7 @@ CanvassingItemVendorSummeryControllers.get(
         result = find;
       }
 
-      res.status(200).json({
-        success: true,
-        message: "berhasil",
-        data: result,
-      });
+      await BaseResponse(res, 200, req.result_token, result);
     } catch (error) {
       res.status(500).json({
         success: false,
@@ -99,10 +92,7 @@ CanvassingItemVendorSummeryControllers.post(
         const hapus = await canvassing_item_vendor_summery.delete();
       }
 
-      res.status(200).json({
-        success: true,
-        message: "berhasil delete",
-      });
+      await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
     } catch (error) {
       res.status(500).json({
         success: false,

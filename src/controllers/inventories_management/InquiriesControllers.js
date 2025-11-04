@@ -5,6 +5,7 @@ import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import ProcessSync from "../../libs/ReadSync";
 import UploadFile from "../../libs/HandleUpload";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const InquiriesControllers = express.Router();
 
@@ -28,11 +29,7 @@ InquiriesControllers.post(`/inquiries-create`, VerifyToken(), UploadFile.any("fi
       { timeout: 20000, maxWait: 30000 }
     );
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -62,10 +59,8 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
       const find = await inquiries.get();
 
       if (!find) {
-        res.status(404).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        await BaseResponse(res, 404, req.result_token, result, false);
+
         return;
       }
 
@@ -79,11 +74,7 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -103,10 +94,7 @@ InquiriesControllers.post(`/inquiries-delete`, VerifyToken(), async (req, res) =
       const hapus = await inquiries.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

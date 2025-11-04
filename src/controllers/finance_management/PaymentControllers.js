@@ -2,6 +2,7 @@ import express from "express";
 import PaymentModel from "../../models/finance_management/PaymentModel";
 import { ServicePayment } from "../../services/finance_management/Payment";
 import { VerifyToken } from "../../libs/jwt";
+import { BaseResponse } from "../../libs/BaseRespon";
 
 const PaymentControllers = express.Router();
 
@@ -18,11 +19,7 @@ PaymentControllers.post(`/payment-create`, VerifyToken(), async (req, res) => {
     const payment = await new ServicePayment(data);
     const upsert = await payment.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -52,10 +49,8 @@ PaymentControllers.get(`/payment-read/:uid?`, VerifyToken(), async (req, res) =>
       const find = await payment.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -65,11 +60,7 @@ PaymentControllers.get(`/payment-read/:uid?`, VerifyToken(), async (req, res) =>
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -89,10 +80,7 @@ PaymentControllers.post(`/payment-delete`, VerifyToken(), async (req, res) => {
       const hapus = await payment.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

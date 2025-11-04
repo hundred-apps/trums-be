@@ -1,6 +1,7 @@
 import express from "express";
 import PositionPermissionModel from "../models/PositinPermissionModel";
 import { ServicePositionPermissions } from "../services/PositionPermission";
+import { BaseResponse } from "../libs/BaseRespon";
 
 const PositionPermissionControllers = express.Router();
 
@@ -14,11 +15,7 @@ PositionPermissionControllers.post(`/position-permission-create`, async (req, re
     const position_permission = new ServicePositionPermissions(data);
     const upsert = await position_permission.upsert();
 
-    res.status(201).json({
-      success: true,
-      message: "berhasil",
-      data: upsert.message,
-    });
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -38,10 +35,8 @@ PositionPermissionControllers.get(`/position-permission-read/:uid?`, async (req,
       const find = await position_permission.get();
 
       if (!find) {
-        res.status(200).json({
-          success: false,
-          message: "data tidak ditemukan",
-        });
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+
         return;
       }
 
@@ -51,36 +46,7 @@ PositionPermissionControllers.get(`/position-permission-read/:uid?`, async (req,
       result = find;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil",
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// update
-PositionPermissionControllers.put(`/position-permission-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
-    });
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -100,10 +66,7 @@ PositionPermissionControllers.post(`/position-permission-delete`, async (req, re
       const find = await position_permission.delete();
     }
 
-    res.status(200).json({
-      success: true,
-      message: "berhasil delete",
-    });
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,
