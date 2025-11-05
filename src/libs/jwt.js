@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import LoadEnv from "./LoadEnv";
 import PeopleModel from "../models/PeopleModel";
+import { parseUrl } from "./ParseUrl";
 
 LoadEnv();
 
@@ -12,8 +13,11 @@ export const SignJwt = (payload) => {
 
 export const VerifyToken = (action) => async (req, res, next) => {
   try {
+    const url = await req.url;
     const data = await req.body;
     const authHeader = req.headers.authorization;
+
+    const cleanUrl = parseUrl(url);
 
     if (!authHeader) {
       return res.status(401).json({ success: false, message: "Token not provided" });

@@ -9,12 +9,13 @@ const BrandControllers = express.Router();
 const model = BrandsModel;
 
 // create
-BrandControllers.post(`/brands-create`, VerifyToken("create_brands"), async (req, res) => {
+BrandControllers.post(`/brands-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    throw new Error("stop");
 
     const contact = await new ServiceBrands(data);
     const upsert = await contact.upsert();
@@ -29,7 +30,7 @@ BrandControllers.post(`/brands-create`, VerifyToken("create_brands"), async (req
 });
 
 // read
-BrandControllers.get(`/brands-read/:uid?`, VerifyToken("view_brands"), async (req, res) => {
+BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
