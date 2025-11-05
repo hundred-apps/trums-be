@@ -67,7 +67,7 @@ export const VerifyToken = (action) => async (req, res, next) => {
         return res.status(404).json({ success: false, message: "user not found" });
       }
 
-      if (cleanUrl.resource !== "permission" && cleanUrl.resource !== "menu") {
+      if (cleanUrl.resource !== "permission" && cleanUrl.resource !== "menu" && cleanUrl.resource !== "people") {
         // Cek apakah user punya permission sesuai action
         const hasBaseAction = cekUser.user_permissions.some((e) =>
           e.permission.slug.includes(`${cleanUrl.resource}-${cleanUrl.action}`)
