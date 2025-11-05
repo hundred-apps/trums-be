@@ -84,7 +84,7 @@ PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
       result = find;
     }
 
-    await BaseResponse(res, 200, req.result_token, result);
+    await BaseResponse(res, 200, req.result_token, result, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
