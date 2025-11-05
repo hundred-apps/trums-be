@@ -23,6 +23,11 @@ export const VerifyToken = (action) => async (req, res, next) => {
       return res.status(401).json({ success: false, message: "Token not provided" });
     }
 
+    if (cleanUrl.resource === "search") {
+      cleanUrl.resource = data.table;
+      cleanUrl.action = "read";
+    }
+
     let token = await authHeader.split(" ")[1];
 
     jwt.verify(token, process.env.SECRET_KEY, async (err, decoded) => {
