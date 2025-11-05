@@ -1,3 +1,4 @@
+import { processPermission } from "../helper/HelperUserPermissions";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import { validateEntity } from "../libs/ValidityEntity";
@@ -10,6 +11,7 @@ const model = UserPermissionModel;
 
 export class ServiceUserPermissions {
   people_id = "";
+  permission_id = "";
   permissions = [];
   created_by = "";
   approval_permission_pic = [];
@@ -74,49 +76,21 @@ export class ServiceUserPermissions {
 
     const DataResult = [];
 
-    if (data.permissions && data.permissions.length > 0) {
+    if (data.permissions?.length > 0) {
       for (const element of data.permissions) {
-        const ucode = await GenerateMd5(`${data.people_id}-${element}`);
-
-        let obj = {
-          unique_code: ucode,
+        const upsertPermission = await processPermission(tx, {
           people_id: data.people_id,
           permission_id: element,
-        };
-
-        const findPermission = await validateEntity(tx, "permissions", element, "user permission error : permission");
-
-        const result = await tx.user_permissions.upsert({
-          where: {
-            unique_code: ucode,
-          },
-          create: obj,
-          update: obj,
-        });
-
-        if (!result) {
-          throw new Error(`Failed to upsert  ${result}`);
-        }
-
-        const dataLog = {
-          reference: "user_permission",
-          reference_id: result.unique_code,
-          dataLog: obj,
-          action: "add",
-          version: 1,
           created_by: data.created_by,
-        };
-
-        const Loghandle = new HandleLog(dataLog);
-
-        const insertLog = await Loghandle.create(tx.logs);
-
-        if (!insertLog) {
-          throw new Error(`Failed to logs  ${insertLog}`);
-        }
-
-        DataResult.push(result);
+        });
+        DataResult.push(upsertPermission);
       }
+    }
+
+    if (data.permission_id) {
+      const upsertPermission = await processPermission(tx, data);
+
+      DataResult.push(upsertPermission);
     }
 
     if (approval_permission_pic && approval_permission_pic.length > 0) {

@@ -5,6 +5,8 @@ import { validateEntity } from "../libs/ValidityEntity";
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
+import { ServicePositionPermissions } from "./PositionPermission";
+import { ServiceUserPermissions } from "./UserPermission";
 
 const model = ApprovalPermissionPic;
 
@@ -84,8 +86,24 @@ export class ServiceApprovalPermissionPic {
       );
     }
 
+    const permissionId = this.permission_id ?? existingData.permission_id;
+
     if (this.pic_id) {
-      const FindPermission = await validateEntity(tx, "people", this.pic_id, "approve permission pic error : people");
+      await validateEntity(tx, "people", this.pic_id, "approve permission pic error : people");
+      const cek = await new ServiceUserPermissions({
+        permission_id: permissionId,
+        created_by: this.created_by,
+        people_id: this.pic_id,
+      }).upsert(tx);
+    }
+
+    if (this.position_id) {
+      await validateEntity(tx, "positions", this.position_id, "approve permission pic error : positions");
+      await new ServicePositionPermissions({
+        permission_id: permissionId,
+        created_by: this.created_by,
+        position_id: this.position_id,
+      }).upsert(tx);
     }
 
     if (this.departement_id) {
@@ -94,15 +112,6 @@ export class ServiceApprovalPermissionPic {
         "departements",
         this.departement_id,
         "approve permission pic error : departement"
-      );
-    }
-
-    if (this.position_id) {
-      const FindPosition = await validateEntity(
-        tx,
-        "positions",
-        this.position_id,
-        "approve permission pic error : positions"
       );
     }
 
