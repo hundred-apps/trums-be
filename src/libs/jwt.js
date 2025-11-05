@@ -17,11 +17,6 @@ export const VerifyToken = (action) => async (req, res, next) => {
     const data = await req.body;
     const authHeader = req.headers.authorization;
 
-    console.log({
-      data,
-      authHeader,
-    });
-
     const cleanUrl = parseUrl(url);
 
     if (!authHeader) {
