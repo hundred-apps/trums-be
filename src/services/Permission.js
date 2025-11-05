@@ -70,8 +70,16 @@ export class ServicePermissions {
     }
 
     if (data.permission_name) {
-      const slug = data.permission_name.toLowerCase().replace(/ /g, "_");
+      const slug = data.permission_name.toLowerCase().replace(/ /g, "-");
       data.slug = slug;
+
+      const FindSameSlug = await tx.permissions.findFirst({
+        where: {
+          slug: data.slug,
+        },
+      });
+
+      if (FindSameSlug) data.unique_id = FindSameSlug.unique_id;
     }
 
     // insert permission

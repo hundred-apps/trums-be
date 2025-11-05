@@ -58,25 +58,24 @@ export class ServiceUserPermissions {
     const generateDate = await GenerateDate();
     const { approval_permission_pic, ...data } = this;
 
-    // const transaction = await ps.$transaction(async (tx) => {
-    const cekData = await tx.user_permissions.findFirst({
-      where: {
-        people_id: data.people_id,
-      },
-    });
+    const DataResult = [];
 
-    // cek jika ada sebelumnya hapus semua
-    if (cekData) {
-      const deleteUserPermissionBefore = await tx.user_permissions.deleteMany({
+    if (data.permissions && data.permissions?.length > 0) {
+      // cek jika ada sebelumnya hapus semua
+      const cekData = await tx.user_permissions.findFirst({
         where: {
           people_id: data.people_id,
         },
       });
-    }
 
-    const DataResult = [];
+      if (cekData) {
+        const deleteUserPermissionBefore = await tx.user_permissions.deleteMany({
+          where: {
+            people_id: data.people_id,
+          },
+        });
+      }
 
-    if (data.permissions?.length > 0) {
       for (const element of data.permissions) {
         const upsertPermission = await processPermission(tx, {
           people_id: data.people_id,
@@ -87,7 +86,7 @@ export class ServiceUserPermissions {
       }
     }
 
-    if (data.permission_id) {
+    if (data.permission_id && !data.permissions) {
       const upsertPermission = await processPermission(tx, data);
 
       DataResult.push(upsertPermission);
@@ -100,7 +99,6 @@ export class ServiceUserPermissions {
         await new ServiceApprovalPermissionPic(e).upsert(tx);
       }
     }
-    // });
 
     return {
       success: true,

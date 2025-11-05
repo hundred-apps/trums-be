@@ -17,11 +17,29 @@ MenuControllers.post(`/menu-create`, VerifyToken(), async (req, res) => {
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const menu = new ServicesMenu(data);
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (data.parent_name) {
+        const findParent = await tx.menus.findFirst({
+          where: {
+            name: data.parent_name,
+          },
+        });
+
+        if (!findParent) {
+          return false;
+        }
+
+        data = { ...data, parent_id: findParent.unique_id };
+
+        delete data.parent_name;
+      }
+
+      const menu = new ServicesMenu(data);
+
       return await menu.upsert(tx);
     });
+
+    if (!upsert) return await BaseResponse(res, 404, req.result_token, false, "parent tidak ditemukan", false);
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

@@ -4,7 +4,6 @@ import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import MenuModel from "../models/MenuModel";
-import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 import { ServicePermissions } from "./Permission";
 
@@ -15,6 +14,7 @@ export class ServicesMenu {
   unique_id = "";
   name = "";
   parent_id = "";
+  parent_name = "";
   route = "";
   icon = "";
   order = 0;
@@ -77,6 +77,8 @@ export class ServicesMenu {
     const cekData = await this.get();
     const newVersion = await HandleVersion(cekData);
     const { permission, ...data } = await this;
+
+    if (data.order) data.order = +data.order;
 
     data.version = +newVersion;
     const generateDate = await GenerateDate();
