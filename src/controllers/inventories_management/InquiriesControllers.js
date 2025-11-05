@@ -10,7 +10,7 @@ import { BaseResponse } from "../../libs/BaseRespon";
 const InquiriesControllers = express.Router();
 
 // create
-InquiriesControllers.post(`/inquiries-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
+InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const files = await req.files;
