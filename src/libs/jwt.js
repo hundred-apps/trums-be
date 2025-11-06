@@ -34,10 +34,10 @@ export const VerifyToken = () => async (req, res, next) => {
     }
 
     // Handle special case untuk search
-    if (cleanUrl.resource === "search") {
-      cleanUrl.resource = data.table;
-      cleanUrl.action = "read";
-    }
+    // if (cleanUrl.resource === "search") {
+    //   cleanUrl.resource = data.table;
+    //   cleanUrl.action = "read";
+    // }
 
     const table = await TableConfig[cleanUrl.resource];
 
@@ -92,7 +92,7 @@ export const VerifyToken = () => async (req, res, next) => {
       // Bypass permission check untuk resource tertentu
       // const bypassResources = ["permission", "menu", "people"];
       const bypassResources = ["inquiries"];
-      if (!bypassResources.includes(cleanUrl.resource)) {
+      if (bypassResources.includes(cleanUrl.resource)) {
         // Cek base action permission
         const cekAction = CekPermissions(cekUser, cleanUrl.resource, cleanUrl.action);
 
