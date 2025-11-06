@@ -8,7 +8,7 @@ import { BaseResponse } from "../../libs/BaseRespon";
 const InvoiceControllers = express.Router();
 
 // create
-InvoiceControllers.post(`/invoice-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
+InvoiceControllers.post(`/invoice-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const files = await req.files;

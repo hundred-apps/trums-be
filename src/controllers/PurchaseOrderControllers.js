@@ -8,7 +8,7 @@ import { BaseResponse } from "../libs/BaseRespon";
 const PurchaseOrderControllers = express.Router();
 
 // create
-PurchaseOrderControllers.post(`/purchase-order-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
+PurchaseOrderControllers.post(`/purchase-order-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const files = await req.files;

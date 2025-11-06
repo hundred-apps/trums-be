@@ -11,7 +11,7 @@ const RecruitmentsControllers = express.Router();
 const model = RecruitmentsModel;
 
 // create
-RecruitmentsControllers.post(`/recuirtment-create`, VerifyToken(), UploadFile.single("file"), async (req, res) => {
+RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     var file = await req.file;

@@ -82,10 +82,12 @@ export const VerifyToken = (action) => async (req, res, next) => {
           return res.status(403).json({ success: false, message: "action not permitted" });
         }
 
+        if (data.status === done) {
+        }
+
         // Jika ada unique_id, pastikan juga punya permission update
         if (data.unique_id && cleanUrl.action === "create") {
           const updateAction = cleanUrl.action.replace("create", "update");
-          // const hasUpdateAction = cekUser.user_permissions.some((e) => e.permission.slug === updateAction);
           const hasUpdateAction = cekUser.user_permissions.some((e) =>
             e.permission.slug.includes(`${cleanUrl.resource}-${updateAction}`)
           );

@@ -8,7 +8,7 @@ import { BaseResponse } from "../libs/BaseRespon";
 const PricetagControllers = express.Router();
 
 // create
-PricetagControllers.post(`/pricetag-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
+PricetagControllers.post(`/pricetag-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

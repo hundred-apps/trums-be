@@ -8,7 +8,7 @@ import { BaseResponse } from "../../libs/BaseRespon";
 const TransactionsControllers = express.Router();
 
 // create
-TransactionsControllers.post(`/transaction-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
+TransactionsControllers.post(`/transaction-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const files = await req.files;

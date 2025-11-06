@@ -7,7 +7,7 @@ import { BaseResponse } from "../../libs/BaseRespon";
 const CanvassingControllers = express.Router();
 
 // create
-CanvassingControllers.post(`/canvassing-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
+CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const files = await req.files;

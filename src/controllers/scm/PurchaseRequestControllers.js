@@ -10,8 +10,8 @@ const PurchaseRequestControllers = express.Router();
 // create
 PurchaseRequestControllers.post(
   `/purchase-request-create`,
-  VerifyToken(),
   UploadFile.any("files"),
+  VerifyToken(),
   async (req, res) => {
     try {
       var data = await req.body;

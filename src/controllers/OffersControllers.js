@@ -11,7 +11,7 @@ const OffersControllers = express.Router();
 const model = OffersModel;
 
 // create
-OffersControllers.post(`/offers-create`, VerifyToken(), UploadFile.any("files"), async (req, res) => {
+OffersControllers.post(`/offers-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const files = await req.files;
