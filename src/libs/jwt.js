@@ -2,6 +2,9 @@ import jwt from "jsonwebtoken";
 import LoadEnv from "./LoadEnv";
 import PeopleModel from "../models/PeopleModel";
 import { parseUrl } from "./ParseUrl";
+import { DeleteFiles } from "./DeleteFiles";
+import { CekPermissions } from "./CekPermission";
+import TableConfig from "../config/TableConfig";
 
 LoadEnv();
 
@@ -11,55 +14,52 @@ export const SignJwt = (payload) => {
   return jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "7d" });
 };
 
-export const VerifyToken = (action) => async (req, res, next) => {
-  try {
-    const url = await req.url;
-    const data = await req.body;
-    const authHeader = req.headers.authorization;
+// Helper function untuk cleanup files
+const cleanupFiles = async (files) => {
+  if (files) {
+    await Promise.all(files.map((file) => DeleteFiles(file.filename)));
+  }
+};
 
+export const VerifyToken = () => async (req, res, next) => {
+  try {
+    const { url, body: data, headers, files } = req;
+    const authHeader = headers.authorization;
     const cleanUrl = parseUrl(url);
 
+    // Validasi token
     if (!authHeader) {
+      await cleanupFiles(files);
       return res.status(401).json({ success: false, message: "Token not provided" });
     }
 
+    // Handle special case untuk search
     if (cleanUrl.resource === "search") {
       cleanUrl.resource = data.table;
       cleanUrl.action = "read";
     }
 
-    let token = await authHeader.split(" ")[1];
+    const table = await TableConfig[cleanUrl.resource];
+
+    const token = authHeader.split(" ")[1];
 
     jwt.verify(token, process.env.SECRET_KEY, async (err, decoded) => {
       if (err) {
-        return res.status(401).json({ success: false, message: "Failed to authenticate token", message: err });
+        await cleanupFiles(files);
+        return res.status(401).json({ success: false, message: "Failed to authenticate token", error: err });
       }
 
+      // Cek user dan permissions
       const cekUser = await model.findUnique({
-        where: {
-          unique_id: decoded.user.unique_id,
-        },
+        where: { unique_id: decoded.user.unique_id },
         include: {
           user_permissions: {
-            where: {
-              permission: {
-                permission_name: {
-                  contains: cleanUrl.resource,
-                },
-              },
-            },
+            // where: { permission: { permission_name: { contains: cleanUrl.resource } } },
             include: {
               permission: {
                 include: {
                   menu: {
-                    select: {
-                      unique_id: true,
-                      name: true,
-                      parent_id: true,
-                      route: true,
-                      icon: true,
-                      order: true,
-                    },
+                    select: { unique_id: true, name: true, parent_id: true, route: true, icon: true, order: true },
                   },
                 },
               },
@@ -69,51 +69,56 @@ export const VerifyToken = (action) => async (req, res, next) => {
       });
 
       if (!cekUser) {
+        await cleanupFiles(files);
         return res.status(404).json({ success: false, message: "user not found" });
       }
 
-      if (cleanUrl.resource !== "permission" && cleanUrl.resource !== "menu" && cleanUrl.resource !== "people") {
-        // Cek apakah user punya permission sesuai action
-        const hasBaseAction = cekUser.user_permissions.some((e) =>
-          e.permission.slug.includes(`${cleanUrl.resource}-${cleanUrl.action}`)
-        );
+      // if (table) {
+      //   // console.log(table.includes);
+      //   // console.log(cekUser.user_permissions);
+      // }
 
-        if (!hasBaseAction) {
-          return res.status(403).json({ success: false, message: "action not permitted" });
-        }
+      // const filtered = cekUser.user_permissions.filter(
+      //   (item) =>
+      //     item.permission && item.permission.permission_name?.toLowerCase().includes(cleanUrl.resource.toLowerCase())
+      // );
 
-        if (data.status === done) {
-        }
+      // console.log(filtered);
 
-        // Jika ada unique_id, pastikan juga punya permission update
-        if (data.unique_id && cleanUrl.action === "create") {
-          const updateAction = cleanUrl.action.replace("create", "update");
-          const hasUpdateAction = cekUser.user_permissions.some((e) =>
-            e.permission.slug.includes(`${cleanUrl.resource}-${updateAction}`)
-          );
+      // Bypass permission check untuk resource tertentu
+      // const bypassResources = ["permission", "menu", "people"];
+      // if (!bypassResources.includes(cleanUrl.resource)) {
+      //   // Cek base action permission
+      //   const cekAction = CekPermissions(cekUser, cleanUrl.resource, cleanUrl.action);
 
-          if (!hasUpdateAction) {
-            return res.status(403).json({
-              success: false,
-              message: "update action not permitted",
-            });
-          }
-        }
-      }
+      //   if (!cekAction) {
+      //     await cleanupFiles(files);
+      //     return res.status(403).json({ success: false, message: "action not permitted" });
+      //   }
 
-      const permission = [];
-      if (cekUser.user_permissions) {
-        for (const e of cekUser.user_permissions) {
-          if (e.permission) permission.push({ name: e.permission.slug, menu: e.permission.menu });
-        }
+      //   // Cek update permission jika create dengan unique_id
+      //   if (data.unique_id && cleanUrl.action === "create") {
+      //     const hasUpdateAction = CekPermissions(cekUser, cleanUrl.resource, "update");
 
-        cekUser.user_permissions = permission.length > 0 ? permission : null;
-      }
+      //     if (!hasUpdateAction) {
+      //       await cleanupFiles(files);
+      //       return res.status(403).json({ success: false, message: "update action not permitted" });
+      //     }
+      //   }
+      // }
+
+      // console.log(cekUser.user_permissions);
+
+      // Format permissions
+      cekUser.user_permissions =
+        cekUser.user_permissions
+          .filter((e) => e.permission)
+          .map((e) => ({ name: e.permission?.slug || null, menu: e.permission.menu })) || null;
 
       req.result_token = cekUser;
       next();
     });
   } catch (error) {
-    return false;
+    return res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
