@@ -74,44 +74,47 @@ export const VerifyToken = () => async (req, res, next) => {
       }
 
       // if (table) {
-      //   // console.log(table.includes);
-      //   // console.log(cekUser.user_permissions);
-      // }
-
-      // const filtered = cekUser.user_permissions.filter(
-      //   (item) =>
-      //     item.permission && item.permission.permission_name?.toLowerCase().includes(cleanUrl.resource.toLowerCase())
-      // );
-
-      // console.log(filtered);
-
-      // Bypass permission check untuk resource tertentu
-      // const bypassResources = ["permission", "menu", "people"];
-      // if (!bypassResources.includes(cleanUrl.resource)) {
-      //   // Cek base action permission
-      //   const cekAction = CekPermissions(cekUser, cleanUrl.resource, cleanUrl.action);
-
-      //   if (!cekAction) {
-      //     await cleanupFiles(files);
-      //     return res.status(403).json({ success: false, message: "action not permitted" });
-      //   }
-
-      //   // Cek update permission jika create dengan unique_id
-      //   if (data.unique_id && cleanUrl.action === "create") {
-      //     const hasUpdateAction = CekPermissions(cekUser, cleanUrl.resource, "update");
-
-      //     if (!hasUpdateAction) {
-      //       await cleanupFiles(files);
-      //       return res.status(403).json({ success: false, message: "update action not permitted" });
+      //   for (const key in table.includes) {
+      //     if (key !== "files") {
+      //       const cekAction = CekPermissions(cekUser, key, "read");
+      //       table.includes[key] = cekAction; // ubah value-nya
       //     }
       //   }
       // }
 
-      // console.log(cekUser.user_permissions);
+      // console.log(table.includes);
+
+      const filtered = cekUser.user_permissions.filter(
+        (item) =>
+          item.permission && item.permission.permission_name?.toLowerCase().includes(cleanUrl.resource.toLowerCase())
+      );
+
+      // Bypass permission check untuk resource tertentu
+      // const bypassResources = ["permission", "menu", "people"];
+      const bypassResources = ["inquiries"];
+      if (!bypassResources.includes(cleanUrl.resource)) {
+        // Cek base action permission
+        const cekAction = CekPermissions(cekUser, cleanUrl.resource, cleanUrl.action);
+
+        if (!cekAction) {
+          await cleanupFiles(files);
+          return res.status(403).json({ success: false, message: "action not permitted" });
+        }
+
+        // Cek update permission jika create dengan unique_id
+        if (data.unique_id && cleanUrl.action === "create") {
+          const hasUpdateAction = CekPermissions(cekUser, cleanUrl.resource, "update");
+
+          if (!hasUpdateAction) {
+            await cleanupFiles(files);
+            return res.status(403).json({ success: false, message: "update action not permitted" });
+          }
+        }
+      }
 
       // Format permissions
       cekUser.user_permissions =
-        cekUser.user_permissions
+        filtered
           .filter((e) => e.permission)
           .map((e) => ({ name: e.permission?.slug || null, menu: e.permission.menu })) || null;
 
