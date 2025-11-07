@@ -141,9 +141,23 @@ export const VerifyToken = () => async (req, res, next) => {
       // =========================
       // 6️⃣ Filter user permissions sesuai resource
       // =========================
-      const filtered = cekUser.user_permissions.filter(
-        (item) => item.permission && item.permission.permission_name?.toLowerCase().includes(resource.toLowerCase())
-      );
+      let filtered;
+
+      if (cleanUrl.resource === "catalogues" && cleanUrl.action === "inventory") {
+        // ambil semua permission yang mengandung "catalogues" atau "inventory"
+        filtered = cekUser.user_permissions.filter(
+          (item) =>
+            item.permission &&
+            (item.permission.permission_name?.toLowerCase().includes("catalogues") ||
+              item.permission.permission_name?.toLowerCase().includes("inventory"))
+        );
+      } else {
+        // default filter
+        filtered = cekUser.user_permissions.filter(
+          (item) => item.permission && item.permission.permission_name?.toLowerCase().includes(resource.toLowerCase())
+        );
+      }
+
       // =========================
       // 7️⃣ Bypass resource tertentu
       // =========================
