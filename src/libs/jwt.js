@@ -27,6 +27,7 @@ export const VerifyToken = () => async (req, res, next) => {
     const authHeader = headers.authorization;
     const cleanUrl = parseUrl(url);
     let resource = cleanUrl.resource.replace(/-/g, "_");
+    const flag = data.flag === "form" ? "form" : "list";
 
     // =========================
     // 1️⃣ Validasi token
@@ -94,7 +95,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
       var relation;
 
-      if (data.flag === "list") {
+      if (flag === "list") {
         // =========================
         // 5️⃣ Proses include & cek permission
         // =========================
@@ -148,7 +149,7 @@ export const VerifyToken = () => async (req, res, next) => {
       // =========================
       // const bypassResources = ["list"];
 
-      if (data.flag === "list") {
+      if (flag === "list") {
         // cek base action permission
         const cekAction = CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 
