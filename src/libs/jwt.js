@@ -135,7 +135,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
         relation = processIncludes(cekUser, table?.includes);
       } else {
-        relation = table.includes;
+        relation = table?.includes;
       }
 
       // =========================
@@ -180,6 +180,15 @@ export const VerifyToken = () => async (req, res, next) => {
             await cleanupFiles(files);
             return res.status(403).json({ success: false, message: "Update action not permitted" });
           }
+
+          if (data.status === "done") {
+            const cekAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), "approve", data.unique_id);
+
+            if (cekAction !== true) {
+              await cleanupFiles(files);
+              return res.status(403).json({ success: false, message: cekAction });
+            }
+          }
         }
       }
 
@@ -197,6 +206,7 @@ export const VerifyToken = () => async (req, res, next) => {
       // =========================
       // 9️⃣ Lanjut ke middleware berikutnya
       // =========================
+      if (flag) delete data.flag;
       req.result_token = cekUser;
       req.relation = relation ? relation : [];
       next();
