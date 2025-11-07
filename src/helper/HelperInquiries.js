@@ -79,8 +79,6 @@ export const GetCanvassingInquiries = async (existingData, reference) => {
 };
 
 export const InquiriesGetRelation = async (existingData, reference) => {
-  console.log(reference);
-
   if (existingData.reference) {
     if (reference.canvassing) {
       let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
