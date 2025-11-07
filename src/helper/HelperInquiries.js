@@ -2,6 +2,7 @@ import TableConfig from "../config/TableConfig";
 import PriceTagModel from "../models/PricetagModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
+import { ServicesMaintenances } from "../services/maintenances_management/Maintenances";
 import { CanvassingRelation } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
 import { CountStokItemRequest } from "./HelperItemRequest";
@@ -13,7 +14,7 @@ const configCanvassing = TableConfig["canvassing"];
 const configPricetag = TableConfig["pricetag"];
 const configPo = TableConfig["purchase_order"];
 
-export const RelationInquiries = async (existingData) => {
+export const RelationInquiries = async (existingData, reference) => {
   if (existingData.item_request && existingData.item_request.length > 0) {
     for (const item of existingData.item_request) {
       for (const element of item.item_request_trail) {
@@ -25,26 +26,26 @@ export const RelationInquiries = async (existingData) => {
   const findFiles = await HelperGetFiles("inquiries", existingData.unique_id);
   existingData.files = findFiles;
 
-  await GetCanvassingInquiries(existingData);
+  await GetCanvassingInquiries(existingData, reference);
 
-  if (existingData.item_request.length > 0) {
+  if (existingData.item_request && existingData.item_request.length > 0) {
     for (const value of existingData.item_request) {
       await CountStokItemRequest(value);
     }
   }
 };
 
-export const GetCanvassingInquiries = async (existingData) => {
-  existingData.canvassing = null;
-  existingData.pricetag = [];
-  existingData.purchase_order = [];
-
+export const GetCanvassingInquiries = async (existingData, reference) => {
   const findCanvassing = await CanvassingModel.findFirst({
     where: { source_document: existingData.unique_code },
     include: configCanvassing.includes,
   });
 
-  if (findCanvassing) {
+  if (findCanvassing && reference.canvassing) {
+    existingData.canvassing = null;
+    existingData.pricetag = [];
+    existingData.purchase_order = [];
+
     await CanvassingRelation(findCanvassing);
     existingData.canvassing = findCanvassing;
 
@@ -53,7 +54,7 @@ export const GetCanvassingInquiries = async (existingData) => {
       include: configPricetag.includes,
     });
 
-    if (findPricetag.length > 0) {
+    if (findPricetag && findPricetag.length > 0) {
       for (const element of findPricetag) {
         await PricetagRelation(element);
         existingData.pricetag.push(element);
@@ -65,7 +66,7 @@ export const GetCanvassingInquiries = async (existingData) => {
           include: configPo.includes,
         });
 
-        if (findPurchaseOrder.length > 0) {
+        if (findPurchaseOrder && findPurchaseOrder.length > 0) {
           for (const value of findPurchaseOrder) {
             await PurchaseOrderRelation(value);
 
@@ -75,4 +76,29 @@ export const GetCanvassingInquiries = async (existingData) => {
       }
     }
   }
+};
+
+export const InquiriesGetRelation = async (existingData, reference) => {
+  console.log(reference);
+
+  if (existingData.reference) {
+    if (reference.canvassing) {
+      let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
+      let find = await maintenances.get();
+      existingData.reference_data = find ? find : null;
+    }
+
+    if (reference.so) {
+      let FindSo = await PurchaseOrder.findUnique({
+        where: {
+          unique_id: existingData.reference_id,
+          type: "so",
+        },
+      });
+
+      existingData.reference_data = FindSo ?? null;
+    }
+  }
+
+  return existingData;
 };

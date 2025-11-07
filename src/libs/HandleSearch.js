@@ -3,8 +3,9 @@ import { HelperFilter, HelperRelation } from "../helper/HelperSearch";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
-export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter) => {
+export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter, relation) => {
   const config = TableConfig[table];
+
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
   const InquiryCanvassing = [];
 
@@ -62,9 +63,11 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     }
   }
 
+  const { reference, ...Datarelation } = relation;
+
   const queryOptions = {
     orderBy: order,
-    include: config.includes,
+    include: Datarelation,
     skip: +skip,
     take: +limit,
   };
@@ -78,11 +81,12 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   let data = await config.model.findMany(queryOptions);
 
   // get relation
-  await HelperRelation(data, table);
+  await HelperRelation(data, table, reference);
 
   const total = await config.model.count({
     ...(queryOptions.where && { where: queryOptions.where }),
   });
+
   return {
     data,
     total,

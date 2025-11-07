@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
-import { RelationInquiries } from "../../helper/HelperInquiries";
+import { InquiriesGetRelation, RelationInquiries } from "../../helper/HelperInquiries";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -56,15 +56,15 @@ export class ServicesInquiries {
     Object.assign(this, data); // Salin properti dari data ke instance
   }
 
-  async processGet(existingData) {
-    switch (existingData.reference) {
-      case "maintenance": {
+  async processGet(existingData, reference) {
+    if (existingData.reference) {
+      if (reference.canvassing) {
         let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
         let find = await maintenances.get();
         existingData.reference_data = find ? find : null;
-        break;
       }
-      case "so": {
+
+      if (reference.so) {
         let FindSo = await PurchaseOrder.findUnique({
           where: {
             unique_id: existingData.reference_id,
@@ -73,38 +73,37 @@ export class ServicesInquiries {
         });
 
         existingData.reference_data = FindSo ?? null;
-        break;
       }
-
-      default:
-        break;
     }
 
     return existingData;
   }
 
-  async get() {
+  async get(relation) {
     if (!this.unique_id) {
       return false;
     }
 
+    const { reference, ...include } = relation;
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: config.includes,
+      include: include,
     });
 
     if (!existingData) {
       return false;
     }
 
-    await RelationInquiries(existingData);
+    await RelationInquiries(existingData, reference);
 
-    return await this.processGet(existingData);
+    return await InquiriesGetRelation(existingData, reference);
   }
 
-  async getAll() {
+  async getAll(relation) {
     const { page, limit, filter } = await this;
     const skip = (page - 1) * limit;
+    const { reference, ...include } = relation;
 
     // Dapatkan total data yang memenuhi filter
     const totalData = await model.count({
@@ -115,13 +114,13 @@ export class ServicesInquiries {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: config.includes,
+      include: include,
     });
 
     for (const item of get) {
-      await RelationInquiries(item);
+      await RelationInquiries(item, reference);
 
-      await this.processGet(item);
+      await InquiriesGetRelation(item, reference);
     }
 
     return {
@@ -132,7 +131,7 @@ export class ServicesInquiries {
     };
   }
 
-  async upsert(tx) {
+  async upsert(tx, relation) {
     let savedFiles;
     try {
       const generateDate = await GenerateDate();
@@ -241,9 +240,10 @@ export class ServicesInquiries {
       const log = await new HandleLog(logData).create(tx.logs);
       if (!log.success) throw new Error(log.message);
 
+      const { reference, ...includes } = relation;
       const find = await tx.inquiries.findUnique({
         where: { unique_id: result.unique_id },
-        include: config.includes,
+        include: includes,
       });
 
       return {

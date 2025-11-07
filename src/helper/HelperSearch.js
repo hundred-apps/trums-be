@@ -4,7 +4,7 @@ import { HelperPricetagCondition, HelperRefrencePricetag } from "./HelperPriceta
 import { GetRefTransaction } from "./HelperRefrenceTransaction";
 import { GetInquirySource } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
-import { GetCanvassingInquiries } from "./HelperInquiries";
+import { GetCanvassingInquiries, InquiriesGetRelation } from "./HelperInquiries";
 
 const file = [
   "people",
@@ -51,7 +51,7 @@ export const HelperFilter = async (input) => {
   return output;
 };
 
-export const HelperRelation = async (data, table) => {
+export const HelperRelation = async (data, table, reference) => {
   if (data.length > 0) {
     if (file.includes(table)) {
       for (const element of data) {
@@ -109,7 +109,8 @@ export const HelperRelation = async (data, table) => {
       }
     } else if (table === "inquiries") {
       for (const item of data) {
-        await GetCanvassingInquiries(item);
+        await GetCanvassingInquiries(item, reference);
+        await InquiriesGetRelation(item, reference);
       }
     }
   }

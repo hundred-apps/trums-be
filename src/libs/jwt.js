@@ -26,40 +26,59 @@ export const VerifyToken = () => async (req, res, next) => {
     const { url, body: data, headers, files } = req;
     const authHeader = headers.authorization;
     const cleanUrl = parseUrl(url);
+    let resource = cleanUrl.resource.replace(/-/g, "_");
 
-    // Validasi token
+    // =========================
+    // 1️⃣ Validasi token
+    // =========================
     if (!authHeader) {
       await cleanupFiles(files);
       return res.status(401).json({ success: false, message: "Token not provided" });
     }
 
-    // Handle special case untuk search
-    // if (cleanUrl.resource === "search") {
-    //   cleanUrl.resource = data.table;
-    //   cleanUrl.action = "read";
-    // }
+    // =========================
+    // 2️⃣ Handle khusus untuk "search"
+    // =========================
+    if (resource === "search") {
+      resource = data.table;
+      cleanUrl.action = "read";
+    }
 
-    const table = await TableConfig[cleanUrl.resource];
-
+    const table = await TableConfig[resource];
     const token = authHeader.split(" ")[1];
 
+    // =========================
+    // 3️⃣ Verifikasi token JWT
+    // =========================
     jwt.verify(token, process.env.SECRET_KEY, async (err, decoded) => {
       if (err) {
         await cleanupFiles(files);
-        return res.status(401).json({ success: false, message: "Failed to authenticate token", error: err });
+        return res.status(401).json({
+          success: false,
+          message: "Failed to authenticate token",
+          error: err,
+        });
       }
 
-      // Cek user dan permissions
+      // =========================
+      // 4️⃣ Ambil data user dan permission
+      // =========================
       const cekUser = await model.findUnique({
         where: { unique_id: decoded.user.unique_id },
         include: {
           user_permissions: {
-            // where: { permission: { permission_name: { contains: cleanUrl.resource } } },
             include: {
               permission: {
                 include: {
                   menu: {
-                    select: { unique_id: true, name: true, parent_id: true, route: true, icon: true, order: true },
+                    select: {
+                      unique_id: true,
+                      name: true,
+                      parent_id: true,
+                      route: true,
+                      icon: true,
+                      order: true,
+                    },
                   },
                 },
               },
@@ -70,58 +89,103 @@ export const VerifyToken = () => async (req, res, next) => {
 
       if (!cekUser) {
         await cleanupFiles(files);
-        return res.status(404).json({ success: false, message: "user not found" });
+        return res.status(404).json({ success: false, message: "User not found" });
       }
 
-      // if (table) {
-      //   for (const key in table.includes) {
-      //     if (key !== "files") {
-      //       const cekAction = CekPermissions(cekUser, key, "read");
-      //       table.includes[key] = cekAction; // ubah value-nya
-      //     }
-      //   }
-      // }
+      // =========================
+      // 5️⃣ Proses include & cek permission
+      // =========================
+      const processIncludes = (cekUser, includes) => {
+        if (!includes) return false;
+        const result = {};
 
-      // console.log(table.includes);
+        for (const key in includes) {
+          if (key === "files") continue;
+          const value = includes[key];
+          const keyForPermission = key.replace(/_/g, "-"); // ganti "_" jadi "-" untuk pengecekan permission
 
+          if (typeof value === "boolean") {
+            // boolean → langsung cek permission
+            result[key] = CekPermissions(cekUser, keyForPermission, "read");
+          } else if (typeof value === "object" && value !== null) {
+            // jika punya include → cek permission utama dulu
+            if (value.include) {
+              const hasPermission = CekPermissions(cekUser, keyForPermission, "read");
+
+              if (!hasPermission) {
+                result[key] = false;
+              } else {
+                result[key] = { include: processIncludes(cekUser, value.include) };
+              }
+            } else {
+              // jika bukan include → langsung proses child object
+              result[key] = processIncludes(cekUser, value);
+            }
+          } else {
+            result[key] = value;
+          }
+        }
+
+        return result;
+      };
+
+      const relation = processIncludes(cekUser, table?.includes);
+
+      // =========================
+      // 6️⃣ Filter user permissions sesuai resource
+      // =========================
       const filtered = cekUser.user_permissions.filter(
-        (item) =>
-          item.permission && item.permission.permission_name?.toLowerCase().includes(cleanUrl.resource.toLowerCase())
+        (item) => item.permission && item.permission.permission_name?.toLowerCase().includes(resource.toLowerCase())
       );
 
-      // Bypass permission check untuk resource tertentu
-      // const bypassResources = ["permission", "menu", "people"];
-      const bypassResources = ["inquiries"];
-      if (bypassResources.includes(cleanUrl.resource)) {
-        // Cek base action permission
-        const cekAction = CekPermissions(cekUser, cleanUrl.resource, cleanUrl.action);
+      // =========================
+      // 7️⃣ Bypass resource tertentu
+      // =========================
+      const bypassResources = ["inquiries", "item_request", "catalogues"];
+
+      if (bypassResources.includes(resource)) {
+        // cek base action permission
+        const cekAction = CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 
         if (!cekAction) {
           await cleanupFiles(files);
-          return res.status(403).json({ success: false, message: "action not permitted" });
+          return res.status(403).json({ success: false, message: "Action not permitted" });
         }
 
-        // Cek update permission jika create dengan unique_id
+        // jika create tapi punya unique_id → perlu update permission juga
         if (data.unique_id && cleanUrl.action === "create") {
-          const hasUpdateAction = CekPermissions(cekUser, cleanUrl.resource, "update");
+          const hasUpdateAction = CekPermissions(cekUser, resource.replace(/_/g, "-"), "update");
 
           if (!hasUpdateAction) {
             await cleanupFiles(files);
-            return res.status(403).json({ success: false, message: "update action not permitted" });
+            return res.status(403).json({ success: false, message: "Update action not permitted" });
           }
         }
       }
 
-      // Format permissions
+      // =========================
+      // 8️⃣ Format hasil permission user
+      // =========================
       cekUser.user_permissions =
         filtered
           .filter((e) => e.permission)
-          .map((e) => ({ name: e.permission?.slug || null, menu: e.permission.menu })) || null;
+          .map((e) => ({
+            name: e.permission?.slug || null,
+            menu: e.permission.menu,
+          })) || null;
 
+      // =========================
+      // 9️⃣ Lanjut ke middleware berikutnya
+      // =========================
       req.result_token = cekUser;
+      req.relation = relation ? relation : [];
       next();
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Internal server error" });
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+      error: error.message,
+    });
   }
 };

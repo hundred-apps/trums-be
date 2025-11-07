@@ -22,7 +22,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
       }
     }
 
-    const HandleSearch = await handleTableSearch(table, column, keyword, sort, skip, +limit, filter);
+    const HandleSearch = await handleTableSearch(table, column, keyword, sort, skip, +limit, filter, req.relation);
 
     if (!HandleSearch) {
       await BaseResponse(res, 404, req.result_token, false, "table not found", false);

@@ -724,6 +724,9 @@ const TableConfig = {
       request_by: true,
       request_to: true,
       people: true,
+      reference: {
+        canvassing: true,
+      },
     },
   },
   inventory_movement: {

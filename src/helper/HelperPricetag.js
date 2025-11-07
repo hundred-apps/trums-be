@@ -74,9 +74,9 @@ export const HelperPricetagCondition = async (conditions) => {
 };
 
 export const HelperRefrencePricetag = async (existingData) => {
-  existingData.reference_data = null;
-
   if (existingData.reference) {
+    existingData.reference_data = null;
+
     if (existingData.reference === "canvassing" && existingData.reference_id) {
       const findCanvassing = await ps.canvassing.findUnique({
         where: { unique_id: existingData.reference_id },

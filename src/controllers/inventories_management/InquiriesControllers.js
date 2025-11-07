@@ -24,7 +24,7 @@ InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyTo
 
     const upsert = await ps.$transaction(
       async (tx) => {
-        return await inquiries.upsert(tx);
+        return await inquiries.upsert(tx, req.relation);
       },
       { timeout: 20000, maxWait: 30000 }
     );
@@ -56,7 +56,7 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
     var result;
 
     if (uid) {
-      const find = await inquiries.get();
+      const find = await inquiries.get(req.relation);
 
       if (!find) {
         await BaseResponse(res, 404, req.result_token, result, false);
@@ -64,13 +64,14 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
         return;
       }
 
-      for (const e of find.item_request) {
-        const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
+      if (find.item_request) {
+        for (const e of find.item_request) {
+          const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
+        }
       }
-
       result = find;
     } else {
-      const find = await inquiries.getAll();
+      const find = await inquiries.getAll(req.relation);
       result = find;
     }
 
