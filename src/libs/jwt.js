@@ -92,44 +92,50 @@ export const VerifyToken = () => async (req, res, next) => {
         return res.status(404).json({ success: false, message: "User not found" });
       }
 
-      // =========================
-      // 5️⃣ Proses include & cek permission
-      // =========================
-      const processIncludes = (cekUser, includes) => {
-        if (!includes) return false;
-        const result = {};
+      var relation;
 
-        for (const key in includes) {
-          if (key === "files") continue;
-          const value = includes[key];
-          const keyForPermission = key.replace(/_/g, "-"); // ganti "_" jadi "-" untuk pengecekan permission
+      if (data.flag === "list") {
+        // =========================
+        // 5️⃣ Proses include & cek permission
+        // =========================
+        const processIncludes = (cekUser, includes) => {
+          if (!includes) return false;
+          const result = {};
 
-          if (typeof value === "boolean") {
-            // boolean → langsung cek permission
-            result[key] = CekPermissions(cekUser, keyForPermission, "read");
-          } else if (typeof value === "object" && value !== null) {
-            // jika punya include → cek permission utama dulu
-            if (value.include) {
-              const hasPermission = CekPermissions(cekUser, keyForPermission, "read");
+          for (const key in includes) {
+            if (key === "files") continue;
+            const value = includes[key];
+            const keyForPermission = key.replace(/_/g, "-"); // ganti "_" jadi "-" untuk pengecekan permission
 
-              if (!hasPermission) {
-                result[key] = false;
+            if (typeof value === "boolean") {
+              // boolean → langsung cek permission
+              result[key] = CekPermissions(cekUser, keyForPermission, "read");
+            } else if (typeof value === "object" && value !== null) {
+              // jika punya include → cek permission utama dulu
+              if (value.include) {
+                const hasPermission = CekPermissions(cekUser, keyForPermission, "read");
+
+                if (!hasPermission) {
+                  result[key] = false;
+                } else {
+                  result[key] = { include: processIncludes(cekUser, value.include) };
+                }
               } else {
-                result[key] = { include: processIncludes(cekUser, value.include) };
+                // jika bukan include → langsung proses child object
+                result[key] = processIncludes(cekUser, value);
               }
             } else {
-              // jika bukan include → langsung proses child object
-              result[key] = processIncludes(cekUser, value);
+              result[key] = value;
             }
-          } else {
-            result[key] = value;
           }
-        }
 
-        return result;
-      };
+          return result;
+        };
 
-      const relation = processIncludes(cekUser, table?.includes);
+        relation = processIncludes(cekUser, table?.includes);
+      } else {
+        relation = table.includes;
+      }
 
       // =========================
       // 6️⃣ Filter user permissions sesuai resource
@@ -137,13 +143,12 @@ export const VerifyToken = () => async (req, res, next) => {
       const filtered = cekUser.user_permissions.filter(
         (item) => item.permission && item.permission.permission_name?.toLowerCase().includes(resource.toLowerCase())
       );
-
       // =========================
       // 7️⃣ Bypass resource tertentu
       // =========================
-      const bypassResources = ["inquiries", "item_request", "catalogues"];
+      // const bypassResources = ["list"];
 
-      if (bypassResources.includes(resource)) {
+      if (data.flag === "list") {
         // cek base action permission
         const cekAction = CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 

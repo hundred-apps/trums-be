@@ -43,13 +43,13 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
-    const filter = req.body;
+    // const filter = req.body;
 
     const data = {
       unique_id: uid,
       page,
       limit,
-      filter,
+      // filter,
     };
 
     const inquiries = new ServicesInquiries(data);

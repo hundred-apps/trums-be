@@ -271,7 +271,13 @@ export class ServicesInquiries {
   }
 
   async delete() {
-    const find = await this.get();
+    if (!this.unique_id) return false;
+
+    const find = await model.findUnique({
+      where: {
+        unique_id: this.unique_id,
+      },
+    });
 
     if (!find) {
       return {
