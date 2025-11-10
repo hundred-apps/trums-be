@@ -52,7 +52,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     }
   }
 
-  const hasBaseAction = user.user_permissions.some((e) => e.permission.slug.includes(`${fixedResource}-${action}`));
+  const hasBaseAction = user.user_permissions.some((e) => e?.permission?.slug.includes(`${fixedResource}-${action}`));
 
   return hasBaseAction;
 };

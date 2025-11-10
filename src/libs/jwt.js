@@ -99,7 +99,7 @@ export const VerifyToken = () => async (req, res, next) => {
         // =========================
         // 5️⃣ Proses include & cek permission
         // =========================
-        const processIncludes = (cekUser, includes) => {
+        const processIncludes = async (cekUser, includes) => {
           if (!includes) return false;
           const result = {};
 
@@ -110,11 +110,11 @@ export const VerifyToken = () => async (req, res, next) => {
 
             if (typeof value === "boolean") {
               // boolean → langsung cek permission
-              result[key] = CekPermissions(cekUser, keyForPermission, "read");
+              result[key] = await CekPermissions(cekUser, keyForPermission, "read");
             } else if (typeof value === "object" && value !== null) {
               // jika punya include → cek permission utama dulu
               if (value.include) {
-                const hasPermission = CekPermissions(cekUser, keyForPermission, "read");
+                const hasPermission = await CekPermissions(cekUser, keyForPermission, "read");
 
                 if (!hasPermission) {
                   result[key] = false;
@@ -165,7 +165,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
       if (flag === "list") {
         // cek base action permission
-        const cekAction = CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
+        const cekAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 
         if (!cekAction) {
           await cleanupFiles(files);
@@ -174,7 +174,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
         // jika create tapi punya unique_id → perlu update permission juga
         if (data.unique_id && cleanUrl.action === "create") {
-          const hasUpdateAction = CekPermissions(cekUser, resource.replace(/_/g, "-"), "update");
+          const hasUpdateAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), "update");
 
           if (!hasUpdateAction) {
             await cleanupFiles(files);
