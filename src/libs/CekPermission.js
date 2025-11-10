@@ -68,7 +68,6 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     if (!reference_id) return false;
 
     const data = await getApprovalData("approve");
-
     if (!data) return "action approve not permitted";
 
     const { approvalStep } = data;
@@ -78,10 +77,10 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
       orderBy: { created_at: "desc" },
     });
 
-    if (!logs) return true;
+    if (!logs || logs.value === "draft") return true;
 
     // Logika khusus pending_approval dengan step 2
-    if (logs.value === "draft" && action === "pending_approval_rab") {
+    if (action === "pending_approval_rab") {
       if (approvalStep.step === 1) {
         return true;
       } else {
@@ -90,14 +89,12 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     }
 
     // Logika umum pending_approval_rab
-    if (logs.value === "pending_approval_rab" && action === "pending_approval") {
+    if (action === "pending_approval") {
       if (approvalStep.step === 2) {
         return true;
       } else {
         return "action approve not permitted";
       }
-    } else {
-      return "action approve not permitted";
     }
   }
 
