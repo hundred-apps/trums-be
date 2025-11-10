@@ -68,29 +68,37 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     if (!reference_id) return false;
 
     const data = await getApprovalData("approve");
+
     if (!data) return "action approve not permitted";
 
     const { approvalStep } = data;
 
-    if (approvalStep.step === 1) return true;
-
-    const logs = await LogModel.findMany({
-      where: { reference_id, key: "status", value: action },
+    const logs = await LogModel.findFirst({
+      where: { reference_id, key: "status" },
+      orderBy: { created_at: "desc" },
     });
 
-    if (logs.length === 0) return true;
+    if (!logs) return true;
 
     // Logika khusus pending_approval dengan step 2
-    if (action === "pending_approval" && approvalStep.step === 2) {
-      return logs.length >= approvalStep.step || logs.length === 1 ? "Sudah di-approve sebelumnya" : true;
+    if (action === "pending_approval_rab") {
+      if (approvalStep.step === 1) {
+        return true;
+      } else {
+        return "action approve not permitted";
+      }
     }
 
     // Logika umum pending_approval_rab
-    if (action === "pending_approval_rab") {
-      return checkApprovalStep(logs.length, approvalStep.step, approvalStep.step);
+    if (logs.value === "pending_approval_rab" && action === "pending_approval") {
+      if (approvalStep.step === 2) {
+        return true;
+      } else {
+        return "action approve not permitted";
+      }
+    } else {
+      return "action approve not permitted";
     }
-
-    return "action approve not permitted";
   }
 
   // Default: cek base action permission
