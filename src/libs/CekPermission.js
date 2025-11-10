@@ -7,6 +7,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
   const resourceMap = {
     catalogue: "catalogues",
     location: "catalogues",
+    menus: "menu",
   };
 
   // Tangani kasus khusus: catalogues + inventory
