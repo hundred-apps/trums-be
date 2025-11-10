@@ -5,6 +5,7 @@ import { parseUrl } from "./ParseUrl";
 import { DeleteFiles } from "./DeleteFiles";
 import { CekPermissions } from "./CekPermission";
 import TableConfig from "../config/TableConfig";
+import LogModel from "../models/LogModel";
 
 LoadEnv();
 
@@ -161,10 +162,8 @@ export const VerifyToken = () => async (req, res, next) => {
       // =========================
       // 7️⃣ Bypass resource tertentu
       // =========================
-      // const bypassResources = ["list"];
-
       if (flag === "list") {
-        // cek base action permission
+        // Cek base action permission
         const cekAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 
         if (!cekAction) {
@@ -172,21 +171,39 @@ export const VerifyToken = () => async (req, res, next) => {
           return res.status(403).json({ success: false, message: "Action not permitted" });
         }
 
-        // jika create tapi punya unique_id → perlu update permission juga
+        // Jika create dengan unique_id → perlu cek update permission
         if (data.unique_id && cleanUrl.action === "create") {
-          const hasUpdateAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), "update");
+          const findUnique = await LogModel.findFirst({
+            where: {
+              reference_id: data.unique_id,
+              reference: resource,
+            },
+          });
 
-          if (!hasUpdateAction) {
-            await cleanupFiles(files);
-            return res.status(403).json({ success: false, message: "Update action not permitted" });
-          }
+          if (findUnique) {
+            const hasUpdateAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), "update");
 
-          if (data.status === "done") {
-            const cekAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), "approve", data.unique_id);
-
-            if (cekAction !== true) {
+            if (!hasUpdateAction) {
               await cleanupFiles(files);
-              return res.status(403).json({ success: false, message: cekAction });
+              return res.status(403).json({ success: false, message: "Update action not permitted" });
+            }
+
+            // Mapping status ke action permission
+            const statusActionMap = {
+              pending_approval_rab: "pending_approval_rab",
+              pending_approval: "pending_approval",
+              done: "approve",
+            };
+
+            const action = statusActionMap[data.status];
+
+            if (action) {
+              const result = await CekPermissions(cekUser, resource.replace(/_/g, "-"), action, data.unique_id);
+
+              if (result !== true) {
+                await cleanupFiles(files);
+                return res.status(403).json({ success: false, message: result });
+              }
             }
           }
         }

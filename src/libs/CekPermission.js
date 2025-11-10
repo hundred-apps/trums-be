@@ -1,60 +1,96 @@
+import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import LogModel from "../models/LogModel";
+
+const checkApprovalStep = (logLength, currentStep, totalSteps) => {
+  if (logLength >= totalSteps) return "Sudah di-approve sebelumnya";
+  if (logLength < currentStep - 1) return "Belum bisa lanjut, tunggu step sebelumnya";
+  return true;
+};
 
 export const CekPermissions = async (user, resource, action, reference_id = false) => {
   if (!user.user_permissions) return false;
 
-  // Daftar penyesuaian nama resource
+  // Resource mapping
   const resourceMap = {
     catalogue: "catalogues",
     location: "catalogues",
     menus: "menu",
   };
 
-  // Tangani kasus khusus: catalogues + inventory
+  // Kasus khusus: catalogues + inventory
   if (resource === "catalogues" && action === "inventory") {
-    const hasEither = user.user_permissions.some((e) =>
+    return user.user_permissions.some((e) =>
       ["catalogues-read", "inventory-read"].some((perm) => e.permission.slug.includes(perm))
     );
-
-    return hasEither;
   }
 
-  // Ganti resource jika ada di map
   const fixedResource = resourceMap[resource] || resource;
 
+  // Helper function untuk mengurangi duplikasi
+  const getApprovalData = async (actionSlug) => {
+    const permissionData = user.user_permissions.find((e) =>
+      e.permission.slug.includes(`${fixedResource}-${actionSlug}`)
+    );
+
+    if (!permissionData) return null;
+
+    const approvalStep = await ApprovalPermissionPic.findFirst({
+      where: {
+        pic_id: user.unique_id,
+        permission_id: permissionData.permission_id,
+      },
+    });
+
+    return { permissionData, approvalStep };
+  };
+
+  // Handle action: approve
   if (action === "approve") {
     if (!reference_id) return false;
-    // mencari permission yang cocok
-    const permissionData = user.user_permissions.find((e) => e.permission.slug.includes(`${fixedResource}-${action}`));
 
-    if (permissionData) {
-      if (permissionData.permission.approval_type === "parallel") {
-        return true;
-      } else {
-        const findLog = await LogModel.findMany({
-          where: {
-            reference_id: reference_id,
-            key: "status",
-            value: "done",
-          },
-        });
+    const data = await getApprovalData("approve");
+    if (!data) return "action approve not permitted";
 
-        // cek step approval
-        if (findLog.length === permissionData.permission.approval_length - 1) {
-          return true;
-        } else if (findLog.length >= permissionData.permission.approval_length) {
-          return "Sudah di-approve sebelumnya";
-        } else {
-          return "Belum bisa lanjut, tunggu step sebelumnya";
-        }
-      }
-    } else {
-      // console.log("User tidak memiliki permission ini");
-      return "action approve not permitted";
+    const { permissionData, approvalStep } = data;
+    const logs = await LogModel.findMany({
+      where: { reference_id, key: "status", value: "done" },
+    });
+
+    if (approvalStep.step === 1 || logs.length === permissionData.permission.approval_length - 1) {
+      return true;
     }
+
+    return checkApprovalStep(logs.length, approvalStep.step, permissionData.permission.approval_length);
   }
 
-  const hasBaseAction = user.user_permissions.some((e) => e?.permission?.slug.includes(`${fixedResource}-${action}`));
+  // Handle action: pending_approval_rab & pending_approval
+  if (action === "pending_approval_rab" || action === "pending_approval") {
+    if (!reference_id) return false;
 
-  return hasBaseAction;
+    const data = await getApprovalData("approve");
+    if (!data) return "action approve not permitted";
+
+    const { approvalStep } = data;
+
+    if (approvalStep.step === 1) return true;
+
+    const logs = await LogModel.findMany({
+      where: { reference_id, key: "status", value: action },
+    });
+
+    // Logika khusus pending_approval dengan step 2
+    if (action === "pending_approval" && approvalStep.step === 2) {
+      return logs.length >= approvalStep.step || logs.length === 1 ? "Sudah di-approve sebelumnya" : true;
+    }
+
+    // Logika umum pending_approval_rab
+    if (action === "pending_approval_rab") {
+      return checkApprovalStep(logs.length, approvalStep.step, approvalStep.step);
+    }
+
+    return "action approve not permitted";
+  }
+
+  // Default: cek base action permission
+  return user.user_permissions.some((e) => e?.permission?.slug.includes(`${fixedResource}-${action}`));
 };
