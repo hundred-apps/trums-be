@@ -41,7 +41,7 @@ export const GetCanvassingInquiries = async (existingData, reference) => {
     include: configCanvassing.includes,
   });
 
-  if (findCanvassing && reference.canvassing) {
+  if (findCanvassing && reference?.canvassing) {
     existingData.canvassing = null;
     existingData.pricetag = [];
     existingData.purchase_order = [];
@@ -80,13 +80,13 @@ export const GetCanvassingInquiries = async (existingData, reference) => {
 
 export const InquiriesGetRelation = async (existingData, reference) => {
   if (existingData.reference) {
-    if (reference.canvassing) {
+    if (reference?.canvassing) {
       let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
       let find = await maintenances.get();
       existingData.reference_data = find ? find : null;
     }
 
-    if (reference.so) {
+    if (reference?.so) {
       let FindSo = await PurchaseOrder.findUnique({
         where: {
           unique_id: existingData.reference_id,

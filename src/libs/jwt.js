@@ -119,11 +119,11 @@ export const VerifyToken = () => async (req, res, next) => {
                 if (!hasPermission) {
                   result[key] = false;
                 } else {
-                  result[key] = { include: processIncludes(cekUser, value.include) };
+                  result[key] = { include: await processIncludes(cekUser, value.include) };
                 }
               } else {
                 // jika bukan include → langsung proses child object
-                result[key] = processIncludes(cekUser, value);
+                result[key] = await processIncludes(cekUser, value);
               }
             } else {
               result[key] = value;
@@ -133,7 +133,7 @@ export const VerifyToken = () => async (req, res, next) => {
           return result;
         };
 
-        relation = processIncludes(cekUser, table?.includes);
+        relation = await processIncludes(cekUser, table?.includes);
       } else {
         relation = table?.includes;
       }
