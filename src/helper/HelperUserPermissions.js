@@ -1,9 +1,11 @@
-import { GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import { validateEntity } from "../libs/ValidityEntity";
 import { HandleLog } from "../services/Log";
 
 export const processPermission = async (tx, data) => {
-  const ucode = await GenerateMd5(`${data.people_id}-${data.permission_id}`);
+  const ucode = await GenerateString();
+
+  // const ucode = await GenerateMd5(`${data.people_id}-${data.permission_id}`);
 
   const obj = {
     unique_code: ucode,
