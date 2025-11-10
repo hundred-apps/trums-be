@@ -182,8 +182,9 @@ export const VerifyToken = () => async (req, res, next) => {
 
           if (findUnique) {
             const hasUpdateAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), "update");
+            const hasApproveAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), "approve");
 
-            if (!hasUpdateAction) {
+            if (!hasUpdateAction && !hasApproveAction) {
               await cleanupFiles(files);
               return res.status(403).json({ success: false, message: "Update action not permitted" });
             }
