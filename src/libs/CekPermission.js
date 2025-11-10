@@ -48,30 +48,6 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
   if (action === "approve") {
     if (!reference_id) return false;
 
-    const data = await getApprovalData("approve");
-    if (!data) return "action approve not permitted";
-
-    const { permissionData, approvalStep } = data;
-    const logs = await LogModel.findMany({
-      where: { reference_id, key: "status", value: "done" },
-    });
-
-    if (approvalStep.step === 1 || logs.length === permissionData.permission.approval_length - 1) {
-      return true;
-    }
-
-    return checkApprovalStep(logs.length, approvalStep.step, permissionData.permission.approval_length);
-  }
-
-  // Handle action: pending_approval_rab & pending_approval
-  if (action === "pending_approval_rab" || action === "pending_approval") {
-    if (!reference_id) return false;
-
-    const data = await getApprovalData("approve");
-    if (!data) return "action approve not permitted";
-
-    const { approvalStep } = data;
-
     const logs = await LogModel.findFirst({
       where: { reference_id, key: "status" },
       orderBy: { created_at: "desc" },
@@ -79,21 +55,31 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
 
     if (!logs || logs.value === "draft") return true;
 
-    // Logika khusus pending_approval dengan step 2
-    if (logs.value === "pending_approval_rab") {
-      if (approvalStep.step === 1) {
-        return true;
-      } else {
-        return "action approve not permitted";
-      }
-    }
+    // Handle action: pending_approval_rab & pending_approval
+    if (logs.value === "pending_approval_rab" || logs.value === "pending_approval") {
+      if (!reference_id) return false;
 
-    // Logika umum pending_approval_rab
-    if (logs.value === "pending_approval") {
-      if (approvalStep.step === 2) {
-        return true;
-      } else {
-        return "action approve not permitted";
+      const data = await getApprovalData("approve");
+      if (!data) return "action approve not permitted";
+
+      const { approvalStep } = data;
+
+      // Logika khusus pending_approval dengan step 2
+      if (logs.value === "pending_approval_rab") {
+        if (approvalStep.step === 1) {
+          return true;
+        } else {
+          return "action approve not permitted";
+        }
+      }
+
+      // Logika umum pending_approval_rab
+      if (logs.value === "pending_approval") {
+        if (approvalStep.step === 2) {
+          return true;
+        } else {
+          return "action approve not permitted";
+        }
       }
     }
   }
