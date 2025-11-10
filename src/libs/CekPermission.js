@@ -81,7 +81,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     if (!logs) return true;
 
     // Logika khusus pending_approval dengan step 2
-    if (action === "pending_approval_rab") {
+    if (logs.value === "draft" && action === "pending_approval_rab") {
       if (approvalStep.step === 1) {
         return true;
       } else {
