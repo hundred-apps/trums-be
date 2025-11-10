@@ -135,7 +135,7 @@ export class ServicesInquiries {
     let savedFiles;
     try {
       const generateDate = await GenerateDate();
-      const existingData = await this.get();
+      const existingData = await this.get(relation);
       let { item_request, files, ...dataInquiries } = this;
       const newVersion = await HandleVersion(existingData);
       dataInquiries.version = +newVersion;

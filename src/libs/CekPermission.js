@@ -49,6 +49,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
       }
     } else {
       // console.log("User tidak memiliki permission ini");
+      return "action approve not permitted";
     }
   }
 
