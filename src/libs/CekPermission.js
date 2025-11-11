@@ -1,12 +1,6 @@
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import LogModel from "../models/LogModel";
 
-const checkApprovalStep = (logLength, currentStep, totalSteps) => {
-  if (logLength >= totalSteps) return "Sudah di-approve sebelumnya";
-  if (logLength < currentStep - 1) return "Belum bisa lanjut, tunggu step sebelumnya";
-  return true;
-};
-
 export const CekPermissions = async (user, resource, action, reference_id = false) => {
   if (!user.user_permissions) return false;
 
@@ -45,7 +39,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
   };
 
   // Handle action: approve
-  if (action === "approve") {
+  if (action === "approve" || action === "pending_approval" || action === "pending_approval_rab") {
     if (!reference_id) return false;
 
     const logs = await LogModel.findFirst({
@@ -61,6 +55,8 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
 
       const data = await getApprovalData("approve");
       if (!data) return "action approve not permitted";
+
+      if (data.permissionData.permission.approval_type === "parallel") return true;
 
       const { approvalStep } = data;
 
