@@ -59,7 +59,7 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 });
 
 // read
-PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
+PeopleControllers.post(`/people-read/:gid?`, async (req, res) => {
   try {
     const { gid } = await req.params;
     const body = await req.body;
