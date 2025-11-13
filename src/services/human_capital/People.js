@@ -149,8 +149,11 @@ export class ServicesPeople {
       photo: existingData.photo ?? null,
     };
 
-    // handle hanya gid
-    if (Object.keys(this).length === 1 && this.gid && existingData) {
+    // handle hanya gid atau phone dengan existing data
+    const onlyHasGid = Object.keys(this).length === 1 && !!this.gid;
+    const hasPhoneAndExisting = !!this.phone && !!existingData;
+
+    if (onlyHasGid || hasPhoneAndExisting) {
       const token = await SignJwt({ app: "trums", user: DataJwt });
       return {
         success: true,
@@ -258,7 +261,7 @@ export class ServicesPeople {
         await DeleteFiles(uploadedFileId.filename);
       }
 
-      throw new Error(`people error : `, error);
+      throw new Error(`people error : `, error.message);
     }
   }
 
