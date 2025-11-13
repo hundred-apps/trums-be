@@ -69,17 +69,17 @@ PeopleControllers.post(`/people-read/:gid?`, async (req, res) => {
     if (body.phone) {
       let phone = body.phone.trim();
 
-      // Jika nomor diawali dengan +62 atau 62, ubah menjadi 0
-      if (phone.startsWith("+62")) {
-        phone = phone.replace("+62", "0");
-      } else if (phone.startsWith("62")) {
-        phone = phone.replace("62", "0");
-      }
+      // // Jika nomor diawali dengan +62 atau 62, ubah menjadi 0
+      // if (phone.startsWith("+62")) {
+      //   phone = phone.replace("+62", "0");
+      // } else if (phone.startsWith("62")) {
+      //   phone = phone.replace("62", "0");
+      // }
 
-      // Jika masih ada tanda + di depan (kode negara lain), hilangkan dan ubah ke 0
-      else if (phone.startsWith("+")) {
-        phone = phone.replace(/^\+\d+/, "0");
-      }
+      // // Jika masih ada tanda + di depan (kode negara lain), hilangkan dan ubah ke 0
+      // else if (phone.startsWith("+")) {
+      //   phone = phone.replace(/^\+\d+/, "0");
+      // }
 
       data = { phone };
     } else {

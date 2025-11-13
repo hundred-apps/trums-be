@@ -85,7 +85,11 @@ export class ServicesPeople {
     let where;
 
     if (this.phone) {
-      where = { phone: this.phone };
+      where = {
+        phone: {
+          contains: this.phone,
+        },
+      };
     } else if (this.gid) {
       where = { gid: +this.gid };
     } else if (this.unique_id) {
@@ -94,7 +98,7 @@ export class ServicesPeople {
       return false;
     }
 
-    const existingData = await model.findUnique({
+    const existingData = await model.findFirst({
       where,
       include: config.includes,
     });
