@@ -94,6 +94,10 @@ export const VerifyToken = () => async (req, res, next) => {
         return res.status(404).json({ success: false, message: "User not found" });
       }
 
+      const hasMasterPermission = cekUser.user_permissions?.some(
+        (perm) => perm.permission?.permission_name === "master"
+      );
+
       var relation;
 
       if (flag === "list") {
@@ -135,7 +139,7 @@ export const VerifyToken = () => async (req, res, next) => {
         };
 
         relation = await processIncludes(cekUser, table?.includes);
-      } else {
+      } else if (hasMasterPermission || flag === "form") {
         relation = table?.includes;
       }
 
@@ -162,7 +166,7 @@ export const VerifyToken = () => async (req, res, next) => {
       // =========================
       // 7️⃣ Bypass resource tertentu
       // =========================
-      if (flag === "list") {
+      if (flag === "list" && !hasMasterPermission) {
         // Cek base action permission
         const cekAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 
