@@ -86,6 +86,8 @@ export class ServicesPeople {
     let where;
 
     if (this.phone) {
+      this.phone = this.phone.replace(/\+/g, "");
+
       where = {
         phone: {
           contains: this.phone,
