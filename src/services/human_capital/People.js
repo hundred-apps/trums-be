@@ -12,6 +12,7 @@ import {
 } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { SignJwt } from "../../libs/jwt";
+import MenuModel from "../../models/MenuModel";
 import PeopleModel from "../../models/PeopleModel";
 import UserPermissionModel from "../../models/UserPermissionModel";
 import { ServiceContact } from "../Contact";

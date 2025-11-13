@@ -1,25 +1,69 @@
+import MenuModel from "../models/MenuModel";
+
 export const menuPeople = async (existingData) => {
   const menu = [];
 
-  for (const e of existingData.user_permissions) {
-    const currentMenu = e.permission?.menu;
-    const parent = currentMenu?.parent;
+  // 1️⃣ Cek apakah user punya permission "master"
+  const hasMasterPermission = existingData.user_permissions?.some(
+    (perm) => perm.permission?.permission_name === "master"
+  );
 
-    // Gunakan parent jika ada, kalau tidak pakai menu itu sendiri
-    const targetMenu = parent ?? currentMenu;
+  if (hasMasterPermission) {
+    const allMenus = await MenuModel.findMany();
 
-    if (targetMenu && !menu.some((m) => m.unique_id === targetMenu.unique_id)) {
-      menu.push(targetMenu);
+    // Buat map untuk memetakan unique_id → menu
+    const menuMap = new Map();
+
+    // Tambahkan properti child untuk setiap menu
+    for (const menuItem of allMenus) {
+      menuItem.menus = [];
+      menuMap.set(menuItem.unique_id, menuItem);
     }
 
-    // Hapus menu dari permission agar tidak duplikat data
-    delete e.permission?.menu;
-  }
+    const roots = [];
 
-  // Urutkan berdasarkan 'order' dari kecil ke besar
-  existingData.menu = menu.sort((a, b) => {
-    const orderA = a.order ?? 0;
-    const orderB = b.order ?? 0;
-    return orderA - orderB;
-  });
+    // Hubungkan parent–child berdasarkan parent_id
+    for (const menuItem of allMenus) {
+      if (menuItem.parent_id && menuMap.has(menuItem.parent_id)) {
+        const parent = menuMap.get(menuItem.parent_id);
+        parent.menus.push(menuItem);
+      } else {
+        // Jika tidak punya parent → root
+        roots.push(menuItem);
+      }
+    }
+
+    // Fungsi rekursif untuk mengurutkan berdasarkan order
+    const sortByOrder = (arr) => {
+      arr.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      for (const item of arr) {
+        if (item.menus.length > 0) sortByOrder(item.menus);
+      }
+      return arr;
+    };
+
+    // Urutkan dan masukkan ke hasil akhir
+    existingData.menu = sortByOrder(roots);
+  } else {
+    // 2️⃣ Jika bukan master, pakai permission biasa
+    for (const e of existingData.user_permissions) {
+      const currentMenu = e.permission?.menu;
+      const parent = currentMenu?.parent;
+
+      const targetMenu = parent ?? currentMenu;
+
+      if (targetMenu && !menu.some((m) => m.unique_id === targetMenu.unique_id)) {
+        menu.push(targetMenu);
+      }
+
+      delete e.permission?.menu;
+    }
+
+    // Urutkan berdasarkan order dari kecil ke besar
+    existingData.menu = menu.sort((a, b) => {
+      const orderA = a.order ?? 0;
+      const orderB = b.order ?? 0;
+      return orderA - orderB;
+    });
+  }
 };
