@@ -90,7 +90,7 @@ PeopleControllers.post(`/people-read/:gid?`, async (req, res) => {
 
     var result;
 
-    if (gid) {
+    if (gid || body.phone) {
       const find = await people.getGid();
       if (!find) {
         return res.status(404).json({
