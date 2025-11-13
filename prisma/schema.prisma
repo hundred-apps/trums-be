@@ -810,7 +810,7 @@ model people {
   gid            Int?    @unique
   name           String? @db.VarChar(255)
   email          String? @db.VarChar(255)
-  phone          String?
+  phone          String? @unique @db.VarChar(20)
   password       String? @db.VarChar(255)
   join_date      Int?
   gender         gender?

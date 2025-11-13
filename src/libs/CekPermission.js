@@ -56,6 +56,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
       const data = await getApprovalData("approve");
       if (!data) return "action approve not permitted";
 
+      // jika parallel, langsung return true
       if (data.permissionData.permission.approval_type === "parallel") return true;
 
       const { approvalStep } = data;

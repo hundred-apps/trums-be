@@ -84,7 +84,9 @@ export class ServicesPeople {
   async getGid() {
     let where;
 
-    if (this.gid) {
+    if (this.phone) {
+      where = { phone: this.phone };
+    } else if (this.gid) {
       where = { gid: +this.gid };
     } else if (this.unique_id) {
       where = { unique_id: this.unique_id };
@@ -93,7 +95,7 @@ export class ServicesPeople {
     }
 
     const existingData = await model.findUnique({
-      where: where,
+      where,
       include: config.includes,
     });
 

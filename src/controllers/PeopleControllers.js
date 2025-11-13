@@ -62,8 +62,29 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 PeopleControllers.get(`/people-read/:gid?`, async (req, res) => {
   try {
     const { gid } = await req.params;
+    const body = await req.body;
 
-    var data = (await Number.isInteger(+gid)) ? { gid: +gid } : { unique_id: gid };
+    let data;
+
+    if (body.phone) {
+      let phone = body.phone.trim();
+
+      // Jika nomor diawali dengan +62 atau 62, ubah menjadi 0
+      if (phone.startsWith("+62")) {
+        phone = phone.replace("+62", "0");
+      } else if (phone.startsWith("62")) {
+        phone = phone.replace("62", "0");
+      }
+
+      // Jika masih ada tanda + di depan (kode negara lain), hilangkan dan ubah ke 0
+      else if (phone.startsWith("+")) {
+        phone = phone.replace(/^\+\d+/, "0");
+      }
+
+      data = { phone };
+    } else {
+      data = Number.isInteger(+gid) ? { gid: +gid } : { unique_id: gid };
+    }
 
     const people = new ServicesPeople(data);
 
