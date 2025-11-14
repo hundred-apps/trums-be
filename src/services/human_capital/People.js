@@ -7,6 +7,7 @@ import {
   ComparePassword,
   GenerateDate,
   GenerateMd5,
+  GenerateString,
   GenerateUniqueCode,
   HashPassword,
 } from "../../libs/HandleGenerate";
@@ -182,10 +183,6 @@ export class ServicesPeople {
 
     dataWithoutPhoto.version = +newVersion;
 
-    if (!dataWithoutPhoto.unique_id && !existingData.unique_id) {
-      dataWithoutPhoto.unique_id = await GenerateMd5(`${this.gid}`);
-    }
-
     if (!this.unique_code && !existingData.unique_code) {
       const uCode = await GenerateUniqueCode("PEOPLE");
       dataWithoutPhoto.unique_code = uCode;
@@ -198,10 +195,21 @@ export class ServicesPeople {
     if (dataWithoutPhoto.gid) {
       dataWithoutPhoto.gid = +dataWithoutPhoto.gid;
     }
+    let whereCondition;
 
-    let whereCondition = dataWithoutPhoto.gid
-      ? { gid: dataWithoutPhoto.gid }
-      : { unique_id: dataWithoutPhoto.unique_id };
+    if (dataWithoutPhoto.unique_id || existingData.unique_id) {
+      // Prioritas 1
+      whereCondition = { unique_id: dataWithoutPhoto.unique_id ?? existingData.unique_id };
+    } else if (dataWithoutPhoto.gid) {
+      // Prioritas 2
+      whereCondition = { gid: dataWithoutPhoto.gid };
+    } else if (dataWithoutPhoto.phone) {
+      // Prioritas 3 (opsi paling terakhir)
+      whereCondition = { phone: dataWithoutPhoto.phone };
+    } else {
+      // fallback kalau semuanya tidak ada
+      whereCondition = {};
+    }
 
     let uploadedFileId = null;
     try {
@@ -221,6 +229,10 @@ export class ServicesPeople {
         dataWithoutPhoto.file_id = newFile.unique_id;
         this.file_id = newFile.unique_id;
         delete this.photo;
+      }
+
+      if (existingData.unique_id === null || !dataWithoutPhoto.unique_id) {
+        dataWithoutPhoto.unique_id = await GenerateString();
       }
 
       // Upsert people
@@ -263,6 +275,7 @@ export class ServicesPeople {
       };
 
       const logResult = await new HandleLog(peopleLog).create(tx.logs);
+
       if (!logResult.success) throw new Error(logResult.message);
 
       const finalResult = await this.processData(result);
@@ -279,7 +292,7 @@ export class ServicesPeople {
         await DeleteFiles(uploadedFileId.filename);
       }
 
-      throw new Error(`people error : `, error.message);
+      throw new Error(`people error : `, error);
     }
   }
 
