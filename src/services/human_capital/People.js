@@ -86,11 +86,15 @@ export class ServicesPeople {
     let where;
 
     if (this.phone) {
-      this.phone = this.phone.replace(/\+/g, "");
+      // hapus tanda +
+      const cleanedPhone = this.phone.replace(/\+/g, "");
+
+      // ambil 5 digit terakhir
+      const last5 = cleanedPhone.slice(-5);
 
       where = {
         phone: {
-          contains: this.phone,
+          endsWith: last5,
         },
       };
     } else if (this.gid) {
@@ -151,12 +155,24 @@ export class ServicesPeople {
       photo: existingData.photo ?? null,
     };
 
-    // handle hanya gid atau phone dengan existing data
-    const onlyHasGid = Object.keys(this).length === 1 && !!this.gid;
-    const hasPhoneAndExisting = !!this.phone && !!existingData;
+    // cek field yang ada
+    const hasOnlyGid = Object.keys(this).length === 1 && !!this.gid;
+    const hasOnlyPhone = Object.keys(this).length === 1 && !!this.phone;
 
-    if (onlyHasGid || hasPhoneAndExisting) {
+    // jika hanya gid atau hanya phone
+    if (hasOnlyGid || hasOnlyPhone) {
+      // kalau existingData tidak ada → gagal
+      if (!existingData) {
+        return {
+          status: 404,
+          success: false,
+          message: "user not found",
+        };
+      }
+
+      // existingData ada → sukses
       const token = await SignJwt({ app: "trums", user: DataJwt });
+
       return {
         success: true,
         message: existingData,

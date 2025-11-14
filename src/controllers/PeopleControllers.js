@@ -41,6 +41,13 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
       return await people.upsert(tx);
     });
 
+    if (!create.success) {
+      return res.status(create.status).json({
+        success: create.success,
+        message: create.message,
+      });
+    }
+
     res.status(201).json({
       success: true,
       message: "berhasil",
