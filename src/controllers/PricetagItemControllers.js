@@ -270,7 +270,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         data: paginatedResult,
       };
 
-      return await BaseResponse(res, 200, req.result_token, false, "berhasil", extra);
+      return await BaseResponse(res, 200, req.result_token, extra, "berhasil");
     }
   } catch (error) {
     res.status(500).json({
