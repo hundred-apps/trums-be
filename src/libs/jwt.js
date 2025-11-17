@@ -232,6 +232,8 @@ export const VerifyToken = () => async (req, res, next) => {
             menu: e.permission.menu,
           })) || null;
 
+      console.log(relation);
+
       // =========================
       // 9️⃣ Lanjut ke middleware berikutnya
       // =========================
