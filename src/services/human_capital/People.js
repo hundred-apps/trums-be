@@ -231,7 +231,7 @@ export class ServicesPeople {
         delete this.photo;
       }
 
-      if (existingData.unique_id === null || !dataWithoutPhoto.unique_id) {
+      if (existingData.unique_id === null && !dataWithoutPhoto.unique_id) {
         dataWithoutPhoto.unique_id = await GenerateString();
       }
 
