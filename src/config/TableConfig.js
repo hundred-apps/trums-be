@@ -610,6 +610,7 @@ const TableConfig = {
       },
       menus: {
         include: {
+          menus: true,
           permissions: true,
         },
       },

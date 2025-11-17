@@ -113,8 +113,6 @@ export const HelperRelation = async (data, table, reference) => {
         await GetCanvassingInquiries(item, reference);
         await InquiriesGetRelation(item, reference);
       }
-    } else if (table === "menus") {
-      await MenuChild(data);
     }
   }
 };
