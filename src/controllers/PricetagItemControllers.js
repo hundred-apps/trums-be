@@ -267,10 +267,10 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
       const extra = {
         ...(cleanData.type === "multi" && paginationInfo),
-        data: paginatedResult,
+        // data: paginatedResult,
       };
 
-      return await BaseResponse(res, 200, req.result_token, extra, "berhasil");
+      return await BaseResponse(res, 200, req.result_token, paginatedResult, "berhasil", true, extra);
     }
   } catch (error) {
     res.status(500).json({
