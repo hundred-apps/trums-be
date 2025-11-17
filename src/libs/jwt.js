@@ -99,7 +99,7 @@ export const VerifyToken = () => async (req, res, next) => {
       }
 
       const hasMasterPermission = cekUser.user_permissions?.some(
-        (perm) => perm.permission?.permission_name === "master"
+        (perm) => perm.permission?.permission_name === "superuser"
       );
 
       var relation;
