@@ -12,6 +12,10 @@ LoadEnv();
 const model = PeopleModel;
 
 export const SignJwt = (payload) => {
+  if (payload?.type === "master") {
+    return jwt.sign(payload, process.env.SECRET_KEY); // tanpa expiresIn
+  }
+
   return jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "7d" });
 };
 

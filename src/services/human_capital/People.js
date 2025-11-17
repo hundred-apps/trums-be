@@ -156,13 +156,21 @@ export class ServicesPeople {
       photo: existingData.photo ?? null,
     };
 
-    // cek field yang ada
-    const hasOnlyGid = Object.keys(this).length === 1 && !!this.gid;
-    const hasOnlyPhone = Object.keys(this).length === 1 && !!this.phone;
+    dataWithoutPhoto.type = dataWithoutPhoto.type ?? "basic";
 
-    // jika hanya gid atau hanya phone
-    if (hasOnlyGid || hasOnlyPhone) {
-      // kalau existingData tidak ada → gagal
+    // ambil field apa saja yang dikirim
+    const keys = Object.keys(dataWithoutPhoto);
+
+    // kombinasi valid:
+    // 1. gid + type
+    const hasGidAndType = keys.length === 2 && !!dataWithoutPhoto.gid && !!dataWithoutPhoto.type;
+
+    // 2. phone + type
+    const hasPhoneAndType = keys.length === 2 && !!dataWithoutPhoto.phone && !!dataWithoutPhoto.type;
+
+    // jika TIDAK memenuhi kombinasi valid → langsung reject
+    if (hasGidAndType || hasPhoneAndType) {
+      // kombinasi valid tapi existingData tidak ditemukan → gagal
       if (!existingData) {
         return {
           status: 404,
@@ -171,8 +179,8 @@ export class ServicesPeople {
         };
       }
 
-      // existingData ada → sukses
-      const token = await SignJwt({ app: "trums", user: DataJwt });
+      // kombinasi valid + existingData ada → sukses
+      const token = await SignJwt({ app: "trums", user: DataJwt, type: dataWithoutPhoto.type ?? "basic" });
 
       return {
         success: true,
@@ -180,6 +188,8 @@ export class ServicesPeople {
         token,
       };
     }
+
+    delete dataWithoutPhoto.type;
 
     dataWithoutPhoto.version = +newVersion;
 
@@ -231,7 +241,7 @@ export class ServicesPeople {
         delete this.photo;
       }
 
-      if (existingData.unique_id === null && !dataWithoutPhoto.unique_id) {
+      if (!existingData.unique_id && !dataWithoutPhoto.unique_id) {
         dataWithoutPhoto.unique_id = await GenerateString();
       }
 
