@@ -178,6 +178,8 @@ export const VerifyToken = () => async (req, res, next) => {
         // Cek base action permission
         const cekAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 
+        console.log(cekAction);
+
         if (!cekAction) {
           await cleanupFiles(files);
           return res.status(403).json({ success: false, message: "Action not permitted" });
