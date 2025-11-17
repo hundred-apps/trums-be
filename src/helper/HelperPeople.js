@@ -3,9 +3,9 @@ import MenuModel from "../models/MenuModel";
 export const menuPeople = async (existingData) => {
   const menu = [];
 
-  // 1️⃣ Cek apakah user punya permission "master"
+  // 1️⃣ Cek apakah user punya permission "superuser"
   const hasMasterPermission = existingData.user_permissions?.some(
-    (perm) => perm.permission?.permission_name === "master"
+    (perm) => perm.permission?.permission_name === "superuser"
   );
 
   if (hasMasterPermission) {
@@ -45,7 +45,7 @@ export const menuPeople = async (existingData) => {
     // Urutkan dan masukkan ke hasil akhir
     existingData.menu = sortByOrder(roots);
   } else {
-    // 2️⃣ Jika bukan master, pakai permission biasa
+    // 2️⃣ Jika bukan superuser, pakai permission biasa
     for (const e of existingData.user_permissions) {
       const currentMenu = e.permission?.menu;
       const parent = currentMenu?.parent;
