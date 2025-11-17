@@ -104,7 +104,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
       var relation;
 
-      if (flag === "list") {
+      if (flag === "list" && !hasMasterPermission) {
         // =========================
         // 5️⃣ Proses include & cek permission
         // =========================
@@ -178,8 +178,6 @@ export const VerifyToken = () => async (req, res, next) => {
         // Cek base action permission
         const cekAction = await CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action);
 
-        console.log(cekAction);
-
         if (!cekAction) {
           await cleanupFiles(files);
           return res.status(403).json({ success: false, message: "Action not permitted" });
@@ -233,8 +231,6 @@ export const VerifyToken = () => async (req, res, next) => {
             name: e.permission?.slug || null,
             menu: e.permission.menu,
           })) || null;
-
-      console.log(relation);
 
       // =========================
       // 9️⃣ Lanjut ke middleware berikutnya
