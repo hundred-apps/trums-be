@@ -5,6 +5,7 @@ import { GetRefTransaction } from "./HelperRefrenceTransaction";
 import { GetInquirySource } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
 import { GetCanvassingInquiries, InquiriesGetRelation } from "./HelperInquiries";
+import { MenuChild } from "./HelperMenu";
 
 const file = [
   "people",
@@ -112,6 +113,8 @@ export const HelperRelation = async (data, table, reference) => {
         await GetCanvassingInquiries(item, reference);
         await InquiriesGetRelation(item, reference);
       }
+    } else if (table === "menus") {
+      await MenuChild(data);
     }
   }
 };
