@@ -118,8 +118,12 @@ export const VerifyToken = () => async (req, res, next) => {
             const keyForPermission = key.replace(/_/g, "-"); // ganti "_" jadi "-" untuk pengecekan permission
 
             if (typeof value === "boolean") {
-              // boolean → langsung cek permission
-              result[key] = await CekPermissions(cekUser, keyForPermission, "read");
+              if (key === "photo") {
+                result[key] = true;
+              } else {
+                // boolean → langsung cek permission
+                result[key] = await CekPermissions(cekUser, keyForPermission, "read");
+              }
             } else if (typeof value === "object" && value !== null) {
               // jika punya include → cek permission utama dulu
               if (value.include) {
