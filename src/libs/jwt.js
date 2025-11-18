@@ -103,55 +103,6 @@ export const VerifyToken = () => async (req, res, next) => {
         (perm) => perm.permission?.permission_name === "superuser"
       );
 
-      var relation;
-
-      if (flag === "list" && !hasMasterPermission) {
-        // =========================
-        // 5️⃣ Proses include & cek permission
-        // =========================
-        const processIncludes = async (cekUser, includes) => {
-          if (!includes) return false;
-          const result = {};
-
-          for (const key in includes) {
-            if (key === "files") continue;
-            const value = includes[key];
-            const keyForPermission = key.replace(/_/g, "-"); // ganti "_" jadi "-" untuk pengecekan permission
-
-            if (typeof value === "boolean") {
-              if (key === "photo") {
-                result[key] = true;
-              } else {
-                // boolean → langsung cek permission
-                result[key] = await CekPermissions(cekUser, keyForPermission, "read");
-              }
-            } else if (typeof value === "object" && value !== null) {
-              // jika punya include → cek permission utama dulu
-              if (value.include) {
-                const hasPermission = await CekPermissions(cekUser, keyForPermission, "read");
-
-                if (!hasPermission) {
-                  result[key] = false;
-                } else {
-                  result[key] = { include: await processIncludes(cekUser, value.include) };
-                }
-              } else {
-                // jika bukan include → langsung proses child object
-                result[key] = await processIncludes(cekUser, value);
-              }
-            } else {
-              result[key] = value;
-            }
-          }
-
-          return result;
-        };
-
-        relation = await processIncludes(cekUser, table?.includes);
-      } else if (hasMasterPermission || flag === "form") {
-        relation = table?.includes;
-      }
-
       // =========================
       // 6️⃣ Filter user permissions sesuai resource
       // =========================
@@ -220,6 +171,55 @@ export const VerifyToken = () => async (req, res, next) => {
             }
           }
         }
+      }
+
+      var relation;
+
+      if (flag === "list" && !hasMasterPermission && cleanUrl.resource !== "inquiries") {
+        // =========================
+        // 5️⃣ Proses include & cek permission
+        // =========================
+        const processIncludes = async (cekUser, includes) => {
+          if (!includes) return false;
+          const result = {};
+
+          for (const key in includes) {
+            if (key === "files") continue;
+            const value = includes[key];
+            const keyForPermission = key.replace(/_/g, "-"); // ganti "_" jadi "-" untuk pengecekan permission
+
+            if (typeof value === "boolean") {
+              if (key === "photo") {
+                result[key] = true;
+              } else {
+                // boolean → langsung cek permission
+                result[key] = await CekPermissions(cekUser, keyForPermission, "read");
+              }
+            } else if (typeof value === "object" && value !== null) {
+              // jika punya include → cek permission utama dulu
+              if (value.include) {
+                const hasPermission = await CekPermissions(cekUser, keyForPermission, "read");
+
+                if (!hasPermission) {
+                  result[key] = false;
+                } else {
+                  result[key] = { include: await processIncludes(cekUser, value.include) };
+                }
+              } else {
+                // jika bukan include → langsung proses child object
+                result[key] = await processIncludes(cekUser, value);
+              }
+            } else {
+              result[key] = value;
+            }
+          }
+
+          return result;
+        };
+
+        relation = await processIncludes(cekUser, table?.includes);
+      } else if (hasMasterPermission || flag === "form" || cleanUrl.resource === "inquiries") {
+        relation = table?.includes;
       }
 
       // =========================
