@@ -218,6 +218,8 @@ export const VerifyToken = () => async (req, res, next) => {
         };
 
         relation = await processIncludes(cekUser, table?.includes);
+
+        // relation = table?.includes;
       } else if (hasMasterPermission || flag === "form" || cleanUrl.resource === "inquiries") {
         relation = table?.includes;
       }
