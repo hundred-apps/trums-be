@@ -29,10 +29,11 @@ const cleanupFiles = async (files) => {
 export const VerifyToken = () => async (req, res, next) => {
   try {
     const { url, body: data, headers, files } = req;
+    const param = req.query;
     const authHeader = headers.authorization;
     const cleanUrl = parseUrl(url);
     let resource = cleanUrl.resource.replace(/-/g, "_");
-    const flag = data.flag === "form" ? "form" : "list";
+    const flag = data.flag === "form" || param.flag === "form" ? "form" : "list";
 
     // =========================
     // 1️⃣ Validasi token
