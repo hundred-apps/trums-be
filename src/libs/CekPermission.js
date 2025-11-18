@@ -82,5 +82,38 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
   }
 
   // Default: cek base action permission
-  return user.user_permissions.some((e) => e?.permission?.slug.includes(`${fixedResource}-${action}`));
+  return user.user_permissions.some((e) => {
+    const slug = e?.permission?.slug;
+
+    // kasus khusus: item-request-read bisa digantikan oleh inquiries-read
+    if (`${fixedResource}-${action}` === "item-request-read") {
+      if (slug === "inquiries-read") return true;
+    }
+
+    // cek slug normal
+    const target = `${fixedResource}-${action}`;
+
+    // cek gabungan permission
+    const permissionAlias = {
+      "item-request": "inquiries",
+      catalogues: "canvassing",
+      // tambahkan pasangan lainnya di sini
+    };
+
+    return user.user_permissions.some((e) => {
+      const slug = e?.permission?.slug;
+
+      // 1. Cek slug normal
+      if (slug.includes(target)) return true;
+
+      // 2. Cek alias resource (jika ada)
+      const aliasResource = permissionAlias[fixedResource];
+      if (aliasResource) {
+        const aliasTarget = `${aliasResource}-${action}`;
+        if (slug.includes(aliasTarget)) return true;
+      }
+
+      return false;
+    });
+  });
 };
