@@ -49,8 +49,6 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
       });
     }
 
-    await menuPeople(create.message);
-
     res.status(201).json({
       success: true,
       message: "berhasil",
