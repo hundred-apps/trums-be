@@ -39,7 +39,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
   };
 
   // Handle action: approve
-  if (action === "approve" || action === "pending_approval" || action === "pending_approval_rab") {
+  if (action === "approve" || action === "pending_approval") {
     if (!reference_id) return false;
 
     const logs = await LogModel.findFirst({
@@ -50,7 +50,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     if (!logs || logs.value === "draft") return true;
 
     // Handle action: pending_approval_rab & pending_approval
-    if (logs.value === "pending_approval_rab" || logs.value === "pending_approval") {
+    if (action === "done" || action === "pending_approval") {
       if (!reference_id) return false;
 
       const data = await getApprovalData("approve");
@@ -78,6 +78,8 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
           return "action approve not permitted";
         }
       }
+    } else {
+      return "action not found";
     }
   }
 

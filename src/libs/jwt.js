@@ -154,7 +154,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
             // Mapping status ke action permission
             const statusActionMap = {
-              pending_approval_rab: "pending_approval_rab",
+              // pending_approval_rab: "pending_approval_rab",
               pending_approval: "pending_approval",
               done: "approve",
             };
