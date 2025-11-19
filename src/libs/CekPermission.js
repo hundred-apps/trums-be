@@ -97,6 +97,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     const permissionAlias = {
       "item-request": "inquiries",
       catalogues: "canvassing",
+      "canvassing-vendor": "canvassing",
       // tambahkan pasangan lainnya di sini
     };
 
