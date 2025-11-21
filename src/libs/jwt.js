@@ -87,6 +87,7 @@ export const VerifyToken = () => async (req, res, next) => {
                       order: true,
                     },
                   },
+                  approval_permission_pic: true,
                 },
               },
             },
@@ -232,7 +233,10 @@ export const VerifyToken = () => async (req, res, next) => {
           .filter((e) => e.permission)
           .map((e) => ({
             name: e.permission?.slug || null,
-            menu: e.permission.menu,
+            type: e.permission?.type || null,
+            approval_type: e.permission?.approval_type || null,
+            approval_permission_pic: e.permission?.approval_permission_pic || null,
+            // menu: e.permission.menu,
           })) || null;
 
       // =========================
