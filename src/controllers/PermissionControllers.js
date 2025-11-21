@@ -65,6 +65,30 @@ PermissionControllers.get(`/permission-read/:uid?`, VerifyToken("read_permission
   }
 });
 
+// check permission
+PermissionControllers.post(`/check-permission`, VerifyToken(), async (req, res) => {
+  try {
+    const body = req.body;
+    // const
+    var result;
+
+    const exists = req.result_token.user_permissions.some((item) => item.permission?.slug === body.slug);
+
+    result = exists;
+
+    res.status(200).json({
+      success: true,
+      message: "berhasil",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 // delete
 PermissionControllers.post(`/permission-delete`, async (req, res) => {
   try {

@@ -33,7 +33,9 @@ export const VerifyToken = () => async (req, res, next) => {
     const authHeader = headers.authorization;
     const cleanUrl = parseUrl(url);
     let resource = cleanUrl.resource.replace(/-/g, "_");
-    const flag = data.flag === "form" || param.flag === "form" ? "form" : "list";
+    let flag = data.flag === "form" || param.flag === "form" ? "form" : "list";
+
+    if (cleanUrl.resource === "check" && cleanUrl.action === "permission") flag = "form";
 
     // =========================
     // 1️⃣ Validasi token
@@ -230,16 +232,18 @@ export const VerifyToken = () => async (req, res, next) => {
       // =========================
       // 8️⃣ Format hasil permission user
       // =========================
-      cekUser.user_permissions =
-        filtered
-          .filter((e) => e.permission)
-          .map((e) => ({
-            slug: e.permission?.slug || null,
-            type: e.permission?.type || null,
-            approval_type: e.permission?.approval_type || null,
-            approval_permission_pic: e.permission?.approval_permission_pic || null,
-            // menu: e.permission.menu,
-          })) || null;
+      if (cleanUrl.resource !== "check" && cleanUrl.action !== "permission") {
+        cekUser.user_permissions =
+          filtered
+            .filter((e) => e.permission)
+            .map((e) => ({
+              slug: e.permission?.slug || null,
+              type: e.permission?.type || null,
+              approval_type: e.permission?.approval_type || null,
+              approval_permission_pic: e.permission?.approval_permission_pic || null,
+              // menu: e.permission.menu,
+            })) || null;
+      }
 
       // =========================
       // 9️⃣ Lanjut ke middleware berikutnya
