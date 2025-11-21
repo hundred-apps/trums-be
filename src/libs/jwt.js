@@ -234,7 +234,7 @@ export const VerifyToken = () => async (req, res, next) => {
         filtered
           .filter((e) => e.permission)
           .map((e) => ({
-            name: e.permission?.slug || null,
+            slug: e.permission?.slug || null,
             type: e.permission?.type || null,
             approval_type: e.permission?.approval_type || null,
             approval_permission_pic: e.permission?.approval_permission_pic || null,
