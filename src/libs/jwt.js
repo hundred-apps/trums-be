@@ -87,7 +87,9 @@ export const VerifyToken = () => async (req, res, next) => {
                       order: true,
                     },
                   },
-                  approval_permission_pic: true,
+                  approval_permission_pic: {
+                    where: { pic_id: decoded.user.unique_id },
+                  },
                 },
               },
             },
