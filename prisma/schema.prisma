@@ -2109,6 +2109,7 @@ model invoices {
   recipient_bank          String?
   account_bank_name       String?
   account_bank_number     String?
+  subtotal                Float?                 @db.Double
   status                  status_invoice?        @default(draft)
   received_date           Int?
   type                    type_invoice?

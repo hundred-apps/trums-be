@@ -45,6 +45,7 @@ export class ServiceInvoices {
   account_bank_number = "";
   status = "";
   received_date = 0;
+  subtotal = 0;
   type = "";
   notes = "";
   created_by = "";
@@ -125,6 +126,7 @@ export class ServiceInvoices {
     // simpan path untuk rollback jika error
     savedFiles = files;
 
+    if (data.subtotal) data.subtotal = +data.subtotal;
     if (data.total_amount) data.total_amount = +data.total_amount;
     if (data.invoice_date) data.invoice_date = +data.invoice_date;
     if (data.due_date) data.due_date = +data.due_date;
