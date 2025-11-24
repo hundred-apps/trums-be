@@ -69,7 +69,6 @@ PermissionControllers.get(`/permission-read/:uid?`, VerifyToken("read_permission
 PermissionControllers.post(`/check-permission`, VerifyToken(), async (req, res) => {
   try {
     const body = req.body;
-    // const
     var result;
 
     const exists = req.result_token.user_permissions.some((item) => item.permission?.slug === body.slug);

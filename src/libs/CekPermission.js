@@ -104,15 +104,35 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
 
     return user.user_permissions.some((e) => {
       const slug = e?.permission?.slug;
+      if (!slug) return false;
 
-      // 1. Cek slug normal
-      if (slug.includes(target)) return true;
+      // Normal target, misal "invoice-read"
+      const targetBase = target.split("-")[0]; // "invoice"
+      const targetAction = target.split("-")[1]; // "read"
 
-      // 2. Cek alias resource (jika ada)
+      // Base slug user
+      const slugBase = slug.split("-")[0]; // "invoices"
+      const slugAction = slug.split("-")[1]; // "read"
+
+      // Bila action cocok dan base mirip (contoh: invoice ~ invoices)
+      const baseSimilar = slugBase === targetBase || slugBase === targetBase + "s" || slugBase + "s" === targetBase;
+
+      if (baseSimilar && slugAction === targetAction) {
+        return true;
+      }
+
+      // Alias resource
       const aliasResource = permissionAlias[fixedResource];
       if (aliasResource) {
         const aliasTarget = `${aliasResource}-${action}`;
-        if (slug.includes(aliasTarget)) return true;
+        const aliasBase = aliasResource;
+        const slugBase2 = slug.split("-")[0];
+
+        const aliasSimilar = slugBase2 === aliasBase || slugBase2 === aliasBase + "s" || slugBase2 + "s" === aliasBase;
+
+        if (aliasSimilar && slugAction === targetAction) {
+          return true;
+        }
       }
 
       return false;
