@@ -1,22 +1,37 @@
 import MenuModel from "../models/MenuModel";
 
-function buildMenuTree(list) {
-  const map = {};
+function buildMenuTree(data) {
+  const parents = {};
   const result = [];
 
-  // siapkan mapping unique_id → object
-  list.forEach((item) => {
-    map[item.unique_id] = { ...item, menus: [] };
+  // 1. Kumpulkan semua parent unik dari field parent
+  data.forEach((item) => {
+    if (item.parent && item.parent.unique_id) {
+      const p = item.parent;
+      parents[p.unique_id] = { ...p, menus: [] };
+    }
   });
 
-  // bangun tree
-  list.forEach((item) => {
-    if (item.parent_id) {
-      // masuk ke menu parent
-      map[item.parent_id]?.menus.push(map[item.unique_id]);
-    } else {
-      // ini root
-      result.push(map[item.unique_id]);
+  // 2. Proses tiap item
+  data.forEach((item) => {
+    // Buang field parent biar bersih
+    const cleanItem = { ...item };
+    delete cleanItem.parent;
+
+    if (item.parent_id && parents[item.parent_id]) {
+      // masuk ke dalam parent
+      parents[item.parent_id].menus.push(cleanItem);
+    } else if (item.parent_id === null) {
+      // root tanpa parent
+      result.push({ ...cleanItem, menus: [] });
+    }
+  });
+
+  // 3. Gabungkan parent unik ke root result
+  Object.values(parents).forEach((parent) => {
+    // kalau parent_id null => dia root
+    if (parent.parent_id === null) {
+      result.push(parent);
     }
   });
 
@@ -71,8 +86,6 @@ export const menuPeople = async (existingData) => {
     // 2️⃣ Jika bukan superuser, pakai permission biasa
     for (const e of existingData.user_permissions) {
       const currentMenu = e.permission?.menu;
-
-      delete currentMenu.parent;
 
       menu.push(currentMenu);
 
