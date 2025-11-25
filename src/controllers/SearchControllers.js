@@ -44,6 +44,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     });
   }
 });
+
 SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
   try {
     const { table, keyword, column, sort, limit, offset } = req.body;
@@ -137,10 +138,10 @@ SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
       current_page: +offset,
       total_page: Math.ceil(total / +limit),
       total_data: total,
-      data: formattedResult,
+      // data: formattedResult,
     };
 
-    return await BaseResponse(res, 200, req.result_token, false, "berhasil", extra);
+    return await BaseResponse(res, 200, req.result_token, formattedResult, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,

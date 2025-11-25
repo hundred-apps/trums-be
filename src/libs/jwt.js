@@ -35,7 +35,11 @@ export const VerifyToken = () => async (req, res, next) => {
     let resource = cleanUrl.resource.replace(/-/g, "_");
     let flag = data.flag === "form" || param.flag === "form" ? "form" : "list";
 
-    if (cleanUrl.resource === "check" && cleanUrl.action === "permission") flag = "form";
+    if (
+      (cleanUrl.resource === "check" && cleanUrl.action === "permission") ||
+      (cleanUrl.resource === "search" && cleanUrl.action === "indonesia")
+    )
+      flag = "form";
 
     // =========================
     // 1️⃣ Validasi token
@@ -124,7 +128,7 @@ export const VerifyToken = () => async (req, res, next) => {
       } else {
         // default filter
         filtered = cekUser.user_permissions.filter(
-          (item) => item.permission && item.permission.permission_name?.toLowerCase().includes(resource.toLowerCase())
+          (item) => item.permission && item.permission.permission_name?.toLowerCase()?.includes(resource?.toLowerCase())
         );
       }
 
