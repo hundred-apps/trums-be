@@ -35,7 +35,26 @@ function buildMenuTree(data) {
     }
   });
 
-  return result;
+  const cleanedMenu = removeDuplicateInMenus(result);
+
+  return cleanedMenu;
+}
+
+function removeDuplicateInMenus(menuList) {
+  return menuList.map((menu) => {
+    if (!Array.isArray(menu.menus)) return menu;
+
+    const uniqueMap = new Map(); // unique_id → item
+
+    menu.menus.forEach((item) => {
+      uniqueMap.set(item.unique_id, item);
+    });
+
+    return {
+      ...menu,
+      menus: Array.from(uniqueMap.values()),
+    };
+  });
 }
 
 export const menuPeople = async (existingData) => {
