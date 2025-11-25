@@ -13,7 +13,7 @@ function buildMenuTree(list) {
   list.forEach((item) => {
     if (item.parent_id) {
       // masuk ke menu parent
-      map[item.parent_id].menus.push(map[item.unique_id]);
+      map[item.parent_id]?.menus.push(map[item.unique_id]);
     } else {
       // ini root
       result.push(map[item.unique_id]);
@@ -49,7 +49,7 @@ export const menuPeople = async (existingData) => {
     for (const menuItem of allMenus) {
       if (menuItem.parent_id && menuMap.has(menuItem.parent_id)) {
         const parent = menuMap.get(menuItem.parent_id);
-        parent.menus.push(menuItem);
+        parent?.menus.push(menuItem);
       } else {
         // Jika tidak punya parent → root
         roots.push(menuItem);
@@ -60,7 +60,7 @@ export const menuPeople = async (existingData) => {
     const sortByOrder = (arr) => {
       arr.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       for (const item of arr) {
-        if (item.menus.length > 0) sortByOrder(item.menus);
+        if (item?.menus.length > 0) sortByOrder(item?.menus);
       }
       return arr;
     };
