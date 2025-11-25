@@ -1,7 +1,30 @@
 import MenuModel from "../models/MenuModel";
 
+function buildMenuTree(list) {
+  const map = {};
+  const result = [];
+
+  // siapkan mapping unique_id → object
+  list.forEach((item) => {
+    map[item.unique_id] = { ...item, menus: [] };
+  });
+
+  // bangun tree
+  list.forEach((item) => {
+    if (item.parent_id) {
+      // masuk ke menu parent
+      map[item.parent_id].menus.push(map[item.unique_id]);
+    } else {
+      // ini root
+      result.push(map[item.unique_id]);
+    }
+  });
+
+  return result;
+}
+
 export const menuPeople = async (existingData) => {
-  const menu = [];
+  var menu = [];
 
   // 1️⃣ Cek apakah user punya permission "superuser"
   const hasMasterPermission = existingData.user_permissions?.some(
@@ -48,16 +71,15 @@ export const menuPeople = async (existingData) => {
     // 2️⃣ Jika bukan superuser, pakai permission biasa
     for (const e of existingData.user_permissions) {
       const currentMenu = e.permission?.menu;
-      const parent = currentMenu?.parent;
 
-      const targetMenu = parent ?? currentMenu;
+      delete currentMenu.parent;
 
-      if (targetMenu && !menu.some((m) => m.unique_id === targetMenu.unique_id)) {
-        menu.push(targetMenu);
-      }
+      menu.push(currentMenu);
 
       delete e.permission?.menu;
     }
+
+    if (menu.length > 0) menu = buildMenuTree(menu);
 
     // Urutkan berdasarkan order dari kecil ke besar
     existingData.menu = menu.sort((a, b) => {
