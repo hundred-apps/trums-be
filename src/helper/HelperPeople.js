@@ -106,14 +106,30 @@ export const menuPeople = async (existingData) => {
     for (const e of existingData.user_permissions) {
       const currentMenu = e.permission?.menu;
 
-      menu.push(currentMenu);
+      if (currentMenu) {
+        menu.push(currentMenu);
+      }
 
       delete e.permission?.menu;
     }
 
+    // 🔥 Hapus menu duplikat berdasarkan unique_id
+    if (menu.length > 0) {
+      const dedup = new Map();
+
+      for (const m of menu) {
+        if (!dedup.has(m.unique_id)) {
+          dedup.set(m.unique_id, m);
+        }
+      }
+
+      menu = Array.from(dedup.values());
+    }
+
+    // 🔧 Build tree
     if (menu.length > 0) menu = buildMenuTree(menu);
 
-    // Urutkan berdasarkan order dari kecil ke besar
+    // 🔽 Urutkan berdasarkan order dari kecil ke besar
     existingData.menu = menu.sort((a, b) => {
       const orderA = a.order ?? 0;
       const orderB = b.order ?? 0;
