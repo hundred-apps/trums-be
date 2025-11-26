@@ -6,6 +6,8 @@ import { DeleteFiles } from "./DeleteFiles";
 import { CekPermissions } from "./CekPermission";
 import TableConfig from "../config/TableConfig";
 import LogModel from "../models/LogModel";
+import PermissionModel from "../models/PermissionModel";
+import UserPermissionModel from "../models/UserPermissionModel";
 
 LoadEnv();
 
@@ -229,7 +231,37 @@ export const VerifyToken = () => async (req, res, next) => {
         // relation = await processIncludes(cekUser, table?.includes);
 
         relation = table?.includes;
-      } else if (hasMasterPermission || flag === "form" || cleanUrl.resource === "inquiries") {
+      } else if (hasMasterPermission) {
+        const findPermission = await UserPermissionModel.findMany({
+          where: {
+            permission: {
+              permission_name: {
+                contains: resource,
+              },
+            },
+          },
+          include: {
+            permission: true,
+          },
+        });
+
+        if (findPermission.length > 0) {
+          // pastikan user_permissions ada
+          if (!filtered) {
+            filtered = [];
+          }
+
+          // ambil permission_id dari user
+          const existingIds = filtered.map((p) => p.permission_id);
+          // masukkan hanya yang belum ada
+          findPermission.forEach((perm) => {
+            if (!existingIds.includes(perm.permission_id)) {
+              filtered.push(perm);
+              existingIds.push(perm.permission_id);
+            }
+          });
+        }
+
         relation = table?.includes;
       }
 
