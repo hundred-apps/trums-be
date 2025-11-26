@@ -69,16 +69,26 @@ PermissionControllers.get(`/permission-read/:uid?`, VerifyToken("read_permission
 PermissionControllers.post(`/check-permission`, VerifyToken(), async (req, res) => {
   try {
     const body = req.body;
-    var result;
 
+    // 1️⃣ Cek apakah user adalah super_user
+    const isSuperUser = req.result_token.user_permissions.some((item) => item.permission?.slug === "superuser");
+
+    // Kalau super_user, langsung true
+    if (isSuperUser) {
+      return res.status(200).json({
+        success: true,
+        message: "berhasil",
+        data: true,
+      });
+    }
+
+    // 2️⃣ Kalau bukan super_user → cek slug biasa
     const exists = req.result_token.user_permissions.some((item) => item.permission?.slug === body.slug);
-
-    result = exists;
 
     res.status(200).json({
       success: true,
       message: "berhasil",
-      data: result,
+      data: exists,
     });
   } catch (error) {
     res.status(500).json({
