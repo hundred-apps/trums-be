@@ -118,6 +118,8 @@ export const menuPeople = async (existingData) => {
       const dedup = new Map();
 
       for (const m of menu) {
+        console.log(m);
+
         if (!dedup.has(m.unique_id)) {
           dedup.set(m.unique_id, m);
         }
