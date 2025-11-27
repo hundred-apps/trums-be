@@ -100,6 +100,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
       catalogues: "canvassing",
       "canvassing-vendor": "canvassing",
       bills: "invoices",
+      invoices: "bills",
       // tambahkan pasangan lainnya di sini
     };
 
