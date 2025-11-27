@@ -4,6 +4,7 @@ import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import TransactionsModel from "../../models/finance_management/TransactionsModel";
 import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
@@ -18,13 +19,31 @@ export class ServiceTransactions {
   type = "";
   date = 0;
   description = "";
+  amount = 0;
+
   recipient_bank = "";
+  recipient_bank_version = 0;
+
   account_bank_name = "";
   account_bank_number = "";
-  amount = 0;
+  account_bank_version = 0;
+
   account_id = "";
   account_name = "";
   account_version = 0;
+
+  // to
+  recipient_bank_to = "";
+  recipient_bank_to_version = 0;
+
+  account_bank_to_name = "";
+  account_bank_to_number = "";
+  account_bank_to_version = 0;
+
+  account_to_id = "";
+  account_to_name = "";
+  account_to_version = 0;
+
   created_at = 0;
   created_by = "";
   updated_at = 0;
@@ -113,6 +132,14 @@ export class ServiceTransactions {
       if (data.date) data.date = +data.date;
       if (data.amount) data.amount = +data.amount;
 
+      if (data.recipient_bank_version) data.recipient_bank_version = +data.recipient_bank_version;
+      if (data.account_bank_version) data.account_bank_version = +data.account_bank_version;
+      if (data.account_version) data.account_version = +data.account_version;
+
+      if (data.recipient_bank_to_version) data.recipient_bank_to_version = +data.recipient_bank_to_version;
+      if (data.account_bank_to_version) data.account_bank_to_version = +data.account_bank_to_version;
+      if (data.account_to_version) data.account_to_version = +data.account_to_version;
+
       if (!existingData) {
         if (!data.type) throw new Error("trasanctions error : type is required");
       }
@@ -145,6 +172,26 @@ export class ServiceTransactions {
         }
         data.account_bank_name = data.account_bank_name || findBank.account_name;
         data.account_bank_number = data.account_bank_number || findBank.account_number;
+        data.account_bank_version = +(data.account_bank_version || findBank.version);
+
+        data.recipient_bank_version = +(data.recipient_bank_version || findBank.version);
+      }
+
+      // Handle bank to
+      if (data.recipient_bank_to) {
+        const findBankTo = await validateEntity(tx, "bank_accounts", data.recipient_bank_to, "bank account");
+
+        data.recipient_bank_to_version = +(data.recipient_bank_to_version || findBankTo.version);
+        data.account_bank_to_name = data.account_bank_to_name || findBankTo.account_name;
+        data.account_bank_to_number = data.account_bank_to_number || findBankTo.account_number;
+        data.account_bank_to_version = +(data.account_bank_to_version || findBankTo.version);
+      }
+
+      // Handle account to
+      if (data.account_to_id) {
+        const findAccountTo = await validateEntity(tx, "accounts", data.account_to_id, "account");
+        data.account_to_name = data.account_to_name || findAccountTo.name;
+        data.account_to_version = +(data.account_to_version || findAccountTo.version);
       }
 
       // upsert

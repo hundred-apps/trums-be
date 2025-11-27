@@ -511,6 +511,7 @@ model bank_accounts {
   invoices            invoices[]
   transactions        transactions[]
   purchase_order_bank purchase_order_bank[]
+  transactions_to     transactions[]        @relation("bank_account_to")
 }
 
 model payment_terms {
@@ -1942,11 +1943,12 @@ model accounts {
   updated_at Int
   version    Int                    @default(1)
 
-  people     people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  parent     accounts?      @relation("account-parent", fields: [parent_id], references: [unique_id], onDelete: Cascade)
-  children   accounts[]     @relation("account-parent")
-  transction transactions[]
-  invoices   invoices[]
+  people       people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  parent       accounts?      @relation("account-parent", fields: [parent_id], references: [unique_id], onDelete: Cascade)
+  children     accounts[]     @relation("account-parent")
+  transction   transactions[]
+  invoices     invoices[]
+  transactions transactions[] @relation("accounts_to")
 }
 
 enum type_accounts_finance {
@@ -1958,26 +1960,46 @@ enum type_accounts_finance {
 }
 
 model transactions {
-  unique_id           String                   @id @unique
-  unique_code         String?                  @unique
-  type                type_transction_finance?
-  date                Int?
-  recipient_bank      String?
-  account_bank_name   String?
-  account_bank_number String?
-  description         String?                  @db.Text
-  amount              Float?                   @db.Double
-  account_id          String?
-  account_name        String?
-  account_version     Int?
-  created_at          Int
-  created_by          String
-  updated_at          Int
-  version             Int                      @default(1)
+  unique_id   String                   @id @unique
+  unique_code String?                  @unique
+  type        type_transction_finance?
+  date        Int?
+
+  recipient_bank         String?
+  recipient_bank_version Int?
+
+  recipient_bank_to         String?
+  recipient_bank_to_version Int?
+
+  account_bank_name    String?
+  account_bank_number  String?
+  account_bank_version Int?
+
+  account_bank_to_name    String?
+  account_bank_to_number  String?
+  account_bank_to_version Int?
+
+  description String? @db.Text
+  amount      Float?  @db.Double
+
+  account_id      String?
+  account_name    String?
+  account_version Int?
+
+  account_to_id      String?
+  account_to_name    String?
+  account_to_version Int?
+
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int    @default(1)
 
   people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   account           accounts?           @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
+  account_to        accounts?           @relation("accounts_to", fields: [account_to_id], references: [unique_id], onDelete: Cascade)
   bank_account      bank_accounts?      @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
+  bank_account_to   bank_accounts?      @relation("bank_account_to", fields: [recipient_bank_to], references: [unique_id], onDelete: Cascade)
   transaction_items transaction_items[]
   files             file_transaction[]
 }
@@ -1997,6 +2019,7 @@ model file_transaction {
 enum type_transction_finance {
   income
   expense
+  transfer
 }
 
 model transaction_items {

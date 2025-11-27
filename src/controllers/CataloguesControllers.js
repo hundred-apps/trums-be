@@ -21,20 +21,21 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const find = await CataloguesModel.findMany();
+    if (!data.unique_id) {
+      const find = await CataloguesModel.findMany();
+      const cekName = find.some((e) => e.name?.toLowerCase() === data.name?.trim().toLowerCase());
 
-    const cekName = find.some((e) => e.name?.toLowerCase() === data.name?.trim().toLowerCase());
+      if (cekName) {
+        if (data.sn) {
+          const cekSn = find.find((e) => e?.sn === data.sn?.trim());
 
-    if (cekName) {
-      if (data.sn) {
-        const cekSn = find.find((e) => e?.sn === data.sn?.trim());
-
-        if (!cekSn) {
-          const generateId = await GenerateString();
-          data = { ...data, unique_id: generateId };
-        } else {
-          await BaseResponse(res, 200, req.result_token, cekSn, "berhasil");
-          return;
+          if (!cekSn) {
+            const generateId = await GenerateString();
+            data = { ...data, unique_id: generateId };
+          } else {
+            await BaseResponse(res, 200, req.result_token, cekSn, "berhasil");
+            return;
+          }
         }
       }
     }
