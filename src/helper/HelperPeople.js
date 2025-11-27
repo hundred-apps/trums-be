@@ -4,57 +4,38 @@ function buildMenuTree(data) {
   const parents = {};
   const result = [];
 
-  // 1. Kumpulkan semua parent unik dari field parent
+  // 1. Kumpulkan parent unik
   data.forEach((item) => {
     if (item.parent && item.parent.unique_id) {
       const p = item.parent;
-      parents[p.unique_id] = { ...p, menus: [] };
+      if (!parents[p.unique_id]) {
+        parents[p.unique_id] = { ...p, menus: [] };
+      }
     }
   });
 
-  // 2. Proses tiap item
+  // 2. Proses item (assign child + root)
   data.forEach((item) => {
-    // Buang field parent biar bersih
     const cleanItem = { ...item };
     delete cleanItem.parent;
 
     if (item.parent_id && parents[item.parent_id]) {
-      // masuk ke dalam parent
       parents[item.parent_id].menus.push(cleanItem);
-    } else if (item.parent_id === null) {
-      // root tanpa parent
+    }
+
+    if (item.parent_id === null) {
       result.push({ ...cleanItem, menus: [] });
     }
   });
 
-  // 3. Gabungkan parent unik ke root result
-  Object.values(parents).forEach((parent) => {
-    // kalau parent_id null => dia root
-    if (parent.parent_id === null) {
-      result.push(parent);
+  // 3. Masukkan parent only if not already in root
+  Object.values(parents).forEach((p) => {
+    if (!result.some((r) => r.unique_id === p.unique_id)) {
+      result.push(p);
     }
   });
 
-  const cleanedMenu = removeDuplicateInMenus(result);
-
-  return cleanedMenu;
-}
-
-function removeDuplicateInMenus(menuList) {
-  return menuList.map((menu) => {
-    if (!Array.isArray(menu.menus)) return menu;
-
-    const uniqueMap = new Map(); // unique_id → item
-
-    menu.menus.forEach((item) => {
-      uniqueMap.set(item.unique_id, item);
-    });
-
-    return {
-      ...menu,
-      menus: Array.from(uniqueMap.values()),
-    };
-  });
+  return result; // ⬅️ tidak perlu cleaning lagi
 }
 
 export const menuPeople = async (existingData) => {
@@ -118,8 +99,6 @@ export const menuPeople = async (existingData) => {
       const dedup = new Map();
 
       for (const m of menu) {
-        console.log(m);
-
         if (!dedup.has(m.unique_id)) {
           dedup.set(m.unique_id, m);
         }
