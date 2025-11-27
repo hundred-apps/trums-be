@@ -56,7 +56,7 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
       });
     }
 
-    await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
+    await BaseResponse(res, 201, req.result_token, upsert.message, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,
