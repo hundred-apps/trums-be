@@ -91,7 +91,17 @@ export const VerifyToken = () => async (req, res, next) => {
       const hasMaster = cekUser.user_permissions?.some((p) => p.permission?.permission_name === "superuser");
 
       // ==== FILTER PERMISSIONS ====
-      const filterName = (n) => n?.toLowerCase()?.includes(resource?.toLowerCase());
+      const normalize = (str) =>
+        str
+          ?.toLowerCase()
+          .trim()
+          .replace(/(es|s)$/, ""); // hapus s atau es di akhir
+
+      const filterName = (n) => {
+        if (!n || !resource) return false;
+        return normalize(n).includes(normalize(resource));
+      };
+
       let filtered =
         cleanUrl.resource === "catalogues" && cleanUrl.action === "inventory"
           ? cekUser.user_permissions.filter(
