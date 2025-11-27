@@ -4,33 +4,41 @@ function buildMenuTree(data) {
   const map = {};
   const roots = [];
 
-  // Step 1 — copy item dan hapus field parent
+  // Step 1 — buat map item utama
   data.forEach((item) => {
-    // buang field parent agar tidak ikut di tree
-    const { parent, ...cleanItem } = item;
-
-    map[item.unique_id] = {
-      ...cleanItem,
-      menus: [],
-    };
+    const { parent, ...cleanItem } = item; // hapus parent
+    map[item.unique_id] = { ...cleanItem, menus: [] };
   });
 
-  // Step 2 — susun tree
+  // Step 2 — pastikan parent yang hilang dibuat
   data.forEach((item) => {
-    if (item.parent_id) {
-      // masukkan sebagai child
-      const parent = map[item.parent_id];
-      if (parent) {
-        const exist = parent.menus.some((m) => m.unique_id === item.unique_id);
-        if (!exist) parent.menus.push(map[item.unique_id]);
+    if (item.parent_id && !map[item.parent_id]) {
+      // parent tidak ada di data awal → buat dari child.parent
+      const parentData = item.parent;
+      if (parentData) {
+        const { menus, parent, ...cleanParent } = parentData;
+        map[item.parent_id] = { ...cleanParent, menus: [] };
+        roots.push(map[item.parent_id]); // masukkan ke root
       }
-    } else {
-      // root
-      roots.push(map[item.unique_id]);
     }
   });
 
-  return roots;
+  // Step 3 — susun tree
+  Object.values(map).forEach((item) => {
+    if (item.parent_id && map[item.parent_id]) {
+      map[item.parent_id].menus.push(item);
+    } else if (!item.parent_id) {
+      roots.push(item);
+    }
+  });
+
+  // Step 4 — hilangkan root yang jadi child (hindari duplikat)
+  const childIds = new Set();
+  Object.values(map).forEach((p) => {
+    p.menus.forEach((c) => childIds.add(c.unique_id));
+  });
+
+  return roots.filter((r) => !childIds.has(r.unique_id));
 }
 
 export const menuPeople = async (existingData) => {
