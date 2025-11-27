@@ -1,41 +1,36 @@
 import MenuModel from "../models/MenuModel";
 
 function buildMenuTree(data) {
-  const parents = {};
-  const result = [];
+  const map = {};
+  const roots = [];
 
-  // 1. Kumpulkan parent unik
+  // Step 1 — copy item dan hapus field parent
   data.forEach((item) => {
-    if (item.parent && item.parent.unique_id) {
-      const p = item.parent;
-      if (!parents[p.unique_id]) {
-        parents[p.unique_id] = { ...p, menus: [] };
+    // buang field parent agar tidak ikut di tree
+    const { parent, ...cleanItem } = item;
+
+    map[item.unique_id] = {
+      ...cleanItem,
+      menus: [],
+    };
+  });
+
+  // Step 2 — susun tree
+  data.forEach((item) => {
+    if (item.parent_id) {
+      // masukkan sebagai child
+      const parent = map[item.parent_id];
+      if (parent) {
+        const exist = parent.menus.some((m) => m.unique_id === item.unique_id);
+        if (!exist) parent.menus.push(map[item.unique_id]);
       }
+    } else {
+      // root
+      roots.push(map[item.unique_id]);
     }
   });
 
-  // 2. Proses item (assign child + root)
-  data.forEach((item) => {
-    const cleanItem = { ...item };
-    delete cleanItem.parent;
-
-    if (item.parent_id && parents[item.parent_id]) {
-      parents[item.parent_id].menus.push(cleanItem);
-    }
-
-    if (item.parent_id === null) {
-      result.push({ ...cleanItem, menus: [] });
-    }
-  });
-
-  // 3. Masukkan parent only if not already in root
-  Object.values(parents).forEach((p) => {
-    if (!result.some((r) => r.unique_id === p.unique_id)) {
-      result.push(p);
-    }
-  });
-
-  return result; // ⬅️ tidak perlu cleaning lagi
+  return roots;
 }
 
 export const menuPeople = async (existingData) => {
