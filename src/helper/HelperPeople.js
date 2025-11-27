@@ -4,21 +4,19 @@ function buildMenuTree(data) {
   const map = {};
   const roots = [];
 
-  // Step 1 — buat map item utama
+  // Step 1 — map data utama
   data.forEach((item) => {
-    const { parent, ...cleanItem } = item; // hapus parent
+    const { parent, ...cleanItem } = item;
     map[item.unique_id] = { ...cleanItem, menus: [] };
   });
 
-  // Step 2 — pastikan parent yang hilang dibuat
+  // Step 2 — pastikan parent yang hilang dibuat (TANPA push ke root)
   data.forEach((item) => {
     if (item.parent_id && !map[item.parent_id]) {
-      // parent tidak ada di data awal → buat dari child.parent
       const parentData = item.parent;
       if (parentData) {
         const { menus, parent, ...cleanParent } = parentData;
         map[item.parent_id] = { ...cleanParent, menus: [] };
-        roots.push(map[item.parent_id]); // masukkan ke root
       }
     }
   });
@@ -32,7 +30,7 @@ function buildMenuTree(data) {
     }
   });
 
-  // Step 4 — hilangkan root yang jadi child (hindari duplikat)
+  // Step 4 — hilangkan root yang menjadi child
   const childIds = new Set();
   Object.values(map).forEach((p) => {
     p.menus.forEach((c) => childIds.add(c.unique_id));

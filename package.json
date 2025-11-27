@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "prisma": {
-  "seed": "node prisma/seed.js"
-},
+    "seed": "node prisma/seed.js"
+  },
   "scripts": {
     "pull:dev": "dotenv -e .env.development -- npx prisma db pull",
     "pull:prod": "dotenv -e .env.production -- npx prisma db pull",
@@ -23,7 +23,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@prisma/client": "^6.1.0",
+    "@prisma/client": "^6.18.0",
     "axios": "^1.7.9",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
@@ -36,7 +36,7 @@
     "jsonwebtoken": "^9.0.2",
     "md5": "^2.3.0",
     "multer": "^1.4.5-lts.1",
-    "prisma": "^6.1.0",
+    "prisma": "^6.18.0",
     "qrcode": "^1.5.4",
     "redis": "^4.7.0"
   },
