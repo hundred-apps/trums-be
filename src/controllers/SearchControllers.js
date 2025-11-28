@@ -119,7 +119,7 @@ SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
 
     const formattedResult = result.map((data) => {
       const locationString = [
-        data.id,
+        // data.id,
         data.name,
         data.districts?.name,
         data.districts?.regencies?.name,
