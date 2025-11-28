@@ -1604,6 +1604,8 @@ const TableConfig = {
       account: true,
       transaction_items: true,
       bank_account: true,
+      account_to: true,
+      bank_account_to: true,
       files: true,
     },
   },
