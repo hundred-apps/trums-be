@@ -3,13 +3,14 @@ import { ServiceBanks } from "../services/Banks";
 import BanksModel from "../models/BankModel";
 import { BaseResponse } from "../libs/BaseRespon";
 import ps from "../models/PrismaModel";
+import { VerifyToken } from "../libs/jwt";
 
 const BanksControllers = express.Router();
 
 const model = BanksModel;
 
 // create
-BanksControllers.post(`/banks-create`, async (req, res) => {
+BanksControllers.post(`/banks-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -32,7 +33,7 @@ BanksControllers.post(`/banks-create`, async (req, res) => {
 });
 
 // read
-BanksControllers.get(`/banks-read/:uid?`, async (req, res) => {
+BanksControllers.get(`/banks-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -73,7 +74,7 @@ BanksControllers.get(`/banks-read/:uid?`, async (req, res) => {
 });
 
 // delete
-BanksControllers.post(`/banks-delete`, async (req, res) => {
+BanksControllers.post(`/banks-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 

@@ -2,13 +2,13 @@ import express from "express";
 import BankAccountsModel from "../models/BankAccountsModel";
 import { ServiceBankAccounts } from "../services/BankAccounts";
 import { BaseResponse } from "../libs/BaseRespon";
+import { VerifyToken } from "../libs/jwt";
 
 const BanksAccountsControllers = express.Router();
 
 const model = BankAccountsModel;
-
 // create
-BanksAccountsControllers.post(`/bank-accounts-create`, async (req, res) => {
+BanksAccountsControllers.post(`/bank-accounts-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
@@ -28,7 +28,7 @@ BanksAccountsControllers.post(`/bank-accounts-create`, async (req, res) => {
 });
 
 // read
-BanksAccountsControllers.get(`/bank-accounts-read/:uid?`, async (req, res) => {
+BanksAccountsControllers.get(`/bank-accounts-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -69,7 +69,7 @@ BanksAccountsControllers.get(`/bank-accounts-read/:uid?`, async (req, res) => {
 });
 
 // delete
-BanksAccountsControllers.post(`/bank-accounts-delete`, async (req, res) => {
+BanksAccountsControllers.post(`/bank-accounts-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
 
