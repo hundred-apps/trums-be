@@ -6,6 +6,7 @@ import BanksModel from "../models/BankModel";
 import { ServiceBanks } from "./Banks";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
+import { validateEntity } from "../libs/ValidityEntity";
 
 const model = BankAccountsModel;
 
@@ -75,7 +76,7 @@ export class ServiceBankAccounts {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -94,61 +95,55 @@ export class ServiceBankAccounts {
         this.bank_id = await banks.unique_id;
       }
     } else {
-      const banks = await new ServiceBanks({ unique_id: this.bank_id });
-      const find = await banks.get();
+      const findBank = await validateEntity(tx, "banks", this.bank_id, "bank");
 
-      if (!find) {
-        throw new Error(`bank tidak ditemukan`);
-      }
-
-      this.bank_name = find.bank_name;
+      this.bank_name = findBank.bank_name;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.bank_accounts.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "bank_accounts",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // const upsert = await ps.$transaction(async (tx) => {
+    // upsert
+    const result = await tx.bank_accounts.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "bank_accounts",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

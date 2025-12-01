@@ -2,6 +2,7 @@ import express from "express";
 import { ServiceBanks } from "../services/Banks";
 import BanksModel from "../models/BankModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import ps from "../models/PrismaModel";
 
 const BanksControllers = express.Router();
 
@@ -16,7 +17,10 @@ BanksControllers.post(`/banks-create`, async (req, res) => {
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const banks = await new ServiceBanks(data);
-    const upsert = await banks.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await banks.upsert(tx);
+    });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

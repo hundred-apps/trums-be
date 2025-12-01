@@ -4,13 +4,17 @@ import ps from "../models/PrismaModel";
 import BanksModel from "../models/BankModel";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
+import { ServiceBankAccounts } from "./BankAccounts";
+import TableConfig from "../config/TableConfig";
 
 const model = BanksModel;
+const config = TableConfig["banks"];
 
 export class ServiceBanks {
   unique_id = "";
   bank_name = "";
   created_by = "";
+  bank_accounts = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -36,9 +40,7 @@ export class ServiceBanks {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        people: true,
-      },
+      include: config.includes,
     });
 
     return !existingData ? false : existingData;
@@ -57,9 +59,7 @@ export class ServiceBanks {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        people: true,
-      },
+      include: config.includes,
     });
 
     return {
@@ -74,25 +74,26 @@ export class ServiceBanks {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { bank_accounts, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
     const upsert = await ps.$transaction(async (tx) => {
       // upsert
       const result = await tx.banks.upsert({
         where: {
-          unique_id: this.unique_id,
+          unique_id: data.unique_id,
         },
         update: {
-          ...this,
+          ...data,
           updated_at: generateDate,
         },
         create: {
-          ...this,
+          ...data,
           created_at: generateDate,
           updated_at: generateDate,
         },
@@ -102,13 +103,23 @@ export class ServiceBanks {
         throw new Error(`Failed to upsert  ${result}`);
       }
 
+      if (bank_accounts && bank_accounts.length > 0) {
+        for (const element of bank_accounts) {
+          element.bank_id = result.unique_id;
+          element.bank_name = data.bank_name && result.bank_name;
+          element.created_by = data.created_by;
+
+          await new ServiceBankAccounts(element).upsert(tx);
+        }
+      }
+
       // insert log
       const dataLog = {
-        dataLog: this,
+        dataLog: data,
         reference: "banks",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
-        created_by: this.created_by,
+        created_by: data.created_by,
         version: +newVersion,
       };
 
@@ -120,7 +131,7 @@ export class ServiceBanks {
         throw new Error(insertLog.message);
       }
 
-      return result;
+      return tx.banks.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
     });
 
     return {

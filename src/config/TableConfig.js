@@ -525,6 +525,7 @@ const TableConfig = {
     model: BanksModel,
     includes: {
       bank_accounts: true,
+      people: true,
     },
   },
   bank_accounts: {
