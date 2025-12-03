@@ -267,9 +267,9 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
       total_page: totalPages,
       total_data: totalData,
       limit: parsedLimit,
-      query: paginatedResults, // Ini yang sudah di-paginate dengan benar
+      // query: paginatedResults, // Ini yang sudah di-paginate dengan benar
     };
-    await BaseResponse(res, 201, req.result_token, false, "berhasil", true, extra);
+    await BaseResponse(res, 200, req.result_token, paginatedResults, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
