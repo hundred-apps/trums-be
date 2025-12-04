@@ -1,6 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles } from "../../helper/HelperFiles";
 import { menuPeople } from "../../helper/HelperPeople";
+import { InsertPeopleDevices } from "../../helper/HelperPeopleDevices";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import {
@@ -14,12 +15,14 @@ import {
 import { HandleVersion } from "../../libs/HandleVersion";
 import { SignJwt } from "../../libs/jwt";
 import MenuModel from "../../models/MenuModel";
+import PeopleDevicesModel from "../../models/PeopleDevicesModel";
 import PeopleModel from "../../models/PeopleModel";
 import UserPermissionModel from "../../models/UserPermissionModel";
 import { ServiceContact } from "../Contact";
 import { FileHandler } from "../File";
 import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
+import { ServicesPeopleDevices } from "../PeopleDevices";
 
 const model = PeopleModel;
 const config = TableConfig["people"];
@@ -37,6 +40,7 @@ export class ServicesPeople {
   gid = 0;
   photo = {};
   contacts = [];
+  people_devices = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -147,14 +151,23 @@ export class ServicesPeople {
     const existingData = await this.getGid();
     const newVersion = await HandleVersion(existingData);
 
-    let { photo, contacts, ...dataWithoutPhoto } = this;
+    let { photo, contacts, people_devices, ...dataWithoutPhoto } = this;
 
-    const DataJwt = {
+    let DataJwt = {
       unique_id: existingData.unique_id ?? null,
       unique_code: existingData.unique_code ?? null,
       gid: existingData.gid ?? null,
       photo: existingData.photo ?? null,
     };
+
+    if (people_devices && people_devices.length > 0) {
+      DataJwt = {
+        ...DataJwt,
+        platform: people_devices[0].platform,
+        fcm_token: people_devices[0].fcm_token,
+        identifier: people_devices[0].identifier,
+      };
+    }
 
     dataWithoutPhoto.type = dataWithoutPhoto.type ?? "basic";
 
@@ -181,6 +194,7 @@ export class ServicesPeople {
 
       // kombinasi valid + existingData ada → sukses
       const token = await SignJwt({ app: "trums", user: DataJwt, type: dataWithoutPhoto.type ?? "basic" });
+      await InsertPeopleDevices(tx, people_devices, existingData.unique_id, token);
 
       return {
         success: true,
@@ -245,6 +259,12 @@ export class ServicesPeople {
         dataWithoutPhoto.unique_id = await GenerateString();
       }
 
+      if (Object.keys(whereCondition).length === 0) {
+        whereCondition = {
+          unique_id: dataWithoutPhoto.unique_id,
+        };
+      }
+
       // Upsert people
       const result = await tx.people.upsert({
         where: whereCondition,
@@ -277,7 +297,7 @@ export class ServicesPeople {
 
       // Log perubahan
       const peopleLog = {
-        dataLog: this,
+        dataLog: dataWithoutPhoto,
         reference: "people",
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
@@ -289,7 +309,10 @@ export class ServicesPeople {
       if (!logResult.success) throw new Error(logResult.message);
 
       const finalResult = await this.processData(result);
+
       const token = await SignJwt({ app: "trums", user: DataJwt });
+
+      await InsertPeopleDevices(tx, people_devices, result.unique_id, token);
 
       return {
         success: true,
@@ -315,33 +338,28 @@ export class ServicesPeople {
     this.#set(result);
   }
 
-  async login() {
-    const existingData = await this.getGid();
-
-    if (!existingData) {
-      return {
-        success: false,
-        message: "user tidak ditemukan",
-      };
-    }
-
-    const cekPassword = await ComparePassword(this.password, existingData.password);
-
-    if (!cekPassword) {
-      return {
-        success: false,
-        message: "password salah",
-      };
-    }
-
-    const token = await SignJwt({
-      app: "trums",
-      user: existingData,
+  async logout() {
+    const findDevices = await PeopleDevicesModel.findFirst({
+      where: {
+        access_token: this.access_token,
+      },
     });
+
+    if (findDevices) {
+      const update = await PeopleDevicesModel.update({
+        where: {
+          unique_id: findDevices.unique_id,
+        },
+        data: {
+          is_active: false,
+          access_token: null,
+        },
+      });
+    }
+
     return {
       success: true,
-      message: "berhasil",
-      token: token,
+      message: "berhasil logout",
     };
   }
 

@@ -232,6 +232,24 @@ PeopleControllers.get(`/people-menu`, VerifyToken(), async (req, res) => {
   }
 });
 
+// logout
+PeopleControllers.post(`/people-logout`, VerifyToken(), async (req, res) => {
+  try {
+    var data = await req.body;
+    data = { ...data, access_token: req.token };
+
+    const people = new ServicesPeople(data);
+    const logout = await people.logout();
+
+    await BaseResponse(res, 201, req.result_token, false, "berhasil logout");
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 // delete
 PeopleControllers.post(`/people-delete`, VerifyToken(), async (req, res) => {
   try {

@@ -804,6 +804,22 @@ model offers_item_vendor_tax {
 // PUBLIC END 
 
 // HUMAN CAPITAL 
+model people_devices {
+  unique_id    String   @id @unique
+  people_id    String?
+  is_active    Boolean? @default(true)
+  platform     String?  @db.VarChar(10)
+  version      String?  @db.VarChar(10)
+  identifier   String?  @unique @db.VarChar(50)
+  fcm_token    String?  @db.Text
+  access_token String?  @db.Text
+  last_active  Int
+  created_at   Int
+  updated_at   Int
+
+  people people? @relation(fields: [people_id], references: [unique_id], onDelete: Cascade)
+}
+
 model people {
   id             Int     @id @default(autoincrement())
   unique_id      String? @unique
@@ -918,6 +934,7 @@ model people {
   position_permissions             position_permissions[]
   approval_permission_pic          approval_permission_pic[]
   created_approval_permission_pic  approval_permission_pic[]          @relation("created_by")
+  people_devices                   people_devices[]
 }
 
 model departements {

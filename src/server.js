@@ -94,6 +94,7 @@ import AdjustmentsTransactionControllers from "./controllers/AdjustmentsTransact
 import ReferenceTransactionControllers from "./controllers/ReferenceTransactionControllers";
 import PurchaseOrderItemBankControllers from "./controllers/scm/PurchaseOrderBankControllers";
 import ApprovalPermissionPicControllers from "./controllers/ApprovalPermissionPicControllers";
+import PeopleDevicesControllers from "./controllers/PeopleDevicesControllers";
 
 LoadEnv();
 export const app = express();
@@ -197,6 +198,7 @@ app.use("/api", AdjustmentsTransactionControllers);
 app.use("/api", ReferenceTransactionControllers);
 app.use("/api", PurchaseOrderItemBankControllers);
 app.use("/api", ApprovalPermissionPicControllers);
+app.use("/api", PeopleDevicesControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

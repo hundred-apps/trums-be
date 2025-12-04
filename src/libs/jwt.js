@@ -8,6 +8,7 @@ import TableConfig from "../config/TableConfig";
 import LogModel from "../models/LogModel";
 import PermissionModel from "../models/PermissionModel";
 import UserPermissionModel from "../models/UserPermissionModel";
+import PeopleDevicesModel from "../models/PeopleDevicesModel";
 
 LoadEnv();
 
@@ -40,7 +41,8 @@ export const VerifyToken = () => async (req, res, next) => {
       body.flag === "form" ||
       param.flag === "form" ||
       (cleanUrl.resource === "check" && cleanUrl.action === "permission") ||
-      (cleanUrl.resource === "search" && cleanUrl.action === "indonesia")
+      (cleanUrl.resource === "search" && cleanUrl.action === "indonesia") ||
+      (cleanUrl.resource === "people" && cleanUrl.action === "logout")
         ? "form"
         : "list";
 
@@ -62,6 +64,22 @@ export const VerifyToken = () => async (req, res, next) => {
       if (err) {
         await cleanupFiles(files);
         return res.status(401).json({ success: false, message: "Failed to authenticate token", error: err });
+      }
+
+      const cekUserDevice = await PeopleDevicesModel.findFirst({
+        where: {
+          people_id: decoded.user.unique_id,
+          platform: decoded.user.platform,
+          identifier: decoded.user.identifier,
+        },
+      });
+
+      if (!cekUserDevice.access_token) {
+        return res.status(401).json({ success: false, message: "please login" });
+      }
+
+      if (cekUserDevice === null || cekUserDevice.identifier !== decoded.user.identifier) {
+        return res.status(401).json({ success: false, message: "user berbeda" });
       }
 
       // ==== GET USER ====
@@ -99,7 +117,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
       const filterName = (n) => {
         if (!n || !resource) return false;
-        return normalize(n).includes(normalize(resource));
+        return normalize(n)?.includes(normalize(resource));
       };
 
       let filtered =
@@ -107,7 +125,7 @@ export const VerifyToken = () => async (req, res, next) => {
           ? cekUser.user_permissions.filter(
               (p) =>
                 p.permission &&
-                ["catalogues", "inventory"].some((x) => p.permission.permission_name?.toLowerCase().includes(x))
+                ["catalogues", "inventory"].some((x) => p.permission.permission_name?.toLowerCase()?.includes(x))
             )
           : cekUser.user_permissions.filter((p) => p.permission && filterName(p.permission.permission_name));
 
@@ -176,6 +194,7 @@ export const VerifyToken = () => async (req, res, next) => {
       if (flag) delete body.flag;
       req.result_token = cekUser;
       req.relation = relation || [];
+      req.token = token;
 
       return next();
     });
