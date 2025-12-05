@@ -15,6 +15,10 @@ LoadEnv();
 const model = PeopleModel;
 
 export const SignJwt = (payload) => {
+  delete payload.user.photo;
+  delete payload.user.fcm_token;
+  delete payload.user.platforms;
+
   if (payload?.type === "superuser") {
     return jwt.sign(payload, process.env.SECRET_KEY); // tanpa expiresIn
   }
@@ -69,7 +73,7 @@ export const VerifyToken = () => async (req, res, next) => {
       const cekUserDevice = await PeopleDevicesModel.findFirst({
         where: {
           people_id: decoded.user.unique_id,
-          platform: decoded.user.platform,
+          // platform: decoded.user.platform,
           identifier: decoded.user.identifier,
         },
       });
