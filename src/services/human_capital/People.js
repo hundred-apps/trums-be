@@ -339,6 +339,8 @@ export class ServicesPeople {
   }
 
   async logout() {
+    const generateDate = await GenerateDate();
+
     const findDevices = await PeopleDevicesModel.findFirst({
       where: {
         access_token: this.access_token,
@@ -353,6 +355,7 @@ export class ServicesPeople {
         data: {
           is_active: false,
           access_token: null,
+          last_active: generateDate,
         },
       });
     }
