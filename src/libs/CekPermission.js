@@ -125,6 +125,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
 
       // Alias resource
       const aliasResource = permissionAlias[fixedResource];
+
       if (aliasResource) {
         const aliasTarget = `${aliasResource}-${action}`;
         const aliasBase = aliasResource;

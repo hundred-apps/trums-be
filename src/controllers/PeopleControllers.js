@@ -233,7 +233,7 @@ PeopleControllers.get(`/people-menu`, VerifyToken(), async (req, res) => {
 });
 
 // logout
-PeopleControllers.post(`/people-logout`, VerifyToken(), async (req, res) => {
+PeopleControllers.get(`/people-logout`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     data = { ...data, access_token: req.token };

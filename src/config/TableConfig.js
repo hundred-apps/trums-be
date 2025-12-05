@@ -85,6 +85,7 @@ import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
 import AdjustmentsTransactionModel from "../models/AdjustmentsTransactionModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import PurchaseOrderBankModel from "../models/scm/PurchaseOrderBankModel";
+import PeopleDevicesModel from "../models/PeopleDevicesModel";
 
 const TableConfig = {
   catalogues: {
@@ -853,6 +854,24 @@ const TableConfig = {
       contacts: true,
       address: true,
       companies: true,
+    },
+  },
+  people_devices: {
+    oneToMany: [],
+    oneToOne: ["people"],
+    searchFields: [
+      "unique_id",
+      "people_id",
+      "platform",
+      "version",
+      "identifier",
+      "device_name",
+      "fcm_token",
+      "access_token",
+    ],
+    model: PeopleDevicesModel,
+    includes: {
+      people: true,
     },
   },
   positions: {
