@@ -16,6 +16,7 @@ export class ServicesPeopleDevices {
   platform = "";
   version = "";
   identifier = "";
+  device_name = "";
   fcm_token = "";
   access_token = "";
   last_active = 0;

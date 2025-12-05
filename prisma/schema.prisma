@@ -811,6 +811,7 @@ model people_devices {
   platform     String?  @db.VarChar(10)
   version      String?  @db.VarChar(10)
   identifier   String?  @unique @db.VarChar(255)
+  device_name  String?  @db.VarChar(50)
   fcm_token    String?  @db.Text
   access_token String?  @db.Text
   last_active  Int
