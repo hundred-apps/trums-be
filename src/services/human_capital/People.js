@@ -14,6 +14,7 @@ import {
 } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { SignJwt } from "../../libs/jwt";
+import { validateEntity } from "../../libs/ValidityEntity";
 import MenuModel from "../../models/MenuModel";
 import PeopleDevicesModel from "../../models/PeopleDevicesModel";
 import PeopleModel from "../../models/PeopleModel";
@@ -152,6 +153,14 @@ export class ServicesPeople {
     const newVersion = await HandleVersion(existingData);
 
     let { photo, contacts, people_devices, ...dataWithoutPhoto } = this;
+
+    if (dataWithoutPhoto.departement_id) {
+      const findDepartemen = await validateEntity(tx, "departements", dataWithoutPhoto.departement_id, "departement");
+    }
+
+    if (dataWithoutPhoto.position_id) {
+      const findPosition = await validateEntity(tx, "positions", dataWithoutPhoto.position_id, "position");
+    }
 
     let DataJwt = {
       unique_id: existingData.unique_id ?? null,
@@ -325,7 +334,7 @@ export class ServicesPeople {
         await DeleteFiles(uploadedFileId.filename);
       }
 
-      throw new Error(`people error : `, error);
+      throw new Error(`people error : `, error.message);
     }
   }
 

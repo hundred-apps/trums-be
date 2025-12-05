@@ -66,6 +66,10 @@ export class ServicesPeopleDevices {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
 
+    if (!existingData) {
+      if (!this.identifier) throw new Error("people devices error : identifier is required");
+    }
+
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;
@@ -78,7 +82,7 @@ export class ServicesPeopleDevices {
       const findPeople = await validateEntity(tx, "people", this.people_id, "people");
     }
 
-    // upsert catalog
+    // upsert
     const result = await tx.people_devices.upsert({
       where: {
         identifier: this.identifier,
