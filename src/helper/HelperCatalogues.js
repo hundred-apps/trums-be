@@ -101,7 +101,7 @@ export const HelperContacts = async (tx, data, type) => {
 
         upsertContact = Upsert.message;
       } else {
-        throw new Error(`catalogue dengan ID ${vendor_name} tidak ditemukan`);
+        throw new Error(`contact dengan ID ${vendor_id} tidak ditemukan`);
       }
     }
   }
