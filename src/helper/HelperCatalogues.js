@@ -54,13 +54,23 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
   return UpsertCatalogue;
 };
 
-export const HelperContacts = async (tx, data) => {
+export const HelperContacts = async (tx, data, type) => {
   let upsertContact;
+  var vendor_id;
+  var vendor_name;
 
-  if (data.vendor_name && !data.vendor_id) {
+  if (type === "customer") {
+    vendor_id = data.customer_id ?? null;
+    vendor_name = data.customer_name ?? null;
+  } else if (type === "vendor") {
+    vendor_id = data.vendor_id ?? null;
+    vendor_name = data.vendor_name ?? null;
+  }
+
+  if (vendor_name && !vendor_id) {
     // Cek apakah nama catalogue sudah ada
     const existingContacts = await tx.contacts.findFirst({
-      where: { name: data.vendor_name },
+      where: { name: vendor_name },
     });
 
     if (existingContacts) {
@@ -69,37 +79,43 @@ export const HelperContacts = async (tx, data) => {
     } else {
       // kalau belum ada, buat baru
       const Upsert = await new ServiceContact({
-        name: data.vendor_name,
+        name: vendor_name,
         created_by: data.created_by,
       }).upsert(tx);
 
       upsertContact = Upsert.message;
     }
-  } else if (data.vendor_id) {
+  } else if (vendor_id) {
     upsertContact = await new ServiceContact({
-      unique_id: data.vendor_id,
+      unique_id: vendor_id,
     }).get();
 
     if (!upsertContact) {
-      if (data.vendor_name) {
+      if (vendor_name) {
         // Kalau vendor_name ada, buat baru
         const Upsert = await new ServiceContact({
-          unique_id: data.vendor_id,
-          name: data.vendor_name,
+          unique_id: vendor_id,
+          name: vendor_name,
           created_by: data.created_by,
         }).upsert(tx);
 
         upsertContact = Upsert.message;
       } else {
-        throw new Error(`catalogue dengan ID ${data.vendor_name} tidak ditemukan`);
+        throw new Error(`catalogue dengan ID ${vendor_name} tidak ditemukan`);
       }
     }
   }
 
   if (upsertContact) {
-    data.vendor_id = upsertContact.unique_id;
-    data.vendor_name = upsertContact.name;
-    data.vendor_version = upsertContact.version;
+    if (type === "customer") {
+      data.customer_id = upsertContact.unique_id;
+      data.customer_name = upsertContact.name;
+      data.customer_version = upsertContact.version;
+    } else if (type === "vendor") {
+      data.vendor_id = upsertContact.unique_id;
+      data.vendor_name = upsertContact.name;
+      data.vendor_version = upsertContact.version;
+    }
   }
 
   return upsertContact;
