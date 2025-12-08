@@ -28,6 +28,11 @@ export class ServiceInvoices {
   customer_id = "";
   customer_name = "";
   customer_version = 0;
+
+  vendor_id = "";
+  vendor_name = "";
+  vendor_version = 0;
+
   billing_address_id = "";
   billing_address_version = 0;
   invoice_date = 0;
@@ -134,6 +139,8 @@ export class ServiceInvoices {
     if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.received_date) data.received_date = +data.received_date;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
+    if (data.vendor_version) data.vendor_version = +data.vendor_version;
+    if (data.customer_version) data.customer_version = +data.customer_version;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -162,6 +169,16 @@ export class ServiceInvoices {
           }
           data.customer_name = data.customer_name || customer.name;
           data.customer_version = +(data.customer_version || customer.version);
+        }
+
+        // Handle vendor (contact)
+        if (data.vendor_id) {
+          const vendor = await tx.contacts.findUnique({ where: { unique_id: data.vendor_id } });
+          if (!vendor) {
+            throw new Error(`vendor with ID ${data.vendor_id} not found`);
+          }
+          data.vendor_name = data.vendor_name || vendor.name;
+          data.vendor_version = +(data.vendor_version || vendor.version);
         }
 
         // Handle billing address

@@ -78,7 +78,7 @@ export const VerifyToken = () => async (req, res, next) => {
         },
       });
 
-      if (!cekUserDevice.access_token) {
+      if (!cekUserDevice?.access_token) {
         return res.status(401).json({ success: false, message: "please login" });
       }
 
