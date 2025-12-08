@@ -2587,6 +2587,7 @@ enum status_contracts {
 enum payment_method {
   cash
   bank
+  giro
 }
 
 enum periode {
