@@ -1,4 +1,5 @@
 import { CatalogueExample } from "../services/Catalogues";
+import { ServiceContact } from "../services/Contact";
 
 export const HelperCatalogue = async (tx, data, type = "item") => {
   let UpsertCatalogue;
@@ -51,4 +52,55 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
   }
 
   return UpsertCatalogue;
+};
+
+export const HelperContacts = async (tx, data) => {
+  let upsertContact;
+
+  if (data.vendor_name && !data.vendor_id) {
+    // Cek apakah nama catalogue sudah ada
+    const existingContacts = await tx.contacts.findFirst({
+      where: { name: data.vendor_name },
+    });
+
+    if (existingContacts) {
+      // kalau sudah ada, pakai yang existing
+      upsertContact = existingContacts;
+    } else {
+      // kalau belum ada, buat baru
+      const Upsert = await new ServiceContact({
+        name: data.vendor_name,
+        created_by: data.created_by,
+      }).upsert(tx);
+
+      upsertContact = Upsert.message;
+    }
+  } else if (data.vendor_id) {
+    upsertContact = await new ServiceContact({
+      unique_id: data.vendor_id,
+    }).get();
+
+    if (!upsertContact) {
+      if (data.vendor_name) {
+        // Kalau vendor_name ada, buat baru
+        const Upsert = await new ServiceContact({
+          unique_id: data.vendor_id,
+          name: data.vendor_name,
+          created_by: data.created_by,
+        }).upsert(tx);
+
+        upsertContact = Upsert.message;
+      } else {
+        throw new Error(`catalogue dengan ID ${data.vendor_name} tidak ditemukan`);
+      }
+    }
+  }
+
+  if (upsertContact) {
+    data.vendor_id = upsertContact.unique_id;
+    data.vendor_name = upsertContact.name;
+    data.vendor_version = upsertContact.version;
+  }
+
+  return upsertContact;
 };

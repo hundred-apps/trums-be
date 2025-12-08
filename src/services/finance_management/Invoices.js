@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperContacts } from "../../helper/HelperCatalogues";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelpeInvoiceRelation, HelperInvoiceRefence } from "../../helper/HelperInvoice";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
@@ -172,14 +173,16 @@ export class ServiceInvoices {
         }
 
         // Handle vendor (contact)
-        if (data.vendor_id) {
-          const vendor = await tx.contacts.findUnique({ where: { unique_id: data.vendor_id } });
-          if (!vendor) {
-            throw new Error(`vendor with ID ${data.vendor_id} not found`);
-          }
-          data.vendor_name = data.vendor_name || vendor.name;
-          data.vendor_version = +(data.vendor_version || vendor.version);
-        }
+        // if (data.vendor_id) {
+        //   const vendor = await tx.contacts.findUnique({ where: { unique_id: data.vendor_id } });
+        //   if (!vendor) {
+        //     throw new Error(`vendor with ID ${data.vendor_id} not found`);
+        //   }
+        //   data.vendor_name = data.vendor_name || vendor.name;
+        //   data.vendor_version = +(data.vendor_version || vendor.version);
+        // }
+
+        const upsertVendor = await HelperContacts(tx, data);
 
         // Handle billing address
         if (data.billing_address_id) {
