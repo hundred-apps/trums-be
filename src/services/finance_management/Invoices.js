@@ -33,6 +33,8 @@ export class ServiceInvoices {
   vendor_id = "";
   vendor_name = "";
   vendor_version = 0;
+  vendor_address_id = "";
+  vendor_address_version = "";
 
   billing_address_id = "";
   billing_address_version = 0;
@@ -176,9 +178,18 @@ export class ServiceInvoices {
         if (data.billing_address_id) {
           const address = await tx.address.findUnique({ where: { unique_id: data.billing_address_id } });
           if (!address) {
-            throw new Error(`Address with ID ${data.billing_address_id} not found`);
+            throw new Error(`billing address with ID ${data.billing_address_id} not found`);
           }
           data.billing_address_version = +(data.billing_address_version || address.version);
+        }
+
+        // Handle vendor address
+        if (data.vendor_address_id) {
+          const address = await tx.address.findUnique({ where: { unique_id: data.vendor_address_id } });
+          if (!address) {
+            throw new Error(`vendor address with ID ${data.vendor_address_id} not found`);
+          }
+          data.vendor_address_version = +(data.vendor_address_version || address.version);
         }
 
         // Handle bank

@@ -109,20 +109,21 @@ model address {
   updated_at      Int
   version         Int     @default(1)
 
-  people             people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  contact            contacts?            @relation(fields: [contact_id], references: [unique_id])
-  villages           villages?            @relation(fields: [village_id], references: [id])
-  bills              bills[]
-  deliveries         deliveries[]
-  purchase_order     purchase_order[]
-  inventory_movement inventory_movement[]
-  coordinates        coordinates?
-  company_address    company_address[]
-  invoices           invoices[]
-  delivery_orders    orders[]             @relation("delivery_address")
-  billing_orders     orders[]             @relation("billing_address")
-  inquiries          inquiries[]
-  canvassing         canvassing[]
+  people                  people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  contact                 contacts?            @relation(fields: [contact_id], references: [unique_id])
+  villages                villages?            @relation(fields: [village_id], references: [id])
+  bills                   bills[]
+  deliveries              deliveries[]
+  purchase_order          purchase_order[]
+  inventory_movement      inventory_movement[]
+  coordinates             coordinates?
+  company_address         company_address[]
+  invoices                invoices[]
+  invoices_vendor_address invoices[]           @relation("vendor_address")
+  delivery_orders         orders[]             @relation("delivery_address")
+  billing_orders          orders[]             @relation("billing_address")
+  inquiries               inquiries[]
+  canvassing              canvassing[]
 }
 
 model taxs {
@@ -2139,6 +2140,8 @@ model invoices {
   vendor_id               String?
   vendor_name             String?
   vendor_version          Int?
+  vendor_address_id       String?
+  vendor_address_version  Int?
   billing_address_id      String?
   billing_address_version Int?
   invoice_date            Int?
@@ -2170,6 +2173,7 @@ model invoices {
   account         accounts?       @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
   bank_account    bank_accounts?  @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
   billing_address address?        @relation(fields: [billing_address_id], references: [unique_id], onDelete: Cascade)
+  vendor_address  address?        @relation("vendor_address", fields: [vendor_address_id], references: [unique_id], onDelete: Cascade)
   invoice_item    invoice_item[]
   files           files_invoice[]
 }
