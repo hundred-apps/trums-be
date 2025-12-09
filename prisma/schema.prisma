@@ -645,6 +645,7 @@ model transaction_recaps_item {
 model pricetag {
   unique_id         String              @id @unique
   name              String?
+  subject           String?
   location_id       String?
   reference         reference_pricetag?
   reference_id      String?

@@ -440,7 +440,7 @@ const TableConfig = {
   pricetag: {
     oneToMany: ["pricetag_item", "pricetag_condition"],
     oneToOne: ["people", "owner", "to", "location"],
-    searchFields: ["unique_id", "name", "location.name"],
+    searchFields: ["unique_id", "name", "location.name", "subject", "reference_id", "note", "owner_id", "to_id"],
     model: PriceTagModel,
     includes: {
       owner: true,
