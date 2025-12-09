@@ -1084,7 +1084,7 @@ model approval_permission_pic {
   version        Int
 
   created     people?       @relation("created_by", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people      people?       @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
+  pic         people?       @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
   permission  permissions?  @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
   departement departements? @relation(fields: [departement_id], references: [unique_id], onDelete: Cascade)
   position    positions?    @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)

@@ -618,7 +618,11 @@ const TableConfig = {
       },
       permissions: {
         include: {
-          approval_permission_pic: true,
+          approval_permission_pic: {
+            include: {
+              pic: true,
+            },
+          },
         },
       },
       people: true,
