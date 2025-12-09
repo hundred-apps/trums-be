@@ -62,8 +62,6 @@ MenuControllers.get(`/menu-read/:uid?`, async (req, res) => {
 
       if (!find) {
         return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
-
-        return;
       }
 
       result = find;
