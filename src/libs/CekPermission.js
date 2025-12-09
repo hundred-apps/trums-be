@@ -87,8 +87,12 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     const slug = e?.permission?.slug;
 
     // kasus khusus: item-request-read bisa digantikan oleh inquiries-read
-    if (`${fixedResource}-${action}` === "item-request-read") {
+    if (`${fixedResource}-${action}` === "item-request-create") {
+      if (slug === "inquiries-create") return true;
+    } else if (`${fixedResource}-${action}` === "item-request-read") {
       if (slug === "inquiries-read") return true;
+    } else if (`${fixedResource}-${action}` === "item-request-delete") {
+      if (slug === "inquiries-delete") return true;
     }
 
     // cek slug normal
