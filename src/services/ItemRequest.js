@@ -163,8 +163,9 @@ export class ServicesItemRequest {
     }
 
     // Handle unit insertion
-    if (data.unit_name) {
+    if (data.unit_name || data.unit_id) {
       const unit = await this.handleUnit(data.unit_id, data.unit_name, data.created_by, tx);
+
       data.unit_id = unit.unique_id;
       data.unit_version = data.unit_version ? data.unit_version : unit.version;
     }
@@ -254,10 +255,19 @@ export class ServicesItemRequest {
   // handle unit
   async handleUnit(unitId, unitName, createdBy, tx) {
     var find;
+
     if (unitId) {
       const cek = await UnitsModel.findUnique({
         where: {
           unique_id: unitId,
+        },
+      });
+
+      find = cek ? cek : false;
+    } else if (unitName) {
+      const cek = await UnitsModel.findFirst({
+        where: {
+          name: unitName,
         },
       });
 
@@ -267,7 +277,11 @@ export class ServicesItemRequest {
     }
 
     if (find) {
-      return find.unique_id;
+      return {
+        unique_id: find.unique_id,
+        name: find.name,
+        version: find.version,
+      };
     } else {
       const dataUnit = {
         unique_id: unitId,
