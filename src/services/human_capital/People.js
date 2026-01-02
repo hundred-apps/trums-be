@@ -319,6 +319,9 @@ export class ServicesPeople {
 
       const finalResult = await this.processData(result);
 
+      DataJwt.unique_id = result.unique_id;
+      DataJwt.unique_code = result.unique_code ?? null;
+
       const token = await SignJwt({ app: "trums", user: DataJwt });
 
       await InsertPeopleDevices(tx, people_devices, result.unique_id, token);
