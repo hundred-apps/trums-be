@@ -179,6 +179,7 @@ export class ServicesPeople {
     }
 
     dataWithoutPhoto.type = dataWithoutPhoto.type ?? "basic";
+    var type = dataWithoutPhoto.type ?? "basic";
 
     // ambil field apa saja yang dikirim
     const keys = Object.keys(dataWithoutPhoto);
@@ -322,7 +323,7 @@ export class ServicesPeople {
       DataJwt.unique_id = result.unique_id;
       DataJwt.unique_code = result.unique_code ?? null;
 
-      const token = await SignJwt({ app: "trums", user: DataJwt });
+      const token = await SignJwt({ app: "trums", user: DataJwt, type });
 
       await InsertPeopleDevices(tx, people_devices, result.unique_id, token);
 
