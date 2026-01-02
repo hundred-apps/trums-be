@@ -106,7 +106,6 @@ export class ServicesItemRequest {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     const { item_request_trail, ...data } = this;
-
     data.version = +newVersion;
 
     ["approved_qty", "request_qty", "rejected_qty", "quantity"].forEach((key) => {
@@ -116,6 +115,7 @@ export class ServicesItemRequest {
     const request = data?.request_qty ?? existingData?.request_qty ?? 0;
     const approved = data?.approved_qty ?? existingData?.approved_qty ?? 0;
     const rejected = data?.rejected_qty ?? existingData?.rejected_qty ?? 0;
+    if (data.unit_name) data.unit_name = data.unit_name.toLocaleLowerCase();
 
     const processed = approved + rejected;
     const remaining = request - processed;
@@ -257,7 +257,7 @@ export class ServicesItemRequest {
     var find;
 
     if (unitId) {
-      const cek = await UnitsModel.findUnique({
+      const cek = await tx.units.findUnique({
         where: {
           unique_id: unitId,
         },
@@ -265,7 +265,7 @@ export class ServicesItemRequest {
 
       find = cek ? cek : false;
     } else if (unitName) {
-      const cek = await UnitsModel.findFirst({
+      const cek = await tx.units.findFirst({
         where: {
           name: unitName,
         },
