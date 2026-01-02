@@ -191,7 +191,7 @@ export class ServicesPeople {
     const hasPhoneAndType = keys.length === 2 && !!dataWithoutPhoto.phone && !!dataWithoutPhoto.type;
 
     // jika TIDAK memenuhi kombinasi valid → langsung reject
-    if (hasGidAndType || hasPhoneAndType) {
+    if (hasGidAndType && hasPhoneAndType) {
       // kombinasi valid tapi existingData tidak ditemukan → gagal
       if (!existingData) {
         return {
