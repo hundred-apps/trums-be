@@ -96,7 +96,7 @@ export class ServicesPeople {
       const cleanedPhone = this.phone.replace(/\+/g, "");
 
       // ambil 5 digit terakhir
-      const last5 = cleanedPhone.slice(-5);
+      const last5 = cleanedPhone.slice(-6);
 
       where = {
         phone: {
