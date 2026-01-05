@@ -78,12 +78,6 @@ export const VerifyToken = () => async (req, res, next) => {
         },
       });
 
-      console.log(decoded.user);
-
-      // console.log(cekUserDevice);
-
-      console.log("===============");
-
       if (!cekUserDevice?.access_token) {
         return res.status(401).json({ success: false, message: "please login" });
       }

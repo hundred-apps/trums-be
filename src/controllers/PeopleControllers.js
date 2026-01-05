@@ -38,6 +38,8 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
 
     const people = new ServicesPeople(data);
 
+    console.log(data);
+
     const create = await ps.$transaction(async (tx) => {
       return await people.upsert(tx);
     });
