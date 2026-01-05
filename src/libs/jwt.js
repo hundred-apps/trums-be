@@ -80,7 +80,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
       console.log(decoded.user);
 
-      console.log(cekUserDevice);
+      // console.log(cekUserDevice);
 
       console.log("===============");
 
