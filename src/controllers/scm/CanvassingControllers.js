@@ -9,13 +9,46 @@ const CanvassingControllers = express.Router();
 // create
 CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
-    var data = await req.body;
-    const files = await req.files;
-    const { result_token } = await req;
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
-    if (files && files.length > 0) data = { ...data, files: files };
+    let data = req.body;
+    const files = req.files || [];
+    const { result_token } = req;
 
-    // throw new Error("stop");
+    // created_by
+    data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
+
+    // Map penampung
+    const itemFiles = {}; // { itemIdx: [files] }
+    const vendorFiles = {}; // { itemIdx: { vendorIdx: [files] } }
+
+    // Grouping
+    for (const f of files) {
+      let m;
+
+      // canvassing_items[i][files]
+      m = f.fieldname.match(/^canvassing_items\[(\d+)\]\[files\]$/);
+      if (m) {
+        (itemFiles[m[1]] ??= []).push(f);
+        continue;
+      }
+
+      // canvassing_items[i][canvassing_vendor][j][files]
+      m = f.fieldname.match(/^canvassing_items\[(\d+)\]\[canvassing_vendor\]\[(\d+)\]\[files\]$/);
+      if (m) {
+        const [, i, j] = m;
+        vendorFiles[i] ??= {};
+        (vendorFiles[i][j] ??= []).push(f);
+      }
+    }
+
+    // Assign ke body
+    data.canvassing_items = (data.canvassing_items || []).map((item, i) => ({
+      ...item,
+      files: itemFiles[i] || [],
+      canvassing_vendor: (item.canvassing_vendor || []).map((v, j) => ({
+        ...v,
+        files: vendorFiles[i]?.[j] || [],
+      })),
+    }));
 
     const canvassing = new ServicesCanvassing(data);
     const upsert = await canvassing.upsert();

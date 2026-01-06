@@ -12,13 +12,39 @@ const InquiriesControllers = express.Router();
 // create
 InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
-    var data = await req.body;
-    const files = await req.files;
-    const { result_token } = await req;
+    let data = req.body;
+    const files = req.files || [];
+    const { result_token } = req;
 
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    // created_by
+    data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
-    if (files && files.length > 0) data = { ...data, files: files };
+    // Penampung
+    const rootFiles = [];
+    const itemFiles = {};
+
+    // Grouping
+    for (const f of files) {
+      // files (root)
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
+      // item_request[i][files]
+      const m = f.fieldname.match(/^item_request\[(\d+)\]\[files\]$/);
+      if (m) {
+        (itemFiles[m[1]] ??= []).push(f);
+      }
+    }
+
+    // Assign
+    if (rootFiles.length) data.files = rootFiles;
+
+    data.item_request = (data.item_request || []).map((item, i) => ({
+      ...item,
+      files: itemFiles[i] || [],
+    }));
 
     const inquiries = new ServicesInquiries(data);
 
