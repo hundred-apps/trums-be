@@ -5,6 +5,20 @@ import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 export const CanvassingRelation = async (existingData) => {
   await GetInquirySource(existingData);
 
+  if (existingData.canvassing_item && existingData.canvassing_item.length > 0) {
+    for (const element of existingData.canvassing_item) {
+      const findFiles = await HelperGetFiles("canvassing_item", element.unique_id);
+      element.files = findFiles;
+
+      if (element.canvassing_vendor && element.canvassing_vendor.length > 0) {
+        for (const vendor of element.canvassing_vendor) {
+          const findVendorFiles = await HelperGetFiles("canvassing_vendor", vendor.unique_id);
+          vendor.files = findVendorFiles;
+        }
+      }
+    }
+  }
+
   const findFiles = await HelperGetFiles("canvassing", existingData.unique_id);
   existingData.files = findFiles;
 

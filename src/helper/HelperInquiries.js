@@ -17,6 +17,9 @@ const configPo = TableConfig["purchase_order"];
 export const RelationInquiries = async (existingData, reference) => {
   if (existingData.item_request && existingData.item_request.length > 0) {
     for (const item of existingData.item_request) {
+      const findFiles = await HelperGetFiles("item_request", item.unique_id);
+      item.files = findFiles;
+
       for (const element of item.item_request_trail) {
         await HelperRelationGetTrails(element);
       }
