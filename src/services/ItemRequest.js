@@ -1,5 +1,5 @@
 import TableConfig from "../config/TableConfig";
-import { HelperDeleteFiles, HelperInsertFiles } from "../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { CountStokItemRequest } from "../helper/HelperItemRequest";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
@@ -69,6 +69,9 @@ export class ServicesItemRequest {
       return false;
     }
 
+    const findFiles = await HelperGetFiles("item_request", existingData.unique_id);
+    existingData.files = findFiles;
+
     await CountStokItemRequest(existingData);
 
     return existingData;
@@ -92,6 +95,9 @@ export class ServicesItemRequest {
 
     if (get.length > 0) {
       for (const item of get) {
+        const findFiles = await HelperGetFiles("item_request", item.unique_id);
+        item.files = findFiles;
+
         await CountStokItemRequest(item);
       }
     }

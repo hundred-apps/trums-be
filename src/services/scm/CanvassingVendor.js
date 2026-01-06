@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
-import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
@@ -87,6 +87,9 @@ export class ServicesCanvassingVendor {
     });
 
     if (existingData) {
+      const findFiles = await HelperGetFiles("canvassing_vendor", existingData.unique_id);
+      existingData.files = findFiles;
+
       await HelperGetTransactionRef("canvassing_vendor", existingData);
       return existingData;
     } else {
@@ -111,6 +114,9 @@ export class ServicesCanvassingVendor {
     });
 
     for (const element of get) {
+      const findFiles = await HelperGetFiles("canvassing_vendor", element.unique_id);
+      element.files = findFiles;
+
       await HelperGetTransactionRef("canvassing_vendor", element);
     }
 

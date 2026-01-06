@@ -20,6 +20,9 @@ const file = [
   "inquiries",
   "purchase_order",
   "pricetag",
+  "canvassing_item",
+  "canvassing_vendor",
+  "item_request",
 ];
 
 export const HelperFilter = async (input) => {

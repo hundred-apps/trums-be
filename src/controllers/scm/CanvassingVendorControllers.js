@@ -15,7 +15,7 @@ CanvassingVendorControllers.post(
   async (req, res) => {
     try {
       var data = await req.body;
-      const files = await req.file;
+      const files = await req.files;
 
       const { result_token } = await req;
       data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
