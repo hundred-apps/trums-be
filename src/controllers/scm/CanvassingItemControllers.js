@@ -3,15 +3,19 @@ import { ServicesCanvassingItem } from "../../services/scm/CanvassingItem";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 import { BaseResponse } from "../../libs/BaseRespon";
+import UploadFile from "../../libs/HandleUpload";
 
 const CanvassingItemControllers = express.Router();
 
 // create
-CanvassingItemControllers.post(`/canvassing-item-create`, VerifyToken(), async (req, res) => {
+CanvassingItemControllers.post(`/canvassing-item-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
+
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    if (files) data = { ...data, files: files };
 
     const canvassing_item = new ServicesCanvassingItem(data);
 

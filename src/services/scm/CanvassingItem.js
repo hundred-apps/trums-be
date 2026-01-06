@@ -1,8 +1,10 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
@@ -33,6 +35,7 @@ export class ServicesCanvassingItem {
   created_by = "";
   canvassing_vendor = [];
   reference_transaction = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -98,124 +101,141 @@ export class ServicesCanvassingItem {
   }
 
   async upsert(tx) {
+    let savedFiles = [];
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { canvassing_vendor, reference_transaction, ...data } = this;
+    const { canvassing_vendor, reference_transaction, files, ...data } = this;
     data.version = +newVersion;
 
-    if (data.quantity) data.quantity = +data.quantity;
-    if (data.unit_selling_price) data.unit_selling_price = +data.unit_selling_price;
-    if (data.canvassing_version) data.canvassing_version = +data.canvassing_version;
-    if (data.item_request_trail_version) data.item_request_trail_version = +data.item_request_trail_version;
-    if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
+    savedFiles = files;
+    try {
+      if (files.length > 1) throw new Error("file only 1");
 
-    if (!data.unique_id) {
-      const uid = await GenerateString();
-      data.unique_id = uid;
-    }
+      if (data.quantity) data.quantity = +data.quantity;
+      if (data.unit_selling_price) data.unit_selling_price = +data.unit_selling_price;
+      if (data.canvassing_version) data.canvassing_version = +data.canvassing_version;
+      if (data.item_request_trail_version) data.item_request_trail_version = +data.item_request_trail_version;
+      if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
 
-    // handle canvassing
-    if (data.canvassing_id) {
-      const findCanvassing = await validateEntity(
-        tx,
-        "canvassing",
-        data.canvassing_id,
-        "canvassing item error : canvassing_id"
-      );
-      if (findCanvassing)
-        data.canvassing_version = data.canvassing_version ? +data.canvassing_version : findCanvassing.version;
-    }
-
-    if (data.equivalent_id) {
-      const findEquivalent = await validateEntity(
-        tx,
-        "canvassing_item",
-        data.equivalent_id,
-        "canvassing item error : canvassing_item"
-      );
-    }
-
-    let UpsertCatalogue = await HelperCatalogue(tx, data);
-
-    // handle item request
-    if (data.item_request_trail_id) {
-      const FindItemRequestTrail = await validateEntity(
-        tx,
-        "item_request_trail",
-        data.item_request_trail_id,
-        "item request trail"
-      );
-      if (FindItemRequestTrail)
-        data.item_request_trail_version = data.item_request_trail_version
-          ? +data.item_request_trail_version
-          : FindItemRequestTrail.version;
-    }
-
-    // unit
-    let UpsertUnit = await HelperUnit(tx, data);
-
-    // upsert
-    const result = await tx.canvassing_item.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-      include: config.includes,
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    // handle reference_transaction
-    await HelperRefrenceTransaction(tx, reference_transaction, data, "canvassing_item");
-
-    // handle canvassing vendor
-    if (canvassing_vendor && canvassing_vendor.length > 0) {
-      for (const vendor of canvassing_vendor) {
-        vendor.canvassing_item_id = result.unique_id;
-        vendor.created_by = data.created_by;
-
-        const upsertVendorTax = await new ServicesCanvassingVendor(vendor).upsert(tx);
+      if (!data.unique_id) {
+        const uid = await GenerateString();
+        data.unique_id = uid;
       }
+
+      // handle canvassing
+      if (data.canvassing_id) {
+        const findCanvassing = await validateEntity(
+          tx,
+          "canvassing",
+          data.canvassing_id,
+          "canvassing item error : canvassing_id"
+        );
+        if (findCanvassing)
+          data.canvassing_version = data.canvassing_version ? +data.canvassing_version : findCanvassing.version;
+      }
+
+      if (data.equivalent_id) {
+        const findEquivalent = await validateEntity(
+          tx,
+          "canvassing_item",
+          data.equivalent_id,
+          "canvassing item error : canvassing_item"
+        );
+      }
+
+      let UpsertCatalogue = await HelperCatalogue(tx, data);
+
+      // handle item request
+      if (data.item_request_trail_id) {
+        const FindItemRequestTrail = await validateEntity(
+          tx,
+          "item_request_trail",
+          data.item_request_trail_id,
+          "item request trail"
+        );
+        if (FindItemRequestTrail)
+          data.item_request_trail_version = data.item_request_trail_version
+            ? +data.item_request_trail_version
+            : FindItemRequestTrail.version;
+      }
+
+      // unit
+      let UpsertUnit = await HelperUnit(tx, data);
+
+      // upsert
+      const result = await tx.canvassing_item.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+        include: config.includes,
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert  ${result}`);
+      }
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "canvassing_item");
+
+      // handle reference_transaction
+      await HelperRefrenceTransaction(tx, reference_transaction, data, "canvassing_item");
+
+      // handle canvassing vendor
+      if (canvassing_vendor && canvassing_vendor.length > 0) {
+        for (const vendor of canvassing_vendor) {
+          vendor.canvassing_item_id = result.unique_id;
+          vendor.created_by = data.created_by;
+
+          const upsertVendorTax = await new ServicesCanvassingVendor(vendor).upsert(tx);
+        }
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "canvassing_item",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog?.success) {
+        throw new Error(insertLog.message);
+      }
+
+      const find = await tx.canvassing_item.findUnique({
+        where: { unique_id: data.unique_id },
+        include: config.includes,
+      });
+
+      return {
+        success: true,
+        message: find,
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`canvassing item error : Failed to upsert  ${error}`);
     }
-
-    // insert log
-    const dataLog = {
-      dataLog: data,
-      reference: "canvassing_item",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: data.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-
-    const insertLog = await log.create(tx.logs);
-
-    if (!insertLog?.success) {
-      throw new Error(insertLog.message);
-    }
-
-    const find = await tx.canvassing_item.findUnique({
-      where: { unique_id: data.unique_id },
-      include: config.includes,
-    });
-
-    return {
-      success: true,
-      message: find,
-    };
   }
 
   async save() {
@@ -242,6 +262,8 @@ export class ServicesCanvassingItem {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("canvassing_item", find.unique_id);
 
     return {
       success: true,

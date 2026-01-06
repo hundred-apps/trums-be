@@ -3,29 +3,38 @@ import { ServicesCanvassingVendor } from "../../services/scm/CanvassingVendor";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
+import UploadFile from "../../libs/HandleUpload";
 
 const CanvassingVendorControllers = express.Router();
 
 // create
-CanvassingVendorControllers.post(`/canvassing-vendor-create`, VerifyToken(), async (req, res) => {
-  try {
-    var data = await req.body;
-    const { result_token } = await req;
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+CanvassingVendorControllers.post(
+  `/canvassing-vendor-create`,
+  UploadFile.any("files"),
+  VerifyToken(),
+  async (req, res) => {
+    try {
+      var data = await req.body;
+      const files = await req.file;
 
-    const CanvassingVendor = new ServicesCanvassingVendor(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await CanvassingVendor.upsert(tx);
-    });
+      const { result_token } = await req;
+      data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+      if (files) data = { ...data, files: files };
 
-    await BaseResponse(res, 201, req.result_token, upsert.message);
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+      const CanvassingVendor = new ServicesCanvassingVendor(data);
+      const upsert = await ps.$transaction(async (tx) => {
+        return await CanvassingVendor.upsert(tx);
+      });
+
+      await BaseResponse(res, 201, req.result_token, upsert.message);
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
-});
+);
 
 // read
 CanvassingVendorControllers.get(`/canvassing-vendor-read/:uid?`, VerifyToken(), async (req, res) => {

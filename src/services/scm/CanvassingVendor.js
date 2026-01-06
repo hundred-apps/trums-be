@@ -1,8 +1,10 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
@@ -55,6 +57,7 @@ export class ServicesCanvassingVendor {
   canvassing_vendor_tax = [];
   reference_transaction = [];
   location_id = ""; //kebutuhan pricetag
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -139,192 +142,210 @@ export class ServicesCanvassingVendor {
   }
 
   async upsert(tx) {
+    let savedFiles = [];
+
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { canvassing_vendor_tax, reference_transaction, ...data } = await this;
+    const { canvassing_vendor_tax, reference_transaction, files, ...data } = await this;
     data.version = +newVersion;
+    savedFiles = files;
 
-    const cek = await this.checkOnlyUniqueAndStatus(data);
+    try {
+      if (files.length > 1) throw new Error("file only 1");
 
-    if (data.profit) data.profit = +data.profit;
-    if (data.fee) data.fee = +data.fee;
-    if (data.ongkir) data.ongkir = +data.ongkir;
-    if (data.quantity) data.quantity = +data.quantity;
-    if (data.unit_price) data.unit_price = +data.unit_price;
-    if (data.total_price) data.total_price = +data.total_price;
-    if (data.selling_price) data.selling_price = +data.selling_price;
-    if (data.warranty) data.warranty = +data.warranty;
-    if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
-    if (data.discount) data.discount = +data.discount;
-    if (data.delivery_time) data.delivery_time = +data.delivery_time;
-    if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;
-    if (data.pricetag_item_version) data.pricetag_item_version = +data.pricetag_item_version;
-    if (data.vendor_version) data.vendor_version = +data.vendor_version;
-    if (data.canvassing_item_version) data.canvassing_item_version = +data.canvassing_item_version;
-    if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
-    if (data.unit_version) data.unit_version = +data.unit_version;
+      const cek = await this.checkOnlyUniqueAndStatus(data);
 
-    if (!existingData) {
-      if (!data.unique_id) {
-        const generateId = await GenerateString();
-        data.unique_id = generateId;
+      if (data.profit) data.profit = +data.profit;
+      if (data.fee) data.fee = +data.fee;
+      if (data.ongkir) data.ongkir = +data.ongkir;
+      if (data.quantity) data.quantity = +data.quantity;
+      if (data.unit_price) data.unit_price = +data.unit_price;
+      if (data.total_price) data.total_price = +data.total_price;
+      if (data.selling_price) data.selling_price = +data.selling_price;
+      if (data.warranty) data.warranty = +data.warranty;
+      if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
+      if (data.discount) data.discount = +data.discount;
+      if (data.delivery_time) data.delivery_time = +data.delivery_time;
+      if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;
+      if (data.pricetag_item_version) data.pricetag_item_version = +data.pricetag_item_version;
+      if (data.vendor_version) data.vendor_version = +data.vendor_version;
+      if (data.canvassing_item_version) data.canvassing_item_version = +data.canvassing_item_version;
+      if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
+      if (data.unit_version) data.unit_version = +data.unit_version;
+
+      if (!existingData) {
+        if (!data.unique_id) {
+          const generateId = await GenerateString();
+          data.unique_id = generateId;
+        }
+
+        if (!data.total_price && data.unit_price && data.quantity) data.total_price = data.unit_price * data.quantity;
       }
 
-      if (!data.total_price && data.unit_price && data.quantity) data.total_price = data.unit_price * data.quantity;
-    }
+      // vendor (contact)
+      if (data.vendor_id) {
+        const FindVendor = await validateEntity(
+          tx,
+          "contacts",
+          data.vendor_id,
+          "canvassing vendor error : vendor (contact)"
+        );
+        data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
+      }
 
-    // vendor (contact)
-    if (data.vendor_id) {
-      const FindVendor = await validateEntity(
-        tx,
-        "contacts",
-        data.vendor_id,
-        "canvassing vendor error : vendor (contact)"
-      );
-      data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
-    }
+      // canvassing item
+      if (data.canvassing_item_id) {
+        const FindCanvasItem = await validateEntity(
+          tx,
+          "canvassing_item",
+          data.canvassing_item_id,
+          "canvassing vendor error : canvassing_item"
+        );
+        data.canvassing_item_version = data.canvassing_item_version
+          ? data.canvassing_item_version
+          : FindCanvasItem.version;
+      }
 
-    // canvassing item
-    if (data.canvassing_item_id) {
-      const FindCanvasItem = await validateEntity(
-        tx,
-        "canvassing_item",
-        data.canvassing_item_id,
-        "canvassing vendor error : canvassing_item"
-      );
-      data.canvassing_item_version = data.canvassing_item_version
-        ? data.canvassing_item_version
-        : FindCanvasItem.version;
-    }
+      if (data.type_item === "equivalent") {
+        data.equivalent_id = data.canvassing_item_id;
+      }
 
-    if (data.type_item === "equivalent") {
-      data.equivalent_id = data.canvassing_item_id;
-    }
+      // canvassing item (equivalent)
+      if (data.equivalent_id) {
+        const findEquivalent = await validateEntity(
+          tx,
+          "canvassing_item",
+          data.equivalent_id,
+          "canvassing vendor error : equivalent_id"
+        );
+      }
 
-    // canvassing item (equivalent)
-    if (data.equivalent_id) {
-      const findEquivalent = await validateEntity(
-        tx,
-        "canvassing_item",
-        data.equivalent_id,
-        "canvassing vendor error : equivalent_id"
-      );
-    }
-
-    // pricetag item
-    if (data.pricetag_item_id) {
-      const FindPriceTag = await validateEntity(
-        tx,
-        "pricetag_item",
-        data.pricetag_item_id,
-        "canvassing vendor error : price_tag_item_id"
-      );
-      data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
-    }
-
-    // catalogue
-    let UpsertCatalogue = await HelperCatalogue(tx, data);
-
-    // unit
-    let UpsertUnit = await HelperUnit(tx, data);
-
-    if (data.location_id) delete data.location_id;
-    if (data.catalogue_name) delete data.catalogue_name;
-
-    // handle pricetag & pricetag item
-    if (!data.pricetag_item_id && UpsertCatalogue && UpsertUnit) {
-      if (!data.pricetag_item_id) {
-        const dataPricetag = {
-          ...(UpsertCatalogue && { name: UpsertCatalogue?.name }),
-          ...(data.location_id && { location_id: data.location_id }),
-          type: "in",
-          start_date: generateDate,
-          owner_id: data.vendor_id,
-          created_by: data.created_by,
-          pricetag_item: [
-            {
-              catalogue_id: UpsertCatalogue?.unique_id,
-              ...(data.unit_id && { unit_id: UpsertUnit?.unique_id }),
-              ...(data.unit_name && { unit_name: UpsertUnit?.name }),
-              price: data.total_price,
-            },
-          ],
-        };
-
-        const UpsertPriceTag = await new ServicePriceTag(dataPricetag).upsert(tx);
-        data.pricetag_item_id = await UpsertPriceTag.message.pricetag_item[0].unique_id;
-        data.pricetag_item_version = await UpsertPriceTag.message.pricetag_item[0].version;
-      } else {
-        const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
+      // pricetag item
+      if (data.pricetag_item_id) {
+        const FindPriceTag = await validateEntity(
+          tx,
+          "pricetag_item",
+          data.pricetag_item_id,
+          "canvassing vendor error : price_tag_item_id"
+        );
         data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
       }
-    }
 
-    // upsert
-    const result = await tx.canvassing_vendor.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
+      // catalogue
+      let UpsertCatalogue = await HelperCatalogue(tx, data);
 
-    if (!result) {
-      throw new Error(`canvassing vendor error : failed to upsert  ${result}`);
-    }
+      // unit
+      let UpsertUnit = await HelperUnit(tx, data);
 
-    // handle reference_transaction
-    await HelperRefrenceTransaction(tx, reference_transaction, data, "canvassing_vendor");
+      if (data.location_id) delete data.location_id;
+      if (data.catalogue_name) delete data.catalogue_name;
 
-    // handle canvassing vendor tax
-    if (canvassing_vendor_tax && canvassing_vendor_tax.length > 0) {
-      for (const vendor_tax of canvassing_vendor_tax) {
-        vendor_tax.canvassing_vendor_id = result.unique_id;
-        vendor_tax.created_by = data.created_by;
+      // handle pricetag & pricetag item
+      if (!data.pricetag_item_id && UpsertCatalogue && UpsertUnit) {
+        if (!data.pricetag_item_id) {
+          const dataPricetag = {
+            ...(UpsertCatalogue && { name: UpsertCatalogue?.name }),
+            ...(data.location_id && { location_id: data.location_id }),
+            type: "in",
+            start_date: generateDate,
+            owner_id: data.vendor_id,
+            created_by: data.created_by,
+            pricetag_item: [
+              {
+                catalogue_id: UpsertCatalogue?.unique_id,
+                ...(data.unit_id && { unit_id: UpsertUnit?.unique_id }),
+                ...(data.unit_name && { unit_name: UpsertUnit?.name }),
+                price: data.total_price,
+              },
+            ],
+          };
 
-        const upsertVendorTax = await new ServicesCanvassingVendorTax(vendor_tax).upsert(tx);
+          const UpsertPriceTag = await new ServicePriceTag(dataPricetag).upsert(tx);
+          data.pricetag_item_id = await UpsertPriceTag.message.pricetag_item[0].unique_id;
+          data.pricetag_item_version = await UpsertPriceTag.message.pricetag_item[0].version;
+        } else {
+          const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
+          data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
+        }
       }
+
+      // upsert
+      const result = await tx.canvassing_vendor.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`canvassing vendor error : failed to upsert  ${result}`);
+      }
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "canvassing_vendor");
+
+      // handle reference_transaction
+      await HelperRefrenceTransaction(tx, reference_transaction, data, "canvassing_vendor");
+
+      // handle canvassing vendor tax
+      if (canvassing_vendor_tax && canvassing_vendor_tax.length > 0) {
+        for (const vendor_tax of canvassing_vendor_tax) {
+          vendor_tax.canvassing_vendor_id = result.unique_id;
+          vendor_tax.created_by = data.created_by;
+
+          const upsertVendorTax = await new ServicesCanvassingVendorTax(vendor_tax).upsert(tx);
+        }
+      }
+
+      // pricetag item end
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "canvassing_vendor",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      const find = await tx.canvassing_vendor.findUnique({
+        where: {
+          unique_id: data.unique_id,
+        },
+        include: config.includes,
+      });
+
+      return {
+        success: true,
+        message: find,
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`canvassing vendor error : Failed to upsert  ${error}`);
     }
-
-    // pricetag item end
-
-    // insert log
-    const dataLog = {
-      dataLog: data,
-      reference: "canvassing_vendor",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: data.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-
-    const insertLog = await log.create(tx.logs);
-
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
-
-    const find = await tx.canvassing_vendor.findUnique({
-      where: {
-        unique_id: data.unique_id,
-      },
-      include: config.includes,
-    });
-
-    return {
-      success: true,
-      message: find,
-    };
   }
 
   async save() {
@@ -351,6 +372,8 @@ export class ServicesCanvassingVendor {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("canvassing_vendor", find.unique_id);
 
     return {
       success: true,

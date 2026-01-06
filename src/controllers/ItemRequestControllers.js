@@ -4,15 +4,19 @@ import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
 import ProcessSync from "../libs/ReadSync";
 import { BaseResponse } from "../libs/BaseRespon";
+import UploadFile from "../libs/HandleUpload";
 
 const ItemRequestControllers = express.Router();
 
 // create
-ItemRequestControllers.post(`/item-request-create`, VerifyToken(), async (req, res) => {
+ItemRequestControllers.post(`/item-request-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
+    const files = await req.files;
+
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    if (files) data = { ...data, files: files };
 
     const item_request = new ServicesItemRequest(data);
     const upsert = await ps.$transaction(async (tx) => {

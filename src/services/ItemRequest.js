@@ -1,6 +1,8 @@
 import TableConfig from "../config/TableConfig";
+import { HelperDeleteFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { CountStokItemRequest } from "../helper/HelperItemRequest";
 import cleanObject from "../libs/CleanObject";
+import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
@@ -34,6 +36,7 @@ export class ServicesItemRequest {
   approved_qty = 0;
   rejected_qty = 0;
   remaining_qty = 0;
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -102,122 +105,141 @@ export class ServicesItemRequest {
   }
 
   async upsert(tx) {
+    let savedFiles = [];
+
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { item_request_trail, ...data } = this;
+    const { item_request_trail, files, ...data } = this;
     data.version = +newVersion;
 
-    ["approved_qty", "request_qty", "rejected_qty", "quantity"].forEach((key) => {
-      if (data[key]) data[key] = +data[key];
-    });
+    savedFiles = files;
 
-    const request = data?.request_qty ?? existingData?.request_qty ?? 0;
-    const approved = data?.approved_qty ?? existingData?.approved_qty ?? 0;
-    const rejected = data?.rejected_qty ?? existingData?.rejected_qty ?? 0;
-    if (data.unit_name) data.unit_name = data.unit_name.toLocaleLowerCase();
+    try {
+      if (files.length > 1) throw new Error("file only 1");
 
-    const processed = approved + rejected;
-    const remaining = request - processed;
+      ["approved_qty", "request_qty", "rejected_qty", "quantity"].forEach((key) => {
+        if (data[key]) data[key] = +data[key];
+      });
 
-    if (remaining < 0) {
-      throw new Error(
-        `Item request error: total approved + rejected (${processed}) melebihi stok yang tersedia (${request})`
-      );
-    }
+      const request = data?.request_qty ?? existingData?.request_qty ?? 0;
+      const approved = data?.approved_qty ?? existingData?.approved_qty ?? 0;
+      const rejected = data?.rejected_qty ?? existingData?.rejected_qty ?? 0;
+      if (data.unit_name) data.unit_name = data.unit_name.toLocaleLowerCase();
 
-    data.remaining_qty = remaining;
+      const processed = approved + rejected;
+      const remaining = request - processed;
 
-    if (data.remaining_qty < 0) data.remaining_qty = 0; // jaga agar tidak negatif
-
-    if (!data.unique_id) {
-      const uid = await GenerateString();
-      data.unique_id = uid;
-    }
-
-    if (data.inquiry_id) {
-      const findInq = await validateEntity(tx, "inquiries", data.inquiry_id, "inquiry");
-      data.inquiry_version = data.inquiry_version ? +data.inquiry_version : findInq.version;
-    }
-
-    if (data.inventory_id) {
-      const findInvent = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
-      data.inventory_version = data.inventory_version ? +data.inventory_version : findInvent.version;
-    }
-
-    // const upsert = await ps.$transaction(async (tx) => {
-    // Handle catalogue insertion
-    if (data.catalogue_name || data.catalogue_id) {
-      const create = await this.handleCatalogue(
-        data.catalogue_id,
-        data.catalogue_name,
-        data.sn,
-        data.created_by,
-        "item",
-        tx
-      );
-
-      data.catalogue_id = data.catalogue_id || (await create.unique_id);
-      data.catalogue_name = data.catalogue_name || (await create.name);
-      data.catalogue_version = +data.catalogue_version || (await create.version);
-    }
-
-    // Handle unit insertion
-    if (data.unit_name || data.unit_id) {
-      const unit = await this.handleUnit(data.unit_id, data.unit_name, data.created_by, tx);
-
-      data.unit_id = unit.unique_id;
-      data.unit_version = data.unit_version ? data.unit_version : unit.version;
-    }
-
-    // Insert or update inventories
-    const result = await tx.item_request.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert ${result}`);
-    }
-
-    // Insert log
-    await this.insertLog({
-      data: data,
-      reference: "item_request",
-      referenceId: result.unique_id,
-      action: existingData ? "update" : "add",
-      createdBy: data.created_by,
-      transaction: tx.logs,
-      newVersion,
-    });
-
-    if (item_request_trail && item_request_trail.length > 0) {
-      for (const data_item_request_trail of item_request_trail) {
-        data_item_request_trail.item_request_id = result.unique_id;
-        data_item_request_trail.created_by = data.created_by;
-        const upsertCondition = await new ServicesItemRequestTrail(data_item_request_trail).upsert(tx);
+      if (remaining < 0) {
+        throw new Error(
+          `Item request error: total approved + rejected (${processed}) melebihi stok yang tersedia (${request})`
+        );
       }
+
+      data.remaining_qty = remaining;
+
+      if (data.remaining_qty < 0) data.remaining_qty = 0; // jaga agar tidak negatif
+
+      if (!data.unique_id) {
+        const uid = await GenerateString();
+        data.unique_id = uid;
+      }
+
+      if (data.inquiry_id) {
+        const findInq = await validateEntity(tx, "inquiries", data.inquiry_id, "inquiry");
+        data.inquiry_version = data.inquiry_version ? +data.inquiry_version : findInq.version;
+      }
+
+      if (data.inventory_id) {
+        const findInvent = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
+        data.inventory_version = data.inventory_version ? +data.inventory_version : findInvent.version;
+      }
+
+      // const upsert = await ps.$transaction(async (tx) => {
+      // Handle catalogue insertion
+      if (data.catalogue_name || data.catalogue_id) {
+        const create = await this.handleCatalogue(
+          data.catalogue_id,
+          data.catalogue_name,
+          data.sn,
+          data.created_by,
+          "item",
+          tx
+        );
+
+        data.catalogue_id = data.catalogue_id || (await create.unique_id);
+        data.catalogue_name = data.catalogue_name || (await create.name);
+        data.catalogue_version = +data.catalogue_version || (await create.version);
+      }
+
+      // Handle unit insertion
+      if (data.unit_name || data.unit_id) {
+        const unit = await this.handleUnit(data.unit_id, data.unit_name, data.created_by, tx);
+
+        data.unit_id = unit.unique_id;
+        data.unit_version = data.unit_version ? data.unit_version : unit.version;
+      }
+
+      // Insert or update inventories
+      const result = await tx.item_request.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert ${result}`);
+      }
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "item_request");
+
+      // Insert log
+      await this.insertLog({
+        data: data,
+        reference: "item_request",
+        referenceId: result.unique_id,
+        action: existingData ? "update" : "add",
+        createdBy: data.created_by,
+        transaction: tx.logs,
+        newVersion,
+      });
+
+      if (item_request_trail && item_request_trail.length > 0) {
+        for (const data_item_request_trail of item_request_trail) {
+          data_item_request_trail.item_request_id = result.unique_id;
+          data_item_request_trail.created_by = data.created_by;
+          const upsertCondition = await new ServicesItemRequestTrail(data_item_request_trail).upsert(tx);
+        }
+      }
+
+      const find = await tx.item_request.findUnique({
+        where: { unique_id: result.unique_id },
+        include: config.includes,
+      });
+
+      return {
+        success: true,
+        message: find,
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`item request error : Failed to upsert  ${error}`);
     }
-
-    const find = await tx.item_request.findUnique({
-      where: { unique_id: result.unique_id },
-      include: config.includes,
-    });
-
-    return {
-      success: true,
-      message: find,
-    };
   }
 
   // handle catalogue
@@ -339,6 +361,8 @@ export class ServicesItemRequest {
         unique_id: this.unique_id,
       },
     });
+
+    const DeleteFiles = await HelperDeleteFiles("item_request", find.unique_id);
 
     return {
       success: true,
