@@ -115,7 +115,7 @@ export class ServicesCanvassingItem {
 
     savedFiles = files;
     try {
-      if (files && files.length > 1) throw new Error("file only 1");
+      // if (files && files.length > 1) throw new Error("file only 1");
 
       if (data.quantity) data.quantity = +data.quantity;
       if (data.unit_selling_price) data.unit_selling_price = +data.unit_selling_price;

@@ -122,7 +122,7 @@ export class ServicesItemRequest {
     savedFiles = files;
 
     try {
-      if (files && files.length > 1) throw new Error("file only 1");
+      // if (files && files.length > 1) throw new Error("file only 1");
 
       ["approved_qty", "request_qty", "rejected_qty", "quantity"].forEach((key) => {
         if (data[key]) data[key] = +data[key];

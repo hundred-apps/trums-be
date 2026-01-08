@@ -158,7 +158,7 @@ export class ServicesCanvassingVendor {
     savedFiles = files;
 
     try {
-      if (files && files.length > 1) throw new Error("file only 1");
+      // if (files && files.length > 1) throw new Error("file only 1");
 
       const cek = await this.checkOnlyUniqueAndStatus(data);
 
