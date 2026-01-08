@@ -61,7 +61,7 @@ export class ServicesPeople {
   }
 
   // Fungsi untuk mengolah data setelah ditemukan
-  async processData(data) {
+  async processData(data, menu = true) {
     if (data) {
       data.departement_name = data.departement ? data.departement.name : null;
       delete data.departement;
@@ -69,7 +69,7 @@ export class ServicesPeople {
       data.position_name = data.position ? data.position.name : null;
       delete data.position;
 
-      await menuPeople(data);
+      if (menu) await menuPeople(data);
 
       return data;
     }
@@ -120,7 +120,7 @@ export class ServicesPeople {
       return false;
     }
 
-    return this.processData(existingData);
+    return this.processData(existingData, false);
   }
 
   // people menu

@@ -8,7 +8,6 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import ps from "../models/PrismaModel";
 import MaintenanceTeamModel from "../models/maintenances/MaintenanceTeamModel";
 import { BaseResponse } from "../libs/BaseRespon";
-import { menuPeople } from "../helper/HelperPeople";
 
 const PeopleControllers = express.Router();
 
