@@ -3,6 +3,7 @@ import BankAccountsModel from "../models/BankAccountsModel";
 import { ServiceBankAccounts } from "../services/BankAccounts";
 import { BaseResponse } from "../libs/BaseRespon";
 import { VerifyToken } from "../libs/jwt";
+import ps from "../models/PrismaModel";
 
 const BanksAccountsControllers = express.Router();
 
@@ -16,7 +17,9 @@ BanksAccountsControllers.post(`/bank-accounts-create`, VerifyToken(), async (req
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const bankAccounts = await new ServiceBankAccounts(data);
-    const upsert = await bankAccounts.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await bankAccounts.upsert(tx);
+    });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
