@@ -54,7 +54,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       };
     }
   } else {
-    searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
+    if (dataColumn.length > 0) searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
   }
 
   if (filter) {
