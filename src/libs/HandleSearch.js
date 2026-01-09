@@ -23,7 +23,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     AND: [],
   };
 
-  if (dataColumn) {
+  if (dataColumn && table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
     // handle canvassing jika ada type untuk inquiries
     if (table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
       for (const col of dataColumn) {
@@ -53,6 +53,8 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
         total_page: Math.ceil(0 / +limit),
       };
     }
+  } else {
+    searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
   }
 
   if (filter) {

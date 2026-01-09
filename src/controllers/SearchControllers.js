@@ -9,7 +9,6 @@ const SearchControllers = express.Router();
 
 SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
   try {
-    const { result_token, body } = await req;
     const { table, keyword, column, sort, limit = 10, offset = 1, filter } = req.body;
     const skip = (+offset - 1) * +limit;
 
