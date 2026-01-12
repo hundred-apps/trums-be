@@ -9,6 +9,7 @@ import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import { VerifyToken } from "../libs/jwt";
 import { HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperGetFiles } from "../helper/HelperFiles";
 
 const CataloguesControllers = express.Router();
 
@@ -193,8 +194,17 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
         unique_id: true,
         name: true,
         sn: true,
+        brand: true,
       },
+      take: limit ?? 10,
     });
+
+    if (catalogueData.length > 0) {
+      for (const item of catalogueData) {
+        const findFiles = await HelperGetFiles("catalogues", item.unique_id);
+        item.files = findFiles;
+      }
+    }
 
     const inventoryData = await InventoriesModel.findMany({
       where: buildInventoryWhereCondition(keyword, location),
@@ -206,6 +216,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
           select: {
             unique_id: true,
             name: true,
+            brand: true,
           },
         },
         location: {
@@ -221,6 +232,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
           },
         },
       },
+      take: limit ?? 10,
     });
 
     // Transform data
@@ -229,12 +241,18 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
       catalogue_id: item?.unique_id,
       catalogue_name: item?.name,
       sn_number: item?.sn,
+      brand_id: item?.brand?.unique_id ?? "-",
+      brand_name: item?.brand?.name ?? "-",
       location: "-",
+      files: item?.files || [],
     }));
 
     const inventoryResults = [];
 
     for (const item of inventoryData) {
+      const findFiles = await HelperGetFiles("catalogues", item?.catalogue?.unique_id);
+      item.files = findFiles;
+
       const result = {
         type: "inventory",
         inventory_id: item?.unique_id,
@@ -242,10 +260,13 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
         catalogue_id: item?.catalogue?.unique_id ?? "-",
         catalogue_name: item.catalogue?.name ?? "-",
         sn_number: item?.sn,
+        brand_id: item?.catalogue?.brand?.unique_id ?? "-",
+        brand_name: item?.catalogue?.brand?.name ?? "-",
         location_id: item?.location?.unique_id ?? "-",
         location_name: item?.location?.name ?? "-",
         unit_id: item?.unit?.unique_id,
         unit_name: item?.unit?.name ?? "-",
+        files: item?.files || [],
       };
 
       const res = await HelperTrailQuantity(result.inventory_id, result);

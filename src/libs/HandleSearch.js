@@ -54,7 +54,8 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       };
     }
   } else {
-    if (dataColumn.length > 0) searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
+    if (dataColumn.length > 0 && table !== "contacts" && dataColumn)
+      searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
   }
 
   if (filter) {
@@ -80,14 +81,27 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     queryOptions.where = searchConditions;
   }
 
+  let findColumn = [];
+
+  if (dataColumn && table === "contacts") {
+    findColumn = await config.model.findMany({
+      where: { AND: dataColumn },
+    });
+  }
+
   let data = await config.model.findMany(queryOptions);
+
+  // gabungkan, findColumn di depan
+  data = [...findColumn, ...data];
 
   // get relation
   await HelperRelation(data, table, reference);
 
-  const total = await config.model.count({
-    ...(queryOptions.where && { where: queryOptions.where }),
-  });
+  // const total = await config.model.count({
+  //   ...(queryOptions.where && { where: queryOptions.where }),
+  // });
+
+  const total = data.length;
 
   return {
     data,
