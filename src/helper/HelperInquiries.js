@@ -20,6 +20,11 @@ export const RelationInquiries = async (existingData, reference) => {
       const findFiles = await HelperGetFiles("item_request", item.unique_id);
       item.files = findFiles;
 
+      if (item.catalogue) {
+        const findFiles = await HelperGetFiles("catalogues", item.catalogue.unique_id);
+        item.catalogue.files = findFiles;
+      }
+
       for (const element of item.item_request_trail) {
         await HelperRelationGetTrails(element);
       }
