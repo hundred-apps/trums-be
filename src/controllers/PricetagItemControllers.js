@@ -263,6 +263,9 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         const endIndex = startIndex + limitNumber;
 
         for (const e of result) {
+          const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
+          e.files = findFiles;
+
           if (e.pricetag) {
             const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
             e.pricetag.files = findFiles;
@@ -277,6 +280,11 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           total_data: totalItems,
         };
       } else {
+        for (const e of paginatedResult) {
+          const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
+          e.files = findFiles;
+        }
+
         if (paginatedResult.pricetag) {
           const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
           paginatedResult.pricetag.files = findFiles;
