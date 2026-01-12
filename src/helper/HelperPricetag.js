@@ -10,6 +10,9 @@ export const PricetagRelation = async (existingData) => {
 
   if (existingData.pricetag_item && existingData.pricetag_item.length > 0) {
     for (const e of existingData.pricetag_item) {
+      const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
+      e.files = findFiles;
+
       await HelperRelationGetTrails(e);
     }
   }

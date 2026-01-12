@@ -8,14 +8,26 @@ import TableConfig from "../config/TableConfig";
 import { handleKeyword } from "../libs/HandleColumnSearch";
 import { HelperGetFiles } from "../helper/HelperFiles";
 import { BaseResponse } from "../libs/BaseRespon";
+import UploadFile from "../libs/HandleUpload";
+import { DeleteFiles } from "../libs/DeleteFiles";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
 
 // create
-PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req, res) => {
+PricetagItemControllers.post(`/pricetag-item-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
+  let savedFiles = [];
+  const files = await req.files;
+  const { result_token } = await req;
+
+  savedFiles = files;
+
   try {
     var data = await req.body;
+
+    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+
+    if (files) data = { ...data, files: files };
 
     const PricetagItem = await new ServicePricetagItem(data);
     const upsert = await ps.$transaction(async (tx) => {
@@ -24,6 +36,12 @@ PricetagItemControllers.post(`/pricetag-item-create`, VerifyToken(), async (req,
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
+    if (savedFiles && savedFiles?.length >= 1) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+    }
+
     res.status(500).json({
       success: false,
       error: error.message,

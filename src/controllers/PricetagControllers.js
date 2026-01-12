@@ -10,13 +10,39 @@ const PricetagControllers = express.Router();
 // create
 PricetagControllers.post(`/pricetag-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
-    var data = await req.body;
-    const { result_token } = await req;
-    const files = await req.files;
+    let data = req.body;
+    const files = req.files || [];
+    const { result_token } = req;
 
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
-    if (files && files.length > 0) data = { ...data, files: files };
+    // created_by
+    data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
+    // Penampung
+    const rootFiles = [];
+    const itemFiles = {};
+
+    // Grouping
+    for (const f of files) {
+      // files (root)
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
+      // pricetag_item[i][files]
+      const m = f.fieldname.match(/^pricetag_item\[(\d+)\]\[files\]$/);
+      if (m) {
+        (itemFiles[m[1]] ??= []).push(f);
+      }
+    }
+
+    // Assign
+    if (rootFiles.length) data.files = rootFiles;
+
+    data.pricetag_item = (data.pricetag_item || []).map((item, i) => ({
+      ...item,
+      files: itemFiles[i] || [],
+    }));
     const Pricetag = await new ServicePriceTag(data);
     const upsert = await ps.$transaction(async (tx) => {
       return await Pricetag.upsert(tx);

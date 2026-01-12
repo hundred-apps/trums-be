@@ -310,6 +310,7 @@ enum reference_files {
   inquiries
   purchase_order
   pricetag
+  pricetag_item
   canvassing_item
   canvassing_vendor
   item_request
@@ -699,6 +700,11 @@ model pricetag_item {
   price             Int?
   quantity          Float?                   @default(0) @db.Double
   version           Int?                     @default(1)
+  created_at        Int?
+  created_by        String?
+  updated_at        Int?
+
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
 
   pricetag          pricetag?           @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
   catalogue         catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
@@ -942,6 +948,7 @@ model people {
   approval_permission_pic          approval_permission_pic[]
   created_approval_permission_pic  approval_permission_pic[]          @relation("created_by")
   people_devices                   people_devices[]
+  pricetagItems                    pricetag_item[]
 }
 
 model departements {
