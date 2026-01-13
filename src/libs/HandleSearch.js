@@ -97,11 +97,14 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   // get relation
   await HelperRelation(data, table, reference);
 
-  // const total = await config.model.count({
-  //   ...(queryOptions.where && { where: queryOptions.where }),
-  // });
-
-  const total = data.length;
+  var total;
+  if (table === "contacts" && dataColumn) {
+    total = data.length;
+  } else {
+    total = await config.model.count({
+      ...(queryOptions.where && { where: queryOptions.where }),
+    });
+  }
 
   return {
     data,
