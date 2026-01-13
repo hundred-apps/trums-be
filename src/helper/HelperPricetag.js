@@ -13,6 +13,11 @@ export const PricetagRelation = async (existingData) => {
       const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
       e.files = findFiles;
 
+      if (e.catalogue) {
+        const findFiles = await HelperGetFiles("catalogues", e.catalogue.unique_id);
+        e.catalogue.files = findFiles;
+      }
+
       await HelperRelationGetTrails(e);
     }
   }
