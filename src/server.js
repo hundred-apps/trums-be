@@ -95,6 +95,7 @@ import ReferenceTransactionControllers from "./controllers/ReferenceTransactionC
 import PurchaseOrderItemBankControllers from "./controllers/scm/PurchaseOrderBankControllers";
 import ApprovalPermissionPicControllers from "./controllers/ApprovalPermissionPicControllers";
 import PeopleDevicesControllers from "./controllers/PeopleDevicesControllers";
+import { throttle } from "./libs/throttle";
 
 LoadEnv();
 export const app = express();
@@ -105,6 +106,13 @@ app.use(cors());
 app.use(express.json({ limit: "100mb" }));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "../public")));
+
+// app.use(
+//   throttle({
+//     limit: 10,
+//     windowMs: 60_000, // 1 menit
+//   })
+// );
 
 //ROUTES
 app.use("/api", CataloguesControllers);
