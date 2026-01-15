@@ -168,12 +168,18 @@ export class ServiceOffers {
       await HelperInsertFiles(tx, files, result, "offers");
 
       if (offer_item_vendor) {
-        for (const dataItemVendor of offer_item_vendor) {
-          dataItemVendor.offer_id = result.unique_id;
-          dataItemVendor.created_by = result.created_by;
+        const BATCH_SIZE = 50;
 
-          const ItemVendor = await new ServiceOfferItemVendor(dataItemVendor);
-          await ItemVendor.upsert(tx);
+        for (let i = 0; i < offer_item_vendor.length; i += BATCH_SIZE) {
+          const batch = offer_item_vendor.slice(i, i + BATCH_SIZE);
+
+          for (const dataItemVendor of batch) {
+            dataItemVendor.offer_id = result.unique_id;
+            dataItemVendor.created_by = result.created_by;
+
+            const ItemVendor = new ServiceOfferItemVendor(dataItemVendor);
+            await ItemVendor.upsert(tx);
+          }
         }
       }
 

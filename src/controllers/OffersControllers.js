@@ -21,9 +21,12 @@ OffersControllers.post(`/offers-create`, UploadFile.any("files"), VerifyToken(),
     if (files) data = { ...data, files: files };
 
     const offers = await new ServiceOffers(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await offers.upsert(tx);
-    });
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await offers.upsert(tx);
+      },
+      { timeout: 20000, maxWait: 30000 }
+    );
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

@@ -18,6 +18,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
       const Upsert = await new CatalogueExample({
         type: type,
         name: data.catalogue_name,
+        sn: data.catalogue_sn ?? null,
         created_by: data.created_by,
       }).upsert(tx);
 
@@ -35,6 +36,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
           unique_id: data.catalogue_id,
           name: data.catalogue_name,
           type: type,
+          sn: data.catalogue_sn ?? null,
           created_by: data.created_by,
         }).upsert(tx);
 

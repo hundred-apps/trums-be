@@ -18,9 +18,12 @@ OfferItemVendorControllers.post(`/offer-item-vendor-create`, VerifyToken(), asyn
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const offer_item_vendor = await new ServiceOfferItemVendor(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await offer_item_vendor.upsert(tx);
-    });
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await offer_item_vendor.upsert(tx);
+      },
+      { timeout: 20000, maxWait: 30000 }
+    );
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

@@ -55,33 +55,42 @@ export class HandleLog {
       const dataForLog = convertToKeyValueArray(this.dataLog);
       const timestamp = await GenerateDate();
 
-      for (const e of dataForLog) {
-        if (this.action === "update") {
-          if (e.key === "id" || e.key === "gid" || e.key === "unique_id" || e.key === "created_by") continue;
-        } else if (!e.value || !e.key) continue;
+      const allowedKeys = ["unique_id", "created_by", "version"];
 
-        const UniqueString = await GenerateString();
+      if (
+        Array.isArray(dataForLog) &&
+        dataForLog.length === 3 &&
+        dataForLog.every((item) => allowedKeys.includes(item.key))
+      ) {
+      } else {
+        for (const e of dataForLog) {
+          if (this.action === "update") {
+            if (e.key === "id" || e.key === "gid" || e.key === "unique_id" || e.key === "created_by") continue;
+          } else if (!e.value || !e.key) continue;
 
-        if (e.value) {
-          const generateId = await GenerateMd5(
-            `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`
-          );
+          const UniqueString = await GenerateString();
 
-          const create = await prisma.create({
-            data: {
-              unique_id: generateId,
-              reference: this.reference,
-              reference_id: this.reference_id.toString(),
-              key: e.key.toString(),
-              value: e.value.toString(),
-              action: this.action,
-              timestamp: timestamp,
-              version: +this.version,
-              created_at: timestamp,
-              updated_at: timestamp,
-              created_by: this.created_by,
-            },
-          });
+          if (e.value) {
+            const generateId = await GenerateMd5(
+              `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`
+            );
+
+            const create = await prisma.create({
+              data: {
+                unique_id: generateId,
+                reference: this.reference,
+                reference_id: this.reference_id.toString(),
+                key: e.key.toString(),
+                value: e.value.toString(),
+                action: this.action,
+                timestamp: timestamp,
+                version: +this.version,
+                created_at: timestamp,
+                updated_at: timestamp,
+                created_by: this.created_by,
+              },
+            });
+          }
         }
       }
 

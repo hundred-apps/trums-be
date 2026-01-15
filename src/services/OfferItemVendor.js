@@ -6,6 +6,7 @@ import cleanObject from "../libs/CleanObject";
 import TableConfig from "../config/TableConfig";
 import { validateEntity } from "../libs/ValidityEntity";
 import { ServiceOfferItemVendorTax } from "./OfferItemVendorTax";
+import { HelperCatalogue } from "../helper/HelperCatalogues";
 
 const model = OfferItemVendorModel;
 const config = TableConfig["offers_item_vendor"];
@@ -86,7 +87,7 @@ export class ServiceOfferItemVendor {
     data.version = +newVersion;
 
     if (!existingData) {
-      if (!data.catalogue_id) throw new Error(`offer item vendor error : catalogue_id harus di isi`);
+      // if (!data.catalogue_id) throw new Error(`offer item vendor error : catalogue_id harus di isi`);
       if (!data.offer_id) throw new Error(`offer item vendor error : offer_id harus di isi`);
     }
 
@@ -104,9 +105,11 @@ export class ServiceOfferItemVendor {
       const findOffer = await validateEntity(tx, "offers", data.offer_id, "offer");
     }
 
-    if (data.catalogue_id) {
-      const findCatalogue = await validateEntity(tx, "catalogues", data.catalogue_id, "catalogue");
-    }
+    // catalogue
+    let UpsertCatalogue = await HelperCatalogue(tx, data);
+    delete data.catalogue_name;
+    delete data.catalogue_version;
+    delete data.catalogue_sn;
 
     // upsert
     const result = await tx.offers_item_vendor.upsert({
