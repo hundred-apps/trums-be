@@ -159,20 +159,21 @@ export class ServicePriceTag {
       if (!result) throw new Error(`Failed to upsert result`);
 
       if (pricetag_item?.length > 0) {
-        const BATCH_SIZE = 20; // TURUNKAN
+        const BATCH_SIZE = 20;
 
         for (let i = 0; i < pricetag_item.length; i += BATCH_SIZE) {
           const batch = pricetag_item.slice(i, i + BATCH_SIZE);
 
-          for (const item of batch) {
-            item.tag_id = result.unique_id;
-
-            const PricetagItem = new ServicePricetagItem(item);
-            await PricetagItem.upsert(tx);
-          }
+          // ✅ Jalankan semua item dalam batch secara PARALLEL
+          await Promise.all(
+            batch.map(async (item) => {
+              item.tag_id = result.unique_id;
+              const PricetagItem = new ServicePricetagItem(item);
+              return await PricetagItem.upsert(tx);
+            })
+          );
         }
       }
-
       if (condition?.length > 0) {
         for (const dataCondition of condition) {
           dataCondition.tag_id = result.unique_id;
