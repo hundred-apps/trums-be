@@ -49,8 +49,8 @@ PricetagControllers.post(`/pricetag-create`, UploadFile.any("files"), VerifyToke
         return await Pricetag.upsert(tx);
       },
       {
-        timeout: 60000, // 60 detik untuk 100 data
-        maxWait: 70000, // 70 detik
+        timeout: 120000, // 2 menit
+        maxWait: 150000, // 2.5 menit
       }
     );
 
