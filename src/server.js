@@ -96,6 +96,7 @@ import PurchaseOrderItemBankControllers from "./controllers/scm/PurchaseOrderBan
 import ApprovalPermissionPicControllers from "./controllers/ApprovalPermissionPicControllers";
 import PeopleDevicesControllers from "./controllers/PeopleDevicesControllers";
 import { throttle } from "./libs/throttle";
+import CataloguesSubtitutionsControllers from "./controllers/CataloguesSubtitutionControllers";
 
 LoadEnv();
 export const app = express();
@@ -207,6 +208,7 @@ app.use("/api", ReferenceTransactionControllers);
 app.use("/api", PurchaseOrderItemBankControllers);
 app.use("/api", ApprovalPermissionPicControllers);
 app.use("/api", PeopleDevicesControllers);
+app.use("/api", CataloguesSubtitutionsControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

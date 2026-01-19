@@ -6,6 +6,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/Handle
 import { HandleVersion } from "../libs/HandleVersion";
 import CataloguesModel from "../models/CataloguesModel";
 import { ServiceBrands } from "./Brands";
+import { ServiceCataloguesSubtitution } from "./CataloguesSubtitution";
 import { ServicesFiles } from "./Files";
 import { HandleLog } from "./Log";
 import { ServicesUnits } from "./Units";
@@ -33,6 +34,7 @@ export class CatalogueExample {
   created_by = "";
   brand_name = "";
   unit_name = "";
+  catalogue_substituton_id = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -107,7 +109,7 @@ export class CatalogueExample {
     const cekData = await this.get();
     const newVersion = await HandleVersion(cekData);
     const generateDate = await GenerateDate();
-    const { files, ...dataWithoutFiles } = this;
+    const { files, catalogue_substituton_id, ...dataWithoutFiles } = this;
 
     if (!cekData) {
       if (!dataWithoutFiles.name) throw new Error(`catalogue error : name harus di isi`);
@@ -155,30 +157,40 @@ export class CatalogueExample {
         }
       }
 
-      // handle unit
-      if (dataWithoutFiles.unit_name) {
-        const unit_name = dataWithoutFiles.unit_name.toLowerCase();
+      if (dataWithoutFiles)
+        if (dataWithoutFiles.unit_name) {
+          // handle unit
+          const unit_name = dataWithoutFiles.unit_name.toLowerCase();
 
-        const findUnits = await prisma.units.findFirst({
-          where: {
-            name: unit_name,
-          },
-        });
+          const findUnits = await prisma.units.findFirst({
+            where: {
+              name: unit_name,
+            },
+          });
 
-        if (findUnits) {
-        } else {
-          const data = {
-            name: unit_name,
-            created_by: dataWithoutFiles.created_by,
-          };
-          const upsert = await new ServicesUnits(data).upsert(prisma);
+          if (findUnits) {
+          } else {
+            const data = {
+              name: unit_name,
+              created_by: dataWithoutFiles.created_by,
+            };
+            const upsert = await new ServicesUnits(data).upsert(prisma);
+          }
         }
-      }
 
       delete dataWithoutFiles.brand_name;
       delete dataWithoutFiles.unit_name;
 
       const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma);
+
+      // substitution handle
+      if (catalogue_substituton_id) {
+        const data = {
+          substitution_id: catalogue_substituton_id,
+          catalogue_id: upsertResult.unique_id,
+        };
+        const upsert = await new ServiceCataloguesSubtitution(data).upsert(prisma);
+      }
 
       // handle file
       await HelperInsertFiles(prisma, files, upsertResult, "catalogues");

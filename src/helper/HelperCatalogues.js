@@ -6,8 +6,14 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
 
   if (data.catalogue_name && !data.catalogue_id) {
     // Cek apakah nama catalogue sudah ada
+    var where = { name: data.catalogue_name };
+
+    if (data.catalogue_sn) {
+      where.sn = data.catalogue_sn;
+    }
+
     const existingCatalogue = await tx.catalogues.findFirst({
-      where: { name: data.catalogue_name },
+      where: where,
     });
 
     if (existingCatalogue) {
@@ -19,6 +25,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
         type: type,
         name: data.catalogue_name,
         sn: data.catalogue_sn ?? null,
+        catalogue_substituton_id: data.catalogue_substituton_id ?? null,
         created_by: data.created_by,
       }).upsert(tx);
 
@@ -37,6 +44,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
           name: data.catalogue_name,
           type: type,
           sn: data.catalogue_sn ?? null,
+          catalogue_substituton_id: data.catalogue_substituton_id ?? null,
           created_by: data.created_by,
         }).upsert(tx);
 
@@ -52,6 +60,9 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
     data.catalogue_name = UpsertCatalogue.name;
     data.catalogue_version = UpsertCatalogue.version;
   }
+
+  delete data.catalogue_sn;
+  delete data.catalogue_substituton_id;
 
   return UpsertCatalogue;
 };

@@ -159,10 +159,17 @@ export class ServicePriceTag {
       if (!result) throw new Error(`Failed to upsert result`);
 
       if (pricetag_item?.length > 0) {
-        for (const item of pricetag_item) {
-          item.tag_id = result.unique_id;
+        const BATCH_SIZE = 50;
 
-          const upsertItem = await new ServicePricetagItem(item).upsert(tx);
+        for (let i = 0; i < pricetag_item.length; i += BATCH_SIZE) {
+          const batch = pricetag_item.slice(i, i + BATCH_SIZE);
+
+          for (const item of batch) {
+            item.tag_id = result.unique_id;
+
+            const PricetagItem = new ServicePricetagItem(item);
+            await PricetagItem.upsert(tx);
+          }
         }
       }
 

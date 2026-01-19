@@ -44,9 +44,15 @@ PricetagControllers.post(`/pricetag-create`, UploadFile.any("files"), VerifyToke
       files: itemFiles[i] || [],
     }));
     const Pricetag = await new ServicePriceTag(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await Pricetag.upsert(tx);
-    });
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await Pricetag.upsert(tx);
+      },
+      {
+        timeout: 20000,
+        maxWait: 30000,
+      }
+    );
 
     if (!upsert.success) throw new Error(upsert.message);
 
