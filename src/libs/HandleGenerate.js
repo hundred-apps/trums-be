@@ -37,7 +37,8 @@ export const ComparePassword = (pass, dbPass) => {
   return bcryptjs.compareSync(pass, dbPass);
 };
 
+const random8Digit = () => Math.floor(10000000 + Math.random() * 90000000);
+
 export const GenerateUniqueCode = async (tag) => {
-  const randomNumber = Math.floor(10000000 + Math.random() * 90000000); // 8 digit angka acak
-  return `${tag} ${randomNumber}`;
+  return `${tag} ${random8Digit()}-${random8Digit()}`;
 };
