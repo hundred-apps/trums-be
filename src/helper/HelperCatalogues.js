@@ -25,9 +25,12 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
         type: type,
         name: data.catalogue_name,
         sn: data.catalogue_sn ?? null,
-        catalogue_substituton_id: data.catalogue_substituton_id ?? null,
+        brand_id: data.catalogue_brand_id ?? null,
+        catalogue_substitutions_id: data.catalogue_substitutions_id ?? null,
         created_by: data.created_by,
       }).upsert(tx);
+
+      if (!Upsert.success) throw new Error("error upsert catalogue : " + Upsert.message);
 
       UpsertCatalogue = Upsert.message;
     }
@@ -44,9 +47,12 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
           name: data.catalogue_name,
           type: type,
           sn: data.catalogue_sn ?? null,
-          catalogue_substituton_id: data.catalogue_substituton_id ?? null,
+          brand_id: data.catalogue_brand_id ?? null,
+          catalogue_substitutions_id: data.catalogue_substitutions_id ?? null,
           created_by: data.created_by,
         }).upsert(tx);
+
+        if (!Upsert.success) throw new Error("error upsert catalogue : " + Upsert.message);
 
         UpsertCatalogue = Upsert.message;
       } else {
@@ -62,7 +68,8 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
   }
 
   delete data.catalogue_sn;
-  delete data.catalogue_substituton_id;
+  delete data.catalogue_substitutions_id;
+  delete data.catalogue_brand_id;
 
   return UpsertCatalogue;
 };

@@ -159,7 +159,7 @@ export class ServicePriceTag {
       if (!result) throw new Error(`Failed to upsert result`);
 
       if (pricetag_item?.length > 0) {
-        const BATCH_SIZE = 50;
+        const BATCH_SIZE = 20; // TURUNKAN
 
         for (let i = 0; i < pricetag_item.length; i += BATCH_SIZE) {
           const batch = pricetag_item.slice(i, i + BATCH_SIZE);

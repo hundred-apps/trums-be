@@ -34,7 +34,7 @@ export class CatalogueExample {
   created_by = "";
   brand_name = "";
   unit_name = "";
-  catalogue_substituton_id = "";
+  catalogue_substitutions_id = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -109,7 +109,7 @@ export class CatalogueExample {
     const cekData = await this.get();
     const newVersion = await HandleVersion(cekData);
     const generateDate = await GenerateDate();
-    const { files, catalogue_substituton_id, ...dataWithoutFiles } = this;
+    const { files, catalogue_substitutions_id, ...dataWithoutFiles } = this;
 
     if (!cekData) {
       if (!dataWithoutFiles.name) throw new Error(`catalogue error : name harus di isi`);
@@ -184,9 +184,9 @@ export class CatalogueExample {
       const upsertResult = await this.#upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma);
 
       // substitution handle
-      if (catalogue_substituton_id) {
+      if (catalogue_substitutions_id) {
         const data = {
-          substitution_id: catalogue_substituton_id,
+          substitution_id: catalogue_substitutions_id,
           catalogue_id: upsertResult.unique_id,
         };
         const upsert = await new ServiceCataloguesSubtitution(data).upsert(prisma);
