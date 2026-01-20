@@ -519,7 +519,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
 
             // CRITICAL: Jeda antar item group untuk prevent DB overload
             if (j + ITEM_CONCURRENCY < chunk.length) {
-              await new Promise((resolve) => setTimeout(resolve, 50));
+              await new Promise((resolve) => setTimeout(resolve, 500));
             }
           }
 
@@ -562,7 +562,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
         // CRITICAL: Longer delay between batch groups
         // Prevent DB connection pool exhaustion
         if (i + concurrency < chunks.length) {
-          await new Promise((resolve) => setTimeout(resolve, 3000)); // 500ms delay
+          await new Promise((resolve) => setTimeout(resolve, 500)); // 500ms delay
         }
 
         // CRITICAL: Force garbage collection hint setiap 10 batch groups
