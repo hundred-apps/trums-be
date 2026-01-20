@@ -57,7 +57,7 @@ export class ServicePricetagItem {
     if (existingData) {
       if (existingData.pricetag.pricetag_condition) {
         existingData.pricetag.pricetag_condition = await HelperPricetagCondition(
-          existingData.pricetag.pricetag_condition
+          existingData.pricetag.pricetag_condition,
         );
       }
 
@@ -160,6 +160,8 @@ export class ServicePricetagItem {
         data.unit_name = data.unit_name ? data.unit_name : units.name;
         data.unit_version = +data.unit_version ? +data.unit_version : +units.version;
       }
+
+      console.log(data);
 
       const result = await tx.pricetag_item.upsert({
         where: { unique_id: data.unique_id },

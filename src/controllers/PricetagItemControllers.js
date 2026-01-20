@@ -10,6 +10,8 @@ import { HelperGetFiles } from "../helper/HelperFiles";
 import { BaseResponse } from "../libs/BaseRespon";
 import UploadFile from "../libs/HandleUpload";
 import { DeleteFiles } from "../libs/DeleteFiles";
+import XLSX from "xlsx";
+import path from "path";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -307,6 +309,232 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
     res.status(500).json({
       success: false,
       error: error.message,
+    });
+  }
+});
+
+// create
+PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), VerifyToken(), async (req, res) => {
+  let savedFiles = [];
+  const files = await req.file;
+  const { result_token } = await req;
+
+  savedFiles = files;
+
+  try {
+    // Extract dan process Excel file
+    if (!files) {
+      return res.status(400).json({
+        success: false,
+        error: "No file uploaded",
+      });
+    }
+
+    // Baca Excel file
+    const workbook = XLSX.readFile(path.join(__dirname, "../../public/files/", files.filename));
+    const sheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[sheetName];
+    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+    // Fungsi untuk apply discount dengan parameter fleksibel
+    const applyDiscount = (price, discountPercentage = 0) => {
+      if (discountPercentage <= 0) return price;
+      if (discountPercentage >= 100) return 0;
+
+      const discount = price * (discountPercentage / 100);
+      return Math.round((price - discount) * 100) / 100; // Pembulatan 2 decimal
+    };
+
+    // Konfigurasi discount
+    const DISCOUNT_PERCENTAGE = 30;
+
+    // Transform data dengan discount
+    const transformedData = jsonData.map((row) => {
+      const catalogueSn = String(row["NO PARTS"] || "").trim();
+      const substitution = String(row["SUBTITUSI"] || "").trim();
+      const originalPrice = parseFloat(row["Pricelist"] || 0);
+      const discountedPrice = applyDiscount(originalPrice, DISCOUNT_PERCENTAGE);
+
+      return {
+        tag_id: "offer-hino-001",
+        catalogue_brand_id: "e823710a7619d04745d523e89be10fd2",
+        catalogue_name: String(row["NAMA PARTS"] || "").trim(),
+        catalogue_sn: catalogueSn,
+        price: discountedPrice,
+        ...(substitution &&
+          substitution !== catalogueSn && {
+            catalogue_substitutions_id: substitution,
+          }),
+        created_by: result_token?.unique_id,
+      };
+    });
+
+    // console.log(`Total data yang akan diproses: ${transformedData.length}`);
+
+    // Fungsi untuk membagi array menjadi chunks
+    const chunkArray = (array, chunkSize) => {
+      const chunks = [];
+      for (let i = 0; i < array.length; i += chunkSize) {
+        chunks.push(array.slice(i, i + chunkSize));
+      }
+      return chunks;
+    };
+
+    // Fungsi untuk proses upsert per item dalam batch
+    const batchUpsertSequential = async (data, chunkSize = 50) => {
+      const chunks = chunkArray(data, chunkSize);
+      const results = [];
+      let successCount = 0;
+      let errorCount = 0;
+      let failedItems = [];
+
+      // console.log(`Memulai proses ${data.length} data dalam ${chunks.length} batch...`);
+
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i];
+        // console.log(`Processing batch ${i + 1}/${chunks.length} (${chunk.length} items)`);
+
+        const batchResults = [];
+
+        // Process items sequentially dalam batch
+        for (let j = 0; j < chunk.length; j++) {
+          const item = chunk[j];
+          const position = i * chunkSize + j + 1;
+
+          try {
+            // Proses satu item per satu
+            const PricetagItem = await new ServicePricetagItem(item);
+            const result = await ps.$transaction(
+              async (tx) => {
+                return await PricetagItem.upsert(tx);
+              },
+              {
+                timeout: 30000, // Timeout 30 detik per item
+                maxWait: 60000,
+              },
+            );
+
+            successCount++;
+            batchResults.push({
+              status: "success",
+              position: position,
+              result: result,
+            });
+
+            // console.log(`  ✓ Item ${position}: ${item.catalogue_sn} berhasil`);
+          } catch (itemError) {
+            errorCount++;
+            batchResults.push({
+              status: "error",
+              position: position,
+              error: itemError.message,
+            });
+
+            failedItems.push({
+              position: position,
+              catalogue_sn: item.catalogue_sn,
+              catalogue_name: item.catalogue_name,
+              price: item.price,
+              error: itemError.message,
+            });
+
+            // console.log(`  ✗ Item ${position}: ${item.catalogue_sn} gagal - ${itemError.message}`);
+          }
+
+          // Beri jeda kecil antara item untuk menghindari overload
+          if (j < chunk.length - 1) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+        }
+
+        results.push({
+          batch: i + 1,
+          success: batchResults.filter((r) => r.status === "success").length,
+          failed: batchResults.filter((r) => r.status === "error").length,
+          total: chunk.length,
+        });
+
+        // console.log(
+        //   // `✓ Batch ${i + 1} selesai: ${batchResults.filter((r) => r.status === "success").length} sukses, ${batchResults.filter((r) => r.status === "error").length} gagal`,
+        // );
+
+        // Beri jeda lebih panjang antara batch
+        if (i < chunks.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+      }
+
+      return {
+        total: data.length,
+        success: successCount,
+        failed: errorCount,
+        batches: chunks.length,
+        failed_items: failedItems,
+        results: results,
+      };
+    };
+
+    // Eksekusi batch processing
+    const BATCH_SIZE = 100; // 100 item per batch (sesuaikan dengan kebutuhan)
+    const batchResult = await batchUpsertSequential(transformedData, BATCH_SIZE);
+
+    // console.log("Batch processing completed:");
+    // console.log(`Success: ${batchResult.success} data`);
+    // console.log(`Failed: ${batchResult.failed} data`);
+    // console.log(`Total batches: ${batchResult.batches}`);
+
+    // Jika ada data yang gagal, tampilkan detail
+    if (batchResult.failed_items.length > 0) {
+      // console.log(`\nData yang gagal (${batchResult.failed_items.length} items):`);
+      batchResult.failed_items.slice(0, 10).forEach((item) => {
+        // console.log(`  - ${item.position}. ${item.catalogue_sn}: ${item.error}`);
+      });
+      if (batchResult.failed_items.length > 10) {
+        // console.log(`  ... dan ${batchResult.failed_items.length - 10} lainnya`);
+      }
+    }
+
+    // Bersihkan data dari memory
+    transformedData.length = 0;
+
+    // Hapus file setelah berhasil diproses
+    if (savedFiles && savedFiles.filename) {
+      await DeleteFiles(savedFiles.filename);
+    }
+
+    // Siapkan response message
+    let responseMessage = `Import selesai! ${batchResult.success} data berhasil diproses`;
+
+    if (batchResult.failed > 0) {
+      responseMessage += `, ${batchResult.failed} data gagal`;
+    }
+
+    // Kirim response
+    await BaseResponse(res, 201, req.result_token, {
+      message: responseMessage,
+      summary: {
+        total_data: batchResult.total,
+        success_count: batchResult.success,
+        failed_count: batchResult.failed,
+        total_batches: batchResult.batches,
+        batch_size: BATCH_SIZE,
+        failed_items_count: batchResult.failed_items.length,
+        failed_items_sample: batchResult.failed_items.length > 0 ? batchResult.failed_items.slice(0, 5) : [],
+      },
+    });
+  } catch (error) {
+    console.error("Error dalam proses import:", error);
+
+    // Hapus file jika terjadi error
+    if (savedFiles && savedFiles.filename) {
+      await DeleteFiles(savedFiles.filename);
+    }
+
+    // Gunakan BaseResponse untuk error juga
+    await BaseResponse(res, 500, req.result_token, {
+      message: "Terjadi kesalahan saat mengimport data",
+      error: error.message,
+      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
     });
   }
 });
