@@ -318,7 +318,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
   let savedFiles = null;
   const files = req.file;
   const { result_token } = req;
-
+  const data = await req.body;
   savedFiles = files;
 
   try {
@@ -328,6 +328,14 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
         success: false,
         error: "No file uploaded",
       });
+    }
+
+    if (!data.tag_id) {
+      throw new Error("tag_id is required");
+    }
+
+    if (!data.catalogue_brand_id) {
+      throw new Error("catalogue_brand_id is required");
     }
 
     // Baca Excel file
@@ -360,8 +368,8 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
         const discountedPrice = applyDiscount(originalPrice, DISCOUNT_PERCENTAGE);
 
         return {
-          tag_id: "offer-hino-001",
-          catalogue_brand_id: "e823710a7619d04745d523e89be10fd2",
+          tag_id: data.tag_id,
+          catalogue_brand_id: data.catalogue_brand_id,
           catalogue_name: String(row["NAMA PARTS"] || "").trim(),
           catalogue_sn: catalogueSn,
           price: discountedPrice,
