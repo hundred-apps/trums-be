@@ -161,8 +161,6 @@ export class ServicePricetagItem {
         data.unit_version = +data.unit_version ? +data.unit_version : +units.version;
       }
 
-      console.log(data);
-
       const result = await tx.pricetag_item.upsert({
         where: { unique_id: data.unique_id },
         update: { ...data, updated_at: generateDate },

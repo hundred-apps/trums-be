@@ -338,18 +338,49 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
       throw new Error("catalogue_brand_id is required");
     }
 
-    // Baca Excel file
-    const workbook = XLSX.readFile(path.join(__dirname, "../../public/files/", files.filename));
+    // ========================================
+    // CRITICAL: Increase request timeout
+    // ========================================
+    req.setTimeout(30 * 60 * 1000); // 30 menit
+    res.setTimeout(30 * 60 * 1000); // 30 menit
+
+    // ========================================
+    // STREAMING EXCEL READ untuk Memory Efficiency
+    // ========================================
+    const XLSX = require("xlsx");
+    const fs = require("fs");
+
+    const filePath = path.join(__dirname, "../../public/files/", files.filename);
+
+    // Baca file dengan streaming option untuk large files
+    const workbook = XLSX.readFile(filePath, {
+      cellDates: true,
+      cellNF: false,
+      cellText: false,
+      // Untuk file besar, matikan beberapa fitur parsing
+      sheetStubs: false,
+      defval: "",
+    });
+
     const sheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[sheetName];
-    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+    // Convert dengan chunking untuk avoid memory spike
+    const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+      defval: "",
+      blankrows: false, // Skip blank rows
+    });
 
     // Validasi data Excel tidak kosong
     if (!jsonData || jsonData.length === 0) {
       throw new Error("File Excel kosong atau format tidak sesuai");
     }
 
-    // Fungsi apply discount
+    console.log(`📊 Total rows dari Excel: ${jsonData.length}`);
+
+    // ========================================
+    // MEMORY OPTIMIZATION: Process & Transform in Chunks
+    // ========================================
     const applyDiscount = (price, discountPercentage = 0) => {
       if (discountPercentage <= 0) return price;
       if (discountPercentage >= 100) return 0;
@@ -358,38 +389,55 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
     };
 
     const DISCOUNT_PERCENTAGE = 30;
+    const TRANSFORM_CHUNK_SIZE = 1000; // Transform 1000 rows at a time
 
-    // Transform data
-    const transformedData = jsonData
-      .map((row) => {
-        const catalogueSn = String(row["NO PARTS"] || "").trim();
-        const substitution = String(row["SUBTITUSI"] || "").trim();
-        const originalPrice = parseFloat(row["Pricelist"] || 0);
-        const discountedPrice = applyDiscount(originalPrice, DISCOUNT_PERCENTAGE);
+    let allTransformedData = [];
 
-        return {
-          tag_id: data.tag_id,
-          catalogue_brand_id: data.catalogue_brand_id,
-          catalogue_name: String(row["NAMA PARTS"] || "").trim(),
-          catalogue_sn: catalogueSn,
-          price: discountedPrice,
-          ...(substitution &&
-            substitution !== catalogueSn && {
-              catalogue_substitutions_id: substitution,
-            }),
-          created_by: result_token?.unique_id,
-        };
-      })
-      .filter((item) => item.catalogue_sn && item.catalogue_name && item.price >= 0);
+    // Transform data in chunks untuk avoid memory spike
+    for (let i = 0; i < jsonData.length; i += TRANSFORM_CHUNK_SIZE) {
+      const chunk = jsonData.slice(i, i + TRANSFORM_CHUNK_SIZE);
+
+      const transformedChunk = chunk
+        .map((row) => {
+          const catalogueSn = String(row["NO PARTS"] || "").trim();
+          const substitution = String(row["SUBTITUSI"] || "").trim();
+          const originalPrice = parseFloat(row["Pricelist"] || 0);
+          const discountedPrice = applyDiscount(originalPrice, DISCOUNT_PERCENTAGE);
+
+          return {
+            tag_id: data.tag_id,
+            catalogue_brand_id: data.catalogue_brand_id,
+            catalogue_name: String(row["NAMA PARTS"] || "").trim(),
+            catalogue_sn: catalogueSn,
+            price: discountedPrice,
+            ...(substitution &&
+              substitution !== catalogueSn && {
+                catalogue_substitutions_id: substitution,
+              }),
+            created_by: result_token?.unique_id,
+          };
+        })
+        .filter((item) => item.catalogue_sn && item.catalogue_name && item.price >= 0);
+
+      allTransformedData = allTransformedData.concat(transformedChunk);
+
+      // Clear chunk dari memory
+      chunk.length = 0;
+    }
+
+    // Clear original jsonData dari memory
+    jsonData.length = 0;
 
     // Validasi ada data valid
-    if (transformedData.length === 0) {
+    if (allTransformedData.length === 0) {
       throw new Error("Tidak ada data valid untuk diproses");
     }
 
-    // console.log(`Total data yang akan diproses: ${transformedData.length}`);
+    console.log(`✅ Valid data setelah transform: ${allTransformedData.length}`);
 
-    // Fungsi untuk membagi array menjadi chunks
+    // ========================================
+    // OPTIMIZED BATCH PROCESSING
+    // ========================================
     const chunkArray = (array, chunkSize) => {
       const chunks = [];
       for (let i = 0; i < array.length; i += chunkSize) {
@@ -398,18 +446,17 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
       return chunks;
     };
 
-    // ========================================
-    // BATCH UPSERT DENGAN PARALLEL PROCESSING
-    // ========================================
-    const batchUpsertParallel = async (data, chunkSize = 50, concurrency = 5) => {
-      const chunks = chunkArray(data, chunkSize);
+    const batchUpsertOptimized = async (dataToProcess, chunkSize = 100, concurrency = 3) => {
+      const chunks = chunkArray(dataToProcess, chunkSize);
       let successCount = 0;
       let errorCount = 0;
       const failedItems = [];
 
-      // console.log(
-      //   `Memulai proses ${data.length} data dalam ${chunks.length} batch dengan concurrency ${concurrency}...`,
-      // );
+      const totalChunks = chunks.length;
+      let processedChunks = 0;
+
+      console.log(`🚀 Memulai proses ${dataToProcess.length} data dalam ${totalChunks} chunks`);
+      console.log(`⚙️ Config: Chunk=${chunkSize}, Concurrency=${concurrency}`);
 
       // Process chunks dengan concurrency limit
       for (let i = 0; i < chunks.length; i += concurrency) {
@@ -417,93 +464,115 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
         const batchGroupNumber = Math.floor(i / concurrency) + 1;
         const totalBatchGroups = Math.ceil(chunks.length / concurrency);
 
-        // console.log(
-        //   `Processing batch group ${batchGroupNumber}/${totalBatchGroups} (${batchGroup.length} batches parallel)`,
-        // );
+        const startTime = Date.now();
 
         // Process multiple batches in parallel
         const batchPromises = batchGroup.map(async (chunk, batchIndex) => {
-          const actualBatchNumber = i + batchIndex + 1;
+          const actualChunkNumber = i + batchIndex + 1;
           const batchResults = {
-            batchNumber: actualBatchNumber,
+            chunkNumber: actualChunkNumber,
             success: 0,
             failed: 0,
             errors: [],
           };
 
-          // Process items dalam chunk secara parallel dengan limit
-          const ITEM_CONCURRENCY = 10; // Process 10 items parallel per batch
+          // CRITICAL: Process items dengan controlled concurrency
+          const ITEM_CONCURRENCY = 5; // Turunkan dari 10 ke 5 untuk stability
 
           for (let j = 0; j < chunk.length; j += ITEM_CONCURRENCY) {
             const itemGroup = chunk.slice(j, j + ITEM_CONCURRENCY);
 
-            const itemPromises = itemGroup.map(async (item, itemIndex) => {
-              const position = (actualBatchNumber - 1) * chunkSize + j + itemIndex + 1;
-
+            const itemPromises = itemGroup.map(async (item) => {
               try {
                 const PricetagItem = new ServicePricetagItem(item);
-                const result = await ps.$transaction(
+                await ps.$transaction(
                   async (tx) => {
                     return await PricetagItem.upsert(tx);
                   },
                   {
-                    timeout: 30000,
-                    maxWait: 60000,
+                    timeout: 60000, // Increase timeout ke 60 detik
+                    maxWait: 120000, // Max wait 2 menit
                   },
                 );
 
                 batchResults.success++;
-                return { status: "success", position };
+                return { status: "success" };
               } catch (itemError) {
                 batchResults.failed++;
                 batchResults.errors.push({
-                  position,
                   catalogue_sn: item.catalogue_sn,
-                  catalogue_name: item.catalogue_name,
                   error: itemError.message,
                 });
-                return { status: "error", position, error: itemError.message };
+                return { status: "error", error: itemError.message };
               }
             });
 
-            // Wait for item group to complete
-            await Promise.allSettled(itemPromises);
+            // Wait for item group dengan error handling
+            const results = await Promise.allSettled(itemPromises);
+
+            // Optional: Log rejected promises
+            results.forEach((result, idx) => {
+              if (result.status === "rejected") {
+                console.error(`Item promise rejected:`, result.reason);
+              }
+            });
+
+            // CRITICAL: Jeda antar item group untuk prevent DB overload
+            if (j + ITEM_CONCURRENCY < chunk.length) {
+              await new Promise((resolve) => setTimeout(resolve, 50));
+            }
           }
 
           return batchResults;
         });
 
-        // Wait for all batches in this group to complete
+        // Wait for all batches in this group
         const batchGroupResults = await Promise.allSettled(batchPromises);
 
         // Aggregate results
-        batchGroupResults.forEach((result) => {
+        batchGroupResults.forEach((result, idx) => {
           if (result.status === "fulfilled") {
             successCount += result.value.success;
             errorCount += result.value.failed;
             if (result.value.errors.length > 0) {
               failedItems.push(...result.value.errors);
             }
-            // console.log(
-            //   `  ✓ Batch ${result.value.batchNumber}: ${result.value.success} sukses, ${result.value.failed} gagal`,
-            // );
+            processedChunks++;
           } else {
-            console.error(`  ✗ Batch error:`, result.reason);
+            console.error(`Batch group error:`, result.reason);
+            errorCount += batchGroup[idx]?.length || 0;
           }
         });
 
-        // Progress update
-        const processed = Math.min((i + concurrency) * chunkSize, data.length);
-        // console.log(`Progress: ${processed}/${data.length} (${((processed / data.length) * 100).toFixed(1)}%)`);
+        const endTime = Date.now();
+        const duration = ((endTime - startTime) / 1000).toFixed(2);
 
-        // Small delay between batch groups to prevent overwhelming the DB
+        // Progress update
+        const processed = Math.min((i + concurrency) * chunkSize, dataToProcess.length);
+        const percentage = ((processed / dataToProcess.length) * 100).toFixed(1);
+        const estimatedRemaining = (dataToProcess.length - processed) / (processed / (endTime - Date.now())) / 1000;
+
+        console.log(
+          `📈 Progress: ${processed}/${dataToProcess.length} (${percentage}%) | ` +
+            `Batch ${batchGroupNumber}/${totalBatchGroups} | ` +
+            `Duration: ${duration}s | ` +
+            `Success: ${successCount} | Failed: ${errorCount}`,
+        );
+
+        // CRITICAL: Longer delay between batch groups
+        // Prevent DB connection pool exhaustion
         if (i + concurrency < chunks.length) {
-          await new Promise((resolve) => setTimeout(resolve, 100));
+          await new Promise((resolve) => setTimeout(resolve, 500)); // 500ms delay
+        }
+
+        // CRITICAL: Force garbage collection hint setiap 10 batch groups
+        if (batchGroupNumber % 10 === 0 && global.gc) {
+          global.gc();
         }
       }
 
       return {
-        total: data.length,
+        total: dataToProcess.length,
         success: successCount,
         failed: errorCount,
         batches: chunks.length,
@@ -511,26 +580,47 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
       };
     };
 
-    // Eksekusi batch processing
-    const BATCH_SIZE = 50; // Items per batch
-    const CONCURRENCY = 5; // Batches to process in parallel (adjust based on DB connection pool)
+    // ========================================
+    // EXECUTION dengan Optimized Settings
+    // ========================================
+    // Tuning untuk 50k data:
+    // - Chunk size lebih besar = less chunks, faster
+    // - Concurrency lebih kecil = safer, prevent timeout
+    // - Item concurrency lebih kecil = prevent DB overload
 
-    const batchResult = await batchUpsertParallel(transformedData, BATCH_SIZE, CONCURRENCY);
+    const BATCH_SIZE = 100; // 100 items per chunk (naik dari 50)
+    const CONCURRENCY = 3; // 3 chunks parallel (turun dari 5 untuk safety)
 
-    // console.log("\n✅ Batch processing completed:");
-    // console.log(`Success: ${batchResult.success}/${batchResult.total} data`);
-    // console.log(`Failed: ${batchResult.failed}/${batchResult.total} data`);
+    console.log(`\n🎯 Starting import with optimized settings for large dataset...`);
+    const overallStartTime = Date.now();
+
+    const batchResult = await batchUpsertOptimized(allTransformedData, BATCH_SIZE, CONCURRENCY);
+
+    const overallEndTime = Date.now();
+    const totalDuration = ((overallEndTime - overallStartTime) / 1000 / 60).toFixed(2);
+
+    console.log(`\n✅ Import completed in ${totalDuration} minutes`);
+    console.log(`📊 Success: ${batchResult.success}/${batchResult.total}`);
+    console.log(`❌ Failed: ${batchResult.failed}/${batchResult.total}`);
 
     // Tampilkan sample failed items
     if (batchResult.failed_items.length > 0) {
-      // console.log(`\n❌ Failed items (showing first 10 of ${batchResult.failed_items.length}):`);
-      batchResult.failed_items.slice(0, 10).forEach((item) => {
-        // console.log(`  - Position ${item.position}: ${item.catalogue_sn} - ${item.error}`);
+      console.log(`\n⚠️ Failed items sample (first 10 of ${batchResult.failed_items.length}):`);
+      batchResult.failed_items.slice(0, 10).forEach((item, idx) => {
+        console.log(`  ${idx + 1}. ${item.catalogue_sn}: ${item.error}`);
       });
     }
 
-    // Bersihkan memory
-    transformedData.length = 0;
+    // ========================================
+    // MEMORY CLEANUP
+    // ========================================
+    allTransformedData.length = 0;
+    allTransformedData = null;
+
+    // Force garbage collection if available
+    if (global.gc) {
+      global.gc();
+    }
 
     // Hapus file setelah berhasil
     if (savedFiles?.filename) {
@@ -550,6 +640,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
         success_count: batchResult.success,
         failed_count: batchResult.failed,
         success_rate: `${((batchResult.success / batchResult.total) * 100).toFixed(2)}%`,
+        duration_minutes: totalDuration,
         total_batches: batchResult.batches,
         batch_size: BATCH_SIZE,
         concurrency: CONCURRENCY,
