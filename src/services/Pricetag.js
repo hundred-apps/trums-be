@@ -134,7 +134,7 @@ export class ServicePriceTag {
           tx,
           "canvassing",
           data.reference_id,
-          "pricetag error : canvassing"
+          "pricetag error : canvassing",
         );
         if (data.reference_version)
           data.reference_version = data.reference_version ? +data.reference_version : findCanvasssing.version;
@@ -159,7 +159,7 @@ export class ServicePriceTag {
       if (!result) throw new Error(`Failed to upsert result`);
 
       if (pricetag_item?.length > 0) {
-        const BATCH_SIZE = 20;
+        const BATCH_SIZE = 10;
 
         for (let i = 0; i < pricetag_item.length; i += BATCH_SIZE) {
           const batch = pricetag_item.slice(i, i + BATCH_SIZE);
@@ -170,10 +170,11 @@ export class ServicePriceTag {
               item.tag_id = result.unique_id;
               const PricetagItem = new ServicePricetagItem(item);
               return await PricetagItem.upsert(tx);
-            })
+            }),
           );
         }
       }
+
       if (condition?.length > 0) {
         for (const dataCondition of condition) {
           dataCondition.tag_id = result.unique_id;

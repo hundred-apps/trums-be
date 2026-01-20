@@ -26,13 +26,18 @@ PricetagItemControllers.post(`/pricetag-item-create`, UploadFile.any("files"), V
     var data = await req.body;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
-
     if (files) data = { ...data, files: files };
 
     const PricetagItem = await new ServicePricetagItem(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await PricetagItem.upsert(tx);
-    });
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await PricetagItem.upsert(tx);
+      },
+      {
+        timeout: 180000, // 3 menit
+        maxWait: 200000,
+      },
+    );
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
