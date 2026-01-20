@@ -519,7 +519,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
 
             // CRITICAL: Jeda antar item group untuk prevent DB overload
             if (j + ITEM_CONCURRENCY < chunk.length) {
-              await new Promise((resolve) => setTimeout(resolve, 500));
+              await new Promise((resolve) => setTimeout(resolve, 50));
             }
           }
 
