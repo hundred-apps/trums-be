@@ -51,8 +51,6 @@ CataloguesSubtitutionsControllers.get(`/catalogues-subtitutions-read/:uid?`, Ver
 
       if (!find) {
         return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
-
-        return;
       }
 
       result = find;

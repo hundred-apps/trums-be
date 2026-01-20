@@ -410,6 +410,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
             catalogue_name: String(row["NAMA PARTS"] || "").trim(),
             catalogue_sn: catalogueSn,
             price: discountedPrice,
+            quantity: 1,
             ...(substitution &&
               substitution !== catalogueSn && {
                 catalogue_substitutions_id: substitution,

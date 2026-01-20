@@ -86,6 +86,7 @@ import AdjustmentsTransactionModel from "../models/AdjustmentsTransactionModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import PurchaseOrderBankModel from "../models/scm/PurchaseOrderBankModel";
 import PeopleDevicesModel from "../models/PeopleDevicesModel";
+import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
 
 const TableConfig = {
   catalogues: {
@@ -140,6 +141,17 @@ const TableConfig = {
       files: true,
     },
   },
+
+  catalogues_substitutions: {
+    oneToMany: [],
+    oneToOne: ["catalogues"],
+    searchFields: ["unique_id", "substitution_id", "catalogue_id"],
+    model: CataloguesSubtitution,
+    includes: {
+      catalogues: true,
+    },
+  },
+
   contacts: {
     oneToMany: [
       "address",

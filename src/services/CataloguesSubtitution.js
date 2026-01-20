@@ -1,12 +1,12 @@
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateString } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
-import ps from "../models/PrismaModel";
-import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
-import CataloguesModel from "../models/CataloguesModel";
 import { validateEntity } from "../libs/ValidityEntity";
+import TableConfig from "../config/TableConfig";
+import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
 
-const model = CataloguesModel;
+const model = CataloguesSubtitution;
+const config = TableConfig["catalogues_substitutions"];
 
 export class ServiceCataloguesSubtitution {
   unique_id = "";
@@ -37,6 +37,7 @@ export class ServiceCataloguesSubtitution {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
+      include: config.includes || {},
     });
 
     return !existingData ? false : existingData;
@@ -55,6 +56,7 @@ export class ServiceCataloguesSubtitution {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
+      include: config.includes || {},
     });
 
     return {
