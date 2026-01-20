@@ -54,6 +54,11 @@ export class ServicePriceTag {
 
   async get() {
     if (!this.unique_id) return false;
+    const { page, limit } = await this;
+    const skip = (page - 1) * limit;
+
+    config.includes.pricetag_item = { ...config.includes.pricetag_item, skip: parseInt(skip), take: parseInt(limit) };
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: config.includes,
@@ -70,6 +75,9 @@ export class ServicePriceTag {
     const { page, limit, filter } = await this;
     const skip = (page - 1) * limit;
     const totalData = await model.count({ where: filter });
+
+    config.includes.pricetag_item = { ...config.includes.pricetag_item, skip: parseInt(skip), take: parseInt(limit) };
+
     const get = await model.findMany({
       where: filter,
       skip: parseInt(skip),

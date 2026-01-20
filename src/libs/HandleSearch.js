@@ -68,6 +68,10 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   const { reference, ...Datarelation } = relation;
 
+  if (table === "pricetag") {
+    Datarelation.pricetag_item = { ...Datarelation.pricetag_item, skip: parseInt(skip), take: parseInt(limit) };
+  }
+
   const queryOptions = {
     orderBy: order,
     include: Datarelation,
