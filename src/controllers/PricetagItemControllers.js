@@ -397,28 +397,29 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
     for (let i = 0; i < jsonData.length; i += TRANSFORM_CHUNK_SIZE) {
       const chunk = jsonData.slice(i, i + TRANSFORM_CHUNK_SIZE);
 
-      const transformedChunk = chunk.map((row) => {
-        const catalogueSn = String(row["NO PARTS"] || "").trim();
-        const substitution = String(row["SUBTITUSI"] || "").trim();
-        const originalPrice = parseFloat(row["Pricelist"] || 0);
-        const discountedPrice = applyDiscount(originalPrice, DISCOUNT_PERCENTAGE);
+      const transformedChunk = chunk
+        .map((row) => {
+          const catalogueSn = String(row["NO PARTS"] || "").trim();
+          const substitution = String(row["SUBTITUSI"] || "").trim();
+          const originalPrice = parseFloat(row["Pricelist"] || 0);
+          const discountedPrice = applyDiscount(originalPrice, DISCOUNT_PERCENTAGE);
 
-        return {
-          tag_id: data.tag_id,
-          catalogue_brand_id: data.catalogue_brand_id,
-          catalogue_name: String(row["NAMA PARTS"] || "").trim(),
-          catalogue_sn: catalogueSn,
-          price: discountedPrice,
-          quantity: 1,
-          unit_name: "pcs",
-          ...(substitution &&
-            substitution !== catalogueSn && {
-              catalogue_substitutions_id: substitution,
-            }),
-          created_by: result_token?.unique_id,
-        };
-      });
-      // .filter((item) => item.catalogue_sn && item.catalogue_name && item.price >= 0);
+          return {
+            tag_id: data.tag_id,
+            catalogue_brand_id: data.catalogue_brand_id,
+            catalogue_name: String(row["NAMA PARTS"] || "").trim(),
+            catalogue_sn: catalogueSn,
+            price: discountedPrice,
+            quantity: 1,
+            unit_name: "pcs",
+            ...(substitution &&
+              substitution !== catalogueSn && {
+                catalogue_substitutions_id: substitution,
+              }),
+            created_by: result_token?.unique_id,
+          };
+        })
+        .filter((item) => item.catalogue_sn || item.catalogue_name);
 
       allTransformedData = allTransformedData.concat(transformedChunk);
 
