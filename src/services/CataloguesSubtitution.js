@@ -8,6 +8,29 @@ import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
 const model = CataloguesSubtitution;
 const config = TableConfig["catalogues_substitutions"];
 
+async function getCatalogueWithSubstitution(catalogueId) {
+  const rows = await model.findMany({
+    where: {
+      OR: [{ catalogue_id: catalogueId }, { substitution_id: catalogueId }],
+    },
+    include: config.includes,
+  });
+
+  const ids = new Set();
+
+  for (const row of rows) {
+    // ids.add(row.catalogue_id);
+    ids.add({
+      substitution_id: row.substitution_id,
+      catalogue_id: row.catalogue_id,
+      catalogue_name: row.catalogues?.name,
+      sn: row.catalogues?.sn,
+    });
+  }
+
+  return Array.from(ids);
+}
+
 export class ServiceCataloguesSubtitution {
   unique_id = "";
   substitution_id = "";
@@ -35,12 +58,15 @@ export class ServiceCataloguesSubtitution {
       return false;
     }
 
-    const existingData = await model.findUnique({
-      where: { unique_id: this.unique_id },
-      include: config.includes || {},
-    });
+    // const existingData = await model.findUnique({
+    //   where: { unique_id: this.unique_id },
+    //   include: config.includes || {},
+    // });
 
-    return !existingData ? false : existingData;
+    const ids = await getCatalogueWithSubstitution(this.unique_id);
+    // [1, 2, 3, 6]
+
+    return !ids ? false : ids;
   }
 
   async getAll() {
