@@ -165,7 +165,7 @@ export class ServicesInquiries {
           tx,
           "contacts",
           dataInquiries.request_by_id,
-          "inquiries error : request_by (contact)"
+          "inquiries error : request_by (contact)",
         );
         dataInquiries.request_by_version = dataInquiries.request_by_version
           ? +dataInquiries.request_by_version

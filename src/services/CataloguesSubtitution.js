@@ -4,27 +4,43 @@ import cleanObject from "../libs/CleanObject";
 import { validateEntity } from "../libs/ValidityEntity";
 import TableConfig from "../config/TableConfig";
 import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
+import CataloguesModel from "../models/CataloguesModel";
 
 const model = CataloguesSubtitution;
 const config = TableConfig["catalogues_substitutions"];
 
 async function getCatalogueWithSubstitution(catalogueId) {
-  const rows = await model.findMany({
+  var rowSubstitusi = [];
+  const rowCatalogues = await CataloguesModel.findMany({
     where: {
-      OR: [{ catalogue_id: catalogueId }, { substitution_id: catalogueId }],
+      sn: catalogueId,
     },
-    include: config.includes,
+    include: {
+      brand: true,
+    },
   });
 
+  for (const e of rowCatalogues) {
+    const findSubs = await model.findMany({
+      where: {
+        substitution_id: e.sn,
+      },
+      include: config.includes,
+    });
+
+    rowSubstitusi = [...findSubs];
+  }
+
+  const rows = [...rowSubstitusi, ...rowCatalogues];
   const ids = new Set();
 
   for (const row of rows) {
-    // ids.add(row.catalogue_id);
     ids.add({
-      substitution_id: row.substitution_id,
-      catalogue_id: row.catalogue_id,
-      catalogue_name: row.catalogues?.name,
-      sn: row.catalogues?.sn,
+      substitution_id: row.substitution_id ?? null,
+      catalogue_id: row.catalogue_id ?? row.unique_id,
+      catalogue_name: row.catalogues?.name ?? row.name,
+      sn: row.catalogues?.sn ?? row.sn,
+      brand_name: row.catalogues?.brand?.name ?? row.brand?.name,
     });
   }
 

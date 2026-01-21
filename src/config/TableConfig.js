@@ -148,7 +148,11 @@ const TableConfig = {
     searchFields: ["unique_id", "substitution_id", "catalogue_id"],
     model: CataloguesSubtitution,
     includes: {
-      catalogues: true,
+      catalogues: {
+        include: {
+          brand: true,
+        },
+      },
     },
   },
 

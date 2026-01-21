@@ -52,7 +52,7 @@ InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyTo
       async (tx) => {
         return await inquiries.upsert(tx, req.relation);
       },
-      { timeout: 20000, maxWait: 30000 }
+      { timeout: 20000, maxWait: 30000 },
     );
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
@@ -89,11 +89,12 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
         return;
       }
 
-      if (find.item_request) {
-        for (const e of find.item_request) {
-          const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
-        }
-      }
+      // lambat banget
+      // if (find.item_request) {
+      //   for (const e of find.item_request) {
+      //     const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
+      //   }
+      // }
       result = find;
     } else {
       const find = await inquiries.getAll(req.relation);
