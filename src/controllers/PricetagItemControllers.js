@@ -419,7 +419,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
             created_by: result_token?.unique_id,
           };
         })
-        .filter((item) => item.catalogue_sn || item.catalogue_name);
+        .filter((item) => item.catalogue_sn && item.catalogue_name && item.price >= 0);
 
       allTransformedData = allTransformedData.concat(transformedChunk);
 
