@@ -411,6 +411,7 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
             catalogue_sn: catalogueSn,
             price: discountedPrice,
             quantity: 1,
+            unit_name: "pcs",
             ...(substitution &&
               substitution !== catalogueSn && {
                 catalogue_substitutions_id: substitution,
