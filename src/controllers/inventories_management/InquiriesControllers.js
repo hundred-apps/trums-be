@@ -6,6 +6,7 @@ import ps from "../../models/PrismaModel";
 import ProcessSync from "../../libs/ReadSync";
 import UploadFile from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
+import LogModel from "../../models/LogModel";
 
 const InquiriesControllers = express.Router();
 
@@ -89,12 +90,12 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
         return;
       }
 
-      // lambat banget
-      // if (find.item_request) {
-      //   for (const e of find.item_request) {
-      //     const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
-      //   }
-      // }
+      if (find.item_request) {
+        for (const e of find.item_request) {
+          await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
+        }
+      }
+
       result = find;
     } else {
       const find = await inquiries.getAll(req.relation);
