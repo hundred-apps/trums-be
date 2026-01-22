@@ -57,6 +57,8 @@ export class ServicesInquiries {
   }
 
   async processGet(existingData, reference) {
+    console.log();
+
     if (existingData.reference) {
       if (reference.canvassing) {
         let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
@@ -64,7 +66,7 @@ export class ServicesInquiries {
         existingData.reference_data = find ? find : null;
       }
 
-      if (reference.so) {
+      if (reference.so || reference.po) {
         let FindSo = await PurchaseOrder.findUnique({
           where: {
             unique_id: existingData.reference_id,

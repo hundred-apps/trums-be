@@ -2723,6 +2723,7 @@ enum reference_inquiry {
   maintenance
   non_maintenance
   so
+  po
 }
 
 enum type_movement {

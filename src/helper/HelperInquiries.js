@@ -88,22 +88,49 @@ export const GetCanvassingInquiries = async (existingData, reference) => {
 
 export const InquiriesGetRelation = async (existingData, reference) => {
   if (existingData.reference) {
-    if (reference?.canvassing) {
-      let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
-      let find = await maintenances.get();
-      existingData.reference_data = find ? find : null;
-    }
+    // if (reference?.canvassing) {
+    //   let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });
+    //   let find = await maintenances.get();
+    //   existingData.reference_data = find ? find : null;
+    // }
 
-    if (reference?.so) {
-      let FindSo = await PurchaseOrder.findUnique({
-        where: {
+    switch (existingData.reference) {
+      case "maintenance": {
+        const maintenances = new ServicesMaintenances({
           unique_id: existingData.reference_id,
-          type: "so",
-        },
-      });
+        });
+        const find = await maintenances.get();
+        existingData.reference_data = find ?? null;
+        break;
+      }
 
-      existingData.reference_data = FindSo ?? null;
+      case "so":
+      case "po": {
+        const findPo = await PurchaseOrder.findUnique({
+          where: {
+            unique_id: existingData.reference_id,
+            type: existingData.reference,
+          },
+        });
+        existingData.reference_data = findPo ?? null;
+        break;
+      }
+
+      default:
+        existingData.reference_data = null;
+        break;
     }
+
+    // if (reference?.so) {
+    //   let FindSo = await PurchaseOrder.findUnique({
+    //     where: {
+    //       unique_id: existingData.reference_id,
+    //       type: "so",
+    //     },
+    //   });
+
+    //   existingData.reference_data = FindSo ?? null;
+    // }
   }
 
   return existingData;

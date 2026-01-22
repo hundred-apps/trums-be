@@ -68,6 +68,44 @@ CataloguesSubtitutionsControllers.get(`/catalogues-subtitutions-read/:uid?`, Ver
   }
 });
 
+CataloguesSubtitutionsControllers.get(`/catalogues-subtitutions-read/:uid?`, VerifyToken(), async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    var result;
+    const catsSubs = await new ServiceCataloguesSubtitution(data);
+
+    if (uid) {
+      const find = await catsSubs.get();
+
+      if (!find) {
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+      }
+
+      result = find;
+    } else {
+      const find = await catsSubs.getAll();
+      result = find;
+    }
+
+    await BaseResponse(res, 200, req.result_token, result);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
 // delete
 CataloguesSubtitutionsControllers.post(`/catalogues-subtitutions-delete`, VerifyToken(), async (req, res) => {
   try {
