@@ -57,8 +57,6 @@ export class ServicesInquiries {
   }
 
   async processGet(existingData, reference) {
-    console.log();
-
     if (existingData.reference) {
       if (reference.canvassing) {
         let maintenances = await new ServicesMaintenances({ unique_id: existingData.reference_id });

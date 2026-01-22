@@ -4,7 +4,7 @@ import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } fro
 import { GetRefTransaction } from "./HelperRefrenceTransaction";
 import { GetInquirySource } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
-import { GetCanvassingInquiries, InquiriesGetRelation } from "./HelperInquiries";
+import { GetCanvassingInquiries, InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
 import { MenuChild } from "./HelperMenu";
 
 const file = [
@@ -118,7 +118,7 @@ export const HelperRelation = async (data, table, reference) => {
       }
     } else if (table === "inquiries") {
       for (const item of data) {
-        await GetCanvassingInquiries(item, reference);
+        await RelationInquiries(item, reference);
         await InquiriesGetRelation(item, reference);
       }
     }
