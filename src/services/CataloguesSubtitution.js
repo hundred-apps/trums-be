@@ -74,15 +74,15 @@ export class ServiceCataloguesSubtitution {
       return false;
     }
 
-    // const existingData = await model.findUnique({
-    //   where: { unique_id: this.unique_id },
-    //   include: config.includes || {},
-    // });
+    const existingData = await model.findUnique({
+      where: { unique_id: this.unique_id },
+      include: config.includes || {},
+    });
 
-    const ids = await getCatalogueWithSubstitution(this.unique_id);
+    // const ids = await getCatalogueWithSubstitution(this.unique_id);
     // [1, 2, 3, 6]
 
-    return !ids ? false : ids;
+    return !existingData ? false : existingData;
   }
 
   async getAll() {
