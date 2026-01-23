@@ -4,6 +4,9 @@ import { VerifyToken } from "../libs/jwt";
 import { BaseResponse } from "../libs/BaseRespon";
 import { ServiceCataloguesSubtitution } from "../services/CataloguesSubtitution";
 import ps from "../models/PrismaModel";
+import CataloguesModel from "../models/CataloguesModel";
+import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
+import TableConfig from "../config/TableConfig";
 
 const CataloguesSubtitutionsControllers = express.Router();
 
@@ -68,34 +71,69 @@ CataloguesSubtitutionsControllers.get(`/catalogues-subtitutions-read/:uid?`, Ver
   }
 });
 
-CataloguesSubtitutionsControllers.get(`/catalogues-subtitutions-read/:uid?`, VerifyToken(), async (req, res) => {
+CataloguesSubtitutionsControllers.post(`/find-subtitutions-read/`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const { page = 1, limit = 10 } = req.query;
-    const filter = req.body;
+    const { identitas = "" } = req.body;
 
-    const data = {
-      unique_id: uid,
-      page,
-      limit,
-      filter,
-    };
+    const rowCatalogues = await CataloguesModel.findMany({
+      where: {
+        OR: [
+          { sn: { contains: identitas } },
+          { name: { contains: identitas } },
+          { unique_id: { contains: identitas } },
+        ],
+      },
+      include: {
+        brand: true,
+        catalogues_substitutions: true,
+      },
+    });
 
-    var result;
-    const catsSubs = await new ServiceCataloguesSubtitution(data);
+    // ambil semua substitution_id
+    const substitutionIds = rowCatalogues.flatMap((c) => c.catalogues_substitutions).map((s) => s.substitution_id);
 
-    if (uid) {
-      const find = await catsSubs.get();
+    // query SEKALI
+    const substitutions = await CataloguesSubtitution.findMany({
+      where: {
+        substitution_id: { in: substitutionIds },
+      },
+      include: {
+        catalogues: {
+          select: {
+            unique_id: true,
+            name: true,
+            sn: true,
+            brand: { select: { name: true } },
+          },
+        },
+      },
+    });
 
-      if (!find) {
-        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+    // grouping
+    const substitutionMap = {};
+    for (const s of substitutions) {
+      if (!substitutionMap[s.substitution_id]) {
+        substitutionMap[s.substitution_id] = [];
       }
-
-      result = find;
-    } else {
-      const find = await catsSubs.getAll();
-      result = find;
+      substitutionMap[s.substitution_id].push(s);
     }
+
+    // hasil akhir (PAKAI MAP BUKAN SET)
+    var result = new Map();
+
+    for (const row of rowCatalogues) {
+      const subs = row.catalogues_substitutions.flatMap((s) => substitutionMap[s.substitution_id] || []);
+
+      result.set(row.unique_id, {
+        catalogue_id: row.unique_id,
+        catalogue_name: row.name,
+        sn: row.sn,
+        brand_name: row.brand?.name,
+        substitutions: subs,
+      });
+    }
+
+    result = Array.from(result.values());
 
     await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
