@@ -2,10 +2,9 @@ import { HelperInvoiceRefence } from "./HelperInvoice";
 import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity } from "./HelperItemRequestTrail";
 import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } from "./HelperPricetag";
 import { GetRefTransaction } from "./HelperRefrenceTransaction";
-import { GetInquirySource } from "./HelperCanvassing";
+import { CanvassingRelation } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
-import { GetCanvassingInquiries, InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
-import { MenuChild } from "./HelperMenu";
+import { InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
 
 const file = [
   "people",
@@ -114,7 +113,7 @@ export const HelperRelation = async (data, table, reference) => {
       }
     } else if (table === "canvassing") {
       for (const item of data) {
-        await GetInquirySource(item);
+        await CanvassingRelation(item);
       }
     } else if (table === "inquiries") {
       for (const item of data) {
