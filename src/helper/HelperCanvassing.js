@@ -33,6 +33,7 @@ export const GetInquirySource = async (data) => {
         unique_code: data.source_document,
       },
       include: {
+        request_to: true,
         request_by: true,
         address: true,
         item_request: true,
