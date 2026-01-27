@@ -4,6 +4,7 @@ import { VerifyToken } from "../libs/jwt";
 import ProcessSync from "../libs/ReadSync";
 import UploadFile from "../libs/HandleUpload";
 import { BaseResponse } from "../libs/BaseRespon";
+import PurchaseOrder from "../models/PurchaseOrderModel";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -105,6 +106,41 @@ PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, VerifyToken(), a
     if (!result.success) {
       return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
     }
+
+    await BaseResponse(res, 200, req.result_token, result);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// total pembelian dan penjualan po
+PurchaseOrderControllers.get(`/purchase-orders-summary`, VerifyToken(), async (req, res) => {
+  try {
+    const data = await PurchaseOrder.groupBy({
+      by: ["type"],
+      where: {
+        status: "done",
+        type: {
+          in: ["po", "so"],
+        },
+      },
+      _sum: {
+        total_price: true,
+      },
+    });
+
+    let pembelian = 0;
+    let penjualan = 0;
+
+    for (const row of data) {
+      if (row.type === "po") pembelian = row._sum.total_price ?? 0;
+      if (row.type === "so") penjualan = row._sum.total_price ?? 0;
+    }
+
+    const result = { pembelian, penjualan };
 
     await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {

@@ -715,11 +715,12 @@ model pricetag_item {
 
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
 
-  pricetag          pricetag?           @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
-  catalogue         catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
-  inventory         inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
-  unit              units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
-  canvassing_vendor canvassing_vendor[]
+  pricetag           pricetag?             @relation(fields: [tag_id], references: [unique_id], onDelete: Cascade)
+  catalogue          catalogues?           @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  inventory          inventories?          @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  unit               units?                @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  canvassing_vendor  canvassing_vendor[]
+  purchaseOrderItems purchase_order_item[]
 }
 
 enum reference_pricetag_item {
@@ -1532,6 +1533,8 @@ model purchase_order_item {
   item_request_trail_version    Int?
   pr_item_request_trail_id      String?
   pr_item_request_trail_version Int?
+  pricetag_item_id              String?
+  pricetag_item_id_version      Int?
   catalogue_id                  String?
   catalogue_name                String?
   catalogue_version             Int?
@@ -1564,6 +1567,7 @@ model purchase_order_item {
   people                people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   vendor                contacts?           @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
   item_request_trail    item_request_trail? @relation(fields: [item_request_trail_id], references: [unique_id], onDelete: Cascade)
+  pricetag_item         pricetag_item?      @relation(fields: [pricetag_item_id], references: [unique_id], onDelete: Cascade)
   pr_item_request_trail item_request_trail? @relation("pr_item_request_trail", fields: [pr_item_request_trail_id], references: [unique_id], onDelete: Cascade)
 
   purchase_order_item_tax purchase_order_item_tax[]

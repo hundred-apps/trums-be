@@ -3,6 +3,9 @@ import { ServicesCanvassing } from "../../services/scm/Canvassing";
 import { VerifyToken } from "../../libs/jwt";
 import UploadFile from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
+import CanvassingModel from "../../models/scm/CanvassingModel";
+import { CekPermissions } from "../../libs/CekPermission";
+import ApprovalPermissionPic from "../../models/ApprovalPermissionPicModel";
 
 const CanvassingControllers = express.Router();
 
@@ -93,6 +96,62 @@ CanvassingControllers.get(`/canvassing-read/:uid?`, VerifyToken(), async (req, r
       const find = await canvassing.getAll();
       result = find;
     }
+
+    await BaseResponse(res, 200, req.result_token, result);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// read pending approval
+CanvassingControllers.get(`/canvassing-pending-approval`, VerifyToken(), async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const skip = (page - 1) * limit;
+
+    const findPermsiion = await ApprovalPermissionPic.findFirst({
+      where: {
+        pic_id: req.result_token.unique_id,
+      },
+    });
+
+    if (!findPermsiion || (findPermsiion.step !== 1 && findPermsiion.step !== 2)) {
+      return res.status(403).json({
+        success: false,
+        message: "You don't have permission",
+      });
+    }
+
+    var status = {};
+    if (findPermsiion.step === 1) {
+      status = "pending_approval_rab";
+    } else if (findPermsiion.step === 2) {
+      status = "pending_approval";
+    }
+
+    const totalData = await CanvassingModel.count({
+      where: {
+        status: status,
+      },
+    });
+
+    const find = await CanvassingModel.findMany({
+      where: {
+        status: status,
+      },
+      skip: parseInt(skip),
+      take: parseInt(limit),
+    });
+
+    const result = {
+      current_page: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: find,
+    };
 
     await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {

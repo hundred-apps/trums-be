@@ -25,6 +25,8 @@ export class HandlePurchaseOrderItem {
   item_request_trail_version = 1;
   pr_item_request_trail_id = "";
   pr_item_request_trail_version = 1;
+  pricetag_item_id = "";
+  pricetag_item_id_version = 0;
   item_request_id = ""; // deleted
   item_request_version = 1; // deleted
   catalogue_id = "";
@@ -157,6 +159,20 @@ export class HandlePurchaseOrderItem {
       if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
       if (data.pr_item_request_trail_version) data.pr_item_request_trail_version = +data.pr_item_request_trail_version;
+      if (data.pricetag_item_id_version) data.pricetag_item_id_version = +data.pricetag_item_id_version;
+
+      if (data.pricetag_item_id) {
+        const findPricetagItem = await validateEntity(
+          tx,
+          "pricetag_item",
+          data.pricetag_item_id,
+          "purchase order item error : pricetag_item_id",
+        );
+
+        data.pricetag_item_id_version = data.pricetag_item_id_version
+          ? +data.pricetag_item_id_version
+          : +findPricetagItem.version;
+      }
 
       // catalogue
       let UpsertCatalogue = await HelperCatalogue(tx, data);
@@ -178,8 +194,10 @@ export class HandlePurchaseOrderItem {
 
       // siapkan payload trail
       const payload = {
-        item_request_id: data.item_request_id ? data.item_request_id : trail?.item_request_id ?? "",
-        item_request_version: data.item_request_version ? +data.item_request_version : trail?.item_request_version ?? 0,
+        item_request_id: data.item_request_id ? data.item_request_id : (trail?.item_request_id ?? ""),
+        item_request_version: data.item_request_version
+          ? +data.item_request_version
+          : (trail?.item_request_version ?? 0),
         reference: "po",
         reference_id: data.order_id ?? "",
         reference_version: data.version ?? 0,
@@ -217,7 +235,7 @@ export class HandlePurchaseOrderItem {
           tx,
           "item_request_trail",
           data.item_request_trail_id,
-          "item request_trail"
+          "item request_trail",
         );
         data.item_request_trail_version = data.item_request_trail_version
           ? +data.item_request_trail_version
@@ -230,7 +248,7 @@ export class HandlePurchaseOrderItem {
           tx,
           "item_request_trail",
           data.pr_item_request_trail_id,
-          "pr item request trail"
+          "pr item request trail",
         );
         if (FindPrRequestTrail)
           data.pr_item_request_trail_version = data.pr_item_request_trail_version

@@ -44,6 +44,7 @@ export const VerifyToken = () => async (req, res, next) => {
     const flag =
       body.flag === "form" ||
       param.flag === "form" ||
+      (cleanUrl.resource === "canvassing-pending" && cleanUrl.action === "approval") ||
       (cleanUrl.resource === "check" && cleanUrl.action === "permission") ||
       (cleanUrl.resource === "search" && cleanUrl.action === "indonesia") ||
       (cleanUrl.resource === "people" && cleanUrl.action === "logout")
@@ -129,7 +130,7 @@ export const VerifyToken = () => async (req, res, next) => {
           ? cekUser.user_permissions.filter(
               (p) =>
                 p.permission &&
-                ["catalogues", "inventory"].some((x) => p.permission.permission_name?.toLowerCase()?.includes(x))
+                ["catalogues", "inventory"].some((x) => p.permission.permission_name?.toLowerCase()?.includes(x)),
             )
           : cekUser.user_permissions.filter((p) => p.permission && filterName(p.permission.permission_name));
 
@@ -199,6 +200,7 @@ export const VerifyToken = () => async (req, res, next) => {
       req.result_token = cekUser;
       req.relation = relation || [];
       req.token = token;
+      if (hasMaster) req.isSuperuser = true;
 
       return next();
     });

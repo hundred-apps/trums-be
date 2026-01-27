@@ -1261,6 +1261,7 @@ const TableConfig = {
               item_request: true,
             },
           },
+          pricetag_item: true,
         },
       },
       address: true,
@@ -1294,6 +1295,7 @@ const TableConfig = {
       pr_item_request_trail: true,
       purchase_order_item_tax: true,
       bill_item: true,
+      pricetag_item: true,
     },
   },
   purchase_order_item_tax: {

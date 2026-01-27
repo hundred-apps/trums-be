@@ -1,7 +1,7 @@
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import LogModel from "../models/LogModel";
 
-export const CekPermissions = async (user, resource, action, reference_id = false) => {
+export const CekPermissions = async (user, resource, action, reference_id = false, isSuperuser = false) => {
   if (!user.user_permissions) return false;
 
   // Resource mapping
@@ -14,7 +14,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
   // Kasus khusus: catalogues + inventory
   if (resource === "catalogues" && action === "inventory") {
     return user.user_permissions.some((e) =>
-      ["catalogues-read", "inventory-read"].some((perm) => e.permission.slug.includes(perm))
+      ["catalogues-read", "inventory-read"].some((perm) => e.permission.slug.includes(perm)),
     );
   }
 
@@ -23,7 +23,7 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
   // Helper function untuk mengurangi duplikasi
   const getApprovalData = async (actionSlug) => {
     const permissionData = user.user_permissions.find((e) =>
-      e.permission.slug.includes(`${fixedResource}-${actionSlug}`)
+      e.permission.slug.includes(`${fixedResource}-${actionSlug}`),
     );
 
     if (!permissionData) return null;
