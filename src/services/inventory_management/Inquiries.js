@@ -240,7 +240,8 @@ export class ServicesInquiries {
       const log = await new HandleLog(logData).create(tx.logs);
       if (!log.success) throw new Error(log.message);
 
-      const { reference, ...includes } = relation;
+      const { reference, ...includes } = config.includes;
+
       const find = await tx.inquiries.findUnique({
         where: { unique_id: result.unique_id },
         include: includes,
@@ -257,7 +258,7 @@ export class ServicesInquiries {
         }
       }
 
-      throw new Error(`iquiries error : Failed to upsert  ${error}`);
+      throw new Error(`inquiries error : Failed to upsert  ${error}`);
     }
   }
 

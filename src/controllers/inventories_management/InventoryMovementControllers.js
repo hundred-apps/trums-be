@@ -24,14 +24,14 @@ InventoryMovementControllers.post(
       const inventory_movement = new ServicesInventoryMovement(data);
       const upsert = await inventory_movement.upsert();
 
-      await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
+      await BaseResponse(res, 201, req.result_token, upsert, "berhasil");
     } catch (error) {
       res.status(500).json({
         success: false,
         message: error.message,
       });
     }
-  }
+  },
 );
 
 // read
@@ -139,7 +139,7 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
         });
 
         return grouped;
-      }, {})
+      }, {}),
     );
 
     await BaseResponse(res, 200, req.result_token, result);
