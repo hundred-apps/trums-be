@@ -77,6 +77,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       // Convert to numbers and validate
       const pageNumber = parseInt(offset, 10);
       const limitNumber = parseInt(limit, 10);
+      const skip = (offset - 1) * limit;
 
       if (!cleanData.type) cleanData.type = "single";
       if (cleanData.quantity === 0) delete cleanData.quantity;
@@ -141,7 +142,19 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
         },
         include: config.includes,
+        take: limitNumber,
+        skip: parseInt(skip),
       });
+
+      const totalData = await PriceTagItemModel.count({
+        where: {
+          ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+          pricetag: pricetagConditions,
+          ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
+        },
+      });
+
+      console.log(items.length);
 
       delete cleanData.catalogue_id;
 
@@ -264,10 +277,10 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let paginationInfo = {};
 
       if (cleanData.type === "multi" && Array.isArray(result)) {
-        const totalItems = result.length;
-        const totalPages = Math.ceil(totalItems / limitNumber);
-        const startIndex = (pageNumber - 1) * limitNumber;
-        const endIndex = startIndex + limitNumber;
+        // const totalItems = result.length;
+        const totalPages = Math.ceil(totalData / limitNumber);
+        // const startIndex = (pageNumber - 1) * limitNumber;
+        // const endIndex = startIndex + limitNumber;
 
         for (const e of result) {
           const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
@@ -279,22 +292,24 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           }
         }
 
-        paginatedResult = result.slice(startIndex, endIndex);
+        // paginatedResult = result.slice(startIndex, endIndex);
 
         paginationInfo = {
           current_page: pageNumber,
           total_page: totalPages,
-          total_data: totalItems,
+          total_data: totalData,
         };
       } else {
-        for (const e of paginatedResult) {
-          const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
-          e.files = findFiles;
-        }
+        if (paginatedResult) {
+          // for (const e of paginatedResult) {
+          const findFiles = await HelperGetFiles("pricetag_item", paginatedResult.unique_id);
+          paginatedResult.files = findFiles;
+          // }
 
-        if (paginatedResult.pricetag) {
-          const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
-          paginatedResult.pricetag.files = findFiles;
+          if (paginatedResult.pricetag) {
+            const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
+            paginatedResult.pricetag.files = findFiles;
+          }
         }
       }
 
