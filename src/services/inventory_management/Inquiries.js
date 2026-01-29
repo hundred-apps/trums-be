@@ -84,7 +84,7 @@ export class ServicesInquiries {
       return false;
     }
 
-    const { reference, ...include } = relation;
+    const { reference, ...include } = config.includes;
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
