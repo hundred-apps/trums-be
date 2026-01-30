@@ -80,7 +80,7 @@ BrandControllers.post(`/brands-delete`, VerifyToken("delete_brands"), async (req
       const hapus = await contact.delete();
     }
 
-    await BaseResponse(res, 201, req.result_token);
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,

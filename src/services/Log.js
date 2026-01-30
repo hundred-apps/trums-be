@@ -72,7 +72,7 @@ export class HandleLog {
 
           if (e.value) {
             const generateId = await GenerateMd5(
-              `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`
+              `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`,
             );
 
             const create = await prisma.create({
@@ -104,5 +104,27 @@ export class HandleLog {
         message: error.message || "An error occurred",
       };
     }
+  }
+
+  async delete() {
+    const find = await this.get();
+
+    if (!find) {
+      return {
+        success: false,
+        message: "data tidak ditemukan",
+      };
+    }
+
+    const hapus = await model.delete({
+      where: {
+        unique_id: this.unique_id,
+      },
+    });
+
+    return {
+      success: true,
+      message: "berhasil hapus",
+    };
   }
 }
