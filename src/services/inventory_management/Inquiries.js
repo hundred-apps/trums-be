@@ -80,7 +80,7 @@ export class ServicesInquiries {
   }
 
   async get(relation) {
-    const { page, limit, filter } = await this;
+    const { page = 1, limit = 10, filter } = await this;
     const skip = (page - 1) * limit;
 
     if (!this.unique_id) {
