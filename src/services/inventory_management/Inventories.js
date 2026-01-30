@@ -34,6 +34,7 @@ export class ServicesInventories {
   contact_name = "";
   contact_version = 0;
   created_by = "";
+  type = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -53,12 +54,22 @@ export class ServicesInventories {
   }
 
   async get() {
-    if (!this.unique_id) {
+    var where;
+
+    if (!this.unique_id && !this.catalogue_id && !this.catalogue_name) {
       return false;
     }
 
-    const existingData = await model.findUnique({
-      where: { unique_id: this.unique_id },
+    if (this.catalogue_id) {
+      where = { catalogue_id: this.catalogue_id };
+    }
+
+    if (this.unique_id) {
+      where = { unique_id: this.unique_id };
+    }
+
+    const existingData = await model.findFirst({
+      where: where,
       include: config.includes,
     });
 
@@ -177,9 +188,15 @@ export class ServicesInventories {
       if (find) {
         this.unique_id = find.unique_id;
         this.unique_code = find.unique_code;
-        this.quantity = find.quantity + this.quantity;
+        if (this.type === "out") {
+          this.quantity = find.quantity - this.quantity;
+        } else {
+          this.quantity = find.quantity + this.quantity;
+        }
       }
     }
+
+    delete this.type;
 
     // contact
     let UpsertContact;
@@ -299,7 +316,7 @@ export class ServicesInventories {
 
       if (+existingData.quantity < +this.quantity) {
         throw new Error(
-          `Stok tidak mencukupi: diminta ${+this.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`
+          `Stok tidak mencukupi: diminta ${+this.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`,
         );
       }
 
@@ -310,7 +327,7 @@ export class ServicesInventories {
 
     // Update inventory
     const result = await tx.inventories.update({
-      where: { unique_id: this.unique_id },
+      where: { unique_id: existingData.unique_id },
       data: {
         quantity: +newQuantity,
         version: +newVersion,

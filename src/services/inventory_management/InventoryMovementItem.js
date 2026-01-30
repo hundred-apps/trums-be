@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { ReferenceMoveItem } from "../../helper/HelperInventoryMoveItem";
 import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -10,6 +11,7 @@ import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 import { ServicesUnits } from "../Units";
+import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
 
 const model = InventoriyMovementItemModel;
@@ -65,6 +67,8 @@ export class ServicesInventoryMovementItem {
       include: config.includes,
     });
 
+    if (existingData) await ReferenceMoveItem(existingData);
+
     return !existingData ? false : existingData;
   }
 
@@ -107,8 +111,8 @@ export class ServicesInventoryMovementItem {
           FindMovementItem.type === "in"
             ? "checkin"
             : FindMovementItem.type === "out"
-            ? "checkout"
-            : FindMovementItem.type;
+              ? "checkout"
+              : FindMovementItem.type;
       }
     }
 
@@ -191,7 +195,7 @@ export class ServicesInventoryMovementItem {
     }
 
     // handle inventory
-    if (data.is_traceable) {
+    if (data.is_traceable === "true") {
       data.is_traceable = JSON.parse(data.is_traceable);
       const dataInventories = {
         unique_id: data.inventory_id ?? null,
@@ -214,18 +218,18 @@ export class ServicesInventoryMovementItem {
 
       const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
 
-      delete data.is_traceable;
-      delete data.name;
-      delete data.catalogue_id;
-      delete data.catalogue_name;
-      delete data.catalogue_version;
-      delete data.unit_id;
-      delete data.unit_name;
-      delete data.location_id;
-      delete data.location_name;
-
       data.inventory_id = createInventories.message.unique_id;
     }
+
+    delete data.is_traceable;
+    delete data.name;
+    delete data.catalogue_id;
+    delete data.catalogue_name;
+    delete data.catalogue_version;
+    delete data.unit_id;
+    delete data.unit_name;
+    delete data.location_id;
+    delete data.location_name;
 
     // insert invetories
     const result = await tx.inventory_movement_item.upsert({

@@ -264,9 +264,7 @@ export class ServicesInventoryMovement {
             // if (this.reference_to === "catalogue") {
             //   newPricelistData = { ...newPricelistData, location_id: data.to, location_version: +data.to_version };
             // }
-            // console.log("lah ", newPricelistData);
-            // await new ServicesPricelist(newPricelistData).upsert(tx);
-            // }
+
             // }
 
             // Update quantity inventory for delivery/done status
@@ -279,6 +277,8 @@ export class ServicesInventoryMovement {
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
               if (e.contact_version) inventoryData.contact_version = e.contact_version;
+              if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
+              if (e.catalogue_name) inventoryData.catalogue_name = e.name;
 
               if (e.inventory_id) inventoryData.unique_id = e.inventory_id || updateInvenMoveItem.inventory_id;
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
