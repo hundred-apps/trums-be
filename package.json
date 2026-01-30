@@ -32,6 +32,7 @@
     "dotenv-cli": "^8.0.0",
     "express": "^4.21.2",
     "form-data": "^4.0.2",
+    "ioredis": "^5.9.2",
     "json-web-token": "^3.2.0",
     "jsonwebtoken": "^9.0.2",
     "md5": "^2.3.0",

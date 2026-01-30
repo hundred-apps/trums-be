@@ -54,7 +54,7 @@ OrderItemControllers.get(`/order-item-read/:uid?`, VerifyToken(), async (req, re
         return;
       }
 
-      const sync = await ProcessSync("catalogue", find.catalogue_id, find.catalogue_version, find);
+      // const sync = await ProcessSync("catalogue", find.catalogue_id, find.catalogue_version, find);
 
       result = find;
     } else {

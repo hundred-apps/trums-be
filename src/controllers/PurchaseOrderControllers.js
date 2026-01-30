@@ -63,9 +63,9 @@ PurchaseOrderControllers.get(`/purchase-order-read/:uid?`, VerifyToken(), async 
         return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
       }
 
-      for (const e of result.message.purchase_order_item) {
-        const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
-      }
+      // for (const e of result.message.purchase_order_item) {
+      //   const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
+      // }
 
       result = result.message;
     } else {

@@ -1,5 +1,4 @@
 import express from "express";
-import ProcessSync from "../../libs/ReadSync";
 import ps from "../../models/PrismaModel";
 import { ServiceTransactionItems } from "../../services/finance_management/TransactionItems";
 import { VerifyToken } from "../../libs/jwt";

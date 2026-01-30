@@ -6,6 +6,7 @@ import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
@@ -151,6 +152,11 @@ export class ServicesInventoryMovement {
           data.to = data.to ?? upsertLocation.unique_id;
           data.to_name = data.to_name ?? upsertLocation.name;
           data.to_version = data.to_version ? +data.to_version : upsertLocation.version;
+        }
+
+        if (data.address_id) {
+          const find = await validateEntity(tx, "address", data.address_id, "address");
+          data.address_version = data.address_version ?? find.version;
         }
 
         // insert invetorie movement

@@ -90,11 +90,11 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
         return;
       }
 
-      if (find.item_request) {
-        for (const e of find.item_request) {
-          await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
-        }
-      }
+      // if (find.item_request) {
+      //   for (const e of find.item_request) {
+      //     await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
+      //   }
+      // }
 
       result = find;
     } else {

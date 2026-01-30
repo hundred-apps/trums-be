@@ -1,24 +1,15 @@
-import { createClient } from "redis";
+import Redis from "ioredis";
 
-const redisClient = createClient({
-  socket: {
-    host: "127.0.0.1", // Gunakan IPv4
-    port: 6379,
-  },
-  password: "developer04",
+export const redis = new Redis({
+  host: "192.168.1.96",
+  port: 6379,
+  // JANGAN isi password kalau Redis memang tidak pakai password
 });
 
-redisClient.on("error", (err) => console.log("Redis Error:", err));
+redis.on("connect", () => {
+  console.log("✅ Redis connected (server 192.168.1.96)");
+});
 
-const connectRedis = async () => {
-  try {
-    await redisClient.connect();
-    console.log("Connected to Redis");
-  } catch (err) {
-    console.error("Redis Connection Error:", err);
-  }
-};
-
-connectRedis(); // Panggil fungsi untuk menjalankan koneksi
-
-export default redisClient;
+redis.on("error", (err) => {
+  console.error("❌ Redis error:", err);
+});

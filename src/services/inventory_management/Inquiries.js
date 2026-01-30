@@ -80,11 +80,20 @@ export class ServicesInquiries {
   }
 
   async get(relation) {
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
+
     if (!this.unique_id) {
       return false;
     }
 
     const { reference, ...include } = config.includes;
+
+    include.item_request = {
+      ...include.item_request,
+      skip: parseInt(skip),
+      take: parseInt(limit),
+    };
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },

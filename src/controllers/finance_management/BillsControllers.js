@@ -53,9 +53,9 @@ BillsControllers.get(`/bills-read/:uid?`, VerifyToken(), async (req, res) => {
         return;
       }
 
-      for (const e of find.bill_item) {
-        const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
-      }
+      // for (const e of find.bill_item) {
+      //   const sync = await ProcessSync("catalogue", e.catalogue_id, e.catalogue_version, e);
+      // }
 
       result = find;
     } else {
