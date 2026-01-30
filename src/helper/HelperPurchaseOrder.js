@@ -13,7 +13,7 @@ export const PurchaseOrderRelation = async (existingData) => {
   await HelperGetTransactionRef("po", existingData);
   await RelationPoOrderbank("purchase_order", existingData);
   const findInvoices = await InvoicesModel.findMany({
-    where: { reference: "purchase_order", reference_id: existingData.unique_id },
+    where: { reference: { in: ["purchase_order", "sales"] }, reference_id: existingData.unique_id },
   });
   if (findInvoices.length >= 1) existingData.reference_data = findInvoices;
 };
