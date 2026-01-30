@@ -1,12 +1,19 @@
+import InvoicesModel from "../models/finance_management/InvoicesModel";
+import { ServiceInvoices } from "../services/finance_management/Invoices";
 import { HelperGetFiles } from "./HelperFiles";
 import { HelperGetTrails } from "./HelperItemRequestTrail";
 import { RelationPoOrderbank } from "./HelperPoOrderBank";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
 export const PurchaseOrderRelation = async (existingData) => {
+  existingData.reference_data = [];
   const findFiles = await HelperGetFiles("purchase_order", existingData.unique_id);
   existingData.files = findFiles;
   await HelperGetTrails("po", existingData);
   await HelperGetTransactionRef("po", existingData);
   await RelationPoOrderbank("purchase_order", existingData);
+  const findInvoices = await InvoicesModel.findMany({
+    where: { reference: "purchase_order", reference_id: existingData.unique_id },
+  });
+  if (findInvoices.length >= 1) existingData.reference_data = findInvoices;
 };
