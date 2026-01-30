@@ -2680,6 +2680,7 @@ enum status {
   done
   cancelled
   repair
+  delivery
 }
 
 enum status_inventories_movement {
