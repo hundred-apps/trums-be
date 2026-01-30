@@ -162,7 +162,7 @@ InventoryMovementControllers.post(`/inventory-movement-delete`, VerifyToken(), a
       const hapus = await inventoryMovement.delete();
     }
 
-    await BaseResponse(res, 201, req.result_token, result, "berhasil delete");
+    await BaseResponse(res, 201, req.result_token, [], "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,
