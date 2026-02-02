@@ -79,6 +79,8 @@ export class ServicesDocument {
       const find = await validateEntity(tx, "inquiries", this.reference_id, "inquiry");
     } else if (this.reference === "bill") {
       const find = await validateEntity(tx, "bills", this.reference_id, "bill");
+    } else if (this.reference === "do") {
+      const find = await validateEntity(tx, "deliveries", this.reference_id, "do");
     }
 
     if (!this.unique_id) {

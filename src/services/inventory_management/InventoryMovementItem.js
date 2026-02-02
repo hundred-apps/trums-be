@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { ReferenceMoveItem } from "../../helper/HelperInventoryMoveItem";
 import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -23,6 +24,7 @@ export class ServicesInventoryMovementItem {
   catalogue_id = "";
   unit_id = ""; //untuk unit di inventory
   unit_name = ""; //untuk unit di inventory
+  unit_version = 0;
   location_id = ""; // untuk location di inventory
   location_name = ""; // untuk location di inventory
   movement_id = "";
@@ -162,37 +164,7 @@ export class ServicesInventoryMovementItem {
     }
 
     // unit
-    let UpsertUnit;
-    if (data.unit_name && !data.unit_id) {
-      // Buat unit baru karena hanya ada nama
-      const Upsert = await new ServicesUnits({
-        name: data.unit_name,
-      }).upsert(tx);
-
-      UpsertUnit = Upsert.message;
-    } else if (data.unit_id) {
-      UpsertUnit = await new ServicesUnits({ unique_id: data.unit_id }).get();
-
-      if (!UpsertUnit) {
-        if (data.unit_name) {
-          // Kalau unit_name ada, buat baru
-          const Upsert = await new ServicesUnits({
-            unique_id: data.unit_id,
-            name: data.unit_name,
-            created_by: data.created_by,
-          }).upsert(tx);
-
-          UpsertUnit = Upsert.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`unit dengan ID ${data.unit_id} tidak ditemukan`);
-        }
-      }
-    }
-
-    if (UpsertUnit) {
-      data.unit_name = data.unit_name ?? UpsertUnit.name;
-    }
+    let UpsertUnit = await HelperUnit(tx, data);
 
     // handle inventory
     if (data.is_traceable === "true") {
@@ -226,8 +198,6 @@ export class ServicesInventoryMovementItem {
     delete data.catalogue_id;
     delete data.catalogue_name;
     delete data.catalogue_version;
-    delete data.unit_id;
-    delete data.unit_name;
     delete data.location_id;
     delete data.location_name;
 

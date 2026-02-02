@@ -437,17 +437,18 @@ model units {
   updated_at Int
   version    Int     @default(1)
 
-  people              people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventories         inventories[]
-  item_request        item_request[]
-  maintenance_item    maintenance_item[]
-  invoice_item        invoice_item[]
-  canvassing_vendor   canvassing_vendor[]
-  canvassing_item     canvassing_item[]
+  people                 people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventories            inventories[]
+  item_request           item_request[]
+  maintenance_item       maintenance_item[]
+  invoice_item           invoice_item[]
+  canvassing_vendor      canvassing_vendor[]
+  canvassing_item        canvassing_item[]
   // purchase_request_items purchase_request_items[]
-  purchase_order_item purchase_order_item[]
-  pricetag_item       pricetag_item[]
-  inventory_movement  inventory_movement[]
+  purchase_order_item    purchase_order_item[]
+  pricetag_item          pricetag_item[]
+  inventory_movement     inventory_movement[]
+  inventoryMovementItems inventory_movement_item[]
 }
 
 model item_request {
@@ -1710,30 +1711,28 @@ enum type_inquiry {
 }
 
 model inventory_movement {
-  id              Int                              @id @default(autoincrement())
-  unique_id       String?                          @unique @db.VarChar(255)
-  unique_code     String?                          @unique @db.VarChar(255)
-  type            type_movement?
-  reference       reference_inventory_movement?
-  reference_id    String?
-  reference_from  reference_to_inventory_movement?
-  from            String?
-  from_name       String?                          @default("")
-  from_version    Int?
-  reference_to    reference_to_inventory_movement?
-  to              String?
-  to_name         String?                          @default("")
-  to_version      Int?
-  unit_id         String?
-  unit_name       String?
-  unit_version    Int?
-  status          status_inventories_movement?     @default(draft)
+  id             Int                              @id @default(autoincrement())
+  unique_id      String?                          @unique @db.VarChar(255)
+  unique_code    String?                          @unique @db.VarChar(255)
+  type           type_movement?
+  reference      reference_inventory_movement?
+  reference_id   String?
+  reference_from reference_to_inventory_movement?
+  from           String?
+  from_name      String?                          @default("")
+  from_version   Int?
+  reference_to   reference_to_inventory_movement?
+  to             String?
+  to_name        String?                          @default("")
+  to_version     Int?
+
+  status          status_inventories_movement? @default(draft)
   address_id      String?
   address_version Int?
-  delivery_id     String?                          @unique
+  delivery_id     String?                      @unique
   schedule_date   Int?
   source_document String?
-  note            String?                          @db.Text
+  note            String?                      @db.Text
 
   created_at Int
   created_by String
@@ -1743,11 +1742,12 @@ model inventory_movement {
   people   people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   address  address?    @relation(fields: [address_id], references: [unique_id])
   delivery deliveries? @relation(fields: [delivery_id], references: [unique_id])
-  unit     units?      @relation(fields: [unit_id], references: [unique_id])
 
   inventory_movement_item inventory_movement_item[]
   files                   files_inventory_movement[]
   transaction_recaps_item transaction_recaps_item[]
+  units                   units?                     @relation(fields: [unitsId], references: [id])
+  unitsId                 Int?
 }
 
 enum reference_to_inventory_movement {
@@ -1774,6 +1774,9 @@ model inventory_movement_item {
   inventory_id    String?
   reference       String?
   reference_id    String?
+  unit_id         String?
+  unit_name       String?
+  unit_version    Int?
   quantity        Float?  @default(0)
   cost            Float?  @db.Double
   selling_price   Float?  @default(0) @db.Double
@@ -1791,6 +1794,7 @@ model inventory_movement_item {
   inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
   inventory_movement inventory_movement? @relation(fields: [movement_id], references: [unique_id])
   contacts           contacts?           @relation(fields: [contact_id], references: [unique_id])
+  unit               units?              @relation(fields: [unit_id], references: [unique_id])
 }
 
 model stok_opname {

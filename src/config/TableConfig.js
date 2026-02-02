@@ -787,6 +787,7 @@ const TableConfig = {
     ],
     model: InventoriyMovementItemModel,
     includes: {
+      unit: true,
       inventory_movement: true,
       inventory: {
         include: {

@@ -33,9 +33,6 @@ export class ServicesInventoryMovement {
   to = "";
   to_name = "";
   to_version = "";
-  unit_id = "";
-  unit_name = "";
-  unit_version = "";
   status = ""; //enum
   address_id = "";
   address_version = "";
