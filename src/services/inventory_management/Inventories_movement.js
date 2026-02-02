@@ -2,22 +2,15 @@ import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { RelationInventoryMovement } from "../../helper/HelperInventoryMovement";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
-import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
 import ps from "../../models/PrismaModel";
-import PurchaseOrder from "../../models/PurchaseOrderModel";
-import ReceivesModel from "../../models/scm/ReceivesModel";
-import { CatalogueExample } from "../Catalogues";
-import { ServiceContact } from "../Contact";
-import { ServicesFiles } from "../Files";
 import { HandleLog } from "../Log";
-import { ServicesPricelist } from "../sales/Pricelist";
-import { ServicePricelistItem } from "../sales/PricelistItem";
 import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
@@ -40,6 +33,9 @@ export class ServicesInventoryMovement {
   to = "";
   to_name = "";
   to_version = "";
+  unit_id = "";
+  unit_name = "";
+  unit_version = "";
   status = ""; //enum
   address_id = "";
   address_version = "";
@@ -158,6 +154,8 @@ export class ServicesInventoryMovement {
           const find = await validateEntity(tx, "address", data.address_id, "address");
           data.address_version = data.address_version ?? find.version;
         }
+
+        let UpsertUnit = await HelperUnit(tx, data);
 
         // insert invetorie movement
         const result = await tx.inventory_movement.upsert({

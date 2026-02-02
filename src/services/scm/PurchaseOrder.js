@@ -152,7 +152,7 @@ export class HandlePurchaseOrder {
             tx,
             "address",
             data.delivery_address_id,
-            "delivery address"
+            "delivery address",
           );
           data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
         }
@@ -263,10 +263,10 @@ export class HandlePurchaseOrder {
   async #upsertItems(tx, orderId, item) {
     var result = [];
     for (const e of item) {
-      (e.catalogue_id = e.item_id ?? ""),
+      ((e.catalogue_id = e.item_id ?? ""),
         (e.catalogue_name = e.item_name ?? ""),
         (e.catalogue_version = e.item_version ?? ""),
-        (e.order_id = orderId);
+        (e.order_id = orderId));
       e.status = e.status || this.status;
       e.created_by = this.created_by;
 

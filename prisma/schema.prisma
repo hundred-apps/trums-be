@@ -325,6 +325,30 @@ enum reference_files {
   item_request
 }
 
+model documents {
+  unique_id    String             @id @unique
+  unique_code  String?            @unique
+  reference    reference_document //(PO,SO,DO,INVOICE,BILL,Tanda Terima,SCM Memo,INQUIRY)
+  reference_id String?
+  created_at   Int?
+  created_by   String? //relasi ke people
+  updated_at   Int?
+  version      Int?
+
+  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+enum reference_document {
+  po
+  so
+  do
+  rr
+  invoice
+  bill
+  scm_memo
+  inquiry
+}
+
 model file_catalogues {
   id                Int     @id @default(autoincrement())
   unique_id         String? @unique
@@ -423,6 +447,7 @@ model units {
   // purchase_request_items purchase_request_items[]
   purchase_order_item purchase_order_item[]
   pricetag_item       pricetag_item[]
+  inventory_movement  inventory_movement[]
 }
 
 model item_request {
@@ -959,6 +984,7 @@ model people {
   created_approval_permission_pic  approval_permission_pic[]          @relation("created_by")
   people_devices                   people_devices[]
   pricetagItems                    pricetag_item[]
+  documents                        documents[]
 }
 
 model departements {
@@ -1698,6 +1724,9 @@ model inventory_movement {
   to              String?
   to_name         String?                          @default("")
   to_version      Int?
+  unit_id         String?
+  unit_name       String?
+  unit_version    Int?
   status          status_inventories_movement?     @default(draft)
   address_id      String?
   address_version Int?
@@ -1714,6 +1743,7 @@ model inventory_movement {
   people   people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   address  address?    @relation(fields: [address_id], references: [unique_id])
   delivery deliveries? @relation(fields: [delivery_id], references: [unique_id])
+  unit     units?      @relation(fields: [unit_id], references: [unique_id])
 
   inventory_movement_item inventory_movement_item[]
   files                   files_inventory_movement[]
