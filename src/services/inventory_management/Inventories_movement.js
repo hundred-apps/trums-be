@@ -295,6 +295,8 @@ export class ServicesInventoryMovement {
         // upsert delivery
         if (data.status === "delivery") {
           const dataDelivery = {
+            reference_from: result.reference_from,
+            reference_to: result.reference_to,
             to: result.to,
             to_name: result.to_name,
             to_version: +result.to_version,
@@ -313,6 +315,8 @@ export class ServicesInventoryMovement {
 
           const delivery = await new ServicesDeliveries(dataDelivery);
           const upsertDelivery = await delivery.upsert(tx);
+
+          // console.log("woi");
 
           await tx.inventory_movement.update({
             where: {

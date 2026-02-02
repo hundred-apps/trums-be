@@ -1051,7 +1051,7 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "to", "to_name", "address_id", "source_document"],
     model: DeliveriesModel,
     includes: {
-      to_contact: true,
+      // to_contact: true,
       address: true,
       inventory_movement: true,
       delivery_item: true,

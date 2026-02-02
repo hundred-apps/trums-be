@@ -1150,7 +1150,9 @@ model deliveries {
   id              Int     @id @default(autoincrement())
   unique_id       String  @unique @db.VarChar(255)
   unique_code     String? @unique @db.VarChar(255)
-  to              String?
+  reference_from  String?
+  reference_to    String?
+  to              String
   to_name         String?
   to_version      Int?
   address_id      String?
@@ -1165,9 +1167,11 @@ model deliveries {
 
   people             people              @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
   address            address?            @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
-  to_contact         contacts?           @relation(fields: [to], references: [unique_id], onDelete: Cascade)
+  // to_contact         contacts?           @relation(fields: [to], references: [unique_id], onDelete: Cascade)
   delivery_item      delivery_items[]
   inventory_movement inventory_movement?
+  contacts           contacts?           @relation(fields: [contactsId], references: [id])
+  contactsId         Int?
 }
 
 model delivery_items {

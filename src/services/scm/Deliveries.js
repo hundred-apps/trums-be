@@ -19,6 +19,8 @@ export class ServicesDeliveries {
   to_version = "";
   address_id = "";
   address_version = "";
+  reference_from = "";
+  reference_to = "";
   status = "";
   scheduled_date = 0;
   source_document = "";
@@ -103,11 +105,17 @@ export class ServicesDeliveries {
     }
 
     // handle to (contact)
-    if (this.to) {
+    if (this.to && this.reference_to === "contact") {
       const findContact = await validateEntity(tx, "contacts", this.to, "contact");
       if (findContact) {
         this.to_name = this.to_name ? this.to_name : findContact.name;
         this.to_version = this.to_version ? +this.to_version : +findContact.version;
+      }
+    } else if (this.to && this.reference_to === "catalogue") {
+      const findCatalogues = await validateEntity(tx, "catalogues", this.to, "catalogues");
+      if (findCatalogues) {
+        this.to_name = this.to_name ? this.to_name : findCatalogues.name;
+        this.to_version = this.to_version ? +this.to_version : +findCatalogues.version;
       }
     }
 
