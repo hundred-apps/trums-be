@@ -133,6 +133,26 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
       if (data.keyword) {
         orConditions = handleKeyword(config.searchFields, data.keyword);
+
+        orConditions = {
+          ...orConditions,
+          catalogue: {
+            brand: {
+              name: {
+                contains: data.keyword,
+              },
+            },
+          },
+          canvassing_vendor: {
+            some: {
+              vendor: {
+                name: {
+                  contains: data.keyword,
+                },
+              },
+            },
+          },
+        };
       }
 
       const items = await PriceTagItemModel.findMany({
@@ -153,8 +173,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
         },
       });
-
-      console.log(items.length);
 
       delete cleanData.catalogue_id;
 
