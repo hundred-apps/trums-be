@@ -316,8 +316,6 @@ export class ServicesInventoryMovement {
           const delivery = await new ServicesDeliveries(dataDelivery);
           const upsertDelivery = await delivery.upsert(tx);
 
-          // console.log("woi");
-
           await tx.inventory_movement.update({
             where: {
               unique_id: result.unique_id,

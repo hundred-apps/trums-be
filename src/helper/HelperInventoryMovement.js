@@ -3,6 +3,7 @@ import PurchaseOrder from "../models/PurchaseOrderModel";
 import ReceivesModel from "../models/scm/ReceivesModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
+import { HelperDeliveries } from "./HelperDeliveries";
 import { HelperGetFiles } from "./HelperFiles";
 
 const getData = async (type, id) => {
@@ -22,6 +23,8 @@ export const RelationInventoryMovement = async (existingData) => {
   existingData.data_reference_to = await getData(existingData?.reference_to, existingData?.to);
   existingData.data_reference_from = await getData(existingData?.reference_from, existingData?.from);
 
+  if (existingData.delivery) await HelperDeliveries(existingData.delivery);
+
   const refMap = {
     inquiry: InquiriesModel,
     receives: ReceivesModel,
@@ -36,8 +39,8 @@ export const RelationInventoryMovement = async (existingData) => {
       existingData.reference === "po"
         ? { unique_id: existingData.reference_id, type: "po" }
         : existingData.reference === "so"
-        ? { unique_id: existingData.reference_id, type: "so" }
-        : { unique_id: existingData.reference_id };
+          ? { unique_id: existingData.reference_id, type: "so" }
+          : { unique_id: existingData.reference_id };
 
     if (where.unique_id === null) where.unique_id = existingData.unique_id;
 

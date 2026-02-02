@@ -1,10 +1,13 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDeliveries } from "../../helper/HelperDeliveries";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
 import DeliveriesModel from "../../models/scm/DeliveriesModel";
+import { CatalogueExample } from "../Catalogues";
+import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
 import { ServicesDeliveryItem } from "./DeliveryItem";
 
@@ -54,6 +57,8 @@ export class ServicesDeliveries {
       include: config.includes,
     });
 
+    await HelperDeliveries(existingData);
+
     return !existingData ? false : existingData;
   }
 
@@ -72,6 +77,12 @@ export class ServicesDeliveries {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get.length > 0) {
+      for (const element of get) {
+        await HelperDeliveries(element);
+      }
+    }
 
     return {
       current_page: parseInt(page),
