@@ -1,6 +1,7 @@
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { ValidateEnum } from "../libs/ValidateEnum";
+import { validateEntity } from "../libs/ValidityEntity";
 import DocumentModel from "../models/DocumentModel";
 import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
@@ -67,6 +68,18 @@ export class ServicesDocument {
     const ref = ["po", "so", "do", "rr", "invoice", "bill", "scm_memo", "inquiry"];
 
     const enums = await ValidateEnum(this.reference, ref);
+
+    if (this.reference === "po") {
+      const find = await validateEntity(tx, "purchase_order", this.reference_id, "po");
+    } else if (this.reference === "so") {
+      const find = await validateEntity(tx, "purchase_order", this.reference_id, "so");
+    } else if (this.reference === "invoice") {
+      const find = await validateEntity(tx, "invoices", this.reference_id, "invoice");
+    } else if (this.reference === "inquiry") {
+      const find = await validateEntity(tx, "inquiries", this.reference_id, "inquiry");
+    } else if (this.reference === "bill") {
+      const find = await validateEntity(tx, "bills", this.reference_id, "bill");
+    }
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
