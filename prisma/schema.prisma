@@ -110,7 +110,7 @@ model address {
   version         Int     @default(1)
 
   people                  people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  contact                 contacts?            @relation(fields: [contact_id], references: [unique_id])
+  contact                 contacts?            @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
   villages                villages?            @relation(fields: [village_id], references: [id])
   bills                   bills[]
   deliveries              deliveries[]
@@ -164,7 +164,7 @@ model tax_item {
 
   people                 people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   tax                    taxs?                    @relation(fields: [tax_id], references: [unique_id], onDelete: Cascade)
-  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id])
+  catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
   offers_item_vendor_tax offers_item_vendor_tax[]
 }
 
@@ -676,9 +676,9 @@ model transaction_recaps_item {
   inventory_movement_id String?
 
   transaction_recaps transaction_recaps? @relation(fields: [recap_id], references: [unique_id], onDelete: Cascade)
-  inventory_movement inventory_movement? @relation(fields: [inventory_movement_id], references: [unique_id])
-  location           catalogues?         @relation(fields: [location_id], references: [unique_id])
-  inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
+  inventory_movement inventory_movement? @relation(fields: [inventory_movement_id], references: [unique_id], onDelete: Cascade)
+  location           catalogues?         @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
+  inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
 }
 
 model pricetag {
@@ -890,9 +890,9 @@ model people {
 
   user_permissions                 user_permissions[]
   // created_menu                     user_permissions[]                 @relation("created_menu")
-  photo                            files?                             @relation(fields: [file_id], references: [unique_id])
-  position                         positions?                         @relation(fields: [position_id], references: [unique_id])
-  departement                      departements?                      @relation("departement_people", fields: [departement_id], references: [unique_id])
+  photo                            files?                             @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
+  position                         positions?                         @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)
+  departement                      departements?                      @relation("departement_people", fields: [departement_id], references: [unique_id], onDelete: Cascade)
   parent_people                    people?                            @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people                           people[]                           @relation("parent_menu")
   catalogues                       catalogues[]
@@ -1036,7 +1036,7 @@ model recruitments {
   version          Int                  @default(1)
 
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  file   files?  @relation(fields: [file_id], references: [unique_id])
+  file   files?  @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
 }
 
 // HUMAN CAPITAL END
@@ -1186,7 +1186,7 @@ model delivery_items {
   version     Int     @default(1)
 
   people     people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  deliveries deliveries? @relation(fields: [delivery_id], references: [unique_id])
+  deliveries deliveries? @relation(fields: [delivery_id], references: [unique_id], onDelete: Cascade)
 }
 
 model receives {
@@ -1207,7 +1207,7 @@ model receives {
   version         Int                 @default(1)
 
   people       people         @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people_from  people?        @relation("people_from", fields: [from], references: [unique_id])
+  people_from  people?        @relation("people_from", fields: [from], references: [unique_id], onDelete: Cascade)
   receive_item receive_item[]
 }
 
@@ -1225,7 +1225,7 @@ model receive_item {
   version     Int              @default(1)
 
   people   people    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  receives receives? @relation(fields: [receive_id], references: [unique_id])
+  receives receives? @relation(fields: [receive_id], references: [unique_id], onDelete: Cascade)
 }
 
 model purchase_request {
@@ -1627,8 +1627,8 @@ model purchase_order_item_tax {
   version                Int      @default(1)
 
   people              people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  purchase_order_item purchase_order_item? @relation(fields: [purchase_order_item_id], references: [unique_id])
-  taxs                taxs?                @relation(fields: [tax_id], references: [unique_id])
+  purchase_order_item purchase_order_item? @relation(fields: [purchase_order_item_id], references: [unique_id], onDelete: Cascade)
+  taxs                taxs?                @relation(fields: [tax_id], references: [unique_id], onDelete: Cascade)
 }
 
 // SCM END
@@ -1660,10 +1660,10 @@ model inventories {
   version    Int    @default(1)
 
   people                       people                         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  catalogue                    catalogues?                    @relation("catalogue", fields: [catalogue_id], references: [unique_id])
-  location                     catalogues?                    @relation("location", fields: [location_id], references: [unique_id])
-  unit                         units?                         @relation(fields: [unit_id], references: [unique_id])
-  contact                      contacts?                      @relation(fields: [contact_id], references: [unique_id])
+  catalogue                    catalogues?                    @relation("catalogue", fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  location                     catalogues?                    @relation("location", fields: [location_id], references: [unique_id], onDelete: Cascade)
+  unit                         units?                         @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  contact                      contacts?                      @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
   inventory_movement_item      inventory_movement_item[]
   inspection_item              inspection_item?
   item_request                 item_request[]
@@ -1744,8 +1744,8 @@ model inventory_movement {
   version    Int    @default(1)
 
   people   people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  address  address?    @relation(fields: [address_id], references: [unique_id])
-  delivery deliveries? @relation(fields: [delivery_id], references: [unique_id])
+  address  address?    @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
+  delivery deliveries? @relation(fields: [delivery_id], references: [unique_id], onDelete: Cascade)
 
   inventory_movement_item inventory_movement_item[]
   files                   files_inventory_movement[]
@@ -1795,10 +1795,10 @@ model inventory_movement_item {
   version    Int    @default(1)
 
   people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id])
-  inventory_movement inventory_movement? @relation(fields: [movement_id], references: [unique_id])
-  contacts           contacts?           @relation(fields: [contact_id], references: [unique_id])
-  unit               units?              @relation(fields: [unit_id], references: [unique_id])
+  inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  inventory_movement inventory_movement? @relation(fields: [movement_id], references: [unique_id], onDelete: Cascade)
+  contacts           contacts?           @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
+  unit               units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
 }
 
 model stok_opname {
