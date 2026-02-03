@@ -1361,6 +1361,7 @@ enum type_item_canvassing {
   request
   equivalent
   quotation
+  original
 }
 
 model canvassing_vendor {

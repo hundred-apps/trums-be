@@ -8,7 +8,6 @@ import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode 
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagModel from "../models/PricetagModel";
-import ps from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 import { ServicePricetagCondition } from "./PricetagCondition";
 import { ServicePricetagItem } from "./PricetagItem";

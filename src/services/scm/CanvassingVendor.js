@@ -7,6 +7,7 @@ import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { ValidateEnum } from "../../libs/ValidateEnum";
 import { validateEntity } from "../../libs/ValidityEntity";
 import CanvassingVendorModel from "../../models/scm/CanvassingVendorModel";
 import { HandleLog } from "../Log";
@@ -158,6 +159,10 @@ export class ServicesCanvassingVendor {
     savedFiles = files;
 
     try {
+      if (data.type_item) {
+        const cekEnum = ["request", "equivalent", "quotation", "original"];
+        await ValidateEnum(data.type_item, cekEnum, "type_item");
+      }
       // if (files && files.length > 1) throw new Error("file only 1");
 
       const cek = await this.checkOnlyUniqueAndStatus(data);
@@ -195,7 +200,7 @@ export class ServicesCanvassingVendor {
           tx,
           "contacts",
           data.vendor_id,
-          "canvassing vendor error : vendor (contact)"
+          "canvassing vendor error : vendor (contact)",
         );
         data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
       }
@@ -206,7 +211,7 @@ export class ServicesCanvassingVendor {
           tx,
           "canvassing_item",
           data.canvassing_item_id,
-          "canvassing vendor error : canvassing_item"
+          "canvassing vendor error : canvassing_item",
         );
         data.canvassing_item_version = data.canvassing_item_version
           ? data.canvassing_item_version
@@ -223,7 +228,7 @@ export class ServicesCanvassingVendor {
           tx,
           "canvassing_item",
           data.equivalent_id,
-          "canvassing vendor error : equivalent_id"
+          "canvassing vendor error : equivalent_id",
         );
       }
 
@@ -233,7 +238,7 @@ export class ServicesCanvassingVendor {
           tx,
           "pricetag_item",
           data.pricetag_item_id,
-          "canvassing vendor error : price_tag_item_id"
+          "canvassing vendor error : price_tag_item_id",
         );
         data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
       }
