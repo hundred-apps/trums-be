@@ -3,8 +3,9 @@ import { ServicesMenu } from "../services/Menu";
 import { VerifyToken } from "../libs/jwt";
 import LogModel from "../models/LogModel";
 import { HandleLog } from "../services/Log";
-import redisClient from "../config/redis";
+// import redisClient from "../config/redis";
 import { BaseResponse } from "../libs/BaseRespon";
+import ps from "../models/PrismaModel";
 
 const LogsControllers = express.Router();
 
@@ -14,15 +15,20 @@ const model = LogModel;
 LogsControllers.post(`/logs-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
+    const { result_token } = await req;
 
-    const logs = new HandleLog(data);
+    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const create = await logs.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      const logs = new HandleLog(data);
+
+      return await logs.upsert(tx);
+    });
 
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: create,
+      data: upsert,
     });
   } catch (error) {
     res.status(500).json({
@@ -37,8 +43,18 @@ LogsControllers.get(`/logs-read/:uid?`, async (req, res) => {
   try {
     const { uid } = await req.params;
     var result;
-    const logs = new HandleLog({ unique_id: uid });
     let iscache = false;
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    const logs = new HandleLog(data);
 
     if (uid) {
       const find = await logs.get();
@@ -51,19 +67,8 @@ LogsControllers.get(`/logs-read/:uid?`, async (req, res) => {
 
       result = find;
     } else {
-      const cache = await redisClient.get("logs");
-
-      if (cache) {
-        result = JSON.parse(cache);
-        iscache = true;
-      } else {
-        const find = await logs.getAll();
-
-        await redisClient.set("logs", JSON.stringify(find), { EX: 360 }); // Cache hasilnya selama 60 detik
-
-        result = find;
-        iscache = false;
-      }
+      const find = await logs.getAll();
+      result = find;
     }
 
     res.status(200).json({
@@ -71,31 +76,6 @@ LogsControllers.get(`/logs-read/:uid?`, async (req, res) => {
       message: "berhasil",
       cache: iscache,
       data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-});
-
-// update
-LogsControllers.put(`/logs-update/:uid`, async (req, res) => {
-  try {
-    const { uid } = await req.params;
-    const data = await req.body;
-
-    const update = await model.update({
-      where: {
-        unique_id: uid,
-      },
-      data: data,
-    });
-
-    res.status(200).json({
-      success: true,
-      message: "berhasil update",
     });
   } catch (error) {
     res.status(500).json({

@@ -705,7 +705,6 @@ const TableConfig = {
     model: LogModel,
     includes: {
       people: true,
-      permission: true,
     },
   },
 

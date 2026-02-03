@@ -370,8 +370,8 @@ model logs {
   reference    String
   reference_id String
   action       String
-  key          String
-  value        String  @db.Text
+  key          String?
+  value        String? @db.Text
   version      Int     @default(1)
   created_at   Int
   created_by   String? //relasi ke people

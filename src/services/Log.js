@@ -1,9 +1,11 @@
+import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateMd5, GenerateString } from "../libs/HandleGenerate";
 import { convertToKeyValueArray } from "../libs/HandleObject";
 import LogModel from "../models/LogModel";
 
 const model = LogModel;
+const config = TableConfig["logs"];
 
 export class HandleLog {
   dataLog = "";
@@ -35,9 +37,26 @@ export class HandleLog {
   }
 
   async getAll() {
-    const get = await model.findMany();
+    const { page, limit, filter } = await this;
+    const skip = (page - 1) * limit;
 
-    return get;
+    const totalData = await model.count({
+      where: filter,
+    });
+
+    const get = await model.findMany({
+      where: filter,
+      skip: parseInt(skip),
+      take: parseInt(limit),
+      // include: config.includes,
+    });
+
+    return {
+      current_page: parseInt(page),
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: get,
+    };
   }
 
   #set(data) {
@@ -104,6 +123,39 @@ export class HandleLog {
         message: error.message || "An error occurred",
       };
     }
+  }
+
+  async upsert(tx) {
+    const generateDate = await GenerateDate();
+
+    if (!this.unique_id) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
+    }
+
+    // upsert
+    const result = await tx.logs.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        timestamp: generateDate,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
+    });
+
+    if (!result) throw new Error(`Failed to upsert  ${result}`);
+
+    return {
+      success: true,
+      message: result,
+    };
   }
 
   async delete() {

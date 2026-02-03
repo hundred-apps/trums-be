@@ -61,7 +61,7 @@ import CanvassingVendorControllers from "./controllers/scm/CanvassingVendorContr
 import CanvassingVendorTaxControllers from "./controllers/scm/CanvassingVendorTaxControllers";
 import PurchaseOrderItemTaxControllers from "./controllers/scm/PurchaseOrderItemTaxControllers";
 import PurchaseOrderItemControllers from "./controllers/scm/PurchaseOrderItemControllers";
-// import LogsControllers from "./controllers/LogsControllers";
+import LogsControllers from "./controllers/LogsControllers";
 import SearchControllers from "./controllers/SearchControllers";
 import MaintenanceChecklistControllers from "./controllers/MaintenanceChecklisControllers";
 import MaintenanceOptionControllers from "./controllers/MaintenanceOptionControllers";
@@ -211,6 +211,7 @@ app.use("/api", ApprovalPermissionPicControllers);
 app.use("/api", PeopleDevicesControllers);
 app.use("/api", CataloguesSubtitutionsControllers);
 app.use("/api", DocumentControllers);
+app.use("/api", LogsControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {
