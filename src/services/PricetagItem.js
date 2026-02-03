@@ -3,6 +3,7 @@ import { HelperCatalogue } from "../helper/HelperCatalogues";
 import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
+import { HelperUnit } from "../helper/HelperUnits";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
@@ -154,12 +155,7 @@ export class ServicePricetagItem {
         data.inventory_version = +data.inventory_version ? +data.inventory_version : +findInvetories.version;
       }
 
-      const units = await this.handleUnit(tx);
-      if (units) {
-        data.unit_id = units.unique_id;
-        data.unit_name = data.unit_name ? data.unit_name : units.name;
-        data.unit_version = +data.unit_version ? +data.unit_version : +units.version;
-      }
+      const units = await HelperUnit(tx, data);
 
       const result = await tx.pricetag_item.upsert({
         where: { unique_id: data.unique_id },

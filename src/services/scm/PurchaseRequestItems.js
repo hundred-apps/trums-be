@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -110,7 +111,7 @@ export class ServicePurchaseRequestItems {
         tx,
         "purchase_request",
         this.purchase_request_id,
-        "purchase request"
+        "purchase request",
       );
       this.purchase_request_version = this.purchase_request_version
         ? +this.purchase_request_version
@@ -124,38 +125,7 @@ export class ServicePurchaseRequestItems {
     }
 
     // unit
-    let UpsertUnit;
-    if (this.unit_name && !this.unit_id) {
-      // Buat unit baru karena hanya ada nama
-      const Upsert = await new ServicesUnits({
-        name: this.unit_name,
-      }).upsert(tx);
-
-      UpsertUnit = Upsert.message;
-    } else if (this.unit_id) {
-      UpsertUnit = await new ServicesUnits({ unique_id: this.unit_id }).get();
-
-      if (!UpsertUnit) {
-        if (this.unit_name) {
-          // Kalau unit_name ada, buat baru
-          const Upsert = await new ServicesUnits({
-            unique_id: this.unit_id,
-            name: this.unit_name,
-            created_by: this.created_by,
-          }).upsert(tx);
-
-          UpsertUnit = Upsert.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`unit dengan ID ${this.unit_id} tidak ditemukan`);
-        }
-      }
-    }
-
-    if (UpsertUnit) {
-      this.unit_name = this.unit_name ?? UpsertUnit.name;
-      this.unit_version = this.unit_version ?? UpsertUnit.version;
-    }
+    const units = await HelperUnit(tx, this);
 
     // upsert
     const result = await tx.purchase_request_items.upsert({

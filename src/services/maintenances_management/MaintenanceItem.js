@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -121,15 +122,7 @@ export class ServiceMaintenanceItem {
     }
 
     // handle unit
-    if (this.unit_id) {
-      const findUnit = await tx.units.findUnique({
-        where: { unique_id: this.unit_id },
-      });
-
-      if (!findUnit) throw new Error("unit not found");
-      this.unit_version = this.unit_version ? +this.unit_version : +findUnit.version;
-      this.unit_name = !this.unit_name ? findUnit.name : this.unit_name;
-    }
+    const units = await HelperUnit(tx, this);
 
     const result = await tx.maintenance_item.upsert({
       where: { unique_id: this.unique_id },

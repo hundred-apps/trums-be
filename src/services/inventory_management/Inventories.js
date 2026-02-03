@@ -1,6 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperTrailQuantity } from "../../helper/HelperItemRequestTrail";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -165,12 +166,7 @@ export class ServicesInventories {
     }
 
     // Handle unit insertion
-    if (!this.unit_id && this.unit_name) {
-      const unit = await this.handleUnit(tx, this.unit_name, this.created_by);
-      this.unit_id = unit.unique_id;
-      this.unit_name = this.unit_name ?? unit.name;
-      this.unit_version = unit.version;
-    }
+    const units = await HelperUnit(tx, this);
 
     delete this.catalogue_name;
     delete this.location_name;

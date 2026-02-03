@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperInvoiceItemRefence } from "../../helper/HelperInvoice";
+import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -114,12 +115,15 @@ export class ServiceInvoiceItem {
     }
 
     // handle unit
-    if (data.unit_id) {
-      const findUnit = await tx.units.findUnique({ where: { unique_id: data.unit_id } });
-      if (!findUnit) throw new Error("bill item error : unit tidak ditemukan");
+    // if (data.unit_id) {
+    //   const findUnit = await tx.units.findUnique({ where: { unique_id: data.unit_id } });
+    //   if (!findUnit) throw new Error("bill item error : unit tidak ditemukan");
 
-      data.unit_name = data.unit_name ? data.unit_name : findUnit.name;
-    }
+    //   data.unit_name = data.unit_name ? data.unit_name : findUnit.name;
+    // }
+
+    const units = await HelperUnit(tx, data);
+    if (units) delete data.unit_version;
 
     if (!data.unique_id) {
       const uid = await GenerateString();
