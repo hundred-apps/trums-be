@@ -130,13 +130,6 @@ export class ServicePriceTag {
         }
       }
 
-      const requiredFields = ["name"];
-      for (const field of requiredFields) {
-        if (!existingData) {
-          if (!data[field]) throw new Error(`pricetag error : ${field} is required`);
-        }
-      }
-
       if (data.owner_id) {
         const findOwner = await validateEntity(tx, "contacts", data.owner_id, "pricetag error : owner");
       }
