@@ -158,6 +158,7 @@ export class ServicesInventoryMovementItem {
 
     // location
     let UpsertLocation = await HelperCatalogue(tx, data, "place");
+    delete data.location_version;
 
     if (UpsertLocation) {
       data.location_name = data.location_name ?? UpsertLocation.name;

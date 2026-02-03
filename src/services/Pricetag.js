@@ -124,7 +124,7 @@ export class ServicePriceTag {
         const Ucode = await GenerateUniqueCode("PRICETAG");
         data.unique_code = Ucode;
 
-        if (data.category === "penawaran" && data.type === "in") {
+        if (data.category === "penawaran") {
           data.unique_code = await generatePricetagCode(tx.pricetag);
         }
       }

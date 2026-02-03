@@ -143,26 +143,28 @@ export class ServicesInventories {
 
     if (!existingData) {
       // Handle catalogue insertion
-      if (!this.catalogue_id && this.catalogue_name) {
-        // const catalogue = await this.handleCatalogue(tx, this.catalogue_name, this.created_by);
-        let UpsertCatalogue = await HelperCatalogue(tx, this);
+      let UpsertCatalogue = await HelperCatalogue(tx, this);
 
-        this.catalogue_id = await UpsertCatalogue.unique_id;
-      }
+      this.catalogue_id = await UpsertCatalogue.unique_id;
+      if (!this.catalogue_version) this.catalogue_version = UpsertCatalogue.version;
 
       // Handle location
-      if (!this.location_id && this.location_name) {
-        const dataLocation = {
-          catalogue_id: this.location_id,
-          catalogue_name: this.location_name,
-          created_by: this.created_by,
-        };
-        // const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-        let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
+      // if (!this.location_id && this.location_name) {
+      const dataLocation = {
+        catalogue_id: this.location_id,
+        catalogue_name: this.location_name,
+        created_by: this.created_by,
+      };
+      //   // const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
+      //   let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
 
-        this.location_id = await UpsertLocation.unique_id;
-        this.location_version = this.location_version ?? UpsertLocation.version;
-      }
+      //   this.location_id = await UpsertLocation.unique_id;
+      //   this.location_version = this.location_version ?? UpsertLocation.version;
+      // }
+
+      let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
+
+      if (!this.location_version) this.location_version = UpsertLocation.version;
     }
 
     // Handle unit insertion
@@ -234,6 +236,11 @@ export class ServicesInventories {
 
       if (type === "in") {
         newQuantity = !existingData ? 0 + +this.quantity : +existingData.quantity + +this.quantity;
+
+        if (existingData) {
+          delete this.location_id;
+          delete this.location_name;
+        }
       } else if (type === "out") {
         if (!existingData) throw new Error("inventory not found");
 
@@ -366,8 +373,6 @@ export class ServicesInventories {
         location: true,
       },
     });
-
-    console.log(result);
 
     if (!result.unique_id) {
       throw new Error(`Failed to update inventory: ${result}`);

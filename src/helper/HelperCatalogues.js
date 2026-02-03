@@ -62,9 +62,15 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
   }
 
   if (UpsertCatalogue) {
-    data.catalogue_id = UpsertCatalogue.unique_id;
-    data.catalogue_name = UpsertCatalogue.name;
-    data.catalogue_version = UpsertCatalogue.version;
+    if (type === "item") {
+      data.catalogue_id = UpsertCatalogue.unique_id;
+      data.catalogue_name = UpsertCatalogue.name;
+      data.catalogue_version = UpsertCatalogue.version;
+    } else {
+      data.location_id = UpsertCatalogue.unique_id;
+      data.location_name = UpsertCatalogue.name;
+      data.location_version = UpsertCatalogue.version;
+    }
   }
 
   delete data.catalogue_sn;

@@ -274,6 +274,10 @@ export class ServicesInventoryMovement {
               if (e.contact_version) inventoryData.contact_version = e.contact_version;
               if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
               if (e.catalogue_name) inventoryData.catalogue_name = e.name;
+              if (data.type === "in") {
+                if (data.to) inventoryData.location_id = data.to;
+                if (data.to_name) inventoryData.location_name = data.to_name;
+              }
 
               if (e.inventory_id) inventoryData.unique_id = e.inventory_id || updateInvenMoveItem.inventory_id;
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
