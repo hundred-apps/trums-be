@@ -279,14 +279,11 @@ export class ServicesInventoryMovement {
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
 
               const Inventories = await new ServicesInventories(inventoryData);
-              const findInventory = await Inventories.get();
 
-              if (findInventory) {
-                const updateInventories = await Inventories.update_quantity(tx, inventoryType);
+              const updateInventories = await Inventories.upsert(tx, inventoryType);
 
-                if (!updateInventories) {
-                  throw new Error(`Failed to update inventories ${result}`);
-                }
+              if (!updateInventories) {
+                throw new Error(`Failed to update inventories ${result}`);
               }
             }
           }

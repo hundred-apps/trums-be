@@ -117,7 +117,7 @@ export class ServicesInventories {
     };
   }
 
-  async upsert(tx) {
+  async upsert(tx, type) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -228,6 +228,36 @@ export class ServicesInventories {
       this.contact_version = this.contact_version ?? UpsertContact.version;
     }
 
+    let newQuantity;
+    if (type) {
+      if (existingData) this.unique_id = existingData.unique_id;
+
+      if (type === "in") {
+        newQuantity = !existingData ? 0 + +this.quantity : +existingData.quantity + +this.quantity;
+      } else if (type === "out") {
+        if (!existingData) throw new Error("inventory not found");
+
+        // type === "out" validation
+        if (+existingData.quantity === 0) {
+          throw new Error("Stok kosong");
+        }
+
+        if (+existingData.quantity < +this.quantity) {
+          throw new Error(
+            `Stok tidak mencukupi: diminta ${+this.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`,
+          );
+        }
+
+        newQuantity = +existingData.quantity - +this.quantity;
+      } else {
+        throw new Error(`type must in or out`);
+      }
+
+      this.quantity = +newQuantity;
+    }
+
+    // throw new Error("stop");
+
     // Insert or update inventories
     const result = await tx.inventories.upsert({
       where: {
@@ -295,9 +325,9 @@ export class ServicesInventories {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
 
-    // Check if data exists
-    if (!existingData) {
-      throw new Error(`Inventory not found `);
+    if (!this.unique_id && !existingData) {
+      const uid = await GenerateString();
+      this.unique_id = uid;
     }
 
     // Calculate new quantity
@@ -322,8 +352,9 @@ export class ServicesInventories {
     }
 
     // Update inventory
-    const result = await tx.inventories.update({
+    const result = await tx.inventories.upsert({
       where: { unique_id: existingData.unique_id },
+
       data: {
         quantity: +newQuantity,
         version: +newVersion,
@@ -335,6 +366,8 @@ export class ServicesInventories {
         location: true,
       },
     });
+
+    console.log(result);
 
     if (!result.unique_id) {
       throw new Error(`Failed to update inventory: ${result}`);
