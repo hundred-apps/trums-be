@@ -4,7 +4,7 @@ import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagModel from "../models/PricetagModel";
@@ -124,11 +124,11 @@ export class ServicePriceTag {
       if (!data.unique_code && !existingData.unique_code) {
         const Ucode = await GenerateUniqueCode("PRICETAG");
         data.unique_code = Ucode;
+
+        if (data.category === "penawaran" && data.type === "in") {
+          data.unique_code = await generatePricetagCode(tx);
+        }
       }
-
-      // if(data.category){
-
-      // }
 
       const requiredFields = ["name"];
       for (const field of requiredFields) {

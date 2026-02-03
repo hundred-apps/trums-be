@@ -42,3 +42,31 @@ const random8Digit = () => Math.floor(10000000 + Math.random() * 90000000);
 export const GenerateUniqueCode = async (tag) => {
   return `${tag} ${random8Digit()}-${random8Digit()}`;
 };
+
+export const generatePricetagCode = async (tx) => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const year = now.getFullYear();
+
+  const prefix = `QUO/TMP/${month}/${year}/`;
+
+  const lastData = await tx.pricetag.findFirst({
+    where: {
+      unique_code: {
+        startsWith: prefix,
+      },
+    },
+    orderBy: {
+      unique_code: "desc",
+    },
+  });
+
+  let nextNumber = 1;
+
+  if (lastData?.unique_code) {
+    const lastNumber = parseInt(lastData.unique_code.split("/").pop(), 10);
+    nextNumber = lastNumber + 1;
+  }
+
+  return `${prefix}${String(nextNumber).padStart(4, "0")}`;
+};
