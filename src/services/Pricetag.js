@@ -4,7 +4,7 @@ import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
-import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagModel from "../models/PricetagModel";
@@ -18,6 +18,7 @@ const config = TableConfig["pricetag"];
 
 export class ServicePriceTag {
   unique_id = "";
+  unique_code = "";
   name = "";
   location_id = "";
   reference = "";
@@ -120,6 +121,15 @@ export class ServicePriceTag {
     }
 
     try {
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await GenerateUniqueCode("PRICETAG");
+        data.unique_code = Ucode;
+      }
+
+      // if(data.category){
+
+      // }
+
       const requiredFields = ["name"];
       for (const field of requiredFields) {
         if (!existingData) {
