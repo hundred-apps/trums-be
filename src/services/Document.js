@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { ValidateEnum } from "../libs/ValidateEnum";
 import { validateEntity } from "../libs/ValidityEntity";
@@ -65,6 +65,8 @@ export class ServicesDocument {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (!this.reference) throw new Error("reference is required");
+
     const ref = ["po", "so", "do", "rr", "invoice", "bill", "scm_memo", "inquiry"];
 
     const enums = await ValidateEnum(this.reference, ref);
@@ -89,7 +91,7 @@ export class ServicesDocument {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode(`DOCUMENT ${this.reference.toUpperCase()}`);
+      const Ucode = await generatePricetagCode(tx.documents, this.reference.toUpperCase());
       this.unique_code = Ucode;
     }
 

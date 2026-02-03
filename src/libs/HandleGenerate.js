@@ -43,14 +43,14 @@ export const GenerateUniqueCode = async (tag) => {
   return `${tag} ${random8Digit()}-${random8Digit()}`;
 };
 
-export const generatePricetagCode = async (tx) => {
+export const generatePricetagCode = async (model, reference = "QUO") => {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const year = now.getFullYear();
 
-  const prefix = `QUO/TMP/${month}/${year}/`;
+  const prefix = `${reference}/TMP/${month}/${year}/`;
 
-  const lastData = await tx.pricetag.findFirst({
+  const lastData = await model.findFirst({
     where: {
       unique_code: {
         startsWith: prefix,
