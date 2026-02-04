@@ -267,17 +267,14 @@ export class CatalogueExample {
     this.#set(result);
   }
 
-  async delete() {
+  async delete(tx) {
     const find = await this.get();
 
     if (!find) {
-      return {
-        success: false,
-        message: "data tidak ditemukan",
-      };
+      throw new Error(`data ${this.unique_id} tidak ditemukan`);
     }
 
-    const hapus = await model.delete({
+    const hapus = await tx.catalogues.delete({
       where: {
         unique_id: find.unique_id,
       },
@@ -287,6 +284,21 @@ export class CatalogueExample {
     });
 
     const DeleteFiles = await HelperDeleteFiles("catalogues", find.unique_id);
+
+    // insert log
+    const dataLog = {
+      dataLog: hapus,
+      reference: "catalogue",
+      action: "delete",
+      created_by: this.created_by,
+    };
+
+    const log = await new HandleLog(dataLog);
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,

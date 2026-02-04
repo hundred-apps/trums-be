@@ -303,12 +303,16 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
 CataloguesControllers.post(`/catalogues-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
+    const { result_token } = await req;
+    var created_by = result_token?.unique_id;
 
-    for (const e of data) {
-      const catalogue = new CatalogueExample({ unique_id: e });
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const catalogue = new CatalogueExample({ unique_id: e, created_by });
 
-      const hapus = await catalogue.delete();
-    }
+        const hapus = await catalogue.delete(tx);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
