@@ -138,7 +138,7 @@ export class ServicesItemRequest {
 
       if (remaining < 0) {
         throw new Error(
-          `Item request error: total approved + rejected (${processed}) melebihi stok yang tersedia (${request})`
+          `Item request error: total approved + rejected (${processed}) melebihi stok yang tersedia (${request})`,
         );
       }
 
@@ -170,7 +170,7 @@ export class ServicesItemRequest {
           data.sn,
           data.created_by,
           "item",
-          tx
+          tx,
         );
 
         data.catalogue_id = data.catalogue_id || (await create.unique_id);

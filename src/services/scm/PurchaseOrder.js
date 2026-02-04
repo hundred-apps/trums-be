@@ -16,6 +16,7 @@ import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
 import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { PurchaseOrderRelation } from "../../helper/HelperPurchaseOrder";
 import { ServicePurchaseOrderBank } from "./PurchaseOrderBank";
+import { ServicesItemRequestTrail } from "../ItemRequestTrail";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -180,6 +181,16 @@ export class HandlePurchaseOrder {
           }));
 
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
+        }
+
+        if (item_request_trail) {
+          for (const trail of item_request_trail) {
+            trail.reference = "po";
+            trail.reference_id = upsertResult.unique_id;
+            trail.created_by = data.created_by;
+
+            const upserTrail = await new ServicesItemRequestTrail(trail).upsert(tx);
+          }
         }
 
         // handle reference_transaction

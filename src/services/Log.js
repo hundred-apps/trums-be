@@ -96,20 +96,6 @@ export class HandleLog {
               `${this.reference}-${this.reference_id}-${e.key.toString()}-${e.value.toString()}-${UniqueString}`,
             );
 
-            console.log({
-              unique_id: generateId,
-              reference: this.reference,
-              reference_id: this.reference_id ? this.reference_id.toString() : this.dataLog.unique_id,
-              key: e.key.toString(),
-              value: e.value.toString(),
-              action: this.action,
-              timestamp: timestamp,
-              version: this.version ? +this.version : (this.dataLog.version.toString() ?? 1),
-              created_at: timestamp,
-              updated_at: timestamp,
-              created_by: this.created_by,
-            });
-
             const create = await prisma.create({
               data: {
                 unique_id: generateId,
