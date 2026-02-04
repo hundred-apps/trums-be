@@ -519,6 +519,7 @@ enum status_item_request_trail {
   waiting
   done
   rejected
+  draft
 }
 
 model banks {

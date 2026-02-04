@@ -183,16 +183,6 @@ export class HandlePurchaseOrder {
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
         }
 
-        if (item_request_trail) {
-          for (const trail of item_request_trail) {
-            trail.reference = "po";
-            trail.reference_id = upsertResult.unique_id;
-            trail.created_by = data.created_by;
-
-            const upserTrail = await new ServicesItemRequestTrail(trail).upsert(tx);
-          }
-        }
-
         // handle reference_transaction
         await HelperRefrenceTransaction(tx, reference_transaction, data, "po");
 

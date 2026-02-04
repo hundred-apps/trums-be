@@ -3,6 +3,7 @@ import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
+import { ValidateEnum } from "../libs/ValidateEnum";
 import { validateEntity } from "../libs/ValidityEntity";
 import InventoriesModel from "../models/inventory_management/InventoriesModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
@@ -95,6 +96,11 @@ export class ServicesItemRequestTrail {
       this.unique_id = generateId;
     }
 
+    if (this.status) {
+      const num = ["waiting", "done", "rejected", "draft"];
+      await ValidateEnum(this.status, num, "item_request_trail error : status");
+    }
+
     // handle reference
     if (this.reference) {
       switch (this.reference) {
@@ -117,7 +123,7 @@ export class ServicesItemRequestTrail {
             tx,
             "inventory_movement_item",
             this.reference_id,
-            "inventory movement item"
+            "inventory movement item",
           );
           this.reference_version = this.reference_version > 0 ? this.reference_version : FindMovementItem.version;
           break;

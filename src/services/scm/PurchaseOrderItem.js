@@ -247,12 +247,13 @@ export class HandlePurchaseOrderItem {
         const FindPrRequestTrail = await validateEntity(
           tx,
           "item_request_trail",
-          data.pr_item_request_trail_id,
+          this.pr_item_request_trail_id,
           "pr item request trail",
         );
+
         if (FindPrRequestTrail)
-          data.pr_item_request_trail_version = data.pr_item_request_trail_version
-            ? +data.pr_item_request_trail_version
+          this.pr_item_request_trail_version = this.pr_item_request_trail_version
+            ? +this.pr_item_request_trail_version
             : +FindPrRequestTrail.version;
       }
 
@@ -273,6 +274,31 @@ export class HandlePurchaseOrderItem {
       });
 
       if (!result) throw new Error(`Failed to upsert  ${result}`);
+
+      if (data.pr_item_request_trail_id) {
+        const FindPrRequestTrail = await validateEntity(
+          tx,
+          "item_request_trail",
+          this.pr_item_request_trail_id,
+          "pr item request trail",
+        );
+
+        if (FindPrRequestTrail)
+          this.pr_item_request_trail_version = this.pr_item_request_trail_version
+            ? +this.pr_item_request_trail_version
+            : +FindPrRequestTrail.version;
+
+        const data = {
+          item_request_id: FindPrRequestTrail.item_request_id,
+          item_request_version: FindPrRequestTrail.item_request_version,
+          reference: "po",
+          reference_id: this.order_id,
+          quantity: this.quantity,
+          status: this.status,
+        };
+
+        const upsertTrail = await new ServicesItemRequestTrail(data).upsert(tx);
+      }
 
       // handle po item tax
       if (purchase_order_item_tax && purchase_order_item_tax.length > 0) {
