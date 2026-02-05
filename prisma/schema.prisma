@@ -522,6 +522,7 @@ enum reference_item_request_trail {
   pr
   checkin
   checkout
+  movement_item
 }
 
 enum status_item_request_trail {
