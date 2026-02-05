@@ -4,6 +4,7 @@ import ps from "../models/PrismaModel";
 import { ServicePriceTag } from "../services/Pricetag";
 import UploadFile from "../libs/HandleUpload";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const PricetagControllers = express.Router();
 
@@ -109,13 +110,15 @@ PricetagControllers.get(`/pricetag-read/:uid?`, VerifyToken(), async (req, res) 
 // delete
 PricetagControllers.post(`/pricetag-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const Pricetag = await new ServicePriceTag({ unique_id: uid });
-
-      const hapus = await Pricetag.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "pricetag", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

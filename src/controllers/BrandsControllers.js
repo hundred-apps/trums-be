@@ -3,6 +3,8 @@ import BrandsModel from "../models/BrandsModel";
 import { ServiceBrands } from "../services/Brands";
 import { VerifyToken } from "../libs/jwt";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
+import ps from "../models/PrismaModel";
 
 const BrandControllers = express.Router();
 
@@ -72,13 +74,15 @@ BrandControllers.get(`/brands-read/:uid?`, VerifyToken(), async (req, res) => {
 // delete
 BrandControllers.post(`/brands-delete`, VerifyToken("delete_brands"), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const contact = await new ServiceBrands({ unique_id: uid });
-
-      const hapus = await contact.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "brands", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

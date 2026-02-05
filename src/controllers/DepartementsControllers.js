@@ -2,6 +2,8 @@ import express from "express";
 import { ServicesDepartements } from "../services/human_capital/Departements";
 import { VerifyToken } from "../libs/jwt";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
+import ps from "../models/PrismaModel";
 
 const DepartementsControllers = express.Router();
 
@@ -59,13 +61,15 @@ DepartementsControllers.get(`/departement-read/:uid?`, VerifyToken(), async (req
 // delete
 DepartementsControllers.post(`/departement-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const e of data) {
-      const departement = new ServicesDepartements({ unique_id: e });
-
-      const hapus = await departement.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "departements", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

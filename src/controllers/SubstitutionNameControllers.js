@@ -9,6 +9,7 @@ import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
 import TableConfig from "../config/TableConfig";
 import { ServiceSubstitutionName } from "../services/SubstitutionName";
 import SubstitutionNameModel from "../models/SubstitutionNameModel";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const SubstitutionNameControllers = express.Router();
 
@@ -76,13 +77,15 @@ SubstitutionNameControllers.get(`/substitution-name-read/:uid?`, VerifyToken(), 
 // delete
 SubstitutionNameControllers.post(`/substitution-name-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const subsName = await new ServiceSubstitutionName({ unique_id: uid });
-
-      const hapus = await subsName.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "substitution_name", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

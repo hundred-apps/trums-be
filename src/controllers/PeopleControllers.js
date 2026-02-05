@@ -8,6 +8,7 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import ps from "../models/PrismaModel";
 import MaintenanceTeamModel from "../models/maintenances/MaintenanceTeamModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const PeopleControllers = express.Router();
 
@@ -252,12 +253,15 @@ PeopleControllers.get(`/people-logout`, VerifyToken(), async (req, res) => {
 // delete
 PeopleControllers.post(`/people-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const e of data) {
-      const people = new ServicesPeople({ unique_id: e });
-      const hapus = await people.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "peoples", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

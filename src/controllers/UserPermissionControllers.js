@@ -5,6 +5,7 @@ import { GenerateMd5 } from "../libs/HandleGenerate";
 import CekUserAgent from "../libs/CekUserAgent";
 import ps from "../models/PrismaModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const UserPermissionControllers = express.Router();
 
@@ -70,15 +71,15 @@ UserPermissionControllers.get(`/user-permission-read/:uid?`, async (req, res) =>
 // delete
 UserPermissionControllers.post(`/user-permission-delete`, async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const user_permission = new ServiceUserPermissions({
-        unique_code: uid,
-      });
-
-      const hapus = await user_permission.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "user_permission", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

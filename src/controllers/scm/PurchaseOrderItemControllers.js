@@ -3,6 +3,7 @@ import { HandlePurchaseOrderItem } from "../../services/scm/PurchaseOrderItem";
 import ps from "../../models/PrismaModel";
 import { VerifyToken } from "../../libs/jwt";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const PurchaseOrderItemControllers = express.Router();
 
@@ -78,13 +79,15 @@ PurchaseOrderItemControllers.get(`/po-item-read/:uid?`, VerifyToken(), async (re
 // delete
 PurchaseOrderItemControllers.post(`/po-item-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const po = await new HandlePurchaseOrderItem({ unique_id: uid });
-
-      const hapus = await po.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "purchase_order_item", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

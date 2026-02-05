@@ -4,6 +4,7 @@ import { VerifyToken } from "../../libs/jwt";
 import { ServiceTransactions } from "../../services/finance_management/Transactions";
 import UploadFile from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const TransactionsControllers = express.Router();
 
@@ -75,13 +76,15 @@ TransactionsControllers.get(`/transaction-read/:uid?`, VerifyToken(), async (req
 // delete
 TransactionsControllers.post(`/transaction-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const transaction = await new ServiceTransactions({ unique_id: uid });
-
-      const hapus = await transaction.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "transactions", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

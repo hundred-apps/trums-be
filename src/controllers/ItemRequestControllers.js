@@ -5,6 +5,7 @@ import ps from "../models/PrismaModel";
 import ProcessSync from "../libs/ReadSync";
 import { BaseResponse } from "../libs/BaseRespon";
 import UploadFile from "../libs/HandleUpload";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const ItemRequestControllers = express.Router();
 
@@ -78,13 +79,15 @@ ItemRequestControllers.get(`/item-request-read/:uid?`, VerifyToken(), async (req
 // delete
 ItemRequestControllers.post(`/item-request-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const item_request = new ServicesItemRequest({ unique_id: uid });
-
-      const hapus = await item_request.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "item-request", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

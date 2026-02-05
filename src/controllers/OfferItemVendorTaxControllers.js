@@ -3,6 +3,7 @@ import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
 import { ServiceOfferItemVendorTax } from "../services/OfferItemVendorTax";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const OfferItemVendorTaxControllers = express.Router();
 
@@ -72,13 +73,15 @@ OfferItemVendorTaxControllers.get(`/offer-item-vendor-tax-read/:uid?`, async (re
 // delete
 OfferItemVendorTaxControllers.post(`/offer-item-vendor-tax-delete`, async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const OfferItemVendorTax = await new ServiceOfferItemVendorTax({ unique_id: uid });
-
-      const hapus = await OfferItemVendorTax.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "offers_item_vendor_tax", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

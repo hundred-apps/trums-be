@@ -4,6 +4,7 @@ import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
 import UploadFile from "../../libs/HandleUpload";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const CanvassingVendorControllers = express.Router();
 
@@ -33,7 +34,7 @@ CanvassingVendorControllers.post(
         message: error.message,
       });
     }
-  }
+  },
 );
 
 // read
@@ -111,13 +112,15 @@ CanvassingVendorControllers.put(`/canvassing-vendor-update-status`, VerifyToken(
 // delete
 CanvassingVendorControllers.post(`/canvassing-vendor-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const e of data) {
-      const CanvassingVendor = new ServicesCanvassingVendor({ unique_id: e });
-
-      const hapus = await CanvassingVendor.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "canvassing_vendor", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

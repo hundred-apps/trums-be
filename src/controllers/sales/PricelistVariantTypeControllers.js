@@ -2,6 +2,8 @@ import express from "express";
 import { ServicesPricelistVariantType } from "../../services/sales/PricelistVariantType";
 import { VerifyToken } from "../../libs/jwt";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
+import ps from "../../models/PrismaModel";
 
 const PricelistVariantTypeControllers = express.Router();
 
@@ -68,13 +70,15 @@ PricelistVariantTypeControllers.get(`/pricelist-variant-type-read/:uid?`, Verify
 // delete
 PricelistVariantTypeControllers.post(`/pricelist-variant-type-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const pricelist = new ServicesPricelistVariantType({ unique_id: uid });
-
-      const hapus = await pricelist.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "pricelist_variant_type", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

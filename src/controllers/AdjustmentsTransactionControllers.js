@@ -4,6 +4,8 @@ import CompaniesModel from "../models/CompaniesModel";
 import { VerifyToken } from "../libs/jwt";
 import { ServiceAdjustmentsTransaction } from "../services/AdjustmentsTransaction";
 import { BaseResponse } from "../libs/BaseRespon";
+import ps from "../models/PrismaModel";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const AdjustmentsTransactionControllers = express.Router();
 
@@ -73,13 +75,15 @@ AdjustmentsTransactionControllers.get(`/adjustments-transaction-read/:uid?`, Ver
 // delete
 AdjustmentsTransactionControllers.post(`/adjustments-transaction-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const AMTransaction = await new ServiceAdjustmentsTransaction({ unique_id: uid });
-
-      const hapus = await AMTransaction.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "adjustments_transaction", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

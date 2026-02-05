@@ -5,6 +5,7 @@ import { VerifyToken } from "../libs/jwt";
 import UploadFile from "../libs/HandleUpload";
 import ps from "../models/PrismaModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const OffersControllers = express.Router();
 
@@ -25,7 +26,7 @@ OffersControllers.post(`/offers-create`, UploadFile.any("files"), VerifyToken(),
       async (tx) => {
         return await offers.upsert(tx);
       },
-      { timeout: 20000, maxWait: 30000 }
+      { timeout: 20000, maxWait: 30000 },
     );
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
@@ -81,13 +82,15 @@ OffersControllers.get(`/offers-read/:uid?`, VerifyToken(), async (req, res) => {
 // delete
 OffersControllers.post(`/offers-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const offers = await new ServiceOffers({ unique_id: uid });
-
-      const hapus = await offers.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "offers", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

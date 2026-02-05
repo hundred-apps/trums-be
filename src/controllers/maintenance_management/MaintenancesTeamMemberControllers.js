@@ -3,6 +3,7 @@ import { ServicesMaintenancesTeamMember } from "../../services/maintenances_mana
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const MaintenancesTeamMemberControllers = express.Router();
 
@@ -61,13 +62,15 @@ MaintenancesTeamMemberControllers.get(`/maintenances-team-member-read/:uid?`, Ve
 // delete
 MaintenancesTeamMemberControllers.post(`/maintenances-team-member-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const maintenances_team_member = new ServicesMaintenancesTeamMember({ unique_id: uid });
-
-      const hapus = await maintenances_team_member.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "maintenances-team-member", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

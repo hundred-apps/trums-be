@@ -3,6 +3,8 @@ import FilesModel from "../models/FilesModel";
 import UploadFile from "../libs/HandleUpload";
 import { ServicesFiles } from "../services/Files";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
+import ps from "../models/PrismaModel";
 
 const FilesControllers = express.Router();
 
@@ -101,13 +103,15 @@ FilesControllers.put(`/file-update/:uid`, async (req, res) => {
 // delete
 FilesControllers.post(`/file-delete`, async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const e of data) {
-      const files = new ServicesFiles({ unique_id: e });
-
-      const hapus = await files.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "files", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

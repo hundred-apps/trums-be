@@ -10,6 +10,7 @@ import TableConfig from "../config/TableConfig";
 import SubstitutionNameModel from "../models/SubstitutionNameModel";
 import { GenerateString } from "../libs/HandleGenerate";
 import { ServiceSubstitutionName } from "../services/SubstitutionName";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const CataloguesSubtitutionsControllers = express.Router();
 
@@ -203,13 +204,15 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
 // delete
 CataloguesSubtitutionsControllers.post(`/catalogues-subtitutions-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const catsSubs = await new ServiceCataloguesSubtitution({ unique_id: uid });
-
-      const hapus = await catsSubs.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "catalogues_substitutions", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

@@ -3,6 +3,7 @@ import { ServicesDeliveries } from "../../services/scm/Deliveries";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const DeliveriesControllers = express.Router();
 
@@ -71,12 +72,15 @@ DeliveriesControllers.get(`/deliveries-read/:uid?`, VerifyToken(), async (req, r
 // delete
 DeliveriesControllers.post(`/deliveries-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const deliveries = new ServicesDeliveries({ unique_id: uid });
-      const hapus = await deliveries.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "deliveries", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

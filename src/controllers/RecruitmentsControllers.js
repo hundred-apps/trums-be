@@ -5,13 +5,15 @@ import { GenerateDate } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 import { VerifyToken } from "../libs/jwt";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
+import ps from "../models/PrismaModel";
 
 const RecruitmentsControllers = express.Router();
 
 const model = RecruitmentsModel;
 
 // create
-RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), VerifyToken(), async (req, res) => {
+RecruitmentsControllers.post(`/recruitment-create`, UploadFile.single("file"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     var file = await req.file;
@@ -48,7 +50,7 @@ RecruitmentsControllers.post(`/recuirtment-create`, UploadFile.single("file"), V
 });
 
 // read
-RecruitmentsControllers.get(`/recuirtment-read/:uid?`, VerifyToken(), async (req, res) => {
+RecruitmentsControllers.get(`/recruitment-read/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = await req.params;
     const { page = 1, limit = 10 } = req.query;
@@ -91,14 +93,17 @@ RecruitmentsControllers.get(`/recuirtment-read/:uid?`, VerifyToken(), async (req
 });
 
 // delete
-RecruitmentsControllers.post(`/recuirtment-delete`, VerifyToken(), async (req, res) => {
+RecruitmentsControllers.post(`/recruitment-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const e of data) {
-      const recuirtment = await new ServiceRecuirtments({ unique_id: e });
-      const hapus = await recuirtment.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "recruitments", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

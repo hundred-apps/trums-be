@@ -2,6 +2,8 @@ import express from "express";
 import PaymentTermsModel from "../models/PaymentTerms";
 import { ServicePaymentTerms } from "../services/PaymentTerms";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
+import ps from "../models/PrismaModel";
 
 const PaymentTermsControllers = express.Router();
 
@@ -71,14 +73,15 @@ PaymentTermsControllers.get(`/payment-terms-read/:uid?`, async (req, res) => {
 // delete
 PaymentTermsControllers.post(`/payment-terms-delete/:uid`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const paymentTerms = await new ServicePaymentTerms({ unique_id: uid });
+    var data = await req.body;
+    const { result_token } = await req;
 
-    const hapus = await paymentTerms.delete();
-
-    if (!hapus.success) {
-      return await BaseResponse(res, 404, req.result_token, false, "data tidak ditemukan", false);
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "payment_terms", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

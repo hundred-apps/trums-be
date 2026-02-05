@@ -3,6 +3,7 @@ import { VerifyToken } from "../libs/jwt";
 import { ServiceCoordinates } from "../services/Coordinates";
 import ps from "../models/PrismaModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const CoordinatesControllers = express.Router();
 
@@ -73,12 +74,15 @@ CoordinatesControllers.get(`/coordinates-read/:uid?`, VerifyToken(), async (req,
 // delete
 CoordinatesControllers.post(`/coordinates-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const e of data) {
-      const coordinate = await new ServiceCoordinates({ unique_id: e });
-      const hapus = await coordinate.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "coordinates", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

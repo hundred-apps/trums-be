@@ -4,6 +4,7 @@ import { VerifyToken } from "../../libs/jwt";
 import { ServiceMaintenanceJobs } from "../../services/maintenances_management/MaintenanceJobs";
 import MaintenanceJobsModel from "../../models/maintenances/MaintenanceJobsModel";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const MaintenanceJobsControllers = express.Router();
 
@@ -73,12 +74,15 @@ MaintenanceJobsControllers.get(`/maintenance-jobs-read/:uid?`, VerifyToken(), as
 // delete
 MaintenanceJobsControllers.post(`/maintenance-jobs-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const element of data) {
-      const item = new ServiceMaintenanceJobs({ unique_id: element });
-      await item.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "maintenance_jobs", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

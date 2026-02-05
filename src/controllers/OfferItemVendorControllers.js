@@ -4,6 +4,7 @@ import { ServiceOfferItemVendor } from "../services/OfferItemVendor";
 import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const OfferItemVendorControllers = express.Router();
 
@@ -22,7 +23,7 @@ OfferItemVendorControllers.post(`/offer-item-vendor-create`, VerifyToken(), asyn
       async (tx) => {
         return await offer_item_vendor.upsert(tx);
       },
-      { timeout: 20000, maxWait: 30000 }
+      { timeout: 20000, maxWait: 30000 },
     );
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
@@ -78,14 +79,15 @@ OfferItemVendorControllers.get(`/offer-item-vendor-read/:uid?`, async (req, res)
 // delete
 OfferItemVendorControllers.post(`/offer-item-vendor-delete/:uid`, async (req, res) => {
   try {
-    const { uid } = await req.params;
-    const taxs = await new ServiceOfferItemVendor({ unique_id: uid });
+    var data = await req.body;
+    const { result_token } = await req;
 
-    const hapus = await taxs.delete();
-
-    if (!hapus.success) {
-      return await BaseResponse(res, 404, req.result_token, false, "data tidak ditemukan", false);
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "offers_item_vendor", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

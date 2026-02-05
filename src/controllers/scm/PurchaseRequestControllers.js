@@ -4,6 +4,7 @@ import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import UploadFile from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const PurchaseRequestControllers = express.Router();
 
@@ -39,7 +40,7 @@ PurchaseRequestControllers.post(
         message: error.message,
       });
     }
-  }
+  },
 );
 
 // read
@@ -84,13 +85,15 @@ PurchaseRequestControllers.get(`/purchase-request-read/:uid?`, VerifyToken(), as
 // delete
 PurchaseRequestControllers.post(`/purchase-request-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const pr = await new ServicePurchaseRequest({ unique_id: uid });
-
-      const hapus = await pr.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "purchase_request", hapusData, true);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

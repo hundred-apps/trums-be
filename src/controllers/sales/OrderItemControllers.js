@@ -4,6 +4,7 @@ import { VerifyToken } from "../../libs/jwt";
 import ProcessSync from "../../libs/ReadSync";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const OrderItemControllers = express.Router();
 
@@ -74,13 +75,15 @@ OrderItemControllers.get(`/order-item-read/:uid?`, VerifyToken(), async (req, re
 // delete
 OrderItemControllers.post(`/order-item-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const order_item = new ServicesOrderItem({ unique_id: uid });
-
-      const hapus = await order_item.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "order_item", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

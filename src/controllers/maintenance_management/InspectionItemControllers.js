@@ -3,6 +3,7 @@ import { ServicesInspectionItem } from "../../services/maintenances_management/I
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
+import { HelperDelete } from "../../helper/HelperDelete";
 
 const InspectionItemControllers = express.Router();
 
@@ -61,13 +62,15 @@ InspectionItemControllers.get(`/inspection-item-read/:uid?`, VerifyToken(), asyn
 // delete
 InspectionItemControllers.post(`/inspection-item-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
+    const { result_token } = await req;
 
-    for (const uid of data) {
-      const inspection = new ServicesInspectionItem({ unique_id: uid });
-
-      const hapus = await inspection.delete();
-    }
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "inspection_item", hapusData);
+      }
+    });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {
