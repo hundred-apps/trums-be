@@ -1,10 +1,16 @@
-export const validateEntity = async (tx, table, id, entityName) => {
-  if (!id) throw new Error(`${entityName} ID is required`);
+export const validateEntity = async (tx, table, value, entityName, column = "unique_id") => {
+  if (!value) {
+    throw new Error(`${entityName} ${column} is required`);
+  }
 
-  const entity = await tx[table].findUnique({ where: { unique_id: id } });
+  const entity = await tx[table].findFirst({
+    where: {
+      [column]: value,
+    },
+  });
 
-  if (!entity || entity === null) {
-    throw new Error(`${entityName} with ID ${id} not found`);
+  if (!entity) {
+    throw new Error(`${entityName} with ${column} ${value} not found`);
   }
 
   return entity;

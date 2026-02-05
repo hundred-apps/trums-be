@@ -5,6 +5,7 @@ import { validateEntity } from "../libs/ValidityEntity";
 import TableConfig from "../config/TableConfig";
 import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
 import CataloguesModel from "../models/CataloguesModel";
+import { ServiceSubstitutionName } from "./SubstitutionName";
 
 const model = CataloguesSubtitution;
 const config = TableConfig["catalogues_substitutions"];
@@ -49,7 +50,7 @@ async function getCatalogueWithSubstitution(catalogueId) {
 
 export class ServiceCataloguesSubtitution {
   unique_id = "";
-  substitution_id = "";
+  subtitution_id = [];
   catalogue_id = "";
 
   constructor(data) {
@@ -111,29 +112,25 @@ export class ServiceCataloguesSubtitution {
 
   async upsert(tx) {
     const existingData = await this.get();
+    const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogue");
+    let result = [];
 
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = await uid;
     }
 
-    const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogue");
-
     // upsert
-    const result = await tx.catalogues_substitutions.upsert({
+    const upsertSubs = await tx.catalogues_substitutions.upsert({
       where: {
         unique_id: this.unique_id,
       },
-      update: {
-        ...this,
-      },
-      create: {
-        ...this,
-      },
+      update: { ...this },
+      create: { ...this },
     });
 
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
+    if (!upsertSubs) {
+      throw new Error(`Failed to upsert  ${upsertSubs}`);
     }
 
     // insert log
@@ -156,7 +153,7 @@ export class ServiceCataloguesSubtitution {
 
     return {
       success: true,
-      message: result,
+      message: upsertSubs,
     };
   }
 

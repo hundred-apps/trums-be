@@ -98,6 +98,7 @@ import PeopleDevicesControllers from "./controllers/PeopleDevicesControllers";
 import { throttle } from "./libs/throttle";
 import CataloguesSubtitutionsControllers from "./controllers/CataloguesSubtitutionControllers";
 import DocumentControllers from "./controllers/DocumentControllers";
+import SubstitutionNameControllers from "./controllers/SubstitutionNameControllers";
 
 LoadEnv();
 export const app = express();
@@ -212,6 +213,7 @@ app.use("/api", PeopleDevicesControllers);
 app.use("/api", CataloguesSubtitutionsControllers);
 app.use("/api", DocumentControllers);
 app.use("/api", LogsControllers);
+app.use("/api", SubstitutionNameControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

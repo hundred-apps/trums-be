@@ -284,11 +284,20 @@ model catalogues {
 }
 
 model catalogues_substitutions {
-  unique_id       String @id @unique
-  substitution_id String
-  catalogue_id    String
+  unique_id      String  @id @unique
+  subtitution_id String?
+  catalogue_id   String?
 
-  catalogues catalogues? @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  catalogues        catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
+  substitution_name substitution_name[]
+}
+
+model substitution_name {
+  unique_id      String  @id
+  name           String?
+  subtitution_id String?
+
+  catalogues_substitutions catalogues_substitutions[]
 }
 
 model files {

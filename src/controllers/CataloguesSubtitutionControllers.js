@@ -7,6 +7,9 @@ import ps from "../models/PrismaModel";
 import CataloguesModel from "../models/CataloguesModel";
 import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
 import TableConfig from "../config/TableConfig";
+import SubstitutionNameModel from "../models/SubstitutionNameModel";
+import { GenerateString } from "../libs/HandleGenerate";
+import { ServiceSubstitutionName } from "../services/SubstitutionName";
 
 const CataloguesSubtitutionsControllers = express.Router();
 
@@ -18,12 +21,46 @@ CataloguesSubtitutionsControllers.post(`/catalogues-subtitutions-create`, Verify
 
     // data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const catsSubs = await new ServiceCataloguesSubtitution(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await catsSubs.upsert(tx);
-    });
+    if (data.new && data.new.length > 0) {
+      for (const e of data.new) {
+        const uid = await GenerateString();
 
-    await BaseResponse(res, 201, req.result_token, upsert.message);
+        const data1 = {
+          catalogue_id: e.catalogue_id,
+          subtitution_id: uid,
+        };
+
+        const catsSubs = await new ServiceCataloguesSubtitution(data1);
+        const upsert = await ps.$transaction(async (tx) => {
+          const upsCats = await catsSubs.upsert(tx);
+          const dataName = {
+            name: e.name,
+            subtitution_id: uid,
+          };
+
+          const SubsName = await new ServiceSubstitutionName(dataName);
+          // const upsert3 = await ps.$transaction(async (tx) => {
+          await SubsName.upsert(tx);
+          // });
+
+          return upsCats;
+        });
+
+        const data2 = {
+          catalogue_id: data.catalogue_id,
+          subtitution_id: uid,
+        };
+
+        const catsSubs2 = await new ServiceCataloguesSubtitution(data2);
+        const upsert2 = await ps.$transaction(async (tx) => {
+          return await catsSubs2.upsert(tx);
+        });
+
+        // throw new Error("stop");
+      }
+    }
+
+    await BaseResponse(res, 201, req.result_token, data);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -71,17 +108,13 @@ CataloguesSubtitutionsControllers.get(`/catalogues-subtitutions-read/:uid?`, Ver
   }
 });
 
-CataloguesSubtitutionsControllers.post(`/find-subtitutions-read/`, VerifyToken(), async (req, res) => {
+CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), async (req, res) => {
   try {
     const { identitas = "" } = req.body;
 
     const rowCatalogues = await CataloguesModel.findMany({
       where: {
-        OR: [
-          { sn: { contains: identitas } },
-          { name: { contains: identitas } },
-          { unique_id: { contains: identitas } },
-        ],
+        OR: [{ sn: { contains: identitas } }, { name: { contains: identitas } }, { unique_id: { equals: identitas } }],
       },
       include: {
         brand: true,
@@ -89,40 +122,63 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions-read/`, VerifyToken()
       },
     });
 
-    // ambil semua substitution_id
-    const substitutionIds = rowCatalogues.flatMap((c) => c.catalogues_substitutions).map((s) => s.substitution_id);
+    const substitutionIds = rowCatalogues.flatMap((c) => c.catalogues_substitutions).map((s) => s.subtitution_id);
 
-    // query SEKALI
-    const substitutions = await CataloguesSubtitution.findMany({
+    const findName = await SubstitutionNameModel.findMany({
       where: {
-        substitution_id: { in: substitutionIds },
-      },
-      include: {
-        catalogues: {
-          select: {
-            unique_id: true,
-            name: true,
-            sn: true,
-            brand: { select: { name: true } },
-          },
+        subtitution_id: {
+          in: substitutionIds,
         },
       },
     });
 
-    // grouping
-    const substitutionMap = {};
-    for (const s of substitutions) {
-      if (!substitutionMap[s.substitution_id]) {
-        substitutionMap[s.substitution_id] = [];
+    const substitution_name = await SubstitutionNameModel.findMany({
+      where: { subtitution_id: { in: substitutionIds } },
+    });
+
+    for (const value of substitution_name) {
+      const findSubs = await CataloguesSubtitution.findMany({
+        where: {
+          subtitution_id: value.subtitution_id,
+        },
+        include: {
+          catalogues: {
+            select: {
+              unique_id: true,
+              name: true,
+              sn: true,
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      let catalogue = [];
+      for (const e of findSubs) {
+        const result = {
+          catalogue_id: e.catalogue_id,
+          catalogue_name: e.catalogues.name,
+          sn: e.catalogues.sn,
+          brand_name: e.catalogues.brand?.name || null,
+        };
+
+        catalogue.push(result);
       }
-      substitutionMap[s.substitution_id].push(s);
+
+      value.catalogues = catalogue;
     }
 
-    // hasil akhir (PAKAI MAP BUKAN SET)
     var result = new Map();
 
     for (const row of rowCatalogues) {
-      const subs = row.catalogues_substitutions.flatMap((s) => substitutionMap[s.substitution_id] || []);
+      // const subs = row.catalogues_substitutions.flatMap((s) => substitution_name[s.subtitution_id] || []);
+      const subs = substitution_name.filter((c) =>
+        row.catalogues_substitutions.some((v) => v.subtitution_id === c.subtitution_id),
+      );
 
       result.set(row.unique_id, {
         catalogue_id: row.unique_id,
