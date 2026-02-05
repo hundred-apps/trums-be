@@ -10,6 +10,7 @@ import { VerifyToken } from "../libs/jwt";
 import { HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperGetFiles } from "../helper/HelperFiles";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const CataloguesControllers = express.Router();
 
@@ -302,15 +303,13 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
 // delete
 CataloguesControllers.post(`/catalogues-delete`, VerifyToken(), async (req, res) => {
   try {
-    const data = await req.body;
+    var data = await req.body;
     const { result_token } = await req;
-    var created_by = result_token?.unique_id;
 
     const upsert = await ps.$transaction(async (tx) => {
       for (const e of data) {
-        const catalogue = new CatalogueExample({ unique_id: e, created_by });
-
-        const hapus = await catalogue.delete(tx);
+        const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+        const hapus = await HelperDelete(tx, "catalogues", hapusData, true);
       }
     });
 
