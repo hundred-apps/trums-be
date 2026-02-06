@@ -15,7 +15,6 @@ import path from "path";
 import { HelperDelete } from "../helper/HelperDelete";
 
 const PricetagItemControllers = express.Router();
-const config = TableConfig["pricetag_item"];
 
 // create
 PricetagItemControllers.post(`/pricetag-item-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
@@ -62,6 +61,20 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
   try {
     const { type = "single" } = req.body;
     const { offset = 1, limit = 10 } = req.body;
+    const config = TableConfig["pricetag_item"];
+    const arrSearch = [
+      "unique_id",
+      "tag_id",
+      "catalogue_id",
+      "inventory_id",
+      "unit_id",
+      "unit_name",
+      "catalogue.name",
+      "inventory.unit_name",
+      "pricetag.name",
+      "pricetag.owner_id",
+      "pricetag.to_id",
+    ];
 
     const { uid } = req.params;
     const data = req.body;
@@ -133,27 +146,31 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let orConditions = [];
 
       if (data.keyword) {
-        orConditions = handleKeyword(config.searchFields, data.keyword);
+        const keywordConditions = handleKeyword(arrSearch, data.keyword);
 
-        orConditions = {
-          ...orConditions,
-          catalogue: {
-            brand: {
-              name: {
-                contains: data.keyword,
-              },
-            },
-          },
-          canvassing_vendor: {
-            some: {
-              vendor: {
+        orConditions = [
+          ...keywordConditions,
+          {
+            catalogue: {
+              brand: {
                 name: {
                   contains: data.keyword,
                 },
               },
             },
           },
-        };
+          {
+            canvassing_vendor: {
+              some: {
+                vendor: {
+                  name: {
+                    contains: data.keyword,
+                  },
+                },
+              },
+            },
+          },
+        ];
       }
 
       const items = await PriceTagItemModel.findMany({
@@ -175,7 +192,11 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         },
       });
 
-      delete cleanData.catalogue_id;
+      var where = {
+        ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+        pricetag: pricetagConditions,
+        ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
+      };
 
       // Operator functions
       const operatorFunctions = {
