@@ -133,10 +133,9 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let orConditions = [];
 
       if (data.keyword) {
-        const keyword = handleKeyword(config.searchFields, data.keyword);
+        var keyword = handleKeyword(config.searchFields, data.keyword);
 
-        orConditions = {
-          ...keyword,
+        keyword.push({
           catalogue: {
             brand: {
               name: {
@@ -153,7 +152,9 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
               },
             },
           },
-        };
+        });
+
+        orConditions = keyword;
       }
 
       const items = await PriceTagItemModel.findMany({
