@@ -183,7 +183,7 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
           catalogue_name: e.catalogues.name,
           sn: e.catalogues.sn,
           brand_name: e.catalogues.brand?.name || null,
-          unit_name: findInventories.unit_name || null,
+          unit_name: findInventories?.unit_name || null,
         };
 
         catalogue.push(result);
