@@ -133,10 +133,10 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let orConditions = [];
 
       if (data.keyword) {
-        orConditions = handleKeyword(config.searchFields, data.keyword);
+        const keyword = handleKeyword(config.searchFields, data.keyword);
 
         orConditions = {
-          ...orConditions,
+          ...keyword,
           catalogue: {
             brand: {
               name: {
