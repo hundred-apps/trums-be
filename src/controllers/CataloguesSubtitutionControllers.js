@@ -11,6 +11,7 @@ import SubstitutionNameModel from "../models/SubstitutionNameModel";
 import { GenerateString } from "../libs/HandleGenerate";
 import { ServiceSubstitutionName } from "../services/SubstitutionName";
 import { HelperDelete } from "../helper/HelperDelete";
+import InventoriesModel from "../models/inventory_management/InventoriesModel";
 
 const CataloguesSubtitutionsControllers = express.Router();
 
@@ -170,12 +171,19 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
 
       let catalogue = [];
       for (const e of findSubs) {
+        const findInventories = await InventoriesModel.findFirst({
+          where: {
+            catalogue_id: e.catalogue_id,
+          },
+        });
+
         const result = {
           unique_id: e.unique_id,
           catalogue_id: e.catalogue_id,
           catalogue_name: e.catalogues.name,
           sn: e.catalogues.sn,
           brand_name: e.catalogues.brand?.name || null,
+          unit_name: findInventories.unit_name || null,
         };
 
         catalogue.push(result);

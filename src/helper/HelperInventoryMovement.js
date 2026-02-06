@@ -5,6 +5,7 @@ import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
 import { HelperDeliveries } from "./HelperDeliveries";
 import { HelperGetFiles } from "./HelperFiles";
+import { ReferenceMoveItem } from "./HelperInventoryMoveItem";
 
 const getData = async (type, id) => {
   if (!id) return null;
@@ -22,6 +23,12 @@ export const RelationInventoryMovement = async (existingData) => {
 
   existingData.data_reference_to = await getData(existingData?.reference_to, existingData?.to);
   existingData.data_reference_from = await getData(existingData?.reference_from, existingData?.from);
+
+  if (existingData.inventory_movement_item && existingData.inventory_movement_item.length > 0) {
+    for (const e of existingData.inventory_movement_item) {
+      await ReferenceMoveItem(e);
+    }
+  }
 
   if (existingData.delivery) await HelperDeliveries(existingData.delivery);
 
