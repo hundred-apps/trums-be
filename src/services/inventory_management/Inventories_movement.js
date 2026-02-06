@@ -211,57 +211,6 @@ export class ServicesInventoryMovement {
               e.contact_version = data.to_version || "";
             }
 
-            const updateInvenMoveItem = await (await new ServicesInventoryMovementItem(e).upsert(tx)).message;
-            if (!updateInvenMoveItem) throw new Error(`Failed to inventory movement item ${result}`);
-
-            // handle upsert new pricelist
-            // if (data.reference_to === "contact") {
-            // Cari pricelist berdasarkan contact_id dan location_id
-            // const pricelist = await tx.pricelist.findFirst({
-            //   where: {
-            //     // contact_id: data.to,
-            //     location_id: data.from,
-            //   },
-            // });
-
-            // // Cari item pricelist berdasarkan inventory_id
-            // const pricelistItemService = new ServicePricelistItem({
-            //   inventory_id: e.inventory_id || updateInvenMoveItem.inventory_id,
-            // });
-            // const FindPricelistItem = await pricelistItemService.getInventoryId();
-
-            // if (pricelist && FindPricelistItem) {
-            // Jika pricelist dan item ada, update item tersebut
-            // const updateData = {
-            //   unique_id: FindPricelistItem.unique_id,
-            //   selling_price: +e.selling_price,
-            //   created_by: data.created_by,
-            // };
-
-            // await new ServicePricelistItem(updateData).upsert(tx);
-            // } else {
-            // Jika tidak ada, buat pricelist baru
-            // const newPricelistData = {
-            //   location_id: data.to,
-            //   location_version: +data.to_version,
-            //   name: `Pricelist ${this.from_name}-${this.to_name}`,
-            //   created_by: data.created_by,
-            //   starting_date: generateDate,
-            //   pricelist_item: [
-            //     {
-            //       inventory_id: e.inventory_id || updateInvenMoveItem.inventory_id,
-            //       inventory_version: +e.inventory_version || 1,
-            //       selling_price: +e.selling_price || 0,
-            //       stok: +e.quantity || 0,
-            //     },
-            //   ],
-            // };
-            // if (this.reference_to === "catalogue") {
-            //   newPricelistData = { ...newPricelistData, location_id: data.to, location_version: +data.to_version };
-            // }
-
-            // }
-
             // Update quantity inventory for delivery/done status
             if (data.status === "delivery" || data.status === "done") {
               const inventoryData = {
@@ -293,6 +242,9 @@ export class ServicesInventoryMovement {
                 throw new Error(`Failed to update inventories ${result}`);
               }
             }
+
+            const updateInvenMoveItem = await (await new ServicesInventoryMovementItem(e).upsert(tx)).message;
+            if (!updateInvenMoveItem) throw new Error(`Failed to inventory movement item ${result}`);
           }
         }
 

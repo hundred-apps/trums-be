@@ -118,8 +118,23 @@ export class ServicesInventoryMovementItem {
       }
     }
 
-    if (data.inventory_id) {
-      const FindInventory = await validateEntity(tx, "inventories", data.inventory_id, "inventories");
+    if (data.inventory_id || data.catalogue_id) {
+      var dataWhere;
+
+      if (data.catalogue_id) {
+        dataWhere = { catalogue_id: data.catalogue_id };
+      }
+
+      if (data.inventory_id) {
+        dataWhere = { unique_id: data.inventory_id };
+      }
+      const FindInventory = await tx.inventories.findFirst({
+        where: dataWhere,
+      });
+
+      if (FindInventory) {
+        data.inventory_id = data.inventory_id ? data.inventory_id : FindInventory.unique_id;
+      }
     }
 
     // contact
