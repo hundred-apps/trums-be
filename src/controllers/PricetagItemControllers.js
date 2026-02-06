@@ -175,6 +175,21 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
                   contains: data.keyword,
                 },
               },
+              {
+                pricetag: {
+                  some: {
+                    OR: [
+                      {
+                        owner: {
+                          name: {
+                            contains: data.keyword,
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
             ],
           },
         },
@@ -199,6 +214,21 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
               {
                 sn: {
                   contains: data.keyword,
+                },
+              },
+              {
+                pricetag: {
+                  some: {
+                    OR: [
+                      {
+                        owner: {
+                          name: {
+                            contains: data.keyword,
+                          },
+                        },
+                      },
+                    ],
+                  },
                 },
               },
             ],
