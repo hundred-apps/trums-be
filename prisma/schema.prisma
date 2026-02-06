@@ -77,7 +77,7 @@ model brands {
   unique_id   String  @unique
   parent_id   String?
   name        String? @db.VarChar(255)
-  description String?
+  description String? @db.Text
   created_at  Int
   created_by  String
   updated_at  Int
@@ -1190,7 +1190,7 @@ model delivery_items {
   id          Int     @id @default(autoincrement())
   unique_id   String  @unique @db.VarChar(255)
   delivery_id String?
-  description String?
+  description String? @db.Text
   quantity    Float?  @default(0)
   created_at  Int
   created_by  String
@@ -1464,7 +1464,7 @@ model canvasing_item_vendor_summery {
   canvassing_version Int?
   vendor_id          String?
   vendor_version     Int?
-  note               String?
+  note               String?       @db.Text
   discount_unit      DiscountUnit?
   discount_value     Float?
   created_at         Int
@@ -1707,7 +1707,7 @@ model inquiries {
   request_to_version Int?
   address_id         String?
   address_version    Int?
-  description        String?
+  description        String?            @db.Text
 
   created_at Int
   created_by String?
@@ -1821,7 +1821,7 @@ model stok_opname {
   location_id   String?
   location_name String?
   status        status_stock_opname?
-  note          String?
+  note          String?              @db.Text
   created_at    Int
   created_by    String
   updated_at    Int
@@ -1970,7 +1970,7 @@ model maintenance_team {
   id         Int     @id @default(autoincrement())
   unique_id  String? @unique @db.VarChar(255)
   name       String
-  note       String?
+  note       String? @db.Text
   created_at Int
   created_by String
   updated_at Int
@@ -2364,7 +2364,7 @@ model budgets {
   budget_name String?
   periode     periode?
   budget      Float?
-  description String?
+  description String?  @db.Text
   created_at  Int
   created_by  String
   updated_at  Int
@@ -2462,7 +2462,7 @@ model pricelist_variant_type {
   id           Int     @id @default(autoincrement())
   unique_id    String? @unique @db.VarChar(255)
   variant_name String?
-  description  String?
+  description  String? @db.Text
   created_at   Int
   created_by   String
   updated_at   Int
