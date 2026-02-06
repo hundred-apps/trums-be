@@ -302,15 +302,15 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         // const startIndex = (pageNumber - 1) * limitNumber;
         // const endIndex = startIndex + limitNumber;
 
-        for (const e of result) {
-          const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
-          e.files = findFiles;
+        // for (const e of result) {
+        //   const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
+        //   e.files = findFiles;
 
-          if (e.pricetag) {
-            const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
-            e.pricetag.files = findFiles;
-          }
-        }
+        //   if (e.pricetag) {
+        //     const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
+        //     e.pricetag.files = findFiles;
+        //   }
+        // }
 
         // paginatedResult = result.slice(startIndex, endIndex);
 
@@ -322,14 +322,13 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       } else {
         if (paginatedResult) {
           // for (const e of paginatedResult) {
-          const findFiles = await HelperGetFiles("pricetag_item", paginatedResult.unique_id);
-          paginatedResult.files = findFiles;
+          // const findFiles = await HelperGetFiles("pricetag_item", paginatedResult.unique_id);
+          // paginatedResult.files = findFiles;
+          // // }
+          // if (paginatedResult.pricetag) {
+          //   const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
+          //   paginatedResult.pricetag.files = findFiles;
           // }
-
-          if (paginatedResult.pricetag) {
-            const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
-            paginatedResult.pricetag.files = findFiles;
-          }
         }
       }
 
