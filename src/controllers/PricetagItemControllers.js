@@ -15,6 +15,7 @@ import path from "path";
 import { HelperDelete } from "../helper/HelperDelete";
 
 const PricetagItemControllers = express.Router();
+const config = TableConfig["pricetag_item"];
 
 // create
 PricetagItemControllers.post(`/pricetag-item-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
@@ -61,7 +62,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
   try {
     const { type = "single" } = req.body;
     const { offset = 1, limit = 10 } = req.body;
-    const config = TableConfig["pricetag_item"];
 
     const { uid } = req.params;
     const data = req.body;
@@ -133,31 +133,27 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let orConditions = [];
 
       if (data.keyword) {
-        const keywordConditions = handleKeyword(config.searchFields, data.keyword);
+        orConditions = handleKeyword(config.searchFields, data.keyword);
 
-        orConditions = [
-          ...keywordConditions,
-          {
-            catalogue: {
-              brand: {
+        orConditions = {
+          ...orConditions,
+          catalogue: {
+            brand: {
+              name: {
+                contains: data.keyword,
+              },
+            },
+          },
+          canvassing_vendor: {
+            some: {
+              vendor: {
                 name: {
                   contains: data.keyword,
                 },
               },
             },
           },
-          {
-            canvassing_vendor: {
-              some: {
-                vendor: {
-                  name: {
-                    contains: data.keyword,
-                  },
-                },
-              },
-            },
-          },
-        ];
+        };
       }
 
       const items = await PriceTagItemModel.findMany({
@@ -178,6 +174,8 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
         },
       });
+
+      delete cleanData.catalogue_id;
 
       // Operator functions
       const operatorFunctions = {
@@ -256,8 +254,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           }
         }
       }
-
-      console.log(bestMatch);
 
       // Pilih best match
       let result = [];
