@@ -206,10 +206,10 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
       total_data: totalData, // Total data dari query count
-      query: convertArr,
+      data: convertArr,
     };
 
-    await BaseResponse(res, 200, req.result_token, result);
+    await BaseResponse(res, 200, req.result_token, result.data, "berhasil", true, result);
   } catch (error) {
     res.status(500).json({
       success: false,
