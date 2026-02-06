@@ -158,22 +158,34 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       }
 
       const items = await PriceTagItemModel.findMany({
-        // where: {
-        //   ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
-        //   pricetag: pricetagConditions,
-        //   ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
-        // },
+        where: {
+          // ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+          // pricetag: pricetagConditions,
+          // ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
+
+          catalogue: {
+            name: {
+              contains: data.keyword,
+            },
+          },
+        },
         include: config.includes,
         take: limitNumber,
         skip: parseInt(skip),
       });
 
       const totalData = await PriceTagItemModel.count({
-        // where: {
-        //   ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
-        //   pricetag: pricetagConditions,
-        //   ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
-        // },
+        where: {
+          // ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+          // pricetag: pricetagConditions,
+          // ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
+
+          catalogue: {
+            name: {
+              contains: data.keyword,
+            },
+          },
+        },
       });
 
       delete cleanData.catalogue_id;
