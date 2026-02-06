@@ -200,7 +200,7 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
       });
     }
 
-    convertArr = Array.from(result.values());
+    var convertArr = Array.from(result.values());
 
     result = {
       current_page: parseInt(page),
