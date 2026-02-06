@@ -265,9 +265,12 @@ export class ServicesInventoryMovement {
             // Update quantity inventory for delivery/done status
             if (data.status === "delivery" || data.status === "done") {
               const inventoryData = {
-                quantity: e.quantity,
                 created_by: data.created_by,
               };
+
+              if (data.status === "delivery" && data.type === "out") {
+                inventoryData.quantity = e.quantity;
+              }
 
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
