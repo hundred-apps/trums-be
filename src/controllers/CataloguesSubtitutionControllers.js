@@ -113,15 +113,14 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
   try {
     const { identitas = "" } = req.body;
     const { page = 1, limit = 10 } = req.query;
+    const skip = (page - 1) * limit;
 
-    const take = parseInt(limit);
-    const skip = (parseInt(page) - 1) * take;
+    const totalData = await CataloguesModel.count({
+      where: {
+        OR: [{ sn: { contains: identitas } }, { name: { contains: identitas } }, { unique_id: { equals: identitas } }],
+      },
+    });
 
-    /**
-     * ===============================
-     * GET CATALOGUES (RAW)
-     * ===============================
-     */
     const rowCatalogues = await CataloguesModel.findMany({
       where: {
         OR: [{ sn: { contains: identitas } }, { name: { contains: identitas } }, { unique_id: { equals: identitas } }],
@@ -130,36 +129,13 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
         brand: true,
         catalogues_substitutions: true,
       },
-      skip,
-      take,
+      skip: parseInt(skip),
+      take: parseInt(limit),
     });
 
-    /**
-     * ===============================
-     * COLLECT SUBSTITUTION IDS
-     * ===============================
-     */
-    const substitutionIds = rowCatalogues
-      .flatMap((c) => c.catalogues_substitutions || [])
-      .map((s) => s.subtitution_id)
-      .filter(Boolean);
+    const substitutionIds = rowCatalogues.flatMap((c) => c.catalogues_substitutions).map((s) => s.subtitution_id);
 
-    // 🔥 JIKA TIDAK ADA SUBSTITUTION SAMA SEKALI → RESPONSE KOSONG
-    if (substitutionIds.length === 0) {
-      return await BaseResponse(res, 200, req.result_token, {
-        current_page: parseInt(page),
-        total_page: 0,
-        total_data: 0,
-        query: [],
-      });
-    }
-
-    /**
-     * ===============================
-     * GET SUBSTITUTION NAMES
-     * ===============================
-     */
-    const substitution_name = await SubstitutionNameModel.findMany({
+    const findName = await SubstitutionNameModel.findMany({
       where: {
         subtitution_id: {
           in: substitutionIds,
@@ -167,11 +143,10 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
       },
     });
 
-    /**
-     * ===============================
-     * ATTACH CATALOGUES TO SUBSTITUTION
-     * ===============================
-     */
+    const substitution_name = await SubstitutionNameModel.findMany({
+      where: { subtitution_id: { in: substitutionIds } },
+    });
+
     for (const value of substitution_name) {
       const findSubs = await CataloguesSubtitution.findMany({
         where: {
@@ -193,53 +168,48 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
         },
       });
 
-      value.catalogues = findSubs.map((e) => ({
-        catalogue_id: e.catalogue_id,
-        catalogue_name: e.catalogues.name,
-        sn: e.catalogues.sn,
-        brand_name: e.catalogues.brand?.name || null,
-      }));
+      let catalogue = [];
+      for (const e of findSubs) {
+        const result = {
+          catalogue_id: e.catalogue_id,
+          catalogue_name: e.catalogues.name,
+          sn: e.catalogues.sn,
+          brand_name: e.catalogues.brand?.name || null,
+        };
+
+        catalogue.push(result);
+      }
+
+      value.catalogues = catalogue;
     }
 
-    /**
-     * ===============================
-     * FILTER + BUILD FINAL RESULT
-     * 🔥 CATALOGUE TANPA SUBSTITUTION → DIBUANG
-     * ===============================
-     */
-    const result = [];
+    var result = new Map();
 
     for (const row of rowCatalogues) {
+      // const subs = row.catalogues_substitutions.flatMap((s) => substitution_name[s.subtitution_id] || []);
       const subs = substitution_name.filter((c) =>
         row.catalogues_substitutions.some((v) => v.subtitution_id === c.subtitution_id),
       );
 
-      // 🚫 TIDAK PUNYA SUBSTITUTION → SKIP TOTAL
-      if (subs.length === 0) continue;
-
-      result.push({
+      result.set(row.unique_id, {
         catalogue_id: row.unique_id,
         catalogue_name: row.name,
         sn: row.sn,
-        brand_name: row.brand?.name || null,
+        brand_name: row.brand?.name,
         substitutions: subs,
       });
     }
 
-    /**
-     * ===============================
-     * FINAL RESPONSE
-     * total_data DIHITUNG DARI RESULT AKHIR
-     * ===============================
-     */
-    const response = {
+    convertArr = Array.from(result.values());
+
+    result = {
       current_page: parseInt(page),
-      total_page: Math.ceil(result.length / take),
-      total_data: result.length,
-      query: result,
+      total_page: Math.ceil(totalData / limit), // Gunakan total data
+      total_data: totalData, // Total data dari query count
+      query: convertArr,
     };
 
-    await BaseResponse(res, 200, req.result_token, response);
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
