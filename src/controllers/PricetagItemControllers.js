@@ -75,12 +75,10 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
     } else {
       const cleanData = await cleanObject(data);
 
-      // ==========================
-      // BASIC SETUP
-      // ==========================
+      // Convert to numbers and validate
       const pageNumber = parseInt(offset, 10);
       const limitNumber = parseInt(limit, 10);
-      const skip = (pageNumber - 1) * limitNumber;
+      const skip = (offset - 1) * limit;
 
       if (!cleanData.type) cleanData.type = "single";
       if (cleanData.quantity === 0) delete cleanData.quantity;
@@ -88,40 +86,42 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       if (cleanData.location?.length === 0) delete cleanData.location;
       if (cleanData.owner_id?.length === 0) delete cleanData.owner_id;
 
-      if (!["single", "multi"].includes(cleanData.type)) {
-        return BaseResponse(res, 403, req.result_token, false, "type must single or multi", false);
+      if (cleanData.type !== "single" && cleanData.type !== "multi") {
+        return await BaseResponse(res, 403, req.result_token, false, "type must single or multi", false);
       }
 
-      // ==========================
-      // PRICETAG CONDITIONS
-      // ==========================
       const allValues = [...(cleanData.location ?? []), ...(cleanData.contact ?? [])];
 
       let pricetagConditions = {};
 
-      if (cleanData.owner_id?.length > 0) {
+      // Owner ID
+      if (cleanData.owner_id && cleanData.owner_id.length > 0) {
         pricetagConditions.owner_id = Array.isArray(cleanData.owner_id)
           ? { in: cleanData.owner_id }
           : cleanData.owner_id;
       }
 
-      if (cleanData.category?.length > 0) {
+      // category pricetag
+      if (cleanData.category && cleanData.category.length > 0) {
         pricetagConditions.category = Array.isArray(cleanData.category)
           ? { in: cleanData.category }
           : cleanData.category;
       }
 
-      if (cleanData.pricetag_type?.length > 0) {
+      // pricetag_type (type in or out)
+      if (cleanData.pricetag_type && cleanData.pricetag_type.length > 0) {
         pricetagConditions.type = Array.isArray(cleanData.pricetag_type)
           ? { in: cleanData.pricetag_type }
           : cleanData.pricetag_type;
       }
 
+      // Date range
       if (cleanData.date) {
         pricetagConditions.start_date = { lte: cleanData.date };
         pricetagConditions.end_date = { gte: cleanData.date };
       }
 
+      // Location + Contact conditions
       if (allValues.length > 0) {
         pricetagConditions.pricetag_condition = {
           some: {
@@ -130,112 +130,18 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         };
       }
 
-      // ==========================
-      // KEYWORD BUILDER (DIBATASI)
-      // ==========================
-      const buildKeywordOR = (keyword) => {
-        if (!keyword) return [];
+      let orConditions = [];
 
-        return [
-          { unique_id: { contains: keyword } },
-          {
-            catalogue: {
-              name: { contains: keyword },
-            },
-          },
-          {
-            catalogue: {
-              brand: {
-                name: { contains: keyword },
-              },
-            },
-          },
-        ];
-      };
+      if (data.keyword) {
+        const keywordConditions = handleKeyword(config.searchFields, data.keyword);
 
-      const orConditions = buildKeywordOR(data.keyword);
-      const isKeywordSearch = orConditions.length > 0;
-
-      // ==========================
-      // WHERE CLAUSE (SATU SUMBER)
-      // ==========================
-      const where = {
-        pricetag: {
-          category: {
-            in: ["penawaran"],
-          },
-        },
-        OR: [
-          {
-            unique_id: {
-              contains: "wifi",
-            },
-          },
-          {
-            tag_id: {
-              contains: "wifi",
-            },
-          },
-          {
-            catalogue_id: {
-              contains: "wifi",
-            },
-          },
-          {
-            inventory_id: {
-              contains: "wifi",
-            },
-          },
-          {
-            unit_id: {
-              contains: "wifi",
-            },
-          },
-          {
-            unit_name: {
-              contains: "wifi",
-            },
-          },
-          {
-            catalogue: {
-              name: {
-                contains: "wifi",
-              },
-            },
-          },
-          {
-            inventory: {
-              unit_name: {
-                contains: "wifi",
-              },
-            },
-          },
-          {
-            pricetag: {
-              name: {
-                contains: "wifi",
-              },
-            },
-          },
-          {
-            pricetag: {
-              owner_id: {
-                contains: "wifi",
-              },
-            },
-          },
-          {
-            pricetag: {
-              to_id: {
-                contains: "wifi",
-              },
-            },
-          },
+        orConditions = [
+          ...keywordConditions,
           {
             catalogue: {
               brand: {
                 name: {
-                  contains: "wifi",
+                  contains: data.keyword,
                 },
               },
             },
@@ -245,36 +151,43 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
               some: {
                 vendor: {
                   name: {
-                    contains: "wifi",
+                    contains: data.keyword,
                   },
                 },
               },
             },
           },
-        ],
+        ];
+      }
+
+      const items = await PriceTagItemModel.findMany({
+        where: {
+          ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+          pricetag: pricetagConditions,
+          ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
+        },
+        include: config.includes,
+        take: limitNumber,
+        skip: parseInt(skip),
+      });
+
+      const totalData = await PriceTagItemModel.count({
+        where: {
+          ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+          pricetag: pricetagConditions,
+          ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
+        },
+      });
+
+      var where = {
+        ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
+        pricetag: pricetagConditions,
+        ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
       };
 
       console.log(JSON.stringify(where, null, 2));
 
-      // ==========================
-      // QUERY DB (OPTIMIZED)
-      // ==========================
-      const take = isKeywordSearch ? 20 : limitNumber;
-      const skipDB = isKeywordSearch ? 0 : skip;
-
-      const items = await PriceTagItemModel.findMany({
-        where,
-        include: config.includes,
-        take,
-        skip: skipDB,
-        orderBy: { created_at: "desc" },
-      });
-
-      const totalData = isKeywordSearch ? items.length : await PriceTagItemModel.count({ where });
-
-      // ==========================
-      // OPERATOR MAP
-      // ==========================
+      // Operator functions
       const operatorFunctions = {
         is_equal: (a, b) => a == b,
         greater_than: (a, b) => a >= b,
@@ -282,124 +195,159 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         is_not: (a, b) => a != b,
       };
 
-      // ==========================
-      // FILTER LOGIC (JS)
-      // ==========================
       let bestMatch = [];
 
       for (const item of items) {
-        const conditions = item?.pricetag?.pricetag_condition;
-        if (!conditions?.length) continue;
+        const conditions = item.pricetag.pricetag_condition;
 
+        // Cek apakah cleanData hanya memiliki quantity
         const onlyHasQuantity = cleanData.quantity && !cleanData.location && !cleanData.contact;
 
         if (onlyHasQuantity) {
-          const quantityCondition = conditions.find((c) => c.variable_pricetag?.name === "item_quantity");
+          // Hanya cek kondisi quantity saja
+          const quantityCondition = conditions.find((cond) => cond.variable_pricetag?.name === "item_quantity");
 
-          if (!quantityCondition) {
+          if (quantityCondition) {
+            const operation = quantityCondition.operation_pricetag?.name;
+            const value = quantityCondition.value;
+
+            const conditionResult = operatorFunctions[operation]?.(cleanData.quantity, value);
+            const finalResult = operation === "is_not" ? !conditionResult : conditionResult;
+
+            if (finalResult) {
+              bestMatch.push({ item, trueCount: 1 });
+            }
+          } else {
+            // Jika tidak ada kondisi quantity, masukkan semua
             bestMatch.push({ item, trueCount: 0 });
-            continue;
+          }
+        } else {
+          // Logika normal untuk data yang lengkap
+          let trueConditionCount = 0;
+          let skipItem = false;
+
+          for (const dbCond of conditions) {
+            const operation = dbCond.operation_pricetag?.name;
+            const variable = dbCond.variable_pricetag?.name;
+            const value = dbCond.value;
+
+            let inputValues = [];
+
+            if (variable === "item_quantity" && cleanData.quantity) {
+              inputValues = [cleanData.quantity];
+            } else if (variable === "location" && cleanData.location) {
+              inputValues = Array.isArray(cleanData.location) ? cleanData.location : [cleanData.location];
+            } else if (variable === "contact" && cleanData.contact) {
+              inputValues = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
+            }
+
+            if (inputValues.length > 0) {
+              let conditionResult = inputValues.some((input) => operatorFunctions[operation]?.(input, value));
+
+              if (operation === "is_not") {
+                conditionResult = !conditionResult;
+              }
+
+              if (variable === "item_quantity" && cleanData.quantity) {
+                if (!conditionResult) {
+                  skipItem = true;
+                  break;
+                }
+              } else if (conditionResult) {
+                trueConditionCount++;
+              }
+            }
           }
 
-          const operation = quantityCondition.operation_pricetag?.name;
-          const value = quantityCondition.value;
-
-          const result = operatorFunctions[operation]?.(cleanData.quantity, value);
-          if (result) bestMatch.push({ item, trueCount: 1 });
-          continue;
-        }
-
-        let trueCount = 0;
-        let skipItem = false;
-
-        for (const dbCond of conditions) {
-          const operation = dbCond.operation_pricetag?.name;
-          const variable = dbCond.variable_pricetag?.name;
-          const value = dbCond.value;
-
-          let inputs = [];
-
-          if (variable === "item_quantity" && cleanData.quantity) {
-            inputs = [cleanData.quantity];
+          if (!skipItem && trueConditionCount > 0) {
+            bestMatch.push({ item, trueCount: trueConditionCount });
           }
-          if (variable === "location" && cleanData.location) {
-            inputs = Array.isArray(cleanData.location) ? cleanData.location : [cleanData.location];
-          }
-          if (variable === "contact" && cleanData.contact) {
-            inputs = Array.isArray(cleanData.contact) ? cleanData.contact : [cleanData.contact];
-          }
-
-          if (inputs.length === 0) continue;
-
-          let passed = inputs.some((i) => operatorFunctions[operation]?.(i, value));
-          if (operation === "is_not") passed = !passed;
-
-          if (variable === "item_quantity" && !passed) {
-            skipItem = true;
-            break;
-          }
-
-          if (passed) trueCount++;
-        }
-
-        if (!skipItem && trueCount > 0) {
-          bestMatch.push({ item, trueCount });
         }
       }
 
-      // ==========================
-      // PICK RESULT
-      // ==========================
+      // Pilih best match
       let result = [];
-
       if (bestMatch.length > 0) {
-        if (cleanData.type === "single") {
+        if (type === "single") {
+          // Ambil hanya yang terbaik
           bestMatch.sort((a, b) => b.trueCount - a.trueCount);
           result = bestMatch[0].item;
         } else {
-          result = bestMatch.map((b) => b.item);
+          // Ambil semua hasil yang cocok
+          result = bestMatch.map((match) => match.item);
         }
+      } else {
+        result = [];
       }
 
-      if (!result || (Array.isArray(result) && result.length === 0)) {
-        return BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
-      }
+      // Cek apakah semua allValues ada di pricetag_condition
+      const checkValuesExist = (data, valueArray) => {
+        if (!data) return false;
 
-      // ==========================
-      // BATCH FILE ATTACH (ANTI N+1)
-      // ==========================
-      const attachFilesBatch = async (items) => {
-        const itemIds = items.map((i) => i.unique_id);
-        const pricetagIds = items.map((i) => i.pricetag?.unique_id).filter(Boolean);
-
-        const itemFiles = await HelperGetFilesBatch("pricetag_item", itemIds);
-        const pricetagFiles = await HelperGetFilesBatch("pricetag", pricetagIds);
-
-        for (const item of items) {
-          item.files = itemFiles[item.unique_id] || [];
-
-          if (item.pricetag) {
-            item.pricetag.files = pricetagFiles[item.pricetag.unique_id] || [];
-          }
+        if (Array.isArray(data)) {
+          // Kalau data array (multi)
+          return data.some((item) => {
+            const pricetagValues = item?.pricetag?.pricetag_condition.map((c) => c.value) || [];
+            return valueArray.every((val) => pricetagValues.includes(val));
+          });
+        } else {
+          // Kalau data object tunggal (single)
+          const pricetagValues = data?.pricetag?.pricetag_condition.map((c) => c.value) || [];
+          return valueArray.every((val) => pricetagValues.includes(val));
         }
       };
 
-      Array.isArray(result) ? await attachFilesBatch(result) : await attachFilesBatch([result]);
+      if (!result || (Array.isArray(result) && result.length === 0) || !checkValuesExist(result, allValues)) {
+        return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
+      }
 
-      // ==========================
-      // RESPONSE
-      // ==========================
-      const extra =
-        cleanData.type === "multi"
-          ? {
-              current_page: pageNumber,
-              total_page: Math.ceil(totalData / limitNumber),
-              total_data: totalData,
-              keyword_mode: isKeywordSearch,
-            }
-          : {};
+      // Apply pagination only for multi type
+      let paginatedResult = result;
+      let paginationInfo = {};
 
-      return BaseResponse(res, 200, req.result_token, result, "berhasil", true, extra);
+      if (cleanData.type === "multi" && Array.isArray(result)) {
+        // const totalItems = result.length;
+        const totalPages = Math.ceil(totalData / limitNumber);
+        // const startIndex = (pageNumber - 1) * limitNumber;
+        // const endIndex = startIndex + limitNumber;
+
+        for (const e of result) {
+          const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
+          e.files = findFiles;
+
+          if (e.pricetag) {
+            const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
+            e.pricetag.files = findFiles;
+          }
+        }
+
+        // paginatedResult = result.slice(startIndex, endIndex);
+
+        paginationInfo = {
+          current_page: pageNumber,
+          total_page: totalPages,
+          total_data: totalData,
+        };
+      } else {
+        if (paginatedResult) {
+          // for (const e of paginatedResult) {
+          const findFiles = await HelperGetFiles("pricetag_item", paginatedResult.unique_id);
+          paginatedResult.files = findFiles;
+          // }
+
+          if (paginatedResult.pricetag) {
+            const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
+            paginatedResult.pricetag.files = findFiles;
+          }
+        }
+      }
+
+      const extra = {
+        ...(cleanData.type === "multi" && paginationInfo),
+        // data: paginatedResult,
+      };
+
+      return await BaseResponse(res, 200, req.result_token, paginatedResult, "berhasil", true, extra);
     }
   } catch (error) {
     res.status(500).json({
