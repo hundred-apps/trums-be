@@ -171,6 +171,7 @@ CataloguesSubtitutionsControllers.post(`/find-subtitutions/`, VerifyToken(), asy
       let catalogue = [];
       for (const e of findSubs) {
         const result = {
+          unique_id: e.unique_id,
           catalogue_id: e.catalogue_id,
           catalogue_name: e.catalogues.name,
           sn: e.catalogues.sn,

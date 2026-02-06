@@ -96,7 +96,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   let data = await config.model.findMany(queryOptions);
 
   // gabungkan, findColumn di depan
-  data = [...findColumn, ...data];
+  data = [...findColumn, ...data].filter((item, index, self) => index === self.findIndex((v) => v.id === item.id));
 
   // get relation
   await HelperRelation(data, table, reference);
