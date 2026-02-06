@@ -169,6 +169,8 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
                 name: {
                   contains: data.keyword,
                 },
+              },
+              {
                 sn: {
                   contains: data.keyword,
                 },
@@ -193,6 +195,8 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
                 name: {
                   contains: data.keyword,
                 },
+              },
+              {
                 sn: {
                   contains: data.keyword,
                 },
