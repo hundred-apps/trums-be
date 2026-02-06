@@ -164,9 +164,16 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           // ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
 
           catalogue: {
-            name: {
-              contains: data.keyword,
-            },
+            OR: [
+              {
+                name: {
+                  contains: data.keyword,
+                },
+                sn: {
+                  contains: data.keyword,
+                },
+              },
+            ],
           },
         },
         include: config.includes,
@@ -181,9 +188,16 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           // ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
 
           catalogue: {
-            name: {
-              contains: data.keyword,
-            },
+            OR: [
+              {
+                name: {
+                  contains: data.keyword,
+                },
+                sn: {
+                  contains: data.keyword,
+                },
+              },
+            ],
           },
         },
       });
