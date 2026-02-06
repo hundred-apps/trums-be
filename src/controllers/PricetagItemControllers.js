@@ -199,9 +199,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           // Hanya cek kondisi quantity saja
           const quantityCondition = conditions.find((cond) => cond.variable_pricetag?.name === "item_quantity");
 
-          console.log(conditions);
-          console.log("quantity", quantityCondition);
-
           if (quantityCondition) {
             const operation = quantityCondition.operation_pricetag?.name;
             const value = quantityCondition.value;
@@ -259,6 +256,8 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           }
         }
       }
+
+      console.log(bestMatch);
 
       // Pilih best match
       let result = [];
