@@ -4,12 +4,6 @@ import { HelperDeleteFiles } from "./HelperFiles";
 export const HelperDelete = async (tx, table, data, files = false) => {
   let include = {};
 
-  if (files) {
-    include = {
-      files: true,
-    };
-  }
-
   const find = await tx[table].findUnique({
     where: {
       unique_id: data.unique_id,
