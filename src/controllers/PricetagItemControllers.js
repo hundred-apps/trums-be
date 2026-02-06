@@ -160,9 +160,98 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       // WHERE CLAUSE (SATU SUMBER)
       // ==========================
       const where = {
-        ...(cleanData.catalogue_id && { catalogue_id: cleanData.catalogue_id }),
-        pricetag: pricetagConditions,
-        ...(isKeywordSearch && { OR: orConditions }),
+        pricetag: {
+          category: {
+            in: ["penawaran"],
+          },
+        },
+        OR: [
+          {
+            unique_id: {
+              contains: "wifi",
+            },
+          },
+          {
+            tag_id: {
+              contains: "wifi",
+            },
+          },
+          {
+            catalogue_id: {
+              contains: "wifi",
+            },
+          },
+          {
+            inventory_id: {
+              contains: "wifi",
+            },
+          },
+          {
+            unit_id: {
+              contains: "wifi",
+            },
+          },
+          {
+            unit_name: {
+              contains: "wifi",
+            },
+          },
+          {
+            catalogue: {
+              name: {
+                contains: "wifi",
+              },
+            },
+          },
+          {
+            inventory: {
+              unit_name: {
+                contains: "wifi",
+              },
+            },
+          },
+          {
+            pricetag: {
+              name: {
+                contains: "wifi",
+              },
+            },
+          },
+          {
+            pricetag: {
+              owner_id: {
+                contains: "wifi",
+              },
+            },
+          },
+          {
+            pricetag: {
+              to_id: {
+                contains: "wifi",
+              },
+            },
+          },
+          {
+            catalogue: {
+              brand: {
+                name: {
+                  contains: "wifi",
+                },
+              },
+            },
+          },
+          {
+            canvassing_vendor: {
+              some: {
+                vendor: {
+                  name: {
+                    contains: "wifi",
+                  },
+                },
+              },
+            },
+          },
+        ],
       };
 
       console.log(JSON.stringify(where, null, 2));
