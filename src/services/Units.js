@@ -78,6 +78,21 @@ export class ServicesUnits {
       if (!this.name) throw new Error(`unit error : name harus di isi`);
     }
 
+    if (this.name) {
+      const findFirst = await tx.units.findFirst({
+        where: {
+          name: this.name,
+        },
+      });
+
+      if (findFirst) {
+        return {
+          success: true,
+          message: findFirst,
+        };
+      }
+    }
+
     if (this.name) this.name = this.name.toLowerCase();
 
     if (!this.unique_id) {
