@@ -171,9 +171,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         skip: parseInt(skip),
       });
 
-      console.log(JSON.stringify(items, null, 2));
-      console.log(JSON.stringify(items.length, null, 2));
-
       const totalData = await PriceTagItemModel.count({
         where: {
           ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
@@ -181,12 +178,6 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
         },
       });
-
-      var where = {
-        ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
-        pricetag: pricetagConditions,
-        ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
-      };
 
       // Operator functions
       const operatorFunctions = {
@@ -207,6 +198,9 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         if (onlyHasQuantity) {
           // Hanya cek kondisi quantity saja
           const quantityCondition = conditions.find((cond) => cond.variable_pricetag?.name === "item_quantity");
+
+          console.log(conditions);
+          console.log("quantity", quantityCondition);
 
           if (quantityCondition) {
             const operation = quantityCondition.operation_pricetag?.name;
