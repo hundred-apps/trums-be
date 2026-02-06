@@ -39,9 +39,13 @@ export const ComparePassword = (pass, dbPass) => {
 
 const random8Digit = () => Math.floor(10000000 + Math.random() * 90000000);
 
-export const GenerateUniqueCode = async (tag) => {
-  return `${tag} ${random8Digit()}-${random8Digit()}`;
-};
+const randomCode = (len = 8) =>
+  Math.random()
+    .toString(36)
+    .substring(2, 2 + len)
+    .toUpperCase();
+
+export const GenerateUniqueCode = async (tag) => `${tag}-${randomCode()}`;
 
 export const generatePricetagCode = async (model, reference = "QUO") => {
   const now = new Date();
