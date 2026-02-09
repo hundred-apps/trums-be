@@ -144,23 +144,16 @@ export class ServicesItemRequestTrail {
       const item_request_id = existingData.item_request_id ?? this.item_request_id;
       const findItemRequest = await validateEntity(tx, "item_request", item_request_id, "item request");
 
-      // ambil log yang sesuai
-      const logs = await tx.logs.findMany({
-        where: { reference: "item_request", reference_id: findItemRequest.unique_id },
+      const log = await tx.logs.findFirst({
+        where: {
+          reference: "item_request",
+          reference_id: findItemRequest.unique_id,
+          key: "request_qty",
+        },
         orderBy: { version: "desc" },
       });
 
-      let request_qty_from_logs = 0;
-
-      // loop semua logs
-      for (const e of logs) {
-        if (e.key === "request_qty") {
-          request_qty_from_logs = Number(e.value);
-          break;
-        }
-
-        if (request_qty_from_logs) break; // cukup ambil yang pertama ketemu (log terbaru)
-      }
+      const request_qty_from_logs = log ? Number(log.value) : 0;
 
       if (this.quantity > request_qty_from_logs) throw new Error("quantity approve melebihi request");
 

@@ -215,42 +215,63 @@ export class ServicesInventoryMovement {
               throw new Error(`inventory movement item error : quantity harus lebih dari 0`);
             }
 
-            // Update quantity inventory for delivery/done status
-            if (data.status === "delivery" || data.status === "done") {
-              const inventoryData = {
-                created_by: data.created_by,
-              };
+            const InvenMoveItem = await new ServicesInventoryMovementItem(e);
 
-              if (data.status === "delivery" && data.type === "out") {
-                inventoryData.quantity = e.quantity;
-              }
+            const findMoveItem = await InvenMoveItem.get();
 
-              if (e.contact_id) inventoryData.contact_id = e.contact_id;
-              if (e.contact_name) inventoryData.contact_name = e.contact_name;
-              if (e.contact_version) inventoryData.contact_version = e.contact_version;
-              if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
-              if (e.catalogue_name) inventoryData.catalogue_name = e.name;
-              if (data.type === "in") {
-                if (data.to) inventoryData.location_id = data.to;
-                if (data.to_name) inventoryData.location_name = data.to_name;
-              }
+            if (!findMoveItem || (findMoveItem && findMoveItem.quantity !== +e.quantity)) {
+              // Update quantity inventory for delivery/done status
+              if (data.status === "delivery" || data.status === "done") {
+                const inventoryData = {
+                  created_by: data.created_by,
+                };
 
-              if (e.inventory_id) inventoryData.unique_id = e.inventory_id || updateInvenMoveItem.inventory_id;
-              const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
+                if (data.status === "delivery" && data.type === "out") {
+                  inventoryData.quantity = e.quantity;
+                }
 
-              if (e.quantity) inventoryData.quantity = e.quantity;
+                if (e.contact_id) inventoryData.contact_id = e.contact_id;
+                if (e.contact_name) inventoryData.contact_name = e.contact_name;
+                if (e.contact_version) inventoryData.contact_version = e.contact_version;
+                if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
+                if (e.catalogue_name) inventoryData.catalogue_name = e.name;
+                if (data.type === "in") {
+                  if (data.to) inventoryData.location_id = data.to;
+                  if (data.to_name) inventoryData.location_name = data.to_name;
+                }
 
-              const Inventories = await new ServicesInventories(inventoryData);
+                if (e.inventory_id) inventoryData.unique_id = e.inventory_id || InvenMoveItem.inventory_id;
+                const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
 
-              const updateInventories = await Inventories.upsert(tx, inventoryType);
+                let quantityAdjustment = 0;
 
-              if (!updateInventories) {
-                throw new Error(`Failed to update inventories ${result}`);
+                if (findMoveItem) {
+                  if (findMoveItem.quantity !== +e.quantity) {
+                    if (data.type === "in") {
+                      quantityAdjustment = +e.quantity - findMoveItem.quantity;
+                    } else if (data.type === "out") {
+                      quantityAdjustment = findMoveItem.quantity - +e.quantity;
+                    }
+                  }
+                } else {
+                  quantityAdjustment = e.quantity;
+                }
+
+                inventoryData.quantity = quantityAdjustment;
+
+                const Inventories = await new ServicesInventories(inventoryData);
+
+                const updateInventories = await Inventories.upsert(tx, inventoryType);
+
+                if (!updateInventories) {
+                  throw new Error(`Failed to update inventories ${result}`);
+                }
               }
             }
 
-            const updateInvenMoveItem = await (await new ServicesInventoryMovementItem(e).upsert(tx)).message;
-            if (!updateInvenMoveItem) throw new Error(`Failed to inventory movement item ${result}`);
+            const upsert = await InvenMoveItem.upsert(tx);
+
+            if (!upsert.success) throw new Error(`Failed to inventory movement item ${result}`);
           }
         }
 
