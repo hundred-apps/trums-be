@@ -95,17 +95,19 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   let data = await config.model.findMany(queryOptions);
 
-  // gabungkan, findColumn di depan
-  data = [...findColumn, ...data].filter((item, index, self) => {
-    const sameId = self.filter((v) => v.id === item.id);
+  if (table === "contacts") {
+    // gabungkan, findColumn di depan
+    data = [...findColumn, ...data].filter((item, index, self) => {
+      const sameId = self.filter((v) => v.id === item.id);
 
-    // kalau cuma satu, simpan
-    if (sameId.length === 1) return true;
+      // kalau cuma satu, simpan
+      if (sameId.length === 1) return true;
 
-    // kalau ada duplikat:
-    // simpan yang punya parent
-    return item.parent != null;
-  });
+      // kalau ada duplikat:
+      // simpan yang punya parent
+      return item.parent != null;
+    });
+  }
 
   // get relation
   await HelperRelation(data, table, reference);
