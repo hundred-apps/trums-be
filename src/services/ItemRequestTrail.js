@@ -119,6 +119,7 @@ export class ServicesItemRequestTrail {
 
         case "checkin":
         case "checkout":
+        case "movement_item":
           const FindMovementItem = await validateEntity(
             tx,
             "inventory_movement_item",

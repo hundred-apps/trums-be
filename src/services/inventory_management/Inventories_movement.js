@@ -211,6 +211,10 @@ export class ServicesInventoryMovement {
               e.contact_version = data.to_version || "";
             }
 
+            if (data.type === "out" && e.quantity === 0) {
+              throw new Error(`inventory movement item error : quantity harus lebih dari 0`);
+            }
+
             // Update quantity inventory for delivery/done status
             if (data.status === "delivery" || data.status === "done") {
               const inventoryData = {
@@ -233,6 +237,8 @@ export class ServicesInventoryMovement {
 
               if (e.inventory_id) inventoryData.unique_id = e.inventory_id || updateInvenMoveItem.inventory_id;
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
+
+              if (e.quantity) inventoryData.quantity = e.quantity;
 
               const Inventories = await new ServicesInventories(inventoryData);
 

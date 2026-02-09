@@ -133,7 +133,9 @@ export class ServicesInventories {
     this.version = +newVersion;
 
     if (this.selling_price) this.selling_price = +this.selling_price;
-    if (this.quantity) this.quantity = +this.quantity;
+    if (this.quantity) {
+      this.quantity = +this.quantity;
+    } else this.quantity = 0;
 
     if (!this.unique_id) {
       const uid = await GenerateString();
@@ -164,12 +166,6 @@ export class ServicesInventories {
         catalogue_name: this.location_name ?? null,
         created_by: this.created_by,
       };
-      //   // const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
-      //   let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
-
-      //   this.location_id = await UpsertLocation.unique_id;
-      //   this.location_version = this.location_version ?? UpsertLocation.version;
-      // }
 
       let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
 
@@ -271,8 +267,6 @@ export class ServicesInventories {
 
       this.quantity = +newQuantity;
     }
-
-    // throw new Error("stop");
 
     // Insert or update inventories
     const result = await tx.inventories.upsert({

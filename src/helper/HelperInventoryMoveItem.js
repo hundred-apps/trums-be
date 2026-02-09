@@ -13,6 +13,11 @@ export const ReferenceMoveItem = async (existingData) => {
 
     if (findItemRequest) {
       existingData.reference_data = findItemRequest;
+
+      if (existingData.reference_data.item_request_trail) {
+        existingData.item_request_trail = existingData.reference_data.item_request_trail;
+        delete existingData.reference_data.item_request_trail;
+      }
     }
   }
 

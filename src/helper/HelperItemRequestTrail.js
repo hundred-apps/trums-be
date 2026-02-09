@@ -11,7 +11,7 @@ export const HelperItemRequestTrail = async (tx, trails, reference, parentData) 
 
   if (trails && trails.length > 0) {
     for (const e of trails) {
-      e.reference = reference;
+      e.reference = e.reference ?? reference;
       e.reference_id = parentData.unique_id;
       e.reference_version = parentData.version;
       e.created_by = parentData.created_by;
@@ -92,6 +92,7 @@ export const HelperRelationGetTrails = async (existingData) => {
         break;
       case "checkin":
       case "checkout":
+      case "movement_item":
         const FindMovementItem = await InventoriyMovementItemModel.findUnique({
           where: { unique_id: existingData.reference_id },
         });
@@ -102,12 +103,6 @@ export const HelperRelationGetTrails = async (existingData) => {
           where: { unique_id: existingData.reference_id },
         });
         existingData.data_reference = FIndCanvasVendor ?? null;
-        break;
-      case "movement_item":
-        const findmovement_item = await InventoriyMovementItemModel.findUnique({
-          where: { unique_id: existingData.reference_id },
-        });
-        existingData.data_reference = findmovement_item ?? null;
         break;
 
       default:

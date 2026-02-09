@@ -6,6 +6,7 @@ import { ServiceContact } from "../services/Contact";
 import { HelperDeliveries } from "./HelperDeliveries";
 import { HelperGetFiles } from "./HelperFiles";
 import { ReferenceMoveItem } from "./HelperInventoryMoveItem";
+import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
 
 const getData = async (type, id) => {
   if (!id) return null;
@@ -31,6 +32,8 @@ export const RelationInventoryMovement = async (existingData) => {
   }
 
   if (existingData.delivery) await HelperDeliveries(existingData.delivery);
+
+  await HelperRelationGetTrails(existingData);
 
   const refMap = {
     inquiry: InquiriesModel,
