@@ -99,7 +99,6 @@ import { throttle } from "./libs/throttle";
 import CataloguesSubtitutionsControllers from "./controllers/CataloguesSubtitutionControllers";
 import DocumentControllers from "./controllers/DocumentControllers";
 import SubstitutionNameControllers from "./controllers/SubstitutionNameControllers";
-import { GenerateUniqueCode } from "./libs/HandleGenerate";
 
 LoadEnv();
 export const app = express();
@@ -215,18 +214,6 @@ app.use("/api", CataloguesSubtitutionsControllers);
 app.use("/api", DocumentControllers);
 app.use("/api", LogsControllers);
 app.use("/api", SubstitutionNameControllers);
-
-async function test(params) {
-  const Ucode = await GenerateUniqueCode("INVOICE");
-  return Ucode;
-}
-
-async function main() {
-  const result = await test();
-  console.log(result);
-}
-
-main();
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

@@ -6,6 +6,7 @@ import InventoriyMovementModel from "../../models/inventory_management/Inventori
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
+import { ServicesInventories } from "../../services/inventory_management/Inventories";
 
 const InventoryMovementControllers = express.Router();
 
@@ -162,7 +163,38 @@ InventoryMovementControllers.post(`/inventory-movement-delete`, VerifyToken(), a
     const upsert = await ps.$transaction(async (tx) => {
       for (const e of data) {
         const hapusData = { unique_id: e, created_by: result_token?.unique_id };
-        const hapus = await HelperDelete(tx, "inventory_movement", hapusData, true);
+
+        // const findItem = await tx.inventory_movement_item.findMany({
+        //   where: {
+        //     movement_id: e,
+        //   },
+        // });
+
+        const hapus = await HelperDelete(tx, "inventory_movement", hapusData, ["inventory_movement_item"]);
+
+        if (hapus.message.status === "done" && hapus.message.inventory_movement_item.length > 0) {
+          for (const e of hapus.message.inventory_movement_item) {
+            if (e.inventory_id) {
+              var quantity = 0;
+
+              const findInventory = await tx.inventories.findUnique({
+                where: { unique_id: e.inventory_id },
+              });
+
+              if (findInventory) {
+                if (hapus.message.type === "in") {
+                  quantity = findInventory.quantity - e.quantity;
+                } else if (hapus.message.type === "out") {
+                  quantity = findInventory.quantity + e.quantity;
+                }
+
+                const DataInven = { unique_id: e.inventory_id, quantity, created_by: result_token?.unique_id };
+
+                const updateInventory = await new ServicesInventories(DataInven).upsert(tx);
+              }
+            }
+          }
+        }
       }
     });
 

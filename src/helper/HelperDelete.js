@@ -1,8 +1,14 @@
 import { HandleLog } from "../services/Log";
 import { HelperDeleteFiles } from "./HelperFiles";
 
-export const HelperDelete = async (tx, table, data, files = false) => {
-  let include = {};
+export const HelperDelete = async (tx, table, data, include = []) => {
+  var includeOptions = {};
+
+  if (include && include.length > 0) {
+    include.forEach((inc) => {
+      includeOptions[inc] = true;
+    });
+  }
 
   const find = await tx[table].findUnique({
     where: {
@@ -18,7 +24,7 @@ export const HelperDelete = async (tx, table, data, files = false) => {
     where: {
       unique_id: find.unique_id,
     },
-    include: include,
+    include: { ...includeOptions },
   });
 
   const DeleteFiles = await HelperDeleteFiles(table, find.unique_id);
