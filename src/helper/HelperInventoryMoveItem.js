@@ -14,8 +14,13 @@ export const ReferenceMoveItem = async (existingData) => {
     if (findItemRequest) {
       existingData.reference_data = findItemRequest;
 
-      if (existingData.reference_data.item_request_trail) {
-        existingData.item_request_trail = existingData.reference_data.item_request_trail;
+      if (existingData.reference_data.item_request_trail && existingData.reference_data.item_request_trail.length > 0) {
+        for (const element of existingData.reference_data.item_request_trail) {
+          if (element.reference === "movement_item" && element.reference_id === existingData.unique_id) {
+            existingData.item_request_trail = element;
+          }
+        }
+
         delete existingData.reference_data.item_request_trail;
       }
     }
