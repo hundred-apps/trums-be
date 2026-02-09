@@ -2,6 +2,8 @@ import { ServicesInquiries } from "../services/inventory_management/Inquiries";
 import { ServicesItemRequest } from "../services/ItemRequest";
 
 export const ReferenceMoveItem = async (existingData) => {
+  existingData.item_request_trail = null;
+
   if (existingData && existingData.reference === "inquiry") {
     const findInquiry = await new ServicesInquiries({ unique_id: existingData.reference_id }).get();
 
@@ -18,8 +20,6 @@ export const ReferenceMoveItem = async (existingData) => {
         for (const element of existingData.reference_data.item_request_trail) {
           if (element.reference === "movement_item" && element.reference_id === existingData.unique_id) {
             existingData.item_request_trail = element;
-          } else {
-            existingData.item_request_trail = null;
           }
         }
 
