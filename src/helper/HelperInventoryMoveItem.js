@@ -18,6 +18,8 @@ export const ReferenceMoveItem = async (existingData) => {
         for (const element of existingData.reference_data.item_request_trail) {
           if (element.reference === "movement_item" && element.reference_id === existingData.unique_id) {
             existingData.item_request_trail = element;
+          } else {
+            existingData.item_request_trail = null;
           }
         }
 
