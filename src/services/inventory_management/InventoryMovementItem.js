@@ -11,7 +11,6 @@ import InventoriyMovementItemModel from "../../models/inventory_management/Inven
 import { CatalogueExample } from "../Catalogues";
 import { ServiceContact } from "../Contact";
 import { HandleLog } from "../Log";
-import { ServicesUnits } from "../Units";
 import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
 

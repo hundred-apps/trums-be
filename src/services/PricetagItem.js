@@ -191,24 +191,6 @@ export class ServicePricetagItem {
     }
   }
 
-  async handleUnit(tx) {
-    const data = {};
-    if (this.unit_id) {
-      data.unique_id = this.unit_id;
-    }
-
-    if (this.unit_name) {
-      data.name = this.unit_name;
-      const upsertUnit = await new ServicesUnits(data).upsert(tx);
-      return upsertUnit.message;
-    } else if (this.unit_id && !this.unit_name) {
-      const findUnit = await validateEntity(tx, "units", this.unit_id, "unit");
-      return findUnit;
-    }
-
-    return false;
-  }
-
   async save() {
     const result = await model.update({
       where: { unique_id: this.unique_id },

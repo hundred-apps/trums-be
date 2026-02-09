@@ -57,7 +57,7 @@ export class ServicesInventories {
   async get() {
     var where;
 
-    if (!this.unique_id && !this.catalogue_id && !this.catalogue_name) {
+    if (!this.unique_id && !this.catalogue_id) {
       return false;
     }
 
@@ -69,6 +69,14 @@ export class ServicesInventories {
       where = { unique_id: this.unique_id };
     }
 
+    // if (this.catalogue_name) {
+    //   where = {
+    //     catalogue: {
+    //       name: this.catalogue_name,
+    //     },
+    //   };
+    // }
+
     const existingData = await model.findFirst({
       where: where,
       include: config.includes,
@@ -77,10 +85,11 @@ export class ServicesInventories {
     if (!existingData) {
       return false;
     }
-    // langsung attach trail quantities
-    await HelperTrailQuantity(existingData.unique_id, existingData);
 
     if (existingData) {
+      // langsung attach trail quantities
+      await HelperTrailQuantity(existingData.unique_id, existingData);
+
       return existingData;
     } else {
       return false;
@@ -151,8 +160,8 @@ export class ServicesInventories {
       // Handle location
       // if (!this.location_id && this.location_name) {
       const dataLocation = {
-        catalogue_id: this.location_id,
-        catalogue_name: this.location_name,
+        catalogue_id: this.location_id ?? null,
+        catalogue_name: this.location_name ?? null,
         created_by: this.created_by,
       };
       //   // const location = await this.handleCatalogue(tx, this.location_name, this.created_by, "place");
@@ -164,7 +173,7 @@ export class ServicesInventories {
 
       let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
 
-      if (!this.location_version) this.location_version = UpsertLocation.version;
+      if (!this.location_version && UpsertLocation) this.location_version = UpsertLocation.version;
     }
 
     // Handle unit insertion

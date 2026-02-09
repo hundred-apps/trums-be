@@ -6,7 +6,6 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseRequestItemsModel from "../../models/scm/PurchaseRequestItemsModel";
 import { HandleLog } from "../Log";
-import { ServicesUnits } from "../Units";
 
 const model = PurchaseRequestItemsModel;
 const config = TableConfig["purchase_request_items"];
