@@ -20,7 +20,7 @@ CataloguesSubtitutionsControllers.post(`/catalogues-subtitutions-create`, Verify
   try {
     var data = await req.body;
     const { result_token } = await req;
-
+    let result = [];
     // data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     if (data.new && data.new.length > 0) {
@@ -58,11 +58,26 @@ CataloguesSubtitutionsControllers.post(`/catalogues-subtitutions-create`, Verify
           return await catsSubs2.upsert(tx);
         });
 
-        // throw new Error("stop");
+        result.push(upsert2.message);
+      }
+    } else {
+      if (data.subtitution_id && data.subtitution_id.length > 0) {
+        for (const subs of data.subtitution_id) {
+          const data2 = {
+            catalogue_id: data.catalogue_id,
+            subtitution_id: subs,
+          };
+
+          const catsSubs2 = await new ServiceCataloguesSubtitution(data2);
+          const upsert2 = await ps.$transaction(async (tx) => {
+            return await catsSubs2.upsert(tx);
+          });
+          result.push(upsert2.message);
+        }
       }
     }
 
-    await BaseResponse(res, 201, req.result_token, data);
+    await BaseResponse(res, 201, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,

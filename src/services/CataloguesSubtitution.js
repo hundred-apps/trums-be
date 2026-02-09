@@ -120,6 +120,19 @@ export class ServiceCataloguesSubtitution {
       this.unique_id = await uid;
     }
 
+    const findSUbs = await tx.catalogues_substitutions.findFirst({
+      where: {
+        catalogue_id: this.catalogue_id,
+        subtitution_id: this.subtitution_id,
+      },
+    });
+
+    if (findSUbs) {
+      throw new Error(
+        `Substitution with catalogue_id ${this.catalogue_id} and substitution_id ${this.subtitution_id} already exists.`,
+      );
+    }
+
     // upsert
     const upsertSubs = await tx.catalogues_substitutions.upsert({
       where: {
