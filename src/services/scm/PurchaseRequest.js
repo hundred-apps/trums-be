@@ -3,7 +3,7 @@ import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../help
 import { HelperGetTrails, HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
