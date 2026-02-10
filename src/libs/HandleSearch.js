@@ -93,19 +93,27 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
+  console.log(JSON.stringify(searchConditions, null, 2));
+
   let data = await config.model.findMany(queryOptions);
 
   if (table === "contacts") {
-    // gabungkan, findColumn di depan
-    data = [...findColumn, ...data].filter((item, index, self) => {
+    const merged = [...findColumn, ...data];
+
+    data = merged.filter((item, index, self) => {
       const sameId = self.filter((v) => v.id === item.id);
 
-      // kalau cuma satu, simpan
+      // jika tidak duplikat → simpan
       if (sameId.length === 1) return true;
 
-      // kalau ada duplikat:
-      // simpan yang punya parent
-      return item.parent != null;
+      // jika duplikat dan ada yang punya parent → simpan yang punya parent
+      const withParent = sameId.find((v) => v.parent != null);
+      if (withParent) {
+        return item === withParent;
+      }
+
+      // jika duplikat tapi tidak ada parent sama sekali → ambil satu saja (index pertama)
+      return self.findIndex((v) => v.id === item.id) === index;
     });
   }
 
