@@ -5,7 +5,7 @@ import { HelpeInvoiceRelation, HelperInvoiceRefence } from "../../helper/HelperI
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
@@ -150,20 +150,20 @@ export class ServiceInvoices {
       data.unique_id = generateId;
     }
 
-    if (!data.unique_code && !existingData.unique_code) {
-      let Ucode = "";
-      if (data.type === "out") {
-        Ucode = await GenerateUniqueCode("INVOICE");
-      } else if (data.type === "in") {
-        Ucode = await GenerateUniqueCode("BILL");
-      } else {
-        throw new Error("Invalid type for invoice (in or out)");
-      }
-      data.unique_code = Ucode;
-    }
-
     try {
       const upsert = await ps.$transaction(async (tx) => {
+        if (!data.unique_code && !existingData.unique_code) {
+          let Ucode = "";
+          if (data.type === "out") {
+            Ucode = await generatePricetagCode(tx.invoices, `INV/TMP`.toUpperCase());
+          } else if (data.type === "in") {
+            Ucode = await generatePricetagCode(tx.invoices, `BILL/TMP`.toUpperCase());
+          } else {
+            throw new Error("Invalid type for invoice (in or out)");
+          }
+          data.unique_code = Ucode;
+        }
+
         // Handle customer (contact)
         if (data.customer_id || data.customer_name) {
           const upsertVendor = await HelperContacts(tx, data, "customer");

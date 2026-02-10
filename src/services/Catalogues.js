@@ -2,7 +2,7 @@ import TableConfig from "../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import CataloguesModel from "../models/CataloguesModel";
 import { ServiceBrands } from "./Brands";
@@ -130,10 +130,9 @@ export class CatalogueExample {
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
 
     if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
-      const Ucode = await GenerateUniqueCode("CATALOGUE");
+      const Ucode = await generatePricetagCode(prisma.catalogues, `CAT/TMP`);
       dataWithoutFiles.unique_code = Ucode;
     }
-
     try {
       // handle brand
       if (dataWithoutFiles.brand_name) {

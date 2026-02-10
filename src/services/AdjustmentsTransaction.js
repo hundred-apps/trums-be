@@ -1,4 +1,4 @@
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -88,12 +88,17 @@ export class ServiceAdjustmentsTransaction {
       data.unique_id = await uid;
     }
 
-    if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("ADJ_TRX");
-      data.unique_code = Ucode;
-    }
+    // if (!data.unique_code && !existingData.unique_code) {
+    //   const Ucode = await GenerateUniqueCode("ADJ_TRX");
+    //   data.unique_code = Ucode;
+    // }
 
     const upsert = await ps.$transaction(async (tx) => {
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.adjustments_transaction, `ADJTRS/TMP`.toUpperCase());
+        data.unique_code = Ucode;
+      }
+
       // upsert
       const result = await tx.adjustments_transaction.upsert({
         where: {

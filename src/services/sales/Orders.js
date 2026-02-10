@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
@@ -101,12 +101,12 @@ export class ServicesOrders {
       data.unique_id = uid;
     }
 
-    if (!data.unique_code && !existingData.unique_code) {
-      const uCode = await GenerateUniqueCode("ORDER");
-      data.unique_code = uCode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.orders, `ORDER/TMP`.toUpperCase());
+        data.unique_code = Ucode;
+      }
+
       // Handle customer
       const customer = await validateEntity(tx, "contacts", data.customer_id, "Customer");
       if (customer) {

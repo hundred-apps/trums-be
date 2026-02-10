@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InspectionModel from "../../models/maintenances/InspectionModel";
 import ps from "../../models/PrismaModel";
@@ -87,12 +87,11 @@ export class ServicesInspection {
       dataWithOutInspectionItem.unique_id = generateId;
     }
 
-    if (!dataWithOutInspectionItem.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("INSPECTION");
-      dataWithOutInspectionItem.unique_code = Ucode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!dataWithOutInspectionItem.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.inspections, `INSPECTION/TMP`.toUpperCase());
+        dataWithOutInspectionItem.unique_code = Ucode;
+      }
       // Upsert inspections
       const result = await tx.inspections.upsert({
         where: { unique_id: dataWithOutInspectionItem.unique_id },

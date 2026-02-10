@@ -63,12 +63,11 @@ export class ServicesPosition {
       this.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
-      const generateUniqueCode = await GenerateUniqueCode("POSITION");
-      this.unique_code = generateUniqueCode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!this.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.positions, `POS/TMP`.toUpperCase());
+        this.unique_code = Ucode;
+      }
       // insert position
       const result = await model.upsert({
         where: {

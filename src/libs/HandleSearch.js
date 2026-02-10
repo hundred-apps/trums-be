@@ -93,8 +93,6 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
-  console.log(JSON.stringify(searchConditions, null, 2));
-
   let data = await config.model.findMany(queryOptions);
 
   if (table === "contacts") {

@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import BillItemModel from "../../models/finance_management/BillItemModel";
 import { HandleLog } from "../Log";
@@ -108,7 +108,7 @@ export class ServiceBillItem {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("BILL ITEM");
+      const Ucode = await generatePricetagCode(tx.bill_item, `BILL_ITEM/TMP`.toUpperCase());
       this.unique_code = Ucode;
     }
 

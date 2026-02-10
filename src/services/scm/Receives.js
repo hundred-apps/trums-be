@@ -1,5 +1,5 @@
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import ReceivesModel from "../../models/scm/ReceivesModel";
@@ -95,7 +95,7 @@ export class ServicesReceives {
     }
 
     if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("RECEIVES");
+      const Ucode = await generatePricetagCode(tx.receives, `RECVS/TMP`.toUpperCase());
       data.unique_code = Ucode;
     }
 

@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import MaintenanceJobsModel from "../../models/maintenances/MaintenanceJobsModel";
 import { CatalogueExample } from "../Catalogues";
@@ -81,7 +81,7 @@ export class ServiceMaintenanceJobs {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("MAINTENANCE JOBS");
+      const Ucode = await generatePricetagCode(tx.maintenance_jobs, `MAINTENANCE_JOBS/TMP`.toUpperCase());
       this.unique_code = Ucode;
     }
 

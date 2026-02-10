@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import DepartementsModel from "../../models/DepartementsModel";
 import ps from "../../models/PrismaModel";
@@ -64,12 +64,12 @@ export class ServicesDepartements {
       this.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("DEPARTEMENT");
-      this.unique_code = Ucode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!this.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.departements, `DPT/TMP`.toUpperCase());
+        this.unique_code = Ucode;
+      }
+
       // insert departemets
       const result = await tx.departements.upsert({
         where: {

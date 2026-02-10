@@ -3,7 +3,7 @@ import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperTrailQuantity } from "../../helper/HelperItemRequestTrail";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InventoriesModel from "../../models/inventory_management/InventoriesModel";
@@ -143,7 +143,7 @@ export class ServicesInventories {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("INVENTORY");
+      const Ucode = await generatePricetagCode(tx.inventories, `INV/TMP`.toUpperCase());
       this.unique_code = Ucode;
     }
 

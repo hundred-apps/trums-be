@@ -1,7 +1,7 @@
 import { HelperDeleteFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import ps from "../../models/PrismaModel";
 import RecruitmentsModel from "../../models/RecruitmentsModel";
@@ -92,15 +92,14 @@ export class ServiceRecuirtments {
       dataWithoutFile.unique_id = uid;
     }
 
-    if (!dataWithoutFile.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("RECUIRTMENT");
-      dataWithoutFile.unique_code = Ucode;
-    }
-
     let uploadedFileId = null;
 
     const upsert = await ps.$transaction(async (tx) => {
       try {
+        if (!dataWithoutFile.unique_code && !existingData.unique_code) {
+          const Ucode = await generatePricetagCode(tx.recruitments, `REC/TMP`.toUpperCase());
+          dataWithoutFile.unique_code = Ucode;
+        }
         // Insert or update recruitment
         const result = await tx.recruitments.upsert({
           where: { unique_id: this.unique_id },

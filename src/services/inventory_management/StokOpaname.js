@@ -1,7 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
 import { HandleCatalogue } from "../../libs/HandleCatalogue";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import StokOpnameModel from "../../models/inventory_management/StokOpnameModel";
 import ps from "../../models/PrismaModel";
@@ -74,11 +74,6 @@ export class ServiceStokOpname {
       data.unique_id = uid;
     }
 
-    if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("STOK_OPNAME");
-      data.unique_code = Ucode;
-    }
-
     if (existingData) {
       data.date ??= existingData.date;
     } else {
@@ -86,6 +81,11 @@ export class ServiceStokOpname {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.stok_opname, `STOK_OPNAME/TMP`.toUpperCase());
+        data.unique_code = Ucode;
+      }
+
       // handle location
       if (this.location_name || this.location_id) {
         const dataCatalogue = {

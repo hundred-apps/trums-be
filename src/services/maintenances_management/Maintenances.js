@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import MaintenancesModel from "../../models/maintenances/Maintenances";
 import ps from "../../models/PrismaModel";
@@ -102,11 +102,6 @@ export class ServicesMaintenances {
       dataMaintenances.unique_id = uid;
     }
 
-    if (!dataMaintenances.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("MAINTENANCE");
-      dataMaintenances.unique_code = Ucode;
-    }
-
     // handle inspection item
     if (this.inspection_item_id) {
       const findInspection = await new ServicesInspectionItem({
@@ -117,6 +112,11 @@ export class ServicesMaintenances {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
+      if (!dataMaintenances.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.maintenances, `MAINTENANCE/TMP`.toUpperCase());
+        dataMaintenances.unique_code = Ucode;
+      }
+
       // handle location
       if (dataMaintenances.location_id) {
         const findLocation = await tx.catalogues.findUnique({

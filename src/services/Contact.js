@@ -1,6 +1,6 @@
 import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import ContactModel from "../models/ContactModel";
@@ -110,7 +110,7 @@ export class ServiceContact {
     }
 
     if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("CONTACT");
+      const Ucode = await generatePricetagCode(tx.contacts, `CNT/TMP`.toUpperCase());
       data.unique_code = Ucode;
     }
 

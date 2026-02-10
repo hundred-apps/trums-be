@@ -3,8 +3,9 @@ import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { InquiriesGetRelation, RelationInquiries } from "../../helper/HelperInquiries";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { ValidateEnum } from "../../libs/ValidateEnum";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
@@ -152,6 +153,11 @@ export class ServicesInquiries {
       // simpan path untuk rollback jika error
       savedFiles = files;
 
+      if (dataInquiries.status) {
+        const num = ["progress", "draft", "waiting", "approve", "done", "cancelled", "repair", "repair"];
+        await ValidateEnum(dataInquiries.status, num, "");
+      }
+
       if (dataInquiries.date) dataInquiries.date = +dataInquiries.date;
       if (dataInquiries.request_by_version) dataInquiries.request_by_version = +dataInquiries.request_by_version;
       if (dataInquiries.request_to_version) dataInquiries.request_to_version = +dataInquiries.request_to_version;
@@ -164,7 +170,7 @@ export class ServicesInquiries {
       }
 
       if (!dataInquiries.unique_code && !existingData.unique_code) {
-        const Ucode = await GenerateUniqueCode("INQUIRY");
+        const Ucode = await generatePricetagCode(tx.inquiries, `INQ/TMP`.toUpperCase());
         dataInquiries.unique_code = Ucode;
       }
 

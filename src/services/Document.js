@@ -91,7 +91,7 @@ export class ServicesDocument {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await generatePricetagCode(tx.documents, this.reference.toUpperCase());
+      const Ucode = await generatePricetagCode(tx.documents, `${this.reference}/TMP`.toUpperCase());
       this.unique_code = Ucode;
     }
 

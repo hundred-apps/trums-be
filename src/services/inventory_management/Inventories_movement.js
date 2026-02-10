@@ -5,7 +5,7 @@ import { RelationInventoryMovement } from "../../helper/HelperInventoryMovement"
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
@@ -126,13 +126,13 @@ export class ServicesInventoryMovement {
       data.unique_id = generateId;
     }
 
-    if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("INVENTORY MOVEMENT");
-      data.unique_code = Ucode;
-    }
-
     try {
       const upsert = await ps.$transaction(async (tx) => {
+        if (!data.unique_code && !existingData.unique_code) {
+          const Ucode = await generatePricetagCode(tx.inventory_movement, `INV_MVN/TMP`.toUpperCase());
+          data.unique_code = Ucode;
+        }
+
         if (data.reference_to === "catalogue") {
           const dataLocation = {
             catalogue_id: data.to ?? "",

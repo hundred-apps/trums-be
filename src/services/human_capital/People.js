@@ -8,6 +8,7 @@ import {
   ComparePassword,
   GenerateDate,
   GenerateMd5,
+  generatePricetagCode,
   GenerateString,
   GenerateUniqueCode,
   HashPassword,
@@ -218,8 +219,8 @@ export class ServicesPeople {
     dataWithoutPhoto.version = +newVersion;
 
     if (!this.unique_code && !existingData.unique_code) {
-      const uCode = await GenerateUniqueCode("PEOPLE");
-      dataWithoutPhoto.unique_code = uCode;
+      const Ucode = await generatePricetagCode(tx.people, `PEOPLE/TMP`.toUpperCase());
+      this.unique_code = Ucode;
     }
 
     if (this.password) {

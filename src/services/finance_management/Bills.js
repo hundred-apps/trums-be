@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import BillsModel from "../../models/finance_management/BillsModel";
 import ps from "../../models/PrismaModel";
@@ -116,13 +116,11 @@ export class ServiceBills {
       data.unique_id = uid;
     }
 
-    if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("BILL");
-
-      data.unique_code = await Ucode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.bills, `BILLS/TMP`.toUpperCase());
+        data.unique_code = Ucode;
+      }
       // upsert
       const result = await tx.bills.upsert({
         where: {

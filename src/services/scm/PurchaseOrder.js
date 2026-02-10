@@ -1,4 +1,10 @@
-import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import {
+  GenerateDate,
+  GenerateMd5,
+  generatePricetagCode,
+  GenerateString,
+  GenerateUniqueCode,
+} from "../../libs/HandleGenerate";
 import LogModel from "../../models/LogModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { HandleLog } from "../Log";
@@ -142,9 +148,13 @@ export class HandlePurchaseOrder {
       if (data.term_payment_value) data.term_payment_value = +data.term_payment_value;
 
       data.unique_id = data.unique_id || (await GenerateString());
-      data.unique_code = data.unique_code || existingData.unique_code || (await GenerateUniqueCode("PO"));
 
       const upsert = await ps.$transaction(async (tx) => {
+        if (!data.unique_code && !existingData.unique_code) {
+          const Ucode = await generatePricetagCode(tx.purchase_order, `PO/TMP`.toUpperCase());
+          data.unique_code = Ucode;
+        }
+
         // handle vendor
         if (data.vendor_name) await this.#handleVendor(tx, data, item);
 

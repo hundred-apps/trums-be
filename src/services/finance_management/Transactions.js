@@ -2,7 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import TransactionsModel from "../../models/finance_management/TransactionsModel";
@@ -150,7 +150,7 @@ export class ServiceTransactions {
       }
 
       if (!data.unique_code && !existingData.unique_code) {
-        const Ucode = await GenerateUniqueCode("TRANSACTION ");
+        const Ucode = await generatePricetagCode(tx.transactions, `TRANSACTIONS/TMP`.toUpperCase());
         data.unique_code = Ucode;
       }
 

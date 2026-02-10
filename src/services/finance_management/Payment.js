@@ -1,5 +1,5 @@
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import PaymentModel from "../../models/finance_management/PaymentModel";
 import ps from "../../models/PrismaModel";
@@ -84,13 +84,12 @@ export class ServicePayment {
       this.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("PAYMENT");
-
-      this.unique_code = await Ucode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!this.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.payment, `PAY/TMP`.toUpperCase());
+        this.unique_code = Ucode;
+      }
+
       // upsert
       const result = await tx.payment.upsert({
         where: {

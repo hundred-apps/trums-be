@@ -1,5 +1,5 @@
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import BudgetsModel from "../../models/finance_management/Budgets";
 import ps from "../../models/PrismaModel";
@@ -79,13 +79,12 @@ export class ServiceBudgets {
       this.unique_id = uid;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("BUDGET");
-
-      this.unique_code = await Ucode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!this.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.budgets, `BUDGET/TMP`.toUpperCase());
+        this.unique_code = Ucode;
+      }
+
       // upsert
       const result = await tx.budgets.upsert({
         where: {

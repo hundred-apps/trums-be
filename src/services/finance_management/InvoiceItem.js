@@ -2,7 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import { HelperInvoiceItemRefence } from "../../helper/HelperInvoice";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
 import { HandleLog } from "../Log";
@@ -131,9 +131,8 @@ export class ServiceInvoiceItem {
     }
 
     if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("INVOICE ITEM");
-
-      data.unique_code = await Ucode;
+      const Ucode = await generatePricetagCode(tx.invoice_item, `INVITEM/TMP`.toUpperCase());
+      data.unique_code = Ucode;
     }
 
     // upsert

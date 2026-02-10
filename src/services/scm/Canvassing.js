@@ -4,7 +4,7 @@ import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../help
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
@@ -121,7 +121,6 @@ export class ServicesCanvassing {
     const { canvassing_items, files, canvassing_items_vendor_summery, reference_transaction, ...dataWithOutItem } =
       this;
     dataWithOutItem.unique_id ||= await GenerateString();
-    dataWithOutItem.unique_code ||= existingData.unique_code || (await GenerateUniqueCode("CANVASSING"));
 
     // simpan path untuk rollback jika error
     savedFiles = files;
@@ -131,6 +130,11 @@ export class ServicesCanvassing {
     // transaction
     return ps.$transaction(async (tx) => {
       try {
+        if (!dataWithOutItem.unique_code && !existingData.unique_code) {
+          const Ucode = await generatePricetagCode(tx.canvassing, `CVS/TMP`.toUpperCase());
+          dataWithOutItem.unique_code = Ucode;
+        }
+
         // handle address
         if (dataWithOutItem.address_id) {
           const findAddress = await validateEntity(tx, "address", dataWithOutItem.address_id, "address");

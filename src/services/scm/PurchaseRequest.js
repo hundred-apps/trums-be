@@ -120,7 +120,7 @@ export class ServicePurchaseRequest {
       }
 
       if (!data.unique_code && !existingData.unique_code) {
-        const Ucode = await GenerateUniqueCode("PR");
+        const Ucode = await generatePricetagCode(tx.purchase_request, `PR/TMP`.toUpperCase());
         data.unique_code = Ucode;
       }
 

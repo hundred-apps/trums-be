@@ -1,7 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeliveries } from "../../helper/HelperDeliveries";
 import cleanObject from "../../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import ps from "../../models/PrismaModel";
@@ -109,10 +109,8 @@ export class ServicesDeliveries {
     }
 
     if (!dataWithoutItem.unique_code && !existingData.unique_code) {
-      // Gunakan padStart untuk menambahkan angka nol di depan jika diperlukan
-      const uCode = await GenerateUniqueCode("DELIVERY");
-
-      dataWithoutItem.unique_code = uCode;
+      const Ucode = await generatePricetagCode(tx.deliveries, `DEL/TMP`.toUpperCase());
+      dataWithoutItem.unique_code = Ucode;
     }
 
     // handle to (contact)

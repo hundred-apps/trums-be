@@ -1,6 +1,6 @@
 import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
-import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
+import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import ps from "../models/PrismaModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
 import { HandleLog } from "./Log";
@@ -71,12 +71,12 @@ export class ServiceTransactionRecaps {
       dataRecaps.unique_id = generateId;
     }
 
-    if (!dataRecaps.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("TRANSACTION RECAPS");
-      dataRecaps.unique_code = Ucode;
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!dataRecaps.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.transaction_recaps, `TRC/TMP`.toUpperCase());
+        dataRecaps.unique_code = Ucode;
+      }
+
       const result = await tx.transaction_recaps.upsert({
         where: { unique_id: dataRecaps.unique_id },
         update: { ...dataRecaps, updated_at: generateDate },
