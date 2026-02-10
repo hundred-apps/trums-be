@@ -88,10 +88,10 @@ export class ServiceCompanies {
     }
 
     const upsert = await ps.$transaction(async (tx) => {
-      if (!this.unique_code && !existingData.unique_code) {
-        const Ucode = await generatePricetagCode(tx.companies, `CMP/TMP`.toUpperCase());
-        this.unique_code = Ucode;
-      }
+      // if (!this.unique_code && !existingData.unique_code) {
+      //   const Ucode = await generatePricetagCode(tx.companies, `CMP/TMP`.toUpperCase());
+      //   this.unique_code = Ucode;
+      // }
 
       // upsert
       const result = await tx.companies.upsert({

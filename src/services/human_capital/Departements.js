@@ -64,12 +64,12 @@ export class ServicesDepartements {
       this.unique_id = uid;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      if (!this.unique_code && !existingData.unique_code) {
-        const Ucode = await generatePricetagCode(tx.departements, `DPT/TMP`.toUpperCase());
-        this.unique_code = Ucode;
-      }
+    if (!this.unique_code && !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("DEPARTEMENT");
+      this.unique_code = Ucode;
+    }
 
+    const upsert = await ps.$transaction(async (tx) => {
       // insert departemets
       const result = await tx.departements.upsert({
         where: {

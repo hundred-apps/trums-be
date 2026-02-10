@@ -109,8 +109,13 @@ export class ServiceContact {
       data.unique_id = uid;
     }
 
+    // if (!data.unique_code && !existingData.unique_code) {
+    //   const Ucode = await generatePricetagCode(tx.contacts, `CNT/TMP`.toUpperCase());
+    //   data.unique_code = Ucode;
+    // }
+
     if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await generatePricetagCode(tx.contacts, `CNT/TMP`.toUpperCase());
+      const Ucode = await GenerateUniqueCode("CNT");
       data.unique_code = Ucode;
     }
 

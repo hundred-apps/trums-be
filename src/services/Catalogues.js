@@ -129,8 +129,13 @@ export class CatalogueExample {
     if (dataWithoutFiles.height) dataWithoutFiles.height = +dataWithoutFiles.height;
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
 
+    // if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
+    //   const Ucode = await generatePricetagCode(prisma.catalogues, `CAT/TMP`);
+    //   dataWithoutFiles.unique_code = Ucode;
+    // }
+
     if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
-      const Ucode = await generatePricetagCode(prisma.catalogues, `CAT/TMP`);
+      const Ucode = await GenerateUniqueCode("CAT");
       dataWithoutFiles.unique_code = Ucode;
     }
     try {

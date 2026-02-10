@@ -87,10 +87,9 @@ export class ServiceMaintenanceItem {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await generatePricetagCode(tx.maintenance_item, `MAINTENANCE_ITEM/TMP`.toUpperCase());
+      const Ucode = await GenerateUniqueCode("MAINTENANCE ITEM");
       this.unique_code = Ucode;
     }
-
     // handle maintenance
     if (this.maintenance_id) {
       const findMaintenance = await tx.maintenances.findUnique({

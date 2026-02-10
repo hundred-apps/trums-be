@@ -108,7 +108,7 @@ export class ServiceBillItem {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await generatePricetagCode(tx.bill_item, `BILL_ITEM/TMP`.toUpperCase());
+      const Ucode = await GenerateUniqueCode("BILL ITEM");
       this.unique_code = Ucode;
     }
 

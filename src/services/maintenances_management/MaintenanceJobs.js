@@ -81,7 +81,7 @@ export class ServiceMaintenanceJobs {
     }
 
     if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await generatePricetagCode(tx.maintenance_jobs, `MAINTENANCE_JOBS/TMP`.toUpperCase());
+      const Ucode = await GenerateUniqueCode("MAINTENANCE JOBS");
       this.unique_code = Ucode;
     }
 

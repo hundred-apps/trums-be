@@ -131,8 +131,8 @@ export class ServiceInvoiceItem {
     }
 
     if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await generatePricetagCode(tx.invoice_item, `INVITEM/TMP`.toUpperCase());
-      data.unique_code = Ucode;
+      const Ucode = await GenerateUniqueCode("INVOICE ITEM");
+      data.unique_code = await Ucode;
     }
 
     // upsert
