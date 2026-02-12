@@ -14,20 +14,27 @@ datasource db {
 }
 
 model adjustments_transaction {
-  unique_id     String           @id @db.VarChar(64)
-  unique_code   String?          @db.VarChar(50)
-  name          String?          @db.VarChar(100)
+  unique_id     String             @id @db.VarChar(64)
+  unique_code   String?            @db.VarChar(50)
+  name          String?            @db.VarChar(100)
   type          adjustment_type?
-  default_value Decimal?         @db.Decimal(18, 2)
+  category      category_adj_tras? @default(adjustment)
+  default_value Decimal?           @db.Decimal(18, 2)
   operator      operator_type?
   allow_party   Boolean?
-  version       Int?             @default(1)
+  version       Int?               @default(1)
   created_by    String?
   created_at    Int?
   updated_at    Int?
 
   people                           people?                            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   reference_transaction_adjustment reference_transaction_adjustment[]
+}
+
+enum category_adj_tras {
+  adjustment
+  tax
+  transform
 }
 
 enum adjustment_type {

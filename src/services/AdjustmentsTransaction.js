@@ -15,6 +15,7 @@ export class ServiceAdjustmentsTransaction {
   unique_code = "";
   name = "";
   type = "";
+  category = "";
   default_value = 0;
   operator = "";
   allow_party = false;
