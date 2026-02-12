@@ -3,6 +3,7 @@ import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
 import { HelperGetFiles } from "./HelperFiles";
 import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
+import { GetPaymentTerms } from "./HelperPaymentTerms";
 
 export const PricetagRelation = async (existingData) => {
   if (existingData.pricetag_condition)
@@ -23,6 +24,7 @@ export const PricetagRelation = async (existingData) => {
   }
 
   await HelperRefrencePricetag(existingData);
+  await GetPaymentTerms(existingData, "offer");
 
   const findFiles = await HelperGetFiles("pricetag", existingData.unique_id);
   existingData.files = findFiles;
@@ -53,7 +55,7 @@ export const HelperPricetagCondition = async (conditions) => {
           // kalau string / number dsb, biarkan saja
           conditions[idx] = element;
         }
-      })
+      }),
     );
     return conditions;
   }

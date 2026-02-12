@@ -1,9 +1,13 @@
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import PaymentTermsModel from "../models/PaymentTerms";
 import { HelperGetFiles } from "./HelperFiles";
+import { GetPaymentTerms } from "./HelperPaymentTerms";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
 export const CanvassingRelation = async (existingData) => {
   await GetInquirySource(existingData);
+
+  await GetPaymentTerms(existingData, "rab");
 
   if (existingData.canvassing_item && existingData.canvassing_item.length > 0) {
     for (const element of existingData.canvassing_item) {

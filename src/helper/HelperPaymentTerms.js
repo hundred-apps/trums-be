@@ -1,3 +1,4 @@
+import PaymentTermsModel from "../models/PaymentTerms";
 import { ServicePriceTag } from "../services/Pricetag";
 import { ServicesCanvassing } from "../services/scm/Canvassing";
 import { HandlePurchaseOrder } from "../services/scm/PurchaseOrder";
@@ -19,4 +20,17 @@ export const HelperRefPaymentTerms = async (existingData) => {
   }
 
   return existingData;
+};
+
+export const GetPaymentTerms = async (existingData, reference) => {
+  existingData.payment_terms = null;
+
+  const findPaymentTerms = await PaymentTermsModel.findFirst({
+    where: {
+      reference: reference,
+      reference_id: existingData.unique_id,
+    },
+  });
+
+  if (findPaymentTerms) existingData.payment_terms = findPaymentTerms;
 };
