@@ -567,18 +567,40 @@ model bank_accounts {
 }
 
 model payment_terms {
-  id         Int          @id @default(autoincrement())
-  unique_id  String       @unique @db.VarChar(255)
-  value      Float?
-  unit       status_unit?
-  created_at Int
-  created_by String? //relasi ke people
-  updated_at Int
-  version    Int          @default(1)
+  unique_id       String                   @id @unique @db.VarChar(255)
+  unique_code     String?                  @unique @db.VarChar(255)
+  reference       reference_payment_terms?
+  reference_id    String?
+  name            String?
+  value           Float?
+  unit            unit_term?
+  term_of_payment term_of_payment?
+  duration        Int?
+  created_at      Int
+  created_by      String? //relasi ke people
+  updated_at      Int
+  version         Int                      @default(1)
 
   people people?  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   bills  bills[]
   orders orders[]
+}
+
+enum unit_term {
+  percentage
+  nominal
+}
+
+enum reference_payment_terms {
+  rab
+  po
+  offer
+}
+
+enum term_of_payment {
+  cod
+  cbd
+  tempo
 }
 
 model coordinates {
@@ -700,7 +722,7 @@ model pricetag {
   location_id       String?
   reference         reference_pricetag?
   reference_id      String?
-  reference_version Int?                @default(0)
+  reference_version Int?                @default(1)
   start_date        Int?
   end_date          Int?
   owner_id          String?
@@ -708,7 +730,10 @@ model pricetag {
   note              String?             @db.Text
   category          category_pricetag?
   to_id             String?
-  to_version        Int?                @default(0)
+  to_version        Int?                @default(1)
+  pic_id            String?
+  pic_name          String?
+  pic_version       Int?                @default(1)
   version           Int                 @default(1)
   created_at        Int
   created_by        String
@@ -1246,7 +1271,7 @@ model purchase_request {
   unique_code       String?
   source_document   String?
   requester_id      String?
-  requester_version Int?                     @default(0)
+  requester_version Int?                     @default(1)
   status            status_purchase_request? @default(draft)
   note              String?                  @db.Text
   version           Int?                     @default(1)
@@ -1652,14 +1677,14 @@ model inventories {
   unique_id         String?  @unique @db.VarChar(255)
   unique_code       String?  @unique @db.VarChar(255)
   catalogue_id      String?
-  catalogue_version Int?     @default(0)
+  catalogue_version Int?     @default(1)
   location_id       String?
-  location_version  Int?     @default(0)
+  location_version  Int?     @default(1)
   is_traceable      Boolean?
   sn                String?
   unit_id           String?
   unit_name         String?
-  unit_version      Int?     @default(0)
+  unit_version      Int?     @default(1)
   quantity          Float?   @default(0) @db.Double
   cost              Float?   @db.Double
   selling_price     Float?   @default(0) @db.Double
@@ -1697,9 +1722,9 @@ model inquiries {
   reference          reference_inquiry?
   reference_id       String?
   request_by_id      String?
-  request_by_version Int?               @default(0)
+  request_by_version Int?               @default(1)
   location_id        String?
-  location_version   Int?               @default(0)
+  location_version   Int?               @default(1)
   status             status?            @default(draft)
   priority           priority?
   type               type_inquiry?
@@ -2297,7 +2322,7 @@ model invoice_item {
   unique_code     String? @unique
   item_id         String?
   item_name       String?
-  item_version    Int?    @default(0)
+  item_version    Int?    @default(1)
   unit_id         String?
   unit_name       String?
   quantity        Float?  @default(0)

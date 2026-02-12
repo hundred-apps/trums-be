@@ -1,16 +1,24 @@
-import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { GenerateDate, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import PaymentTermsModel from "../models/PaymentTerms";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
+import { ValidateEnum } from "../libs/ValidateEnum";
 
 const model = PaymentTermsModel;
 
 export class ServicePaymentTerms {
   unique_id = "";
+  unique_code = "";
+  reference = "";
+  reference_id = "";
+  name = "";
   value = 0;
   unit = "";
+  term_of_payment = "";
+  duration = 0;
+  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -70,7 +78,7 @@ export class ServicePaymentTerms {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -81,51 +89,67 @@ export class ServicePaymentTerms {
       this.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.payment_terms.upsert({
-        where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
-      });
+    if (!this.unique_code && !existingData.unique_code) {
+      const Ucode = await GenerateUniqueCode("PAYMENT_TERMS");
+      this.unique_code = Ucode;
+    }
+    if (this.reference) {
+      const refValidate = ValidateEnum(this.reference, ["rab", "po", "offer"], "reference");
+    }
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
+    if (this.term_of_payment) {
+      const termValidate = ValidateEnum(this.term_of_payment, ["cod", "cbd", "tempo"], "term_of_payment");
+    }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "payment_terms",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
+    if (this.unit) {
+      const unitValidate = ValidateEnum(this.unit, ["percentage", "nominal"], "unit");
+    }
 
-      const log = await new HandleLog(dataLog);
+    if (this.reference && !this.reference_id) {
+      throw new Error("reference_id is required when reference is provided");
+    }
 
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // upsert
+    const result = await tx.payment_terms.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "payment_terms",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

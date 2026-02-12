@@ -31,6 +31,10 @@ export class ServicePriceTag {
   category = "";
   to_id = "";
   to_version = 0;
+  pic_id = "";
+  pic_name = "";
+  pic_version = 0;
+  created_by = "";
   version = 1;
   pricetag_item = [];
   condition = [];
@@ -54,7 +58,7 @@ export class ServicePriceTag {
 
   async get() {
     if (!this.unique_id) return false;
-    const { page, limit } = await this;
+    const { page = 1, limit = 10 } = await this;
     const skip = (page - 1) * limit;
 
     config.includes.pricetag_item = { ...config.includes.pricetag_item, skip: parseInt(skip), take: parseInt(limit) };
@@ -135,7 +139,13 @@ export class ServicePriceTag {
 
       if (data.to_id) {
         const FindTo = await validateEntity(tx, "contacts", data.to_id, "pricetag error : to");
-        this.to_version = data.to_version ? +data.to_version : FindTo.version;
+        data.to_version = data.to_version ? +data.to_version : FindTo.version;
+      }
+
+      if (data.pic_id) {
+        const findContact = await validateEntity(tx, "contacts", data.pic_id, "pricetag error : pic");
+        data.pic_version = data.pic_version ? +data.pic_version : findContact.version;
+        data.pic_name = data.pic_name ? data.pic_name : findContact.name;
       }
 
       if (data.reference === "canvassing") {
