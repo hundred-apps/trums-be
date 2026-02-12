@@ -106,7 +106,7 @@ export class ServiceTaxsItem {
     }
 
     // handle catalogue
-    if (this.catalogue_id) {
+    if (this.catalogue_id && !existingData) {
       const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogue");
     }
 

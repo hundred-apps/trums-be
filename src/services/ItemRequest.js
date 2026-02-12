@@ -151,14 +151,16 @@ export class ServicesItemRequest {
         data.unique_id = uid;
       }
 
-      if (data.inquiry_id) {
-        const findInq = await validateEntity(tx, "inquiries", data.inquiry_id, "inquiry");
-        data.inquiry_version = data.inquiry_version ? +data.inquiry_version : findInq.version;
-      }
+      if (!existingData) {
+        if (data.inquiry_id) {
+          const findInq = await validateEntity(tx, "inquiries", data.inquiry_id, "inquiry");
+          data.inquiry_version = data.inquiry_version ? +data.inquiry_version : findInq.version;
+        }
 
-      if (data.inventory_id) {
-        const findInvent = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
-        data.inventory_version = data.inventory_version ? +data.inventory_version : findInvent.version;
+        if (data.inventory_id) {
+          const findInvent = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
+          data.inventory_version = data.inventory_version ? +data.inventory_version : findInvent.version;
+        }
       }
 
       // const upsert = await ps.$transaction(async (tx) => {

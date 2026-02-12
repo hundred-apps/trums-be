@@ -112,12 +112,16 @@ export class ServiceCataloguesSubtitution {
 
   async upsert(tx) {
     const existingData = await this.get();
-    const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogue");
+
     let result = [];
 
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = await uid;
+    }
+
+    if (!existingData) {
+      const findCatalogue = await validateEntity(tx, "catalogues", this.catalogue_id, "catalogue");
     }
 
     const findSUbs = await tx.catalogues_substitutions.findFirst({

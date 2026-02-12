@@ -128,43 +128,44 @@ export class ServicesCanvassingItem {
         data.unique_id = uid;
       }
 
-      // handle canvassing
-      if (data.canvassing_id) {
-        const findCanvassing = await validateEntity(
-          tx,
-          "canvassing",
-          data.canvassing_id,
-          "canvassing item error : canvassing_id"
-        );
-        if (findCanvassing)
-          data.canvassing_version = data.canvassing_version ? +data.canvassing_version : findCanvassing.version;
-      }
+      if (!existingData) {
+        // handle canvassing
+        if (data.canvassing_id) {
+          const findCanvassing = await validateEntity(
+            tx,
+            "canvassing",
+            data.canvassing_id,
+            "canvassing item error : canvassing_id",
+          );
+          if (findCanvassing)
+            data.canvassing_version = data.canvassing_version ? +data.canvassing_version : findCanvassing.version;
+        }
 
-      if (data.equivalent_id) {
-        const findEquivalent = await validateEntity(
-          tx,
-          "canvassing_item",
-          data.equivalent_id,
-          "canvassing item error : canvassing_item"
-        );
+        if (data.equivalent_id) {
+          const findEquivalent = await validateEntity(
+            tx,
+            "canvassing_item",
+            data.equivalent_id,
+            "canvassing item error : canvassing_item",
+          );
+        }
+
+        // handle item request
+        if (data.item_request_trail_id) {
+          const FindItemRequestTrail = await validateEntity(
+            tx,
+            "item_request_trail",
+            data.item_request_trail_id,
+            "item request trail",
+          );
+          if (FindItemRequestTrail)
+            data.item_request_trail_version = data.item_request_trail_version
+              ? +data.item_request_trail_version
+              : FindItemRequestTrail.version;
+        }
       }
 
       let UpsertCatalogue = await HelperCatalogue(tx, data);
-
-      // handle item request
-      if (data.item_request_trail_id) {
-        const FindItemRequestTrail = await validateEntity(
-          tx,
-          "item_request_trail",
-          data.item_request_trail_id,
-          "item request trail"
-        );
-        if (FindItemRequestTrail)
-          data.item_request_trail_version = data.item_request_trail_version
-            ? +data.item_request_trail_version
-            : FindItemRequestTrail.version;
-      }
-
       // unit
       let UpsertUnit = await HelperUnit(tx, data);
 

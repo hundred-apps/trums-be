@@ -140,20 +140,20 @@ export class ServicePricetagItem {
         }
       }
 
-      //find relation
-      // await data.findRelation();
-      if (data.tag_id) {
-        const findTag = await validateEntity(tx, "pricetag", data.tag_id, "pricetag");
+      if (!existingData) {
+        if (data.tag_id) {
+          const findTag = await validateEntity(tx, "pricetag", data.tag_id, "pricetag");
+        }
+
+        if (data.inventory_id) {
+          const findInvetories = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
+          data.inventory_version = +data.inventory_version ? +data.inventory_version : +findInvetories.version;
+        }
       }
 
       // catalogue
       let UpsertCatalogue = await HelperCatalogue(tx, data);
       delete data.catalogue_name;
-
-      if (data.inventory_id) {
-        const findInvetories = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
-        data.inventory_version = +data.inventory_version ? +data.inventory_version : +findInvetories.version;
-      }
 
       const units = await HelperUnit(tx, data);
 

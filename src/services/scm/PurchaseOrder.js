@@ -23,6 +23,7 @@ import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransactio
 import { PurchaseOrderRelation } from "../../helper/HelperPurchaseOrder";
 import { ServicePurchaseOrderBank } from "./PurchaseOrderBank";
 import { ServicesItemRequestTrail } from "../ItemRequestTrail";
+import { ServicePaymentTerms } from "../PaymentTerms";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -58,6 +59,7 @@ export class HandlePurchaseOrder {
   purchase_order_bank = [];
   files = [];
   created_by = "";
+  payment_terms = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -158,7 +160,7 @@ export class HandlePurchaseOrder {
         // handle vendor
         if (data.vendor_name) await this.#handleVendor(tx, data, item);
 
-        if (data.delivery_address_id) {
+        if (data.delivery_address_id && !existingData) {
           const FindDevliveryAddress = await validateEntity(
             tx,
             "address",
@@ -191,6 +193,17 @@ export class HandlePurchaseOrder {
           }));
 
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
+        }
+
+        if (payment_terms && payment_terms.length > 0) {
+          for (const term of payment_terms) {
+            term.reference = "po";
+            term.reference_id = upsertResult.unique_id;
+            term.created_by = data.created_by;
+
+            const servicePaymentTerms = new ServicePaymentTerms(term);
+            const upsertTerm = await servicePaymentTerms.upsert(tx);
+          }
         }
 
         // handle reference_transaction

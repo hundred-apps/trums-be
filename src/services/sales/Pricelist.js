@@ -137,7 +137,7 @@ export class ServicesPricelist {
           result.reduce((acc, item) => {
             acc[item.unique_id] = item; // Menyimpan item terbaru untuk unique_id
             return acc;
-          }, {})
+          }, {}),
         );
 
         // Hapus field inventories dari dalam pricelist_item
@@ -279,7 +279,7 @@ export class ServicesPricelist {
       pricelist.unique_id = generateId;
     }
 
-    if (this.location_id) {
+    if (this.location_id && !existingData) {
       const FindLocation = await validateEntity(tx, "catalogues", pricelist.location_id, "location");
       pricelist.location_version = pricelist.location_version ? +pricelist.location_version : FindLocation.version;
     }

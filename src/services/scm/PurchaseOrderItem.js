@@ -161,7 +161,7 @@ export class HandlePurchaseOrderItem {
       if (data.pr_item_request_trail_version) data.pr_item_request_trail_version = +data.pr_item_request_trail_version;
       if (data.pricetag_item_id_version) data.pricetag_item_id_version = +data.pricetag_item_id_version;
 
-      if (data.pricetag_item_id) {
+      if (data.pricetag_item_id && !read) {
         const findPricetagItem = await validateEntity(
           tx,
           "pricetag_item",
@@ -181,7 +181,7 @@ export class HandlePurchaseOrderItem {
       let UpsertUnit = await HelperUnit(tx, data);
 
       // handle vendor
-      if (data.vendor_id) {
+      if (data.vendor_id && !read) {
         const findVendor = await validateEntity(tx, "contacts", data.vendor_id, "po item error : vendor_id");
         if (findVendor) data.vendor_name = data.vendor_name ? data.vendor_name : findVendor.name;
         if (findVendor) data.vendor_version = data.vendor_version ? +data.vendor_version : +findVendor.version;
@@ -224,13 +224,13 @@ export class HandlePurchaseOrderItem {
       }
 
       // handle purchase order
-      if (data.order_id) {
+      if (data.order_id && !read) {
         const findOrder = await validateEntity(tx, "purchase_order", data.order_id, "purchase order");
         if (findOrder) data.order_version = data.order_version ? +data.order_version : +findOrder.version;
       }
 
       // handle item request trail
-      if (data.item_request_trail_id) {
+      if (data.item_request_trail_id && !read) {
         const findIRTrail = await validateEntity(
           tx,
           "item_request_trail",
@@ -243,17 +243,17 @@ export class HandlePurchaseOrderItem {
       }
 
       // handle pr item request trails
-      if (data.pr_item_request_trail_id) {
+      if (data.pr_item_request_trail_id && !read) {
         const FindPrRequestTrail = await validateEntity(
           tx,
           "item_request_trail",
-          this.pr_item_request_trail_id,
+          data.pr_item_request_trail_id,
           "pr item request trail",
         );
 
         if (FindPrRequestTrail)
-          this.pr_item_request_trail_version = this.pr_item_request_trail_version
-            ? +this.pr_item_request_trail_version
+          data.pr_item_request_trail_version = data.pr_item_request_trail_version
+            ? +data.pr_item_request_trail_version
             : +FindPrRequestTrail.version;
       }
 
@@ -275,26 +275,26 @@ export class HandlePurchaseOrderItem {
 
       if (!result) throw new Error(`Failed to upsert  ${result}`);
 
-      if (data.pr_item_request_trail_id) {
+      if (data.pr_item_request_trail_id && !read) {
         const FindPrRequestTrail = await validateEntity(
           tx,
           "item_request_trail",
-          this.pr_item_request_trail_id,
+          data.pr_item_request_trail_id,
           "pr item request trail",
         );
 
         if (FindPrRequestTrail)
-          this.pr_item_request_trail_version = this.pr_item_request_trail_version
-            ? +this.pr_item_request_trail_version
+          data.pr_item_request_trail_version = data.pr_item_request_trail_version
+            ? +data.pr_item_request_trail_version
             : +FindPrRequestTrail.version;
 
         const data = {
           item_request_id: FindPrRequestTrail.item_request_id,
           item_request_version: FindPrRequestTrail.item_request_version,
           reference: "po",
-          reference_id: this.order_id,
-          quantity: this.quantity,
-          status: this.status,
+          reference_id: data.order_id,
+          quantity: data.quantity,
+          status: data.status,
         };
 
         const upsertTrail = await new ServicesItemRequestTrail(data).upsert(tx);

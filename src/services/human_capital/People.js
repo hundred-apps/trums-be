@@ -155,12 +155,14 @@ export class ServicesPeople {
 
     let { photo, contacts, people_devices, ...dataWithoutPhoto } = this;
 
-    if (dataWithoutPhoto.departement_id) {
-      const findDepartemen = await validateEntity(tx, "departements", dataWithoutPhoto.departement_id, "departement");
-    }
+    if (!existingData) {
+      if (dataWithoutPhoto.departement_id) {
+        const findDepartemen = await validateEntity(tx, "departements", dataWithoutPhoto.departement_id, "departement");
+      }
 
-    if (dataWithoutPhoto.position_id) {
-      const findPosition = await validateEntity(tx, "positions", dataWithoutPhoto.position_id, "position");
+      if (dataWithoutPhoto.position_id) {
+        const findPosition = await validateEntity(tx, "positions", dataWithoutPhoto.position_id, "position");
+      }
     }
 
     let DataJwt = {

@@ -135,12 +135,12 @@ export class ServicesCanvassingVendorTax {
     if (this.include) this.include = JSON.parse(this.include);
 
     // handle canvassing vendor
-    if (this.canvassing_vendor_id) {
+    if (this.canvassing_vendor_id && !existingData) {
       const findCanvassingVendor = await validateEntity(
         tx,
         "canvassing_vendor",
         this.canvassing_vendor_id,
-        "canvassing vendor"
+        "canvassing vendor",
       );
     }
 

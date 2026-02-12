@@ -120,7 +120,7 @@ export class ServiceContact {
     }
 
     // parent
-    if (data.parent_id) {
+    if (!existingData && data.parent_id) {
       const FindParent = await validateEntity(tx, "contacts", data.parent_id, "contact error : parent_id");
       data.parent_version = data.parent_version ? +data.parent_version : FindParent.version;
     }

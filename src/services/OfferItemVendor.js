@@ -101,7 +101,7 @@ export class ServiceOfferItemVendor {
       data.unique_id = generateId;
     }
 
-    if (data.offer_id) {
+    if (data.offer_id && !existingData) {
       const findOffer = await validateEntity(tx, "offers", data.offer_id, "offer");
     }
 

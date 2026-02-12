@@ -194,53 +194,55 @@ export class ServicesCanvassingVendor {
         if (!data.total_price && data.unit_price && data.quantity) data.total_price = data.unit_price * data.quantity;
       }
 
-      // vendor (contact)
-      if (data.vendor_id) {
-        const FindVendor = await validateEntity(
-          tx,
-          "contacts",
-          data.vendor_id,
-          "canvassing vendor error : vendor (contact)",
-        );
-        data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
-      }
+      if (!existingData) {
+        // vendor (contact)
+        if (data.vendor_id) {
+          const FindVendor = await validateEntity(
+            tx,
+            "contacts",
+            data.vendor_id,
+            "canvassing vendor error : vendor (contact)",
+          );
+          data.vendor_version = data.vendor_version ? data.vendor_version : FindVendor.version;
+        }
 
-      // canvassing item
-      if (data.canvassing_item_id) {
-        const FindCanvasItem = await validateEntity(
-          tx,
-          "canvassing_item",
-          data.canvassing_item_id,
-          "canvassing vendor error : canvassing_item",
-        );
-        data.canvassing_item_version = data.canvassing_item_version
-          ? data.canvassing_item_version
-          : FindCanvasItem.version;
-      }
+        // canvassing item
+        if (data.canvassing_item_id) {
+          const FindCanvasItem = await validateEntity(
+            tx,
+            "canvassing_item",
+            data.canvassing_item_id,
+            "canvassing vendor error : canvassing_item",
+          );
+          data.canvassing_item_version = data.canvassing_item_version
+            ? data.canvassing_item_version
+            : FindCanvasItem.version;
+        }
 
-      if (data.type_item === "equivalent") {
-        data.equivalent_id = data.canvassing_item_id;
-      }
+        if (data.type_item === "equivalent") {
+          data.equivalent_id = data.canvassing_item_id;
+        }
 
-      // canvassing item (equivalent)
-      if (data.equivalent_id) {
-        const findEquivalent = await validateEntity(
-          tx,
-          "canvassing_item",
-          data.equivalent_id,
-          "canvassing vendor error : equivalent_id",
-        );
-      }
+        // canvassing item (equivalent)
+        if (data.equivalent_id) {
+          const findEquivalent = await validateEntity(
+            tx,
+            "canvassing_item",
+            data.equivalent_id,
+            "canvassing vendor error : equivalent_id",
+          );
+        }
 
-      // pricetag item
-      if (data.pricetag_item_id) {
-        const FindPriceTag = await validateEntity(
-          tx,
-          "pricetag_item",
-          data.pricetag_item_id,
-          "canvassing vendor error : price_tag_item_id",
-        );
-        data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
+        // pricetag item
+        if (data.pricetag_item_id) {
+          const FindPriceTag = await validateEntity(
+            tx,
+            "pricetag_item",
+            data.pricetag_item_id,
+            "canvassing vendor error : price_tag_item_id",
+          );
+          data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
+        }
       }
 
       // catalogue
@@ -276,8 +278,12 @@ export class ServicesCanvassingVendor {
           data.pricetag_item_id = await UpsertPriceTag.message.pricetag_item[0].unique_id;
           data.pricetag_item_version = await UpsertPriceTag.message.pricetag_item[0].version;
         } else {
-          const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
-          data.pricetag_item_version = data.pricetag_item_version ? +data.pricetag_item_version : +FindPriceTag.version;
+          if (!existingData) {
+            const FindPriceTag = await validateEntity(tx, "pricetag_item", data.pricetag_item_id, "price tag item");
+            data.pricetag_item_version = data.pricetag_item_version
+              ? +data.pricetag_item_version
+              : +FindPriceTag.version;
+          }
         }
       }
 

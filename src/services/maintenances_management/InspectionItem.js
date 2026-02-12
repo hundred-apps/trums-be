@@ -70,19 +70,21 @@ export class ServicesInspectionItem {
       this.unique_id = generateId;
     }
 
-    // inspection
-    if (this.inspection_id) {
-      const findInspection = await validateEntity(tx, "inspections", this.inspection_id, "INSPECTION");
-    }
+    if (!existingData) {
+      // inspection
+      if (this.inspection_id) {
+        const findInspection = await validateEntity(tx, "inspections", this.inspection_id, "INSPECTION");
+      }
 
-    // PIC
-    if (this.pic_id) {
-      const findPic = await validateEntity(tx, "people", this.pic_id, "PIC");
-    }
+      // PIC
+      if (this.pic_id) {
+        const findPic = await validateEntity(tx, "people", this.pic_id, "PIC");
+      }
 
-    // INVENTORY
-    if (this.inventory_id) {
-      const findInventory = await validateEntity(tx, "inventories", this.inventory_id, "INVENTORY");
+      // INVENTORY
+      if (this.inventory_id) {
+        const findInventory = await validateEntity(tx, "inventories", this.inventory_id, "INVENTORY");
+      }
     }
 
     const result = await tx.inspection_item.upsert({

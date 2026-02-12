@@ -92,16 +92,18 @@ export class ServiceCanvassingItemVendorSummery {
 
     if (this.discount_value) this.discount_value = +this.discount_value;
 
-    // handle canvassing
-    if (this.canvassing_id) {
-      const FindCavassing = await validateEntity(tx, "canvassing", this.canvassing_id, "canvassing");
-      this.canvassing_version = this.canvassing_version ? +this.canvassing_version : FindCavassing.version;
-    }
+    if (!existingData) {
+      // handle canvassing
+      if (this.canvassing_id) {
+        const FindCavassing = await validateEntity(tx, "canvassing", this.canvassing_id, "canvassing");
+        this.canvassing_version = this.canvassing_version ? +this.canvassing_version : FindCavassing.version;
+      }
 
-    // handle vendot (contact)
-    if (this.vendor_id) {
-      const findCanvassingVendor = await validateEntity(tx, "contacts", this.vendor_id, "vendor (contacts) ");
-      this.vendor_version = this.vendor_version ? +this.vendor_version : findCanvassingVendor.version;
+      // handle vendot (contact)
+      if (this.vendor_id) {
+        const findCanvassingVendor = await validateEntity(tx, "contacts", this.vendor_id, "vendor (contacts) ");
+        this.vendor_version = this.vendor_version ? +this.vendor_version : findCanvassingVendor.version;
+      }
     }
 
     // upsert

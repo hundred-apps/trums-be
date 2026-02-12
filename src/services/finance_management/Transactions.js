@@ -177,21 +177,23 @@ export class ServiceTransactions {
         data.recipient_bank_version = +(data.recipient_bank_version || findBank.version);
       }
 
-      // Handle bank to
-      if (data.recipient_bank_to) {
-        const findBankTo = await validateEntity(tx, "bank_accounts", data.recipient_bank_to, "bank account");
+      if (!existingData) {
+        // Handle bank to
+        if (data.recipient_bank_to) {
+          const findBankTo = await validateEntity(tx, "bank_accounts", data.recipient_bank_to, "bank account");
 
-        data.recipient_bank_to_version = +(data.recipient_bank_to_version || findBankTo.version);
-        data.account_bank_to_name = data.account_bank_to_name || findBankTo.account_name;
-        data.account_bank_to_number = data.account_bank_to_number || findBankTo.account_number;
-        data.account_bank_to_version = +(data.account_bank_to_version || findBankTo.version);
-      }
+          data.recipient_bank_to_version = +(data.recipient_bank_to_version || findBankTo.version);
+          data.account_bank_to_name = data.account_bank_to_name || findBankTo.account_name;
+          data.account_bank_to_number = data.account_bank_to_number || findBankTo.account_number;
+          data.account_bank_to_version = +(data.account_bank_to_version || findBankTo.version);
+        }
 
-      // Handle account to
-      if (data.account_to_id) {
-        const findAccountTo = await validateEntity(tx, "accounts", data.account_to_id, "account");
-        data.account_to_name = data.account_to_name || findAccountTo.name;
-        data.account_to_version = +(data.account_to_version || findAccountTo.version);
+        // Handle account to
+        if (data.account_to_id) {
+          const findAccountTo = await validateEntity(tx, "accounts", data.account_to_id, "account");
+          data.account_to_name = data.account_to_name || findAccountTo.name;
+          data.account_to_version = +(data.account_to_version || findAccountTo.version);
+        }
       }
 
       // upsert

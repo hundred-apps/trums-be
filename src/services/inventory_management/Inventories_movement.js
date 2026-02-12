@@ -147,7 +147,7 @@ export class ServicesInventoryMovement {
           data.to_version = data.to_version ? +data.to_version : upsertLocation.version;
         }
 
-        if (data.address_id) {
+        if (data.address_id && !existingData) {
           const find = await validateEntity(tx, "address", data.address_id, "address");
           data.address_version = data.address_version ?? find.version;
         }

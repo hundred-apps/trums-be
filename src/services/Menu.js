@@ -90,7 +90,7 @@ export class ServicesMenu {
       data.unique_id = generateId;
     }
 
-    if (data.parent_id) {
+    if (data.parent_id && !cekData) {
       const findParent = await validateEntity(tx, "menus", data.parent_id, "menu error: parent");
     }
 

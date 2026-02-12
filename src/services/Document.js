@@ -71,18 +71,20 @@ export class ServicesDocument {
 
     const enums = await ValidateEnum(this.reference, ref);
 
-    if (this.reference === "po") {
-      const find = await validateEntity(tx, "purchase_order", this.reference_id, "po");
-    } else if (this.reference === "so") {
-      const find = await validateEntity(tx, "purchase_order", this.reference_id, "so");
-    } else if (this.reference === "invoice") {
-      const find = await validateEntity(tx, "invoices", this.reference_id, "invoice");
-    } else if (this.reference === "inquiry") {
-      const find = await validateEntity(tx, "inquiries", this.reference_id, "inquiry");
-    } else if (this.reference === "bill") {
-      const find = await validateEntity(tx, "bills", this.reference_id, "bill");
-    } else if (this.reference === "do") {
-      const find = await validateEntity(tx, "deliveries", this.reference_id, "do");
+    if (!existingData) {
+      if (this.reference === "po") {
+        const find = await validateEntity(tx, "purchase_order", this.reference_id, "po");
+      } else if (this.reference === "so") {
+        const find = await validateEntity(tx, "purchase_order", this.reference_id, "so");
+      } else if (this.reference === "invoice") {
+        const find = await validateEntity(tx, "invoices", this.reference_id, "invoice");
+      } else if (this.reference === "inquiry") {
+        const find = await validateEntity(tx, "inquiries", this.reference_id, "inquiry");
+      } else if (this.reference === "bill") {
+        const find = await validateEntity(tx, "bills", this.reference_id, "bill");
+      } else if (this.reference === "do") {
+        const find = await validateEntity(tx, "deliveries", this.reference_id, "do");
+      }
     }
 
     if (!this.unique_id) {

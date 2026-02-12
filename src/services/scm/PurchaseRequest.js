@@ -124,7 +124,7 @@ export class ServicePurchaseRequest {
         data.unique_code = Ucode;
       }
 
-      if (data.requester_id) {
+      if (data.requester_id && !existingData) {
         const findRequester = await validateEntity(tx, "contacts", data.requester_id, "requester (contacts)");
         data.requester_version = data.requester_version ? +data.requester_version : +findRequester.version;
       }

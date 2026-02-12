@@ -102,12 +102,12 @@ export class ServiceRefrenceTransaction {
       this.unique_id = await uid;
     }
 
-    if (this.adjustment_id) {
+    if (this.adjustment_id && !existingData) {
       const FindAdjust = await validateEntity(
         tx,
         "adjustments_transaction",
         this.adjustment_id,
-        "reference_transaction error : adjustments_transaction_id"
+        "reference_transaction error : adjustments_transaction_id",
       );
       this.adjustment_version = this.adjustment_version ? +this.adjustment_version : FindAdjust.version;
     }

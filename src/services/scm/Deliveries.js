@@ -113,26 +113,28 @@ export class ServicesDeliveries {
       dataWithoutItem.unique_code = Ucode;
     }
 
-    // handle to (contact)
-    if (this.to && this.reference_to === "contact") {
-      const findContact = await validateEntity(tx, "contacts", this.to, "contact");
-      if (findContact) {
-        this.to_name = this.to_name ? this.to_name : findContact.name;
-        this.to_version = this.to_version ? +this.to_version : +findContact.version;
+    if (!existingData) {
+      // handle to (contact)
+      if (this.to && this.reference_to === "contact") {
+        const findContact = await validateEntity(tx, "contacts", this.to, "contact");
+        if (findContact) {
+          this.to_name = this.to_name ? this.to_name : findContact.name;
+          this.to_version = this.to_version ? +this.to_version : +findContact.version;
+        }
+      } else if (this.to && this.reference_to === "catalogue") {
+        const findCatalogues = await validateEntity(tx, "catalogues", this.to, "catalogues");
+        if (findCatalogues) {
+          this.to_name = this.to_name ? this.to_name : findCatalogues.name;
+          this.to_version = this.to_version ? +this.to_version : +findCatalogues.version;
+        }
       }
-    } else if (this.to && this.reference_to === "catalogue") {
-      const findCatalogues = await validateEntity(tx, "catalogues", this.to, "catalogues");
-      if (findCatalogues) {
-        this.to_name = this.to_name ? this.to_name : findCatalogues.name;
-        this.to_version = this.to_version ? +this.to_version : +findCatalogues.version;
-      }
-    }
 
-    // handle address
-    if (this.address_id) {
-      const findAddress = await validateEntity(tx, "address", this.address_id, "address");
-      if (findAddress) {
-        this.address_version = this.address_version ? +this.address_version : +findAddress.version;
+      // handle address
+      if (this.address_id) {
+        const findAddress = await validateEntity(tx, "address", this.address_id, "address");
+        if (findAddress) {
+          this.address_version = this.address_version ? +this.address_version : +findAddress.version;
+        }
       }
     }
 

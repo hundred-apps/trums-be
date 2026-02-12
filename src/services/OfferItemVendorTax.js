@@ -93,22 +93,24 @@ export class ServiceOfferItemVendorTax {
       this.unique_id = generateId;
     }
 
-    // handle tax
-    if (this.tax_item_id) {
-      const findTax = await validateEntity(tx, "tax_item", this.tax_item_id, "tax item");
-      if (findTax) {
-        this.tax_value = this.tax_value ? this.tax_value : findTax.tax_value;
+    if (!existingData) {
+      // handle tax
+      if (this.tax_item_id) {
+        const findTax = await validateEntity(tx, "tax_item", this.tax_item_id, "tax item");
+        if (findTax) {
+          this.tax_value = this.tax_value ? this.tax_value : findTax.tax_value;
+        }
       }
-    }
 
-    // handle offers item vendor
-    if (this.offers_item_vendor_id) {
-      const findOfferItemVendor = await validateEntity(
-        tx,
-        "offers_item_vendor",
-        this.offers_item_vendor_id,
-        "offers item vendor"
-      );
+      // handle offers item vendor
+      if (this.offers_item_vendor_id) {
+        const findOfferItemVendor = await validateEntity(
+          tx,
+          "offers_item_vendor",
+          this.offers_item_vendor_id,
+          "offers item vendor",
+        );
+      }
     }
 
     // upsert

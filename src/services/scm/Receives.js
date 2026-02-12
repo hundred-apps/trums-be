@@ -99,7 +99,7 @@ export class ServicesReceives {
       data.unique_code = Ucode;
     }
 
-    if (this.from) {
+    if (this.from && !existingData) {
       const findFrom = await validateEntity(tx, "people", this.from, "people");
       if (findFrom) {
         this.from_name = this.from_name ? this.from_name : findFrom.name;

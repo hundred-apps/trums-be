@@ -102,7 +102,7 @@ export class ServicesItemRequestTrail {
     }
 
     // handle reference
-    if (this.reference) {
+    if (this.reference && !existingData) {
       switch (this.reference) {
         case "po":
           const findPO = await validateEntity(tx, "purchase_order", this.reference_id, "purchase order");
@@ -134,7 +134,7 @@ export class ServicesItemRequestTrail {
       }
     }
 
-    if (this.item_request_id) {
+    if (this.item_request_id && !existingData) {
       const findItemRequest = await validateEntity(tx, "item_request", this.item_request_id, "item request");
 
       this.item_request_version = this.item_request_version ?? findItemRequest.version;
@@ -142,12 +142,12 @@ export class ServicesItemRequestTrail {
 
     if (this.status === "done") {
       const item_request_id = existingData.item_request_id ?? this.item_request_id;
-      const findItemRequest = await validateEntity(tx, "item_request", item_request_id, "item request");
+      // const findItemRequest = await validateEntity(tx, "item_request", item_request_id, "item request");
 
       const log = await tx.logs.findFirst({
         where: {
           reference: "item_request",
-          reference_id: findItemRequest.unique_id,
+          reference_id: item_request_id,
           key: "request_qty",
         },
         orderBy: { version: "desc" },
@@ -176,11 +176,11 @@ export class ServicesItemRequestTrail {
       const updateItemRequest = await new ServicesItemRequest(data).upsert(tx);
     } else if (this.status === "rejected") {
       const item_request_id = existingData.item_request_id ?? this.item_request_id;
-      const findItemRequest = await validateEntity(tx, "item_request", item_request_id, "item request");
+      // const findItemRequest = await validateEntity(tx, "item_request", item_request_id, "item request");
 
       // ambil log yang sesuai
       const logs = await tx.logs.findMany({
-        where: { reference: "item_request", reference_id: findItemRequest.unique_id },
+        where: { reference: "item_request", reference_id: item_request_id },
         orderBy: { version: "desc" },
       });
 

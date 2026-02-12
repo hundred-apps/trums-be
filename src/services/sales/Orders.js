@@ -107,30 +107,32 @@ export class ServicesOrders {
         data.unique_code = Ucode;
       }
 
-      // Handle customer
-      const customer = await validateEntity(tx, "contacts", data.customer_id, "Customer");
-      if (customer) {
-        data.customer_name = data.customer_name || customer.name;
-        data.customer_version = +(data.customer_version || customer.version);
-      }
+      if (!existingData) {
+        // Handle customer
+        const customer = await validateEntity(tx, "contacts", data.customer_id, "Customer");
+        if (customer) {
+          data.customer_name = data.customer_name || customer.name;
+          data.customer_version = +(data.customer_version || customer.version);
+        }
 
-      // Handle delivery address
-      const deliveryAddress = await validateEntity(tx, "address", data.delivery_address_id, "Delivery address");
-      if (deliveryAddress) {
-        data.delivery_address_version = +(data.delivery_address_version || deliveryAddress.version);
-      }
+        // Handle delivery address
+        const deliveryAddress = await validateEntity(tx, "address", data.delivery_address_id, "Delivery address");
+        if (deliveryAddress) {
+          data.delivery_address_version = +(data.delivery_address_version || deliveryAddress.version);
+        }
 
-      // Handle billing address
-      const billingAddress = await validateEntity(tx, "address", data.billing_address_id, "Billing address");
-      if (billingAddress) {
-        data.billing_address_version = +(data.billing_address_version || billingAddress.version);
-      }
+        // Handle billing address
+        const billingAddress = await validateEntity(tx, "address", data.billing_address_id, "Billing address");
+        if (billingAddress) {
+          data.billing_address_version = +(data.billing_address_version || billingAddress.version);
+        }
 
-      // Handle payment term
-      const paymentTerm = await validateEntity(tx, "payment_terms", data.payment_term_id, "Payment term");
-      if (paymentTerm) {
-        data.payment_term_unit = data.payment_term_unit || paymentTerm.unit;
-        data.payment_term_value = data.payment_term_value || paymentTerm.value;
+        // Handle payment term
+        const paymentTerm = await validateEntity(tx, "payment_terms", data.payment_term_id, "Payment term");
+        if (paymentTerm) {
+          data.payment_term_unit = data.payment_term_unit || paymentTerm.unit;
+          data.payment_term_value = data.payment_term_value || paymentTerm.value;
+        }
       }
 
       // upsert

@@ -88,7 +88,7 @@ export class ServicesPurchaseOrderItemTaxs {
       this.unique_id = generateId;
     }
 
-    if (this.tax_id) {
+    if (this.tax_id && !existingData) {
       const findTax = await validateEntity(tx, "taxs", this.tax_id, "tax");
       if (findTax) {
         this.tax_name = this.tax_name ? this.tax_name : findTax.tax_name;

@@ -9,6 +9,7 @@ import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagModel from "../models/PricetagModel";
 import { HandleLog } from "./Log";
+import { ServicePaymentTerms } from "./PaymentTerms";
 import { ServicePricetagCondition } from "./PricetagCondition";
 import { ServicePricetagItem } from "./PricetagItem";
 
@@ -39,6 +40,7 @@ export class ServicePriceTag {
   pricetag_item = [];
   condition = [];
   files = [];
+  payment_terms = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -133,31 +135,33 @@ export class ServicePriceTag {
         }
       }
 
-      if (data.owner_id) {
-        const findOwner = await validateEntity(tx, "contacts", data.owner_id, "pricetag error : owner");
-      }
+      if (!existingData) {
+        if (data.owner_id) {
+          const findOwner = await validateEntity(tx, "contacts", data.owner_id, "pricetag error : owner");
+        }
 
-      if (data.to_id) {
-        const FindTo = await validateEntity(tx, "contacts", data.to_id, "pricetag error : to");
-        data.to_version = data.to_version ? +data.to_version : FindTo.version;
-      }
+        if (data.to_id) {
+          const FindTo = await validateEntity(tx, "contacts", data.to_id, "pricetag error : to");
+          data.to_version = data.to_version ? +data.to_version : FindTo.version;
+        }
 
-      if (data.pic_id) {
-        const findContact = await validateEntity(tx, "contacts", data.pic_id, "pricetag error : pic");
-        data.pic_version = data.pic_version ? +data.pic_version : findContact.version;
-        data.pic_name = data.pic_name ? data.pic_name : findContact.name;
-      }
+        if (data.pic_id) {
+          const findContact = await validateEntity(tx, "contacts", data.pic_id, "pricetag error : pic");
+          data.pic_version = data.pic_version ? +data.pic_version : findContact.version;
+          data.pic_name = data.pic_name ? data.pic_name : findContact.name;
+        }
 
-      if (data.reference === "canvassing") {
-        if (!data.reference_id) throw new Error("pricetag error : reference_id is required");
-        const findCanvasssing = await validateEntity(
-          tx,
-          "canvassing",
-          data.reference_id,
-          "pricetag error : canvassing",
-        );
-        if (data.reference_version)
-          data.reference_version = data.reference_version ? +data.reference_version : findCanvasssing.version;
+        if (data.reference === "canvassing") {
+          if (!data.reference_id) throw new Error("pricetag error : reference_id is required");
+          const findCanvasssing = await validateEntity(
+            tx,
+            "canvassing",
+            data.reference_id,
+            "pricetag error : canvassing",
+          );
+          if (data.reference_version)
+            data.reference_version = data.reference_version ? +data.reference_version : findCanvasssing.version;
+        }
       }
 
       // handle file
@@ -199,6 +203,17 @@ export class ServicePriceTag {
         for (const dataCondition of condition) {
           dataCondition.tag_id = result.unique_id;
           const upsertCondition = await new ServicePricetagCondition(dataCondition).upsert(tx);
+        }
+      }
+
+      if (payment_terms && payment_terms.length > 0) {
+        for (const term of payment_terms) {
+          term.reference = "offer";
+          term.reference_id = result.unique_id;
+          term.created_by = data.created_by;
+
+          const servicePaymentTerms = new ServicePaymentTerms(term);
+          const upsertTerm = await servicePaymentTerms.upsert(tx);
         }
       }
 

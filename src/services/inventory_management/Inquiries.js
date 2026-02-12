@@ -174,41 +174,48 @@ export class ServicesInquiries {
         dataInquiries.unique_code = Ucode;
       }
 
-      // request_by
-      if (dataInquiries.request_by_id) {
-        const FindRequest = await validateEntity(
-          tx,
-          "contacts",
-          dataInquiries.request_by_id,
-          "inquiries error : request_by (contact)",
-        );
-        dataInquiries.request_by_version = dataInquiries.request_by_version
-          ? +dataInquiries.request_by_version
-          : FindRequest.version;
-      }
+      if (!existingData) {
+        // request_by
+        if (dataInquiries.request_by_id) {
+          const FindRequest = await validateEntity(
+            tx,
+            "contacts",
+            dataInquiries.request_by_id,
+            "inquiries error : request_by (contact)",
+          );
+          dataInquiries.request_by_version = dataInquiries.request_by_version
+            ? +dataInquiries.request_by_version
+            : FindRequest.version;
+        }
 
-      // request_to
-      if (dataInquiries.request_to_id) {
-        const FindRequestTo = await validateEntity(tx, "contacts", dataInquiries.request_to_id, "request_to (contact)");
-        dataInquiries.request_to_version = dataInquiries.request_to_version
-          ? +dataInquiries.request_to_version
-          : FindRequestTo.version;
-      }
+        // request_to
+        if (dataInquiries.request_to_id) {
+          const FindRequestTo = await validateEntity(
+            tx,
+            "contacts",
+            dataInquiries.request_to_id,
+            "request_to (contact)",
+          );
+          dataInquiries.request_to_version = dataInquiries.request_to_version
+            ? +dataInquiries.request_to_version
+            : FindRequestTo.version;
+        }
 
-      // address
-      if (dataInquiries.address_id) {
-        const FindAddress = await validateEntity(tx, "address", dataInquiries.address_id, "address");
-        dataInquiries.address_version = dataInquiries.address_version
-          ? +dataInquiries.address_version
-          : FindAddress.version;
-      }
+        // address
+        if (dataInquiries.address_id) {
+          const FindAddress = await validateEntity(tx, "address", dataInquiries.address_id, "address");
+          dataInquiries.address_version = dataInquiries.address_version
+            ? +dataInquiries.address_version
+            : FindAddress.version;
+        }
 
-      // location
-      if (dataInquiries.location_id) {
-        const FindLocation = await validateEntity(tx, "catalogues", dataInquiries.location_id, "location");
-        dataInquiries.location_version = dataInquiries.location_version
-          ? +dataInquiries.location_version
-          : FindLocation.version;
+        // location
+        if (dataInquiries.location_id) {
+          const FindLocation = await validateEntity(tx, "catalogues", dataInquiries.location_id, "location");
+          dataInquiries.location_version = dataInquiries.location_version
+            ? +dataInquiries.location_version
+            : FindLocation.version;
+        }
       }
 
       // const upsert = await ps.$transaction(async (tx) => {

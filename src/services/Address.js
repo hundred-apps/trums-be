@@ -130,10 +130,12 @@ export class ServiceAddress {
         this.contact_version = this.contact_version || contact.version;
       }
     } else {
-      const contact = await validateEntity(tx, "contacts", this.contact_id, "contact");
-      this.contact_id = contact.unique_id;
-      this.contact_name = contact.name;
-      this.contact_version = this.contact_version || contact.version;
+      if (!existingData) {
+        const contact = await validateEntity(tx, "contacts", this.contact_id, "contact");
+        this.contact_id = contact.unique_id;
+        this.contact_name = contact.name;
+        this.contact_version = this.contact_version || contact.version;
+      }
     }
 
     if (this.village_id) {

@@ -98,16 +98,18 @@ export class ServicePurchaseOrderBank {
 
       if (data.bank_account_version) data.bank_account_version = +data.bank_account_version;
 
-      if (data.bank_account_id) {
-        const findBank = await validateEntity(tx, "bank_accounts", data.bank_account_id, "bank accounts");
-        data.bank_account_name = data.bank_account_name ?? findBank.bank_name;
-        data.bank_account_version = data.bank_account_version ?? findBank.version;
-      }
+      if (!existingData) {
+        if (data.bank_account_id) {
+          const findBank = await validateEntity(tx, "bank_accounts", data.bank_account_id, "bank accounts");
+          data.bank_account_name = data.bank_account_name ?? findBank.bank_name;
+          data.bank_account_version = data.bank_account_version ?? findBank.version;
+        }
 
-      if (data.reference === "purchase_order") {
-        const findPo = await validateEntity(tx, "purchase_order", data.reference_id, "purchase order");
-      } else if (data.reference === "invoice") {
-        const findInvoice = await validateEntity(tx, "invoices", data.reference_id, "invoice");
+        if (data.reference === "purchase_order") {
+          const findPo = await validateEntity(tx, "purchase_order", data.reference_id, "purchase order");
+        } else if (data.reference === "invoice") {
+          const findInvoice = await validateEntity(tx, "invoices", data.reference_id, "invoice");
+        }
       }
 
       // upsert

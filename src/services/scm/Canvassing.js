@@ -10,6 +10,7 @@ import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
 import { HandleLog } from "../Log";
+import { ServicePaymentTerms } from "../PaymentTerms";
 import { ServicesCanvassingItem } from "./CanvassingItem";
 import { ServiceCanvassingItemVendorSummery } from "./CanvassingItemVendorSummery";
 
@@ -34,6 +35,7 @@ export class ServicesCanvassing {
   canvassing_item = [];
   files = [];
   reference_transaction = [];
+  payment_terms = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -136,7 +138,7 @@ export class ServicesCanvassing {
         }
 
         // handle address
-        if (dataWithOutItem.address_id) {
+        if (dataWithOutItem.address_id && !existingData) {
           const findAddress = await validateEntity(tx, "address", dataWithOutItem.address_id, "address");
           if (findAddress)
             dataWithOutItem.address_version = dataWithOutItem.address_version
@@ -202,6 +204,17 @@ export class ServicesCanvassing {
             item_summery.created_by = dataWithOutItem.created_by;
 
             const UpsertItemSummery = await new ServiceCanvassingItemVendorSummery(item_summery).upsert(tx);
+          }
+        }
+
+        if (payment_terms && payment_terms.length > 0) {
+          for (const term of payment_terms) {
+            term.reference = "rab";
+            term.reference_id = result.unique_id;
+            term.created_by = dataWithOutItem.created_by;
+
+            const servicePaymentTerms = new ServicePaymentTerms(term);
+            const upsertTerm = await servicePaymentTerms.upsert(tx);
           }
         }
 

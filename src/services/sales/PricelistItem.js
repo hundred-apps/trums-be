@@ -99,13 +99,15 @@ export class ServicePricelistItem {
       dataItem.unique_id = generateId;
     }
 
-    if (dataItem.inventory_id) {
-      const findInventory = await validateEntity(tx, "inventories", dataItem.inventory_id, "inventory");
-      dataItem.inventory_version = dataItem.inventory_version ? +dataItem.inventory_version : findInventory.version;
-    }
+    if (!existingData) {
+      if (dataItem.inventory_id) {
+        const findInventory = await validateEntity(tx, "inventories", dataItem.inventory_id, "inventory");
+        dataItem.inventory_version = dataItem.inventory_version ? +dataItem.inventory_version : findInventory.version;
+      }
 
-    if (dataItem.pricelist_id) {
-      const FindPricelist = await validateEntity(tx, "pricelist", dataItem.pricelist_id, "pricelist");
+      if (dataItem.pricelist_id) {
+        const FindPricelist = await validateEntity(tx, "pricelist", dataItem.pricelist_id, "pricelist");
+      }
     }
 
     const result = await tx.pricelist_item.upsert({

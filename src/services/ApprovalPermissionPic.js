@@ -77,13 +77,24 @@ export class ServiceApprovalPermissionPic {
       this.unique_id = uid;
     }
 
-    if (this.permission_id) {
-      const FindPermission = await validateEntity(
-        tx,
-        "permissions",
-        this.permission_id,
-        "approve permission pic error : permission"
-      );
+    if (!existingData) {
+      if (this.permission_id) {
+        const FindPermission = await validateEntity(
+          tx,
+          "permissions",
+          this.permission_id,
+          "approve permission pic error : permission",
+        );
+      }
+
+      if (this.departement_id) {
+        const FindDepartement = await validateEntity(
+          tx,
+          "departements",
+          this.departement_id,
+          "approve permission pic error : departement",
+        );
+      }
     }
 
     const permissionId = this.permission_id ?? existingData.permission_id;
@@ -104,15 +115,6 @@ export class ServiceApprovalPermissionPic {
         created_by: this.created_by,
         position_id: this.position_id,
       }).upsert(tx);
-    }
-
-    if (this.departement_id) {
-      const FindDepartement = await validateEntity(
-        tx,
-        "departements",
-        this.departement_id,
-        "approve permission pic error : departement"
-      );
     }
 
     // upsert

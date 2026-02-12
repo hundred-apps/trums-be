@@ -95,9 +95,10 @@ export class ServiceBankAccounts {
         this.bank_id = await banks.unique_id;
       }
     } else {
-      const findBank = await validateEntity(tx, "banks", this.bank_id, "bank");
-
-      this.bank_name = findBank.bank_name;
+      if (!existingData) {
+        const findBank = await validateEntity(tx, "banks", this.bank_id, "bank");
+        this.bank_name = findBank.bank_name;
+      }
     }
 
     // const upsert = await ps.$transaction(async (tx) => {

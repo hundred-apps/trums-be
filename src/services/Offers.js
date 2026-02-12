@@ -136,14 +136,16 @@ export class ServiceOffers {
       dataOffers.unique_id = generateId;
     }
 
-    if (this.contact_id) {
-      const findContact = await validateEntity(tx, "contacts", this.contact_id, "offers error : contact");
-      if (findContact) this.contact_version = this.contact_version ? +this.contact_version : findContact.version;
-    }
+    if (!existingData) {
+      if (this.contact_id) {
+        const findContact = await validateEntity(tx, "contacts", this.contact_id, "offers error : contact");
+        if (findContact) this.contact_version = this.contact_version ? +this.contact_version : findContact.version;
+      }
 
-    if (this.location_id) {
-      const findLocation = await validateEntity(tx, "catalogues", this.location_id, "offers error : ");
-      if (findLocation) this.location_version = this.location_version ? +this.location_version : findLocation.version;
+      if (this.location_id) {
+        const findLocation = await validateEntity(tx, "catalogues", this.location_id, "offers error : ");
+        if (findLocation) this.location_version = this.location_version ? +this.location_version : findLocation.version;
+      }
     }
 
     try {
