@@ -25,12 +25,12 @@ export const HelperRefPaymentTerms = async (existingData) => {
 export const GetPaymentTerms = async (existingData, reference) => {
   existingData.payment_terms = null;
 
-  const findPaymentTerms = await PaymentTermsModel.findFirst({
+  const findPaymentTerms = await PaymentTermsModel.findMany({
     where: {
       reference: reference,
       reference_id: existingData.unique_id,
     },
   });
 
-  if (findPaymentTerms) existingData.payment_terms = findPaymentTerms;
+  if (findPaymentTerms && findPaymentTerms.length > 0) existingData.payment_terms = findPaymentTerms;
 };
