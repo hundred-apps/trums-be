@@ -5,6 +5,7 @@ import PaymentTermsModel from "../models/PaymentTerms";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
 import { ValidateEnum } from "../libs/ValidateEnum";
+import { HelperRefPaymentTerms } from "../helper/HelperPaymentTerms";
 
 const model = PaymentTermsModel;
 
@@ -49,6 +50,8 @@ export class ServicePaymentTerms {
       },
     });
 
+    await HelperRefPaymentTerms(existingData);
+
     return existingData;
   }
 
@@ -69,6 +72,10 @@ export class ServicePaymentTerms {
         people: true,
       },
     });
+
+    for (const element of get) {
+      await HelperRefPaymentTerms(element);
+    }
 
     return {
       current_page: parseInt(page),

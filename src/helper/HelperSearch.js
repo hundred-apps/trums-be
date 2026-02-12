@@ -6,6 +6,7 @@ import { CanvassingRelation } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
 import { InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
 import { ReferenceMoveItem } from "./HelperInventoryMoveItem";
+import { HelperRefPaymentTerms } from "./HelperPaymentTerms";
 
 const file = [
   "people",
@@ -124,6 +125,10 @@ export const HelperRelation = async (data, table, reference) => {
     } else if (table === "inventory_movement_item") {
       for (const item of data) {
         await ReferenceMoveItem(item);
+      }
+    } else if (table === "payment_terms") {
+      for (const item of data) {
+        await HelperRefPaymentTerms(item);
       }
     }
   }

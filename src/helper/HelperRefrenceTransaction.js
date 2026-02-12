@@ -1,6 +1,7 @@
 import TableConfig from "../config/TableConfig";
 import ContactModel from "../models/ContactModel";
 import InvoicesModel from "../models/finance_management/InvoicesModel";
+import PriceTagModel from "../models/PricetagModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import CanvassingItemModel from "../models/scm/CanvassingItemModel";
@@ -111,6 +112,12 @@ export const GetRefTransaction = async (existingData) => {
           where: { unique_id: existingData.reference_id },
         });
         existingData.data_reference = findInvoice ?? null;
+        break;
+      case "pricetag":
+        const findPricetag = await PriceTagModel.findUnique({
+          where: { unique_id: existingData.reference_id },
+        });
+        existingData.data_reference = findPricetag ?? null;
         break;
 
       default:
