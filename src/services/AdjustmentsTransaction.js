@@ -76,7 +76,7 @@ export class ServiceAdjustmentsTransaction {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -93,70 +93,68 @@ export class ServiceAdjustmentsTransaction {
       data.unique_code = Ucode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // if (!data.unique_code && !existingData.unique_code) {
-      //   const Ucode = await generatePricetagCode(tx.adjustments_transaction, `ADJTRS/TMP`.toUpperCase());
-      //   data.unique_code = Ucode;
-      // }
+    // if (!data.unique_code && !existingData.unique_code) {
+    //   const Ucode = await generatePricetagCode(tx.adjustments_transaction, `ADJTRS/TMP`.toUpperCase());
+    //   data.unique_code = Ucode;
+    // }
 
-      // upsert
-      const result = await tx.adjustments_transaction.upsert({
-        where: {
-          unique_id: data.unique_id,
-        },
-        update: {
-          ...data,
-          updated_at: generateDate,
-          version: newVersion,
-        },
-        create: {
-          ...data,
-          created_at: generateDate,
-          updated_at: generateDate,
-          version: newVersion,
-        },
-      });
-
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      if (reference_transaction && reference_transaction.length >= 1) {
-        for (const e of reference_transaction) {
-          e.adjustment_id = result.unique_id;
-          e.adjustment_version = result.version;
-
-          const UpsertRefTransaction = await new ServiceRefrenceTransaction(e).upsert(tx);
-        }
-      }
-
-      // insert log
-      const dataLog = {
-        dataLog: data,
-        reference: "adjustments_transaction",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: data.created_by,
+    // upsert
+    const result = await tx.adjustments_transaction.upsert({
+      where: {
+        unique_id: data.unique_id,
+      },
+      update: {
+        ...data,
+        updated_at: generateDate,
         version: newVersion,
-      };
+      },
+      create: {
+        ...data,
+        created_at: generateDate,
+        updated_at: generateDate,
+        version: newVersion,
+      },
+    });
 
-      const log = await new HandleLog(dataLog);
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
 
-      const insertLog = await log.create(tx.logs);
+    if (reference_transaction && reference_transaction.length >= 1) {
+      for (const e of reference_transaction) {
+        e.adjustment_id = result.unique_id;
+        e.adjustment_version = result.version;
 
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
+        const UpsertRefTransaction = await new ServiceRefrenceTransaction(e).upsert(tx);
       }
+    }
 
-      return tx.adjustments_transaction.findUnique({
-        where: { unique_id: result.unique_id },
-        include: config.includes,
-      });
+    // insert log
+    const dataLog = {
+      dataLog: data,
+      reference: "adjustments_transaction",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: data.created_by,
+      version: newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    const find = await tx.adjustments_transaction.findUnique({
+      where: { unique_id: result.unique_id },
+      include: config.includes,
     });
 
     return {
       success: true,
-      message: upsert,
+      message: find,
     };
   }
 

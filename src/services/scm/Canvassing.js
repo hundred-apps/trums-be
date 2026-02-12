@@ -120,8 +120,14 @@ export class ServicesCanvassing {
     ]);
 
     // setup data
-    const { canvassing_items, files, canvassing_items_vendor_summery, reference_transaction, ...dataWithOutItem } =
-      this;
+    const {
+      canvassing_items,
+      files,
+      canvassing_items_vendor_summery,
+      reference_transaction,
+      payment_terms,
+      ...dataWithOutItem
+    } = this;
     dataWithOutItem.unique_id ||= await GenerateString();
 
     // simpan path untuk rollback jika error

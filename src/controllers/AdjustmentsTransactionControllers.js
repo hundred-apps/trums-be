@@ -20,7 +20,10 @@ AdjustmentsTransactionControllers.post(`/adjustments-transaction-create`, Verify
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const AMTransaction = await new ServiceAdjustmentsTransaction(data);
-    const upsert = await AMTransaction.upsert();
+
+    const upsert = await ps.$transaction(async (tx) => {
+      return await AMTransaction.upsert(tx);
+    });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

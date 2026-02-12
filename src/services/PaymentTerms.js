@@ -84,6 +84,9 @@ export class ServicePaymentTerms {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (this.value) this.value = +this.value;
+    if (this.duration) this.duration = +this.duration;
+
     if (!this.unique_id) {
       const generateId = await GenerateString();
       this.unique_id = generateId;

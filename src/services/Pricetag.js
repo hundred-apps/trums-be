@@ -12,6 +12,7 @@ import { HandleLog } from "./Log";
 import { ServicePaymentTerms } from "./PaymentTerms";
 import { ServicePricetagCondition } from "./PricetagCondition";
 import { ServicePricetagItem } from "./PricetagItem";
+import { ServiceRefrenceTransaction } from "./RefrenceTransaction";
 
 const model = PriceTagModel;
 const config = TableConfig["pricetag"];
@@ -41,6 +42,7 @@ export class ServicePriceTag {
   condition = [];
   files = [];
   payment_terms = [];
+  ref_trans_adj = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -110,7 +112,7 @@ export class ServicePriceTag {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { pricetag_item, condition, files, ...data } = await this;
+    const { pricetag_item, condition, ref_trans_adj, payment_terms, files, ...data } = await this;
     data.version = +newVersion;
     savedFiles = files;
 
@@ -119,6 +121,7 @@ export class ServicePriceTag {
     if (data.version) data.version = +data.version;
     if (data.reference_version) data.reference_version = +data.reference_version;
     if (data.to_version) data.to_version = +data.to_version;
+    if (data.pic_version) data.pic_version = +data.pic_version;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -203,6 +206,16 @@ export class ServicePriceTag {
         for (const dataCondition of condition) {
           dataCondition.tag_id = result.unique_id;
           const upsertCondition = await new ServicePricetagCondition(dataCondition).upsert(tx);
+        }
+      }
+
+      if (ref_trans_adj && ref_trans_adj.length > 0) {
+        for (const adj of ref_trans_adj) {
+          adj.reference = "pricetag";
+          adj.reference_id = result.unique_id;
+          adj.created_by = data.created_by;
+
+          const upsertAdj = await new ServiceRefrenceTransaction(adj).upsert(tx);
         }
       }
 

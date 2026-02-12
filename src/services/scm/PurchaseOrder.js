@@ -132,7 +132,8 @@ export class HandlePurchaseOrder {
     let savedFiles = [];
 
     try {
-      const { item, item_request_trail, files, reference_transaction, purchase_order_bank, ...data } = this;
+      const { item, item_request_trail, files, reference_transaction, purchase_order_bank, payment_terms, ...data } =
+        this;
       const timestamp = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
