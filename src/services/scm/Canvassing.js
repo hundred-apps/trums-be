@@ -134,6 +134,7 @@ export class ServicesCanvassing {
     savedFiles = files;
 
     if (dataWithOutItem.tempo_value) dataWithOutItem.tempo_value = +dataWithOutItem.tempo_value;
+    if (dataWithOutItem.address_version) dataWithOutItem.address_version = +dataWithOutItem.address_version;
 
     // transaction
     return ps.$transaction(async (tx) => {
