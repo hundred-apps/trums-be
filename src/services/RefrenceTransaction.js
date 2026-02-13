@@ -22,6 +22,7 @@ export class ServiceRefrenceTransaction {
   party_type = "";
   party_id = ""; // relasi tapi dynamic seperti refrence
   type = "";
+  include = true;
   version = 0;
   created_by = "";
 
@@ -96,6 +97,10 @@ export class ServiceRefrenceTransaction {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (this.value) this.value = +this.value;
+    if (this.amount) this.amount = +this.amount;
+    if (this.include) this.include = JSON.parse(this.include);
 
     if (!this.unique_id) {
       const uid = await GenerateString();

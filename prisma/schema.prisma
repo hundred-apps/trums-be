@@ -59,6 +59,7 @@ model reference_transaction_adjustment {
   party_id           String?             @db.VarChar(64) // relasi tapi dynamic seperti refrence
   version            Int?                @default(1)
   type               reference_trx_type?
+  include            Boolean?            @default(false)
   created_by         String?
   created_at         Int?
   updated_at         Int?
