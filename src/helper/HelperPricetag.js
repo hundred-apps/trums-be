@@ -1,4 +1,5 @@
 import ps from "../models/PrismaModel";
+import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
 import { HelperGetFiles } from "./HelperFiles";
@@ -25,6 +26,19 @@ export const PricetagRelation = async (existingData) => {
 
   await HelperRefrencePricetag(existingData);
   await GetPaymentTerms(existingData, "offer");
+
+  existingData.reference_transaction_adjustment = null;
+
+  const findRefTransAdj = await ReferenceTransactionAdjustmentModel.findMany({
+    where: {
+      reference: "pricetag",
+      reference_id: existingData.unique_id,
+    },
+  });
+
+  if (findRefTransAdj && findRefTransAdj.length > 0) {
+    existingData.reference_transaction_adjustment = findRefTransAdj;
+  }
 
   const findFiles = await HelperGetFiles("pricetag", existingData.unique_id);
   existingData.files = findFiles;
