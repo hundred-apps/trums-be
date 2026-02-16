@@ -85,6 +85,8 @@ export const GetRefTransaction = async (existingData) => {
   existingData.data_reference = null;
   existingData.party = null;
 
+  existingData.amount = parseFloat(existingData.amount);
+
   if (existingData?.reference_id) {
     switch (existingData.reference) {
       case "po":
