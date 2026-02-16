@@ -1,3 +1,4 @@
+import TableConfig from "../config/TableConfig";
 import ps from "../models/PrismaModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import { CatalogueExample } from "../services/Catalogues";
@@ -5,6 +6,9 @@ import { ServiceContact } from "../services/Contact";
 import { HelperGetFiles } from "./HelperFiles";
 import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
 import { GetPaymentTerms } from "./HelperPaymentTerms";
+import { GetRefTransaction } from "./HelperRefrenceTransaction";
+
+const config = TableConfig["reference_transaction_adjustment"];
 
 export const PricetagRelation = async (existingData) => {
   if (existingData.pricetag_condition)
@@ -34,9 +38,13 @@ export const PricetagRelation = async (existingData) => {
       reference: "pricetag",
       reference_id: existingData.unique_id,
     },
+    include: config.includes,
   });
 
   if (findRefTransAdj && findRefTransAdj.length > 0) {
+    for (const item of findRefTransAdj) {
+      await GetRefTransaction(item);
+    }
     existingData.reference_transaction_adjustment = findRefTransAdj;
   }
 
