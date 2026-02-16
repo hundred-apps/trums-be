@@ -101,6 +101,7 @@ export class ServiceRefrenceTransaction {
     if (this.value) this.value = +this.value;
     if (this.amount) this.amount = +this.amount;
     if (this.include) this.include = JSON.parse(this.include);
+    if (this.adjustment_version) this.adjustment_version = +this.adjustment_version;
 
     if (!this.unique_id) {
       const uid = await GenerateString();
