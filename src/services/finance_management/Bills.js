@@ -31,8 +31,6 @@ export class ServiceBills {
   due_date = 0;
   tempo = false;
   payment_term_id = "";
-  payment_term_value = 0;
-  payment_term_unit = "";
   payment_method = 0;
   status = "";
   created_by = "";
@@ -107,7 +105,6 @@ export class ServiceBills {
     if (data.to_address_version) data.to_address_version = +data.to_address_version;
     if (data.recipient_bank) data.recipient_bank = +data.recipient_bank;
     if (data.due_date) data.due_date = +data.due_date;
-    if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.payment_method) data.payment_method = +data.payment_method;
     if (data.tempo) data.tempo = data.tempo ? true : false;
 

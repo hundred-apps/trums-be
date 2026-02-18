@@ -1439,8 +1439,6 @@ const TableConfig = {
       "delivery_address_id",
       "billing_address_id",
       "payment_term_id",
-      "payment_term_value",
-      "payment_term_unit",
     ],
     model: OrdersModel,
     includes: {
@@ -1561,7 +1559,6 @@ const TableConfig = {
       "account_bank_name",
       "account_bank_number",
       "payment_term_id",
-      "payment_term_unit",
     ],
     model: BillsModel,
     includes: {
@@ -1600,7 +1597,6 @@ const TableConfig = {
       "billing_address_id",
       "account_id",
       "account_name",
-      "payment_term_unit",
       "recipient_bank",
       "account_bank_name",
       "account_bank_number",

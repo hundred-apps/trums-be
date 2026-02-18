@@ -24,8 +24,6 @@ export class ServicesOrders {
   payment_method = "";
   is_tempo = false;
   payment_term_id = "";
-  payment_term_value = "";
-  payment_term_unit = "";
   total_amount = 0;
   status = "";
   created_by = "";
@@ -129,10 +127,6 @@ export class ServicesOrders {
 
         // Handle payment term
         const paymentTerm = await validateEntity(tx, "payment_terms", data.payment_term_id, "Payment term");
-        if (paymentTerm) {
-          data.payment_term_unit = data.payment_term_unit || paymentTerm.unit;
-          data.payment_term_value = data.payment_term_value || paymentTerm.value;
-        }
       }
 
       // upsert

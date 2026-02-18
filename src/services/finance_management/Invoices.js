@@ -7,6 +7,7 @@ import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InvoicesModel from "../../models/finance_management/InvoicesModel";
 import ps from "../../models/PrismaModel";
 import { ServicesFiles } from "../Files";
@@ -45,8 +46,7 @@ export class ServiceInvoices {
   account_name = "";
   account_version = "";
   payment_term = "";
-  payment_term_value = 0;
-  payment_term_unit = "";
+  payment_term_id = "";
   payment_method = "";
   recipient_bank = "";
   account_bank_name = "";
@@ -139,7 +139,6 @@ export class ServiceInvoices {
     if (data.invoice_date) data.invoice_date = +data.invoice_date;
     if (data.due_date) data.due_date = +data.due_date;
     if (data.billing_address_version) data.billing_address_version = +data.billing_address_version;
-    if (data.payment_term_value) data.payment_term_value = +data.payment_term_value;
     if (data.received_date) data.received_date = +data.received_date;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
     if (data.vendor_version) data.vendor_version = +data.vendor_version;
@@ -203,13 +202,17 @@ export class ServiceInvoices {
         }
 
         // Handle account
-        if (data.account_id) {
+        if (data.account_id && !existingData) {
           const findAccount = await tx.accounts.findUnique({ where: { unique_id: data.account_id } });
           if (!findAccount) {
             throw new Error(`invoice error: account_id ${data.account_id} not found`);
           }
           data.account_name = data.account_name || findAccount.name;
           data.account_version = +(data.account_version || findAccount.version);
+        }
+
+        if (data.payment_term_id && !existingData) {
+          const findAccount = await validateEntity(tx, "payment_terms", data.payment_term_id, "payment term");
         }
 
         // upsert
