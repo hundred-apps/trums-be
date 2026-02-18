@@ -19,6 +19,7 @@ export class ServicePaymentTerms {
   unit = "";
   term_of_payment = "";
   duration = 0;
+  order = 0;
   created_by = "";
 
   constructor(data) {
@@ -93,6 +94,7 @@ export class ServicePaymentTerms {
 
     if (this.value) this.value = +this.value;
     if (this.duration) this.duration = +this.duration;
+    if (this.order) this.order = +this.order;
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

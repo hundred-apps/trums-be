@@ -584,6 +584,7 @@ model payment_terms {
   unit            unit_term?
   term_of_payment term_of_payment?
   duration        Int?
+  order           Int?
   created_at      Int
   created_by      String? //relasi ke people
   updated_at      Int

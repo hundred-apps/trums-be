@@ -7,6 +7,7 @@ import { HelperGetFiles } from "./HelperFiles";
 import { InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
 import { ReferenceMoveItem } from "./HelperInventoryMoveItem";
 import { HelperRefPaymentTerms } from "./HelperPaymentTerms";
+import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 
 const file = [
   "people",
@@ -129,6 +130,10 @@ export const HelperRelation = async (data, table, reference) => {
     } else if (table === "payment_terms") {
       for (const item of data) {
         await HelperRefPaymentTerms(item);
+      }
+    } else if (table === "purchase_order") {
+      for (const item of data) {
+        await PurchaseOrderRelation(item);
       }
     }
   }

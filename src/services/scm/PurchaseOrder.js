@@ -196,13 +196,15 @@ export class HandlePurchaseOrder {
         }
 
         if (payment_terms && payment_terms.length > 0) {
-          for (const term of payment_terms) {
+          for (let i = 0; i < payment_terms.length; i++) {
+            const term = payment_terms[i];
             term.reference = "po";
             term.reference_id = upsertResult.unique_id;
             term.created_by = data.created_by;
+            term.order = i + 1; // urutan mulai dari 1
 
             const servicePaymentTerms = new ServicePaymentTerms(term);
-            const upsertTerm = await servicePaymentTerms.upsert(tx);
+            await servicePaymentTerms.upsert(tx);
           }
         }
 
