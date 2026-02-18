@@ -401,7 +401,7 @@ const TableConfig = {
     model: BrandsModel,
     includes: {
       parent_brand: true,
-      catalogues: true,
+      // catalogues: true,
     },
   },
   template_checklist: {
