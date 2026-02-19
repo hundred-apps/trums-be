@@ -22,6 +22,7 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
     data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
     // Map penampung
+    const rootFiles = []; // files[i]
     const itemFiles = {}; // { itemIdx: [files] }
     const vendorFiles = {}; // { itemIdx: { vendorIdx: [files] } }
 
@@ -29,23 +30,34 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
     for (const f of files) {
       let m;
 
-      // canvassing_items[i][files]
+      // ✅ ROOT files[i]
+      m = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (m) {
+        rootFiles.push(f);
+        continue;
+      }
+
+      // ✅ canvassing_items[i][files]
       m = f.fieldname.match(/^canvassing_items\[(\d+)\]\[files\]$/);
       if (m) {
         (itemFiles[m[1]] ??= []).push(f);
         continue;
       }
 
-      // canvassing_items[i][canvassing_vendor][j][files]
+      // ✅ canvassing_items[i][canvassing_vendor][j][files]
       m = f.fieldname.match(/^canvassing_items\[(\d+)\]\[canvassing_vendor\]\[(\d+)\]\[files\]$/);
       if (m) {
         const [, i, j] = m;
         vendorFiles[i] ??= {};
         (vendorFiles[i][j] ??= []).push(f);
+        continue;
       }
     }
 
-    // Assign ke body
+    // Assign root files
+    data.files = rootFiles;
+
+    // Assign ke body canvassing
     data.canvassing_items = (data.canvassing_items || []).map((item, i) => ({
       ...item,
       files: itemFiles[i] || [],

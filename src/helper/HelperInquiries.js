@@ -41,6 +41,8 @@ export const RelationInquiries = async (existingData, reference) => {
       await CountStokItemRequest(value);
     }
   }
+
+  await StatusInquiries(existingData);
 };
 
 export const GetCanvassingInquiries = async (existingData, reference) => {
@@ -134,4 +136,38 @@ export const InquiriesGetRelation = async (existingData, reference) => {
   }
 
   return existingData;
+};
+
+export const StatusInquiries = async (existingData) => {
+  const findCavs = await CanvassingModel.findFirst({
+    where: {
+      source_document: existingData.unique_code,
+    },
+  });
+
+  let finalStatus = null;
+
+  if (findCavs) {
+    // Cek PENAWARAN (Prioritas 3)
+    const findPricetag = await PriceTagModel.findFirst({
+      where: {
+        reference: "canvassing",
+        reference_id: findCavs.unique_id,
+      },
+    });
+
+    if (findPricetag) {
+      finalStatus = findPricetag; // PENAWARAN
+    }
+    // Cek RAB (Prioritas 2)
+    else if (findCavs.status === "rab" || findCavs.status === "pending_approval") {
+      finalStatus = findCavs; // RAB
+    }
+    // CANVASSING BIASA (Prioritas 1)
+    else {
+      finalStatus = findCavs; // CANVASSING
+    }
+  }
+
+  existingData.status = finalStatus ?? existingData.status;
 };

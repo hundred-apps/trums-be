@@ -8,6 +8,11 @@ import { InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
 import { ReferenceMoveItem } from "./HelperInventoryMoveItem";
 import { HelperRefPaymentTerms } from "./HelperPaymentTerms";
 import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
+import CanvassingItemModel from "../models/scm/CanvassingItemModel";
+import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
+import CanvassingModel from "../models/scm/CanvassingModel";
+import { TotalCanvassingVendor } from "./HelperItemRequest";
+import PriceTagModel from "../models/PricetagModel";
 
 const file = [
   "people",
@@ -134,6 +139,10 @@ export const HelperRelation = async (data, table, reference) => {
     } else if (table === "purchase_order") {
       for (const item of data) {
         await PurchaseOrderRelation(item);
+      }
+    } else if (table === "item_request") {
+      for (const item of data) {
+        await TotalCanvassingVendor(item);
       }
     }
   }
