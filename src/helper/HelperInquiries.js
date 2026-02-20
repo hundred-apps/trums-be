@@ -157,15 +157,15 @@ export const StatusInquiries = async (existingData) => {
     });
 
     if (findPricetag) {
-      finalStatus = findCavs.status; // PENAWARAN
+      finalStatus = "penawaran"; // PENAWARAN
     }
     // Cek RAB (Prioritas 2)
     else if (findCavs.status === "rab" || findCavs.status === "pending_approval") {
-      finalStatus = findCavs.status; // RAB
+      finalStatus = "rab"; // RAB
     }
     // CANVASSING BIASA (Prioritas 1)
     else {
-      finalStatus = findCavs.status; // CANVASSING
+      finalStatus = "canvassing"; // CANVASSING
     }
   }
 
