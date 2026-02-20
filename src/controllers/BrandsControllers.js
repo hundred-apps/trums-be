@@ -18,8 +18,10 @@ BrandControllers.post(`/brands-create`, VerifyToken(), async (req, res) => {
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const contact = await new ServiceBrands(data);
-    const upsert = await contact.upsert();
+    const brands = await new ServiceBrands(data);
+    const upsert = await ps.$transaction(async (tx) => {
+      return await brands.upsert(tx);
+    });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

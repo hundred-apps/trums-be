@@ -1,3 +1,4 @@
+import { ServiceBrands } from "../services/Brands";
 import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
 
@@ -15,6 +16,18 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
     const existingCatalogue = await tx.catalogues.findFirst({
       where: where,
     });
+
+    if (data.catalogue_brand_name && !data.catalogue_brand_id) {
+      var dataBrands = {
+        name: data.catalogue_brand_name,
+        created_by: data.created_by,
+      };
+
+      const upsert = await new ServiceBrands(dataBrands).upsert(tx);
+      if (!upsert.success) throw new Error("error upsert brands");
+
+      data.catalogue_brand_id = upsert.message.unique_id;
+    }
 
     if (existingCatalogue) {
       // kalau sudah ada, pakai yang existing
@@ -76,6 +89,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
   delete data.catalogue_sn;
   delete data.catalogue_substitutions_id;
   delete data.catalogue_brand_id;
+  delete data.catalogue_brand_name;
 
   return UpsertCatalogue;
 };

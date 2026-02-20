@@ -83,7 +83,7 @@ export class ServiceBrands {
     };
   }
 
-  async upsert() {
+  async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -94,53 +94,64 @@ export class ServiceBrands {
       this.unique_id = uid;
     }
 
-    if (this.name) this.name = this.name.toLowerCase();
+    if (this.name) {
+      this.name = this.name.trim().toLowerCase();
 
-    const upsert = await ps.$transaction(async (tx) => {
-      // upsert
-      const result = await tx.brands.upsert({
+      // const upsert = await ps.$transaction(async (tx) => {
+      const find = await tx.brands.findFirst({
         where: {
-          unique_id: this.unique_id,
-        },
-        update: {
-          ...this,
-          updated_at: generateDate,
-        },
-        create: {
-          ...this,
-          created_at: generateDate,
-          updated_at: generateDate,
+          name: this.name,
         },
       });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
+      if (find) {
+        this.unique_id = find.unique_id;
       }
+    }
 
-      // insert log
-      const dataLog = {
-        dataLog: this,
-        reference: "brands",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
-      };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
-      }
-
-      return result;
+    // upsert
+    const result = await tx.brands.upsert({
+      where: {
+        unique_id: this.unique_id,
+      },
+      update: {
+        ...this,
+        updated_at: generateDate,
+      },
+      create: {
+        ...this,
+        created_at: generateDate,
+        updated_at: generateDate,
+      },
     });
+
+    if (!result) {
+      throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    // insert log
+    const dataLog = {
+      dataLog: this,
+      reference: "brands",
+      reference_id: result.unique_id,
+      action: existingData ? "update" : "add",
+      created_by: this.created_by,
+      version: +newVersion,
+    };
+
+    const log = await new HandleLog(dataLog);
+
+    const insertLog = await log.create(tx.logs);
+
+    if (!insertLog.success) {
+      throw new Error(insertLog.message);
+    }
+
+    // });
 
     return {
       success: true,
-      message: upsert,
+      message: result,
     };
   }
 

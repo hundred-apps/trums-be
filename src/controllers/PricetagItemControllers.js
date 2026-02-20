@@ -13,6 +13,7 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import XLSX from "xlsx";
 import path from "path";
 import { HelperDelete } from "../helper/HelperDelete";
+import { ServicePriceTag } from "../services/Pricetag";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -411,8 +412,8 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
     // ========================================
     // STREAMING EXCEL READ untuk Memory Efficiency
     // ========================================
-    const XLSX = require("xlsx");
-    const fs = require("fs");
+    // const XLSX = require("xlsx");
+    // const fs = require("fs");
 
     const filePath = path.join(__dirname, "../../public/files/", files.filename);
 
@@ -733,6 +734,95 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
       error: error.message,
       stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
     });
+  }
+});
+
+const normalizePrice = (value) => {
+  if (!value) return 0;
+
+  // kalau sudah number
+  if (typeof value === "number") {
+    return parseInt(value.toString().replace(/\./g, ""));
+  }
+
+  // kalau string
+  return parseInt(value.replace(/\./g, ""));
+};
+
+// import catalogue template
+PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.single("file"), async (req, res) => {
+  let savedFiles = null;
+  const files = req.file;
+  var data = await req.body;
+  const { result_token } = req;
+
+  savedFiles = files;
+
+  try {
+    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+
+    if (!files) {
+      return res.status(400).json({
+        success: false,
+        error: "No file uploaded",
+      });
+    }
+
+    if (files) data = { ...data, files: files };
+
+    const filePath = path.join(__dirname, "../../public/files/", files.filename);
+
+    const workbook = XLSX.readFile(filePath);
+
+    const result = [];
+
+    // Loop semua sheet (MAN, CAMC, HOWO, SCANIA, dll)
+    workbook.SheetNames.forEach((sheetName) => {
+      const sheet = workbook.Sheets[sheetName];
+
+      // Convert sheet ke JSON
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: null });
+
+      rows.forEach((row, i) => {
+        result.push({
+          catalogue_brand_name: row["Merk"].toLowerCase() || null,
+          catalogue_name: row["Item"] || null,
+          catalogue_sn: String(row["Part Number"]),
+          price: normalizePrice(row["Harga"]),
+          quantity: row["Stok"] || 0,
+          unit_name: row["Unit"] || null,
+        });
+      });
+    });
+
+    if (result.length > 0) {
+      data = { ...data, pricetag_item: result };
+    }
+
+    const Pricetag = await new ServicePriceTag(data);
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await Pricetag.upsert(tx);
+      },
+      {
+        timeout: 180000, // 3 menit
+        maxWait: 200000,
+      },
+    );
+
+    if (!upsert.success) throw new Error(upsert.message);
+
+    res.json({
+      success: true,
+      total: result.length,
+      data: result,
+    });
+  } catch (error) {
+    if (savedFiles) {
+      await DeleteFiles(savedFiles.filename);
+    }
+    console.error(error);
+    res.status(500).json({ success: false, message: error.message });
   }
 });
 
