@@ -774,6 +774,8 @@ const TableConfig = {
       reference: {
         canvassing: true,
       },
+      request_by: true,
+      request_to: true,
     },
   },
   inventory_movement: {
