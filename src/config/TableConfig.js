@@ -258,7 +258,12 @@ const TableConfig = {
           catalogue: true,
         },
       },
-      inquiry: true,
+      inquiry: {
+        include: {
+          request_by: true,
+          request_to: true,
+        },
+      },
       item_request_trail: true,
     },
   },
