@@ -768,7 +768,12 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
       });
     }
 
-    if (files) data = { ...data, files: files };
+    if (files) {
+      data = {
+        ...data,
+        files: Array.isArray(files) ? files : [files],
+      };
+    }
 
     const filePath = path.join(__dirname, "../../public/files/", files.filename);
 
@@ -798,6 +803,8 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
     if (result.length > 0) {
       data = { ...data, pricetag_item: result };
     }
+
+    console.log("first ", data);
 
     const Pricetag = await new ServicePriceTag(data);
     const upsert = await ps.$transaction(
