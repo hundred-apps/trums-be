@@ -759,7 +759,10 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
   savedFiles = files;
 
   try {
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    data = {
+      ...data,
+      created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050",
+    };
 
     if (!files) {
       return res.status(400).json({
@@ -768,31 +771,41 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
       });
     }
 
-    if (files) {
-      data = {
-        ...data,
-        files: Array.isArray(files) ? files : [files],
-      };
-    }
+    data = {
+      ...data,
+      files: Array.isArray(files) ? files : [files],
+    };
 
     const filePath = path.join(__dirname, "../../public/files/", files.filename);
-
     const workbook = XLSX.readFile(filePath);
+
+    const requiredHeaders = ["Merk", "Item", "Part Number", "Harga", "Unit"];
 
     const result = [];
 
-    // Loop semua sheet (MAN, CAMC, HOWO, SCANIA, dll)
+    // Loop semua sheet
     workbook.SheetNames.forEach((sheetName) => {
       const sheet = workbook.Sheets[sheetName];
-
-      // Convert sheet ke JSON
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: null });
 
-      rows.forEach((row, i) => {
+      if (rows.length === 0) {
+        throw new Error(`Sheet "${sheetName}" kosong`);
+      }
+
+      const headers = Object.keys(rows[0]);
+
+      // Cek apakah semua header wajib ada
+      const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
+
+      if (missingHeaders.length > 0) {
+        throw new Error(`Sheet "${sheetName}" tidak memiliki header: ${missingHeaders.join(", ")}`);
+      }
+
+      rows.forEach((row) => {
         result.push({
-          catalogue_brand_name: row["Merk"].toLowerCase() || null,
+          catalogue_brand_name: row["Merk"] ? row["Merk"].toLowerCase() : null,
           catalogue_name: row["Item"] || null,
-          catalogue_sn: String(row["Part Number"]),
+          catalogue_sn: row["Part Number"] ? String(row["Part Number"]) : null,
           price: normalizePrice(row["Harga"]),
           quantity: row["Stok"] || 0,
           unit_name: row["Unit"] || null,
@@ -803,8 +816,6 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
     if (result.length > 0) {
       data = { ...data, pricetag_item: result };
     }
-
-    console.log("first ", data);
 
     const Pricetag = await new ServicePriceTag(data);
     const upsert = await ps.$transaction(
