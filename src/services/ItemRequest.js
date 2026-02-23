@@ -131,7 +131,7 @@ export class ServicesItemRequest {
       const request = data?.request_qty ?? existingData?.request_qty ?? 0;
       const approved = data?.approved_qty ?? existingData?.approved_qty ?? 0;
       const rejected = data?.rejected_qty ?? existingData?.rejected_qty ?? 0;
-      if (data.unit_name) data.unit_name = data.unit_name.toLocaleLowerCase();
+      if (data.unit_name) data.unit_name = data.unit_name;
 
       const processed = approved + rejected;
       const remaining = request - processed;

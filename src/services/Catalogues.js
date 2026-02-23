@@ -164,7 +164,7 @@ export class CatalogueExample {
       if (dataWithoutFiles)
         if (dataWithoutFiles.unit_name) {
           // handle unit
-          const unit_name = dataWithoutFiles.unit_name.toLowerCase();
+          const unit_name = dataWithoutFiles.unit_name;
 
           const findUnits = await prisma.units.findFirst({
             where: {
