@@ -805,11 +805,17 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
         const partNumber = row["Part Number"] ? String(row["Part Number"]).trim() : null;
         const merk = row["Merk"] ? row["Merk"].trim() : null;
         const item = row["Item"] ? row["Item"].trim() : null;
+        const unit = row["Unit"] ? row["Unit"].trim() : null;
+        const stok = row["Stok"] ? row["Stok"].trim() : 0;
 
         let namaItem = item;
 
         if (partNumber) {
           namaItem = `[${partNumber}] ${namaItem}`;
+        }
+
+        if (unit && unit.toLowerCase() !== "pcs" && stok !== 0) {
+          namaItem = `${namaItem} ${unit.toLowerCase()}`;
         }
 
         if (merk) {
@@ -826,6 +832,8 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
         });
       });
     });
+
+    throw new Error("Fitur ini masih dalam pengembangan");
 
     if (result.length > 0) {
       data = { ...data, pricetag_item: result };
