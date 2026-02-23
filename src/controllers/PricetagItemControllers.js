@@ -818,7 +818,7 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
 
         result.push({
           catalogue_brand_name: merk || null,
-          catalogue_name: item || null,
+          catalogue_name: namaItem || null,
           catalogue_sn: partNumber || null,
           price: normalizePrice(row["Harga"]),
           quantity: row["Stok"] || 0,
