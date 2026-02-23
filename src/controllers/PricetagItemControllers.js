@@ -802,10 +802,24 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
       }
 
       rows.forEach((row) => {
+        const partNumber = row["Part Number"] ? String(row["Part Number"]).trim() : null;
+        const merk = row["Merk"] ? row["Merk"].trim() : null;
+        const item = row["Item"] ? row["Item"].trim() : null;
+
+        let namaItem = item;
+
+        if (partNumber) {
+          namaItem = `[${partNumber}] ${namaItem}`;
+        }
+
+        if (merk) {
+          namaItem = `${namaItem}-${merk.toLowerCase()}`;
+        }
+
         result.push({
-          catalogue_brand_name: row["Merk"] ? row["Merk"].toLowerCase() : null,
-          catalogue_name: row["Item"] || null,
-          catalogue_sn: row["Part Number"] ? String(row["Part Number"]) : null,
+          catalogue_brand_name: merk || null,
+          catalogue_name: item || null,
+          catalogue_sn: partNumber || null,
           price: normalizePrice(row["Harga"]),
           quantity: row["Stok"] || 0,
           unit_name: row["Unit"] || null,
