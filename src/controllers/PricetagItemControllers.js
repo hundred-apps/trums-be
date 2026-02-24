@@ -14,6 +14,7 @@ import XLSX from "xlsx";
 import path from "path";
 import { HelperDelete } from "../helper/HelperDelete";
 import { ServicePriceTag } from "../services/Pricetag";
+import { handleImage } from "../helper/HelperExcel";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -784,13 +785,9 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
     const result = [];
 
     // Loop semua sheet
-    workbook.SheetNames.forEach((sheetName) => {
+    workbook.SheetNames.forEach(async (sheetName) => {
       const sheet = workbook.Sheets[sheetName];
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: null });
-
-      // if (rows.length === 0) {
-      //   throw new Error(`Sheet "${sheetName}" kosong`);
-      // }
 
       if (rows.length > 0) {
         const headers = Object.keys(rows[0]);
@@ -802,13 +799,14 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
           throw new Error(`Sheet "${sheetName}" tidak memiliki header: ${missingHeaders.join(", ")}`);
         }
 
-        rows.forEach((row) => {
+        rows.forEach(async (row) => {
           const partNumber = row["Part Number"] ? String(row["Part Number"]).trim() : null;
           const merk = row["Merk"] ? row["Merk"].trim() : null;
           const item = row["Item"] ? row["Item"].trim() : null;
           const unit = row["Unit"] ? row["Unit"].trim() : null;
           const stok = row["Stok"] ? row["Stok"] : 0;
           const description = row["Deskripsi"] ? row["Deskripsi"].trim() : null;
+          const gambar = row["Gambar"];
 
           let namaItem = item;
 
@@ -823,6 +821,9 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
           if (merk) {
             namaItem = `${namaItem}-${merk.toLowerCase()}`;
           }
+
+          // ✅ HANDLE IMAGE
+          // const savedFileName = await handleImage(gambar);
 
           result.push({
             catalogue_brand_name: merk || null,
