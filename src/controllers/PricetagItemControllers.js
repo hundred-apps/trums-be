@@ -788,55 +788,59 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
       const sheet = workbook.Sheets[sheetName];
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: null });
 
-      if (rows.length === 0) {
-        throw new Error(`Sheet "${sheetName}" kosong`);
-      }
+      // if (rows.length === 0) {
+      //   throw new Error(`Sheet "${sheetName}" kosong`);
+      // }
 
-      const headers = Object.keys(rows[0]);
+      if (rows.length > 0) {
+        const headers = Object.keys(rows[0]);
 
-      // Cek apakah semua header wajib ada
-      const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
+        // Cek apakah semua header wajib ada
+        const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
 
-      if (missingHeaders.length > 0) {
-        throw new Error(`Sheet "${sheetName}" tidak memiliki header: ${missingHeaders.join(", ")}`);
-      }
-
-      rows.forEach((row) => {
-        const partNumber = row["Part Number"] ? String(row["Part Number"]).trim() : null;
-        const merk = row["Merk"] ? row["Merk"].trim() : null;
-        const item = row["Item"] ? row["Item"].trim() : null;
-        const unit = row["Unit"] ? row["Unit"].trim() : null;
-        const stok = row["Stok"] ? row["Stok"].trim() : 0;
-
-        let namaItem = item;
-
-        if (partNumber) {
-          namaItem = `[${partNumber}] ${namaItem}`;
+        if (missingHeaders.length > 0) {
+          throw new Error(`Sheet "${sheetName}" tidak memiliki header: ${missingHeaders.join(", ")}`);
         }
 
-        if (unit && unit.toLowerCase() !== "pcs" && stok !== 0) {
-          namaItem = `${namaItem} ${unit.toLowerCase()}`;
-        }
+        rows.forEach((row) => {
+          const partNumber = row["Part Number"] ? String(row["Part Number"]).trim() : null;
+          const merk = row["Merk"] ? row["Merk"].trim() : null;
+          const item = row["Item"] ? row["Item"].trim() : null;
+          const unit = row["Unit"] ? row["Unit"].trim() : null;
+          const stok = row["Stok"] ? row["Stok"] : 0;
+          const description = row["Deskripsi"] ? row["Deskripsi"].trim() : null;
 
-        if (merk) {
-          namaItem = `${namaItem}-${merk.toLowerCase()}`;
-        }
+          let namaItem = item;
 
-        result.push({
-          catalogue_brand_name: merk || null,
-          catalogue_name: namaItem || null,
-          catalogue_sn: partNumber || null,
-          price: normalizePrice(row["Harga"]),
-          quantity: row["Stok"] || 0,
-          unit_name: row["Unit"] || null,
+          if (partNumber) {
+            namaItem = `[${partNumber}] ${namaItem}`;
+          }
+
+          if (unit && unit.toLowerCase() !== "pcs" && stok !== 0) {
+            namaItem = `${namaItem} ${unit.toLowerCase()}`;
+          }
+
+          if (merk) {
+            namaItem = `${namaItem}-${merk.toLowerCase()}`;
+          }
+
+          result.push({
+            catalogue_brand_name: merk || null,
+            catalogue_name: namaItem || null,
+            catalogue_sn: partNumber || null,
+            catalogue_description: description || null,
+            price: normalizePrice(row["Harga"]),
+            quantity: row["Stok"] || 0,
+            unit_name: row["Unit"] || null,
+          });
         });
-      });
+      }
     });
-
-    throw new Error("Fitur ini masih dalam pengembangan");
 
     if (result.length > 0) {
       data = { ...data, pricetag_item: result };
+    } else {
+      throw new Error("Tidak ada data valid untuk diproses");
     }
 
     const Pricetag = await new ServicePriceTag(data);

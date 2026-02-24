@@ -38,6 +38,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
         type: type,
         name: data.catalogue_name,
         sn: data.catalogue_sn ?? null,
+        description: data.catalogue_description ?? null,
         brand_id: data.catalogue_brand_id ?? null,
         catalogue_substitutions_id: data.catalogue_substitutions_id ?? null,
         created_by: data.created_by,
@@ -60,6 +61,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
           name: data.catalogue_name,
           type: type,
           sn: data.catalogue_sn ?? null,
+          description: data.catalogue_description ?? null,
           brand_id: data.catalogue_brand_id ?? null,
           catalogue_substitutions_id: data.catalogue_substitutions_id ?? null,
           created_by: data.created_by,
@@ -90,6 +92,7 @@ export const HelperCatalogue = async (tx, data, type = "item") => {
   delete data.catalogue_substitutions_id;
   delete data.catalogue_brand_id;
   delete data.catalogue_brand_name;
+  delete data.catalogue_description;
 
   return UpsertCatalogue;
 };
