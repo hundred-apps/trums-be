@@ -112,8 +112,6 @@ export class ServicesPeople {
       return false;
     }
 
-    delete config.includes.user_permissions;
-
     const existingData = await model.findFirst({
       where,
       include: config.includes,
