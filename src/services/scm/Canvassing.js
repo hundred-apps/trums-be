@@ -111,7 +111,7 @@ export class ServicesCanvassing {
     return newVersion;
   }
 
-  async upsert() {
+  async upsert(tx) {
     let savedFiles = [];
     const [newVersion, generateDate, existingData] = await Promise.all([
       this.#newVersion(),
@@ -137,125 +137,125 @@ export class ServicesCanvassing {
     if (dataWithOutItem.address_version) dataWithOutItem.address_version = +dataWithOutItem.address_version;
 
     // transaction
-    return ps.$transaction(async (tx) => {
-      try {
-        if (!dataWithOutItem.unique_code && !existingData.unique_code) {
-          const Ucode = await generatePricetagCode(tx.canvassing, `CVS/TMP`.toUpperCase());
-          dataWithOutItem.unique_code = Ucode;
-        }
-
-        // handle address
-        if (dataWithOutItem.address_id && !existingData) {
-          const findAddress = await validateEntity(tx, "address", dataWithOutItem.address_id, "address");
-          if (findAddress)
-            dataWithOutItem.address_version = dataWithOutItem.address_version
-              ? +dataWithOutItem.address_version
-              : findAddress.version;
-        }
-
-        const result = await tx.canvassing.upsert({
-          where: { unique_id: dataWithOutItem.unique_id },
-          update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
-          create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
-        });
-
-        if (!result) throw new Error(`Failed to upsert ${result}`);
-
-        // handle reference_transaction
-        await HelperRefrenceTransaction(tx, reference_transaction, dataWithOutItem, "canvassing");
-
-        // handle file
-        await HelperInsertFiles(tx, files, result, "canvassing");
-
-        // handle canvassing_items
-        // handle canvassing_items
-        if (canvassing_items?.length > 0) {
-          const baseData = {
-            canvassing_id: dataWithOutItem.unique_id,
-            created_by: dataWithOutItem.created_by,
-          };
-
-          const catalogueMap = new Map();
-          const equivalentItems = [];
-
-          // First pass: process request items and collect equivalent items
-          for (const item of canvassing_items) {
-            Object.assign(item, baseData);
-
-            if (item.type_item === "request") {
-              const upsertCanvasItem = await new ServicesCanvassingItem(item).upsert(tx);
-              catalogueMap.set(upsertCanvasItem.message.catalogue_id, upsertCanvasItem.message.unique_id);
-            } else if (item.type_item === "equivalent") {
-              equivalentItems.push(item);
-            } else {
-              // Items without type_item or other types
-              await new ServicesCanvassingItem(item).upsert(tx);
-            }
-          }
-
-          if (equivalentItems.length > 0) {
-            // Second pass: process equivalent items
-            for (const item of equivalentItems) {
-              if (catalogueMap.has(item.equivalent_id)) {
-                item.equivalent_id = catalogueMap.get(item.equivalent_id);
-              }
-              await new ServicesCanvassingItem(item).upsert(tx);
-            }
-          }
-        }
-
-        // handle canvassing_items_vendor_summery
-        if (canvassing_items_vendor_summery && canvassing_items_vendor_summery?.length > 0) {
-          for (const item_summery of canvassing_items_vendor_summery) {
-            item_summery.canvassing_id = dataWithOutItem.unique_id;
-            item_summery.created_by = dataWithOutItem.created_by;
-
-            const UpsertItemSummery = await new ServiceCanvassingItemVendorSummery(item_summery).upsert(tx);
-          }
-        }
-
-        if (payment_terms && payment_terms.length > 0) {
-          for (let i = 0; i < payment_terms.length; i++) {
-            const term = payment_terms[i];
-            term.reference = "rab";
-            term.reference_id = result.unique_id;
-            term.created_by = dataWithOutItem.created_by;
-            term.order = i + 1; // urutan mulai dari 1
-
-            const servicePaymentTerms = new ServicePaymentTerms(term);
-            const upsertTerm = await servicePaymentTerms.upsert(tx);
-          }
-        }
-
-        const logData = {
-          dataLog: dataWithOutItem,
-          reference: "canvassing",
-          reference_id: result.unique_id,
-          action: existingData ? "update" : "add",
-          created_by: dataWithOutItem.created_by,
-          version: +newVersion,
-        };
-
-        const insertLog = await new HandleLog(logData).create(tx.logs);
-        if (!insertLog?.success) throw new Error(insertLog.message);
-
-        return {
-          success: true,
-          message: await tx.canvassing.findUnique({
-            where: { unique_id: dataWithOutItem.unique_id },
-            include: config.includes,
-          }),
-        };
-      } catch (error) {
-        if (savedFiles && savedFiles?.length >= 1) {
-          for (const filePath of savedFiles) {
-            await DeleteFiles(filePath.filename);
-          }
-        }
-
-        throw new Error(`canvassing error : Failed to upsert  ${error.message}`);
+    // return ps.$transaction(async (tx) => {
+    try {
+      if (!dataWithOutItem.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.canvassing, `CVS/TMP`.toUpperCase());
+        dataWithOutItem.unique_code = Ucode;
       }
-    });
+
+      // handle address
+      if (dataWithOutItem.address_id && !existingData) {
+        const findAddress = await validateEntity(tx, "address", dataWithOutItem.address_id, "address");
+        if (findAddress)
+          dataWithOutItem.address_version = dataWithOutItem.address_version
+            ? +dataWithOutItem.address_version
+            : findAddress.version;
+      }
+
+      const result = await tx.canvassing.upsert({
+        where: { unique_id: dataWithOutItem.unique_id },
+        update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
+        create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
+      });
+
+      if (!result) throw new Error(`Failed to upsert ${result}`);
+
+      // handle reference_transaction
+      await HelperRefrenceTransaction(tx, reference_transaction, dataWithOutItem, "canvassing");
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "canvassing");
+
+      // handle canvassing_items
+      // handle canvassing_items
+      if (canvassing_items?.length > 0) {
+        const baseData = {
+          canvassing_id: dataWithOutItem.unique_id,
+          created_by: dataWithOutItem.created_by,
+        };
+
+        const catalogueMap = new Map();
+        const equivalentItems = [];
+
+        // First pass: process request items and collect equivalent items
+        for (const item of canvassing_items) {
+          Object.assign(item, baseData);
+
+          if (item.type_item === "request") {
+            const upsertCanvasItem = await new ServicesCanvassingItem(item).upsert(tx);
+            catalogueMap.set(upsertCanvasItem.message.catalogue_id, upsertCanvasItem.message.unique_id);
+          } else if (item.type_item === "equivalent") {
+            equivalentItems.push(item);
+          } else {
+            // Items without type_item or other types
+            await new ServicesCanvassingItem(item).upsert(tx);
+          }
+        }
+
+        if (equivalentItems.length > 0) {
+          // Second pass: process equivalent items
+          for (const item of equivalentItems) {
+            if (catalogueMap.has(item.equivalent_id)) {
+              item.equivalent_id = catalogueMap.get(item.equivalent_id);
+            }
+            await new ServicesCanvassingItem(item).upsert(tx);
+          }
+        }
+      }
+
+      // handle canvassing_items_vendor_summery
+      if (canvassing_items_vendor_summery && canvassing_items_vendor_summery?.length > 0) {
+        for (const item_summery of canvassing_items_vendor_summery) {
+          item_summery.canvassing_id = dataWithOutItem.unique_id;
+          item_summery.created_by = dataWithOutItem.created_by;
+
+          const UpsertItemSummery = await new ServiceCanvassingItemVendorSummery(item_summery).upsert(tx);
+        }
+      }
+
+      if (payment_terms && payment_terms.length > 0) {
+        for (let i = 0; i < payment_terms.length; i++) {
+          const term = payment_terms[i];
+          term.reference = "rab";
+          term.reference_id = result.unique_id;
+          term.created_by = dataWithOutItem.created_by;
+          term.order = i + 1; // urutan mulai dari 1
+
+          const servicePaymentTerms = new ServicePaymentTerms(term);
+          const upsertTerm = await servicePaymentTerms.upsert(tx);
+        }
+      }
+
+      const logData = {
+        dataLog: dataWithOutItem,
+        reference: "canvassing",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: dataWithOutItem.created_by,
+        version: +newVersion,
+      };
+
+      const insertLog = await new HandleLog(logData).create(tx.logs);
+      if (!insertLog?.success) throw new Error(insertLog.message);
+
+      return {
+        success: true,
+        message: await tx.canvassing.findUnique({
+          where: { unique_id: dataWithOutItem.unique_id },
+          include: config.includes,
+        }),
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`canvassing error : Failed to upsert  ${error.message}`);
+    }
+    // });
   }
 
   async save() {

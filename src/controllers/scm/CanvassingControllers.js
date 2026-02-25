@@ -68,7 +68,14 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
     }));
 
     const canvassing = new ServicesCanvassing(data);
-    const upsert = await canvassing.upsert();
+    // const upsert = await canvassing.upsert();
+
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await canvassing.upsert(tx);
+      },
+      { timeout: 20000, maxWait: 30000 },
+    );
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
