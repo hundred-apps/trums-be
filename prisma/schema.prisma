@@ -1428,6 +1428,7 @@ model canvassing_vendor {
   unit_price              Float?                    @db.Double
   unit_version            Int?
   total_price             Float?                    @db.Double
+  total_selling_price     Float?                    @db.Double
   selling_price           Float?                    @db.Double
   is_warranty             Boolean?
   warranty                Float?                    @db.Double

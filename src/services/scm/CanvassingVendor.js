@@ -34,6 +34,7 @@ export class ServicesCanvassingVendor {
   quantity = 0;
   unit_price = 0;
   total_price = 0;
+  total_selling_price = 0;
   selling_price = 0;
   is_warranty = false;
   warranty = 0;
@@ -184,6 +185,7 @@ export class ServicesCanvassingVendor {
       if (data.canvassing_item_version) data.canvassing_item_version = +data.canvassing_item_version;
       if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
       if (data.unit_version) data.unit_version = +data.unit_version;
+      if (data.total_selling_price) data.total_selling_price = +data.total_selling_price;
 
       if (!existingData) {
         if (!data.unique_id) {
