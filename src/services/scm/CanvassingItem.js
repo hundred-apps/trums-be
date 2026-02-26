@@ -30,6 +30,7 @@ export class ServicesCanvassingItem {
   unit_selling_price = 0;
   unit_version = 0;
   quantity = 0;
+  total_selling_price = 0;
   type_item = "";
   equivalent_id = "";
   created_by = "";
@@ -122,6 +123,7 @@ export class ServicesCanvassingItem {
       if (data.canvassing_version) data.canvassing_version = +data.canvassing_version;
       if (data.item_request_trail_version) data.item_request_trail_version = +data.item_request_trail_version;
       if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
+      if (data.total_selling_price) data.total_selling_price = +data.total_selling_price;
 
       if (!data.unique_id) {
         const uid = await GenerateString();

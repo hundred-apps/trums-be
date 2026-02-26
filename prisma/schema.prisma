@@ -1387,6 +1387,7 @@ model canvassing_item {
   quantity                   Float?                @db.Double
   type_item                  type_item_canvassing?
   equivalent_id              String?
+  total_selling_price        Float?                @db.Double
   created_at                 Int
   created_by                 String
   updated_at                 Int
