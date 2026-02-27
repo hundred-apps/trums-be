@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import axios from "axios";
 import { GenerateString } from "../libs/HandleGenerate";
+import mime from "mime-types";
 
 const UPLOAD_DIR = path.join(__dirname, "../../public/files");
 
@@ -15,7 +16,25 @@ export const handleImage = async (gambar) => {
   const fileName = (await GenerateString()) + ".jpg";
   const filePath = path.join(UPLOAD_DIR, fileName);
 
-  // ✅ Jika berupa URL
+  // =================
+  // BUFFER (Excel Image)
+  // =================
+
+  if (Buffer.isBuffer(gambar)) {
+    fs.writeFileSync(filePath, gambar);
+
+    return {
+      filename: fileName,
+      originalname: `excel-${fileName}`,
+      mimetype: "image/jpeg",
+      image_path: "/files",
+    };
+  }
+
+  // =================
+  // URL
+  // =================
+
   if (typeof gambar === "string" && gambar.startsWith("http")) {
     const response = await axios({
       url: gambar,
@@ -24,15 +43,32 @@ export const handleImage = async (gambar) => {
     });
 
     fs.writeFileSync(filePath, response.data);
-    return fileName;
+
+    return {
+      filename: fileName,
+      originalname: `excel-${fileName}`,
+      mimetype: "image/jpeg",
+      image_path: "/files",
+    };
   }
 
-  // ✅ Jika berupa base64
+  // =================
+  // BASE64
+  // =================
+
   if (typeof gambar === "string") {
     const base64Data = gambar.replace(/^data:image\/\w+;base64,/, "");
+
     const buffer = Buffer.from(base64Data, "base64");
+
     fs.writeFileSync(filePath, buffer);
-    return fileName;
+
+    return {
+      filename: fileName,
+      originalname: `excel-${fileName}`,
+      mimetype: "image/jpeg",
+      image_path: "/files",
+    };
   }
 
   return null;

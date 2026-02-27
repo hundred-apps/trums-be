@@ -6,7 +6,6 @@ import PriceTagItemModel from "../models/PriceTagItemModel";
 import cleanObject from "../libs/CleanObject";
 import TableConfig from "../config/TableConfig";
 import { handleKeyword } from "../libs/HandleColumnSearch";
-import { HelperGetFiles } from "../helper/HelperFiles";
 import { BaseResponse } from "../libs/BaseRespon";
 import UploadFile from "../libs/HandleUpload";
 import { DeleteFiles } from "../libs/DeleteFiles";
@@ -15,6 +14,7 @@ import path from "path";
 import { HelperDelete } from "../helper/HelperDelete";
 import { ServicePriceTag } from "../services/Pricetag";
 import { handleImage } from "../helper/HelperExcel";
+import ExcelJS from "exceljs";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -413,9 +413,6 @@ PricetagItemControllers.post(`/import-pricetag`, UploadFile.single("file"), Veri
     // ========================================
     // STREAMING EXCEL READ untuk Memory Efficiency
     // ========================================
-    // const XLSX = require("xlsx");
-    // const fs = require("fs");
-
     const filePath = path.join(__dirname, "../../public/files/", files.filename);
 
     // Baca file dengan streaming option untuk large files
@@ -756,6 +753,7 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
   const files = req.file;
   var data = await req.body;
   const { result_token } = req;
+  var imageSave = [];
 
   savedFiles = files;
 
@@ -778,65 +776,144 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
     };
 
     const filePath = path.join(__dirname, "../../public/files/", files.filename);
-    const workbook = XLSX.readFile(filePath);
 
     const requiredHeaders = ["Merk", "Item", "Part Number", "Harga", "Unit"];
 
     const result = [];
 
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.readFile(filePath);
+
     // Loop semua sheet
-    workbook.SheetNames.forEach(async (sheetName) => {
-      const sheet = workbook.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json(sheet, { defval: null });
+    for (const worksheet of workbook.worksheets) {
+      if (worksheet.rowCount < 2) continue;
 
-      if (rows.length > 0) {
-        const headers = Object.keys(rows[0]);
+      // ===== Ambil Header =====
+      const headerRow = worksheet.getRow(1);
+      const headers = headerRow.values.slice(1);
 
-        // Cek apakah semua header wajib ada
-        const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
+      const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
 
-        if (missingHeaders.length > 0) {
-          throw new Error(`Sheet "${sheetName}" tidak memiliki header: ${missingHeaders.join(", ")}`);
+      if (missingHeaders.length > 0) {
+        throw new Error(`Sheet "${worksheet.name}" tidak memiliki header: ${missingHeaders.join(", ")}`);
+      }
+
+      // ===== Mapping header -> column index =====
+      const headerMap = {};
+      headers.forEach((h, i) => {
+        headerMap[h] = i + 1;
+      });
+
+      // =====================================
+      // AMBIL GAMBAR EMBEDDED (ROW + COLUMN)
+      // =====================================
+
+      const imageMap = {};
+
+      worksheet.getImages().forEach((img) => {
+        const row = img.range.tl.nativeRow + 1;
+        const col = img.range.tl.nativeCol + 1;
+
+        const image = workbook.getImage(img.imageId);
+
+        if (!image || !image.buffer) return;
+
+        if (!imageMap[row]) imageMap[row] = {};
+        if (!imageMap[row][col]) imageMap[row][col] = [];
+
+        imageMap[row][col].push(image.buffer);
+      });
+
+      // =====================================
+      // LOOP ROWS
+      // =====================================
+      for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
+        const row = worksheet.getRow(rowNumber);
+
+        const itemCell = row.getCell(headerMap["Item"]).value;
+
+        if (!itemCell || String(itemCell).trim() === "") {
+          continue;
         }
 
-        rows.forEach(async (row) => {
-          const partNumber = row["Part Number"] ? String(row["Part Number"]).trim() : null;
-          const merk = row["Merk"] ? row["Merk"].trim() : null;
-          const item = row["Item"] ? row["Item"].trim() : null;
-          const unit = row["Unit"] ? row["Unit"].trim() : null;
-          const stok = row["Stok"] ? row["Stok"] : 0;
-          const description = row["Deskripsi"] ? row["Deskripsi"].trim() : null;
-          const gambar = row["Gambar"];
+        const partNumber = row.getCell(headerMap["Part Number"]).value
+          ? String(row.getCell(headerMap["Part Number"]).value).trim()
+          : null;
 
-          let namaItem = item;
+        const merk = row.getCell(headerMap["Merk"]).value ? String(row.getCell(headerMap["Merk"]).value).trim() : null;
 
-          if (partNumber) {
-            namaItem = `[${partNumber}] ${namaItem}`;
+        const item = String(itemCell).trim();
+
+        const unit = row.getCell(headerMap["Unit"]).value ? String(row.getCell(headerMap["Unit"]).value).trim() : null;
+
+        const stok = row.getCell(headerMap["Stok"]).value || 0;
+
+        const description = row.getCell(headerMap["Deskripsi"]).value
+          ? String(row.getCell(headerMap["Deskripsi"]).value).trim()
+          : null;
+
+        let namaItem = item;
+
+        if (partNumber) namaItem = `[${partNumber}] ${namaItem}`;
+
+        if (unit && unit.toLowerCase() !== "pcs" && stok !== 0) namaItem = `${namaItem} ${unit.toLowerCase()}`;
+
+        if (merk) namaItem = `${namaItem}-${merk.toLowerCase()}`;
+
+        // =====================
+        // HANDLE GAMBAR
+        // =====================
+
+        let filesData = [];
+
+        const gambarColumns = Object.keys(headerMap).filter((h) => h.toLowerCase().startsWith("gambar"));
+
+        for (const colName of gambarColumns) {
+          const colIndex = headerMap[colName];
+          const cellValue = row.getCell(colIndex).value;
+
+          let gambarList = [];
+
+          // Link gambar
+          if (cellValue) {
+            if (typeof cellValue === "string") gambarList.push(cellValue);
+            else if (typeof cellValue === "object") {
+              if (cellValue.hyperlink) gambarList.push(cellValue.hyperlink);
+              else if (cellValue.text && cellValue.text.startsWith("http")) gambarList.push(cellValue.text);
+            }
           }
 
-          if (unit && unit.toLowerCase() !== "pcs" && stok !== 0) {
-            namaItem = `${namaItem} ${unit.toLowerCase()}`;
+          // Embedded image
+          if (imageMap[rowNumber] && imageMap[rowNumber][colIndex]) {
+            gambarList = gambarList.concat(imageMap[rowNumber][colIndex]);
           }
 
-          if (merk) {
-            namaItem = `${namaItem}-${merk.toLowerCase()}`;
+          for (const gambar of gambarList) {
+            const file = await handleImage(gambar);
+
+            if (file) {
+              filesData.push(file);
+              imageSave.push(file);
+            }
           }
+        }
 
-          // ✅ HANDLE IMAGE
-          // const savedFileName = await handleImage(gambar);
-
-          result.push({
-            catalogue_brand_name: merk || null,
-            catalogue_name: namaItem || null,
-            catalogue_sn: partNumber || null,
-            catalogue_description: description || null,
-            price: normalizePrice(row["Harga"]),
-            quantity: row["Stok"] || 0,
-            unit_name: row["Unit"] || null,
-          });
+        result.push({
+          catalogue_brand_name: merk || null,
+          catalogue_name: namaItem || null,
+          catalogue_sn: partNumber || null,
+          catalogue_description: description || null,
+          price: normalizePrice(row.getCell(headerMap["Harga"]).value),
+          quantity: stok || 0,
+          unit_name: unit || null,
+          ...(filesData.length && { files: filesData }),
         });
       }
-    });
+    }
+
+    // console.log(JSON.stringify(result, null, 2));
+
+    // throw new Error("stop");
 
     if (result.length > 0) {
       data = { ...data, pricetag_item: result };
@@ -866,7 +943,13 @@ PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.sing
     if (savedFiles) {
       await DeleteFiles(savedFiles.filename);
     }
-    console.error(error);
+
+    if (imageSave && imageSave.length > 0) {
+      for (const element of imageSave) {
+        await DeleteFiles(element.filename);
+      }
+    }
+
     res.status(500).json({ success: false, message: error.message });
   }
 });
