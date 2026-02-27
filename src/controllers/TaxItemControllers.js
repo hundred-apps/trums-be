@@ -73,7 +73,7 @@ TaxItemControllers.get(`/tax-item-read/:uid?`, async (req, res) => {
 });
 
 // delete
-TaxItemControllers.post(`/tax-item-delete/:uid`, async (req, res) => {
+TaxItemControllers.post(`/tax-item-delete`, async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

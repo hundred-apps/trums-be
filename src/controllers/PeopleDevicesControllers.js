@@ -67,7 +67,7 @@ PeopleDevicesControllers.get(`/people-devices-read/:uid?`, async (req, res) => {
 });
 
 // delete
-PeopleDevicesControllers.post(`/people-devices-delete/:uid`, async (req, res) => {
+PeopleDevicesControllers.post(`/people-devices-delete`, async (req, res) => {
   try {
     const { uid } = await req.params;
     const PeopleDevices = await new ServicesPeopleDevices({ unique_id: uid });

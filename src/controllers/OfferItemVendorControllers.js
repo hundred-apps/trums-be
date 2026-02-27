@@ -77,7 +77,7 @@ OfferItemVendorControllers.get(`/offer-item-vendor-read/:uid?`, async (req, res)
 });
 
 // delete
-OfferItemVendorControllers.post(`/offer-item-vendor-delete/:uid`, async (req, res) => {
+OfferItemVendorControllers.post(`/offer-item-vendor-delete`, async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

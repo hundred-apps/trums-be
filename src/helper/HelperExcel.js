@@ -19,7 +19,6 @@ export const handleImage = async (gambar) => {
   // =================
   // BUFFER (Excel Image)
   // =================
-
   if (Buffer.isBuffer(gambar)) {
     fs.writeFileSync(filePath, gambar);
 
@@ -34,7 +33,6 @@ export const handleImage = async (gambar) => {
   // =================
   // URL
   // =================
-
   if (typeof gambar === "string" && gambar.startsWith("http")) {
     const response = await axios({
       url: gambar,
@@ -55,7 +53,6 @@ export const handleImage = async (gambar) => {
   // =================
   // BASE64
   // =================
-
   if (typeof gambar === "string") {
     const base64Data = gambar.replace(/^data:image\/\w+;base64,/, "");
 

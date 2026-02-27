@@ -75,7 +75,7 @@ BillsControllers.get(`/bills-read/:uid?`, VerifyToken(), async (req, res) => {
 });
 
 // delete
-BillsControllers.post(`/bills-delete/:uid`, VerifyToken(), async (req, res) => {
+BillsControllers.post(`/bills-delete`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;

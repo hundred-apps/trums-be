@@ -75,7 +75,7 @@ PaymentTermsControllers.get(`/payment-terms-read/:uid?`, VerifyToken(), async (r
 });
 
 // delete
-PaymentTermsControllers.post(`/payment-terms-delete/:uid`, VerifyToken(), async (req, res) => {
+PaymentTermsControllers.post(`/payment-terms-delete/`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     const { result_token } = await req;
