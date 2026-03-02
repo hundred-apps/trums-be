@@ -748,211 +748,257 @@ const normalizePrice = (value) => {
 };
 
 // import catalogue template
-PricetagItemControllers.post("/import-catalogue", VerifyToken(), UploadFile.single("file"), async (req, res) => {
-  let savedFiles = null;
-  const files = req.file;
-  var data = await req.body;
-  const { result_token } = req;
-  var imageSave = [];
+PricetagItemControllers.post(
+  "/import-catalogue",
+  VerifyToken(),
+  UploadFile.fields([
+    { name: "files", maxCount: 10 },
+    { name: "excel", maxCount: 1 },
+  ]),
+  async (req, res) => {
+    let savedFiles = null;
+    // const files = req.files;
+    const files = req.files["files"];
+    var data = await req.body;
+    const { result_token } = req;
+    var imageSave = [];
+    savedFiles = files;
+    const excel = req.files["excel"]; // array (1 item)
 
-  savedFiles = files;
-
-  try {
-    data = {
-      ...data,
-      created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050",
-    };
-
-    if (!files) {
-      return res.status(400).json({
-        success: false,
-        error: "No file uploaded",
-      });
+    if (excel) {
+      if (Array.isArray(savedFiles)) {
+        savedFiles.push(excel[0]);
+      } else {
+        savedFiles = [excel[0]];
+      }
     }
 
-    data = {
-      ...data,
-      files: Array.isArray(files) ? files : [files],
-    };
+    var priceFiles = [];
+    if (files) {
+      for (const element of files) {
+        if (element.fieldname !== "excel") {
+          priceFiles.push(element);
+        }
+      }
+      data = { ...data, files: priceFiles };
+    }
 
-    const filePath = path.join(__dirname, "../../public/files/", files.filename);
+    try {
+      data = {
+        ...data,
+        created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050",
+      };
 
-    const requiredHeaders = ["Merk", "Item", "Part Number", "Harga", "Unit"];
-
-    const result = [];
-
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.readFile(filePath);
-
-    // Loop semua sheet
-    for (const worksheet of workbook.worksheets) {
-      if (worksheet.rowCount < 2) continue;
-
-      // ===== Ambil Header =====
-      const headerRow = worksheet.getRow(1);
-      const headers = headerRow.values.slice(1);
-
-      const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
-
-      if (missingHeaders.length > 0) {
-        throw new Error(`Sheet "${worksheet.name}" tidak memiliki header: ${missingHeaders.join(", ")}`);
+      if (!excel) {
+        throw new Error("No file uploaded");
       }
 
-      // ===== Mapping header -> column index =====
-      const headerMap = {};
-      headers.forEach((h, i) => {
-        headerMap[h] = i + 1;
-      });
+      const filePath = path.join(__dirname, "../../public/files/", excel[0].filename);
 
-      // =====================================
-      // AMBIL GAMBAR EMBEDDED (ROW + COLUMN)
-      // =====================================
+      const requiredHeaders = ["Merk", "Item", "Part Number", "Harga", "Unit"];
 
-      const imageMap = {};
+      const result = [];
 
-      worksheet.getImages().forEach((img) => {
-        const row = img.range.tl.nativeRow + 1;
-        const col = img.range.tl.nativeCol + 1;
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.readFile(filePath);
 
-        const image = workbook.getImage(img.imageId);
+      // Loop semua sheet
+      for (const worksheet of workbook.worksheets) {
+        if (worksheet.rowCount < 2) continue;
 
-        if (!image || !image.buffer) return;
+        if (worksheet.name === "Contoh") continue;
 
-        if (!imageMap[row]) imageMap[row] = {};
-        if (!imageMap[row][col]) imageMap[row][col] = [];
+        // ===== Ambil Header =====
+        const headerRow = worksheet.getRow(1);
+        const headers = headerRow.values.slice(1);
 
-        imageMap[row][col].push(image.buffer);
-      });
+        const missingHeaders = requiredHeaders.filter((header) => !headers.includes(header));
 
-      // =====================================
-      // LOOP ROWS
-      // =====================================
-      for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
-        const row = worksheet.getRow(rowNumber);
-
-        const itemCell = row.getCell(headerMap["Item"]).value;
-
-        if (!itemCell || String(itemCell).trim() === "") {
-          continue;
+        if (missingHeaders.length > 0) {
+          throw new Error(`Sheet "${worksheet.name}" tidak memiliki header: ${missingHeaders.join(", ")}`);
         }
 
-        const partNumber = row.getCell(headerMap["Part Number"]).value
-          ? String(row.getCell(headerMap["Part Number"]).value).trim()
-          : null;
-
-        const merk = row.getCell(headerMap["Merk"]).value ? String(row.getCell(headerMap["Merk"]).value).trim() : null;
-
-        const item = String(itemCell).trim();
-
-        const unit = row.getCell(headerMap["Unit"]).value ? String(row.getCell(headerMap["Unit"]).value).trim() : null;
-
-        const stok = row.getCell(headerMap["Stok"]).value || 0;
-
-        const description = row.getCell(headerMap["Deskripsi"]).value
-          ? String(row.getCell(headerMap["Deskripsi"]).value).trim()
-          : null;
-
-        let namaItem = item;
-
-        if (partNumber) namaItem = `[${partNumber}] ${namaItem}`;
-
-        if (unit && unit.toLowerCase() !== "pcs" && stok !== 0) namaItem = `${namaItem} ${unit.toLowerCase()}`;
-
-        if (merk) namaItem = `${namaItem}-${merk.toLowerCase()}`;
-
-        // =====================
-        // HANDLE GAMBAR
-        // =====================
-
-        let filesData = [];
-
-        const gambarColumns = Object.keys(headerMap).filter((h) => h.toLowerCase().startsWith("gambar"));
-
-        for (const colName of gambarColumns) {
-          const colIndex = headerMap[colName];
-          const cellValue = row.getCell(colIndex).value;
-
-          let gambarList = [];
-
-          // Link gambar
-          if (cellValue) {
-            if (typeof cellValue === "string") gambarList.push(cellValue);
-            else if (typeof cellValue === "object") {
-              if (cellValue.hyperlink) gambarList.push(cellValue.hyperlink);
-              else if (cellValue.text && cellValue.text.startsWith("http")) gambarList.push(cellValue.text);
-            }
-          }
-
-          // Embedded image
-          if (imageMap[rowNumber] && imageMap[rowNumber][colIndex]) {
-            gambarList = gambarList.concat(imageMap[rowNumber][colIndex]);
-          }
-
-          for (const gambar of gambarList) {
-            const file = await handleImage(gambar);
-
-            if (file) {
-              filesData.push(file);
-              imageSave.push(file);
-            }
-          }
-        }
-
-        result.push({
-          catalogue_brand_name: merk || null,
-          catalogue_name: namaItem || null,
-          catalogue_sn: partNumber || null,
-          catalogue_description: description || null,
-          price: normalizePrice(row.getCell(headerMap["Harga"]).value),
-          quantity: stok || 0,
-          unit_name: unit || null,
-          ...(filesData.length && { files: filesData }),
+        // ===== Mapping header -> column index =====
+        const headerMap = {};
+        headers.forEach((h, i) => {
+          headerMap[h] = i + 1;
         });
+
+        // =====================================
+        // AMBIL GAMBAR EMBEDDED (ROW + COLUMN)
+        // =====================================
+        const imageMap = {};
+
+        worksheet.getImages().forEach((img) => {
+          const row = img.range.tl.nativeRow + 1;
+          const col = img.range.tl.nativeCol + 1;
+
+          const image = workbook.getImage(img.imageId);
+
+          if (!image || !image.buffer) return;
+
+          if (!imageMap[row]) imageMap[row] = {};
+          if (!imageMap[row][col]) imageMap[row][col] = [];
+
+          imageMap[row][col].push(image.buffer);
+        });
+
+        // =====================================
+        // LOOP ROWS
+        // =====================================
+        for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
+          const row = worksheet.getRow(rowNumber);
+
+          const itemCell = row.getCell(headerMap["Item"]).value;
+
+          if (!itemCell || String(itemCell).trim() === "") {
+            continue;
+          }
+
+          const partNumber = row.getCell(headerMap["Part Number"]).value
+            ? String(row.getCell(headerMap["Part Number"]).value).trim()
+            : null;
+
+          if (!partNumber || String(partNumber).trim() === "") {
+            throw new Error(`part number wajib di isi di ${worksheet.name}`);
+          }
+
+          const merk = row.getCell(headerMap["Merk"]).value
+            ? String(row.getCell(headerMap["Merk"]).value).trim()
+            : null;
+
+          if (!merk || String(merk).trim() === "") {
+            throw new Error(`merk wajib di isi di ${worksheet.name}`);
+          }
+
+          const item = String(itemCell).trim();
+
+          if (!item || String(item).trim() === "") {
+            throw new Error(`item wajib di isi di ${worksheet.name}`);
+          }
+
+          const unit = row.getCell(headerMap["Unit"]).value
+            ? String(row.getCell(headerMap["Unit"]).value).trim()
+            : null;
+          if (!unit || String(unit).trim() === "") {
+            throw new Error(`unit wajib di isi di ${worksheet.name}`);
+          }
+
+          const harga = row.getCell(headerMap["Harga"]).value;
+          if (!harga || String(harga).trim() === "") {
+            throw new Error(`harga wajib di isi di ${worksheet.name}`);
+          }
+
+          const stok = row.getCell(headerMap["Stok"]).value || 0;
+
+          const description = row.getCell(headerMap["Deskripsi"]).value
+            ? String(row.getCell(headerMap["Deskripsi"]).value).trim()
+            : null;
+
+          let namaItem = item;
+
+          if (partNumber) namaItem = `[${partNumber}] ${namaItem}`;
+
+          if (unit && unit.toLowerCase() !== "pcs" && stok !== 0) namaItem = `${namaItem} ${unit.toLowerCase()}`;
+
+          if (merk) namaItem = `${namaItem}-${merk.toLowerCase()}`;
+
+          // =====================
+          // HANDLE GAMBAR
+          // =====================
+
+          let filesData = [];
+
+          const gambarColumns = Object.keys(headerMap).filter((h) => h.toLowerCase().startsWith("gambar"));
+
+          for (const colName of gambarColumns) {
+            const colIndex = headerMap[colName];
+            const cellValue = row.getCell(colIndex).value;
+
+            let gambarList = [];
+
+            // Link gambar
+            if (cellValue) {
+              if (typeof cellValue === "string") gambarList.push(cellValue);
+              else if (typeof cellValue === "object") {
+                if (cellValue.hyperlink) gambarList.push(cellValue.hyperlink);
+                else if (cellValue.text && cellValue.text.startsWith("http")) gambarList.push(cellValue.text);
+              }
+            }
+
+            // Embedded image
+            if (imageMap[rowNumber] && imageMap[rowNumber][colIndex]) {
+              gambarList = gambarList.concat(imageMap[rowNumber][colIndex]);
+            }
+
+            for (const gambar of gambarList) {
+              const file = await handleImage(gambar);
+
+              if (file) {
+                filesData.push(file);
+                imageSave.push(file);
+              }
+            }
+          }
+
+          result.push({
+            catalogue_brand_name: merk || null,
+            catalogue_name: namaItem || null,
+            catalogue_sn: partNumber || null,
+            catalogue_description: description || null,
+            price: normalizePrice(row.getCell(headerMap["Harga"]).value),
+            quantity: stok || 0,
+            unit_name: unit || null,
+            ...(filesData.length && { files: filesData }),
+          });
+        }
       }
-    }
 
-    // console.log(JSON.stringify(result, null, 2));
-
-    // throw new Error("stop");
-
-    if (result.length > 0) {
-      data = { ...data, pricetag_item: result };
-    } else {
-      throw new Error("Tidak ada data valid untuk diproses");
-    }
-
-    const Pricetag = await new ServicePriceTag(data);
-    const upsert = await ps.$transaction(
-      async (tx) => {
-        return await Pricetag.upsert(tx);
-      },
-      {
-        timeout: 180000, // 3 menit
-        maxWait: 200000,
-      },
-    );
-
-    if (!upsert.success) throw new Error(upsert.message);
-
-    res.json({
-      success: true,
-      total: result.length,
-      data: result,
-    });
-  } catch (error) {
-    if (savedFiles) {
-      await DeleteFiles(savedFiles.filename);
-    }
-
-    if (imageSave && imageSave.length > 0) {
-      for (const element of imageSave) {
-        await DeleteFiles(element.filename);
+      if (result.length > 0) {
+        data = { ...data, pricetag_item: result };
+      } else {
+        throw new Error("Tidak ada data valid untuk diproses");
       }
-    }
 
-    res.status(500).json({ success: false, message: error.message });
-  }
-});
+      // console.log(JSON.stringify(data, null, 2));
+
+      // throw new Error("stop");
+
+      const Pricetag = await new ServicePriceTag(data);
+      const upsert = await ps.$transaction(
+        async (tx) => {
+          return await Pricetag.upsert(tx);
+        },
+        {
+          timeout: 180000, // 3 menit
+          maxWait: 200000,
+        },
+      );
+
+      if (!upsert.success) throw new Error(upsert.message);
+
+      res.json({
+        success: true,
+        total: result.length,
+        data: result,
+      });
+    } catch (error) {
+      if (savedFiles && savedFiles.length > 0) {
+        for (const element of savedFiles) {
+          await DeleteFiles(element.filename);
+        }
+      }
+
+      if (imageSave && imageSave.length > 0) {
+        for (const element of imageSave) {
+          await DeleteFiles(element.filename);
+        }
+      }
+
+      res.status(500).json({ success: false, message: error.message });
+    }
+  },
+);
 
 // delete
 PricetagItemControllers.post(`/pricetag-item-delete`, VerifyToken(), async (req, res) => {
