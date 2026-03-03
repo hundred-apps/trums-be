@@ -1,10 +1,16 @@
 import TableConfig from "../config/TableConfig";
-import { HelperFilter, HelperRelation } from "../helper/HelperSearch";
+import { HelperFilter, HelperRelation, Sanitize } from "../helper/HelperSearch";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
 export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter, relation) => {
   const config = TableConfig[table];
+
+  if (keyword) {
+    var sanitasi = await Sanitize(keyword);
+
+    keyword = sanitasi;
+  }
 
   let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
   const InquiryCanvassing = [];
@@ -93,6 +99,11 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
+  if (table === "units") {
+    queryOptions.distinct = ["name"];
+    delete queryOptions.include;
+  }
+
   let data = await config.model.findMany(queryOptions);
 
   if (table === "contacts") {
@@ -121,6 +132,13 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   var total;
   if (table === "contacts" && dataColumn) {
     total = data.length;
+  } else if (table === "units") {
+    total = (
+      await config.model.groupBy({
+        by: ["name"],
+        ...(queryOptions.where && { where: queryOptions.where }),
+      })
+    ).length;
   } else {
     total = await config.model.count({
       ...(queryOptions.where && { where: queryOptions.where }),

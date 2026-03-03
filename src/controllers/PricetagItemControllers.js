@@ -749,7 +749,7 @@ const normalizePrice = (value) => {
 
 // import catalogue template
 PricetagItemControllers.post(
-  "/import-catalogue",
+  "/import-penawaran",
   VerifyToken(),
   UploadFile.fields([
     { name: "files", maxCount: 10 },
