@@ -765,6 +765,14 @@ PricetagItemControllers.post(
     savedFiles = files;
     const excel = req.files["excel"]; // array (1 item)
 
+    if (!data.category) {
+      data.category = "penawaran";
+    }
+
+    if (!data.type) {
+      data.type = "in";
+    }
+
     if (excel) {
       if (Array.isArray(savedFiles)) {
         savedFiles.push(excel[0]);
