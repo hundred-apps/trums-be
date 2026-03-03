@@ -1045,8 +1045,8 @@ model departements {
   updated_at  Int
   version     Int     @default(1)
 
-  created                 people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  people                  people[]                  @relation("departement_people")
+  people                  people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people_departemen       people[]                  @relation("departement_people")
   approval_permission_pic approval_permission_pic[]
 }
 
@@ -1060,9 +1060,9 @@ model positions {
   updated_at  Int
   version     Int     @default(1)
 
-  created                 people?                   @relation("position_people", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people                  people?                   @relation("position_people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   position_permissions    position_permissions[]
-  people                  people[]
+  people_positions        people[]
   approval_permission_pic approval_permission_pic[]
 }
 
@@ -1177,7 +1177,7 @@ model approval_permission_pic {
   updated_at     Int
   version        Int
 
-  created     people?       @relation("created_by", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people      people?       @relation("created_by", fields: [created_by], references: [unique_id], onDelete: Cascade)
   pic         people?       @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
   permission  permissions?  @relation(fields: [permission_id], references: [unique_id], onDelete: Cascade)
   departement departements? @relation(fields: [departement_id], references: [unique_id], onDelete: Cascade)
@@ -2049,7 +2049,7 @@ model maintenance_jobs {
   updated_at          Int
   version             Int                      @default(1)
 
-  created     people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people      people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people_pic  people?           @relation("people_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
   maintenance maintenances?     @relation(fields: [maintenance_id], references: [unique_id], onDelete: Cascade)
   team        maintenance_team? @relation(fields: [team_id], references: [unique_id], onDelete: Cascade)
@@ -2614,7 +2614,7 @@ model projects {
   updated_at         Int
   version            Int     @default(1)
 
-  created    people      @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people     people      @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people_pic people?     @relation("pic", fields: [person_responsible], references: [unique_id], onDelete: Cascade)
   contracts  contracts[]
 }
@@ -2636,7 +2636,7 @@ model contracts {
   updated_at     Int
   version        Int               @default(1)
 
-  created  people    @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people   people    @relation("created", fields: [created_by], references: [unique_id], onDelete: Cascade)
   client   people?   @relation("client", fields: [client_id], references: [unique_id], onDelete: Cascade)
   projects projects? @relation(fields: [project_id], references: [unique_id], onDelete: Cascade)
 }

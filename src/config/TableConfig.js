@@ -140,6 +140,11 @@ const TableConfig = {
       maintenances: true,
       maintenance_item: true,
       files: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
 
@@ -201,7 +206,6 @@ const TableConfig = {
           },
         },
       },
-
       inventories: true,
       inventory_movement_item: true,
       transaction_recaps: true,
@@ -212,6 +216,11 @@ const TableConfig = {
       orders: true,
       parent: true,
       children: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   units: {
@@ -222,6 +231,11 @@ const TableConfig = {
     includes: {
       item_request: true,
       inventories: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   adjustments_transaction: {
@@ -231,7 +245,11 @@ const TableConfig = {
     model: AdjustmentsTransactionModel,
     includes: {
       reference_transaction_adjustment: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   reference_transaction_adjustment: {
@@ -241,7 +259,11 @@ const TableConfig = {
     model: ReferenceTransactionAdjustmentModel,
     includes: {
       adjustments_transaction: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   item_request: {
@@ -265,6 +287,11 @@ const TableConfig = {
         },
       },
       item_request_trail: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   item_request_trail: {
@@ -277,7 +304,11 @@ const TableConfig = {
       purchase_order_item: true,
       pr_purchase_order_item: true,
       canvassing_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   address: {
@@ -309,6 +340,11 @@ const TableConfig = {
           },
         },
       },
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   transaction_recaps: {
@@ -329,6 +365,11 @@ const TableConfig = {
           inventory: true,
           location: true,
           inventory_movement: true,
+        },
+      },
+      people: {
+        select: {
+          name: true,
         },
       },
     },
@@ -375,6 +416,11 @@ const TableConfig = {
       },
       contact: true,
       location: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   offers_item_vendor: {
@@ -386,6 +432,11 @@ const TableConfig = {
       offer: true,
       offers_item_vendor_tax: true,
       catalogue: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   offers_item_vendor_tax: {
@@ -396,7 +447,11 @@ const TableConfig = {
     includes: {
       offers_item_vendor: true,
       tax_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   brands: {
@@ -406,7 +461,11 @@ const TableConfig = {
     model: BrandsModel,
     includes: {
       parent_brand: true,
-      // catalogues: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   template_checklist: {
@@ -433,7 +492,11 @@ const TableConfig = {
           },
         },
       },
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   template_checklist_item: {
@@ -500,6 +563,11 @@ const TableConfig = {
           variable_pricetag: true,
         },
       },
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
     to: true,
   },
@@ -540,6 +608,11 @@ const TableConfig = {
       inventory: true,
       unit: true,
       canvassing_vendor: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   pricetag_variable: {
@@ -570,7 +643,11 @@ const TableConfig = {
     model: BanksModel,
     includes: {
       bank_accounts: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   bank_accounts: {
@@ -584,7 +661,11 @@ const TableConfig = {
       invoices: true,
       transactions: true,
       purchase_order: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   payment_terms: {
@@ -593,7 +674,11 @@ const TableConfig = {
     searchFields: ["unique_id"],
     model: PaymentTermsModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       bills: true,
       invoices: true,
       orders: true,
@@ -605,7 +690,11 @@ const TableConfig = {
     searchFields: ["unique_id", "address_id", "lat", "lng"],
     model: CoordinatesModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       address: true,
     },
   },
@@ -615,7 +704,11 @@ const TableConfig = {
     searchFields: ["unique_id", "tax_name", "tax_value"],
     model: TaxsModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       tax_item: true,
       invoice_tax: true,
       order_item_tax: true,
@@ -629,7 +722,11 @@ const TableConfig = {
     searchFields: ["unique_id", "catalogue_id", "tax_id", "tax_value"],
     model: TaxItemModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       tax: true,
       catalogue: true,
     },
@@ -640,7 +737,11 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "name", "phone", "email", "tax_id", "description"],
     model: CompaniesModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   menus: {
@@ -669,7 +770,11 @@ const TableConfig = {
           },
         },
       },
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   permissions: {
@@ -682,7 +787,11 @@ const TableConfig = {
       position_permissions: true,
       menu: true,
       approval_permission_pic: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   position_permissions: {
@@ -693,7 +802,11 @@ const TableConfig = {
     includes: {
       permission: true,
       position: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   user_permissions: {
@@ -702,7 +815,11 @@ const TableConfig = {
     searchFields: ["id", "unique_code", "people_id", "permission_id"],
     model: UserPermissionModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       permission: true,
     },
   },
@@ -713,7 +830,11 @@ const TableConfig = {
     model: UserPermissionModel,
     includes: {
       permission: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   logs: {
@@ -738,7 +859,11 @@ const TableConfig = {
       inspection_item: true,
       inventory_movement_item: true,
       location: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       item_request: true,
       contact: true,
       maintenances: true,
@@ -777,7 +902,11 @@ const TableConfig = {
       location: true,
       request_by: true,
       request_to: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       reference: {
         canvassing: true,
       },
@@ -803,6 +932,11 @@ const TableConfig = {
         },
       },
       files: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   inventory_movement_item: {
@@ -823,6 +957,11 @@ const TableConfig = {
           catalogue: true,
         },
       },
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   stok_opname: {
@@ -841,6 +980,11 @@ const TableConfig = {
         },
       },
       location: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   stok_opname_item: {
@@ -925,7 +1069,11 @@ const TableConfig = {
     ],
     model: PeopleDevicesModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   positions: {
@@ -934,7 +1082,11 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "name"],
     model: PositionModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       position_permissions: true,
     },
   },
@@ -944,7 +1096,11 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "name"],
     model: DepartementsModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   recruitments: {
@@ -953,7 +1109,11 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "fullname", "phone", "email", "resume", "file_id"],
     model: RecruitmentsModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       file: true,
     },
   },
@@ -977,6 +1137,11 @@ const TableConfig = {
           pic: true,
         },
       },
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   inspection_item: {
@@ -989,6 +1154,11 @@ const TableConfig = {
       inspection: true,
       inventories: true,
       maintenances: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   maintenances: {
@@ -1017,6 +1187,11 @@ const TableConfig = {
           team: true,
         },
       },
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   maintenance_item: {
@@ -1037,6 +1212,11 @@ const TableConfig = {
       inventory: true,
       catalogue: true,
       unit: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   maintenance_team: {
@@ -1047,6 +1227,11 @@ const TableConfig = {
     includes: {
       maintenance_team_member: true,
       maintenance_jobs: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   maintenance_team_member: {
@@ -1057,7 +1242,11 @@ const TableConfig = {
     includes: {
       people_pic: true,
       maintenance_team: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   maintenance_jobs: {
@@ -1069,6 +1258,11 @@ const TableConfig = {
       people_pic: true,
       maintenance: true,
       team: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   // END MAINTENANCE
@@ -1084,7 +1278,11 @@ const TableConfig = {
       address: true,
       inventory_movement: true,
       delivery_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   delivery_items: {
@@ -1094,7 +1292,11 @@ const TableConfig = {
     model: DeliveryItemModel,
     includes: {
       deliveries: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   receives: {
@@ -1105,7 +1307,11 @@ const TableConfig = {
     includes: {
       people_from: true,
       receive_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   receive_item: {
@@ -1115,7 +1321,11 @@ const TableConfig = {
     model: ReceiveItemModel,
     includes: {
       receives: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   purchase_request: {
@@ -1140,7 +1350,11 @@ const TableConfig = {
       //   },
       // },
       requester: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   // purchase_request_items: {
@@ -1194,7 +1408,11 @@ const TableConfig = {
       },
 
       canvasing_item_vendor_summery: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   canvassing_item: {
@@ -1223,7 +1441,11 @@ const TableConfig = {
       equivalent: true,
       canvassing_item_equivalent: true,
       canvassing_vendor_equivalent: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   canvassing_vendor: {
@@ -1252,7 +1474,11 @@ const TableConfig = {
       unit: true,
       pricetag_item: true,
       equivalent: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   canvassing_vendor_tax: {
@@ -1263,7 +1489,11 @@ const TableConfig = {
     includes: {
       taxs: true,
       canvassing_vendor: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   canvassing_item_vendor_summery: {
@@ -1274,7 +1504,11 @@ const TableConfig = {
     includes: {
       canvassing: true,
       vendor: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   purchase_order: {
@@ -1297,7 +1531,11 @@ const TableConfig = {
       address: true,
       vendor: true,
       bills: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   purchase_order_item: {
@@ -1326,6 +1564,11 @@ const TableConfig = {
       purchase_order_item_tax: true,
       bill_item: true,
       pricetag_item: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   purchase_order_item_tax: {
@@ -1336,7 +1579,11 @@ const TableConfig = {
     includes: {
       purchase_order_item: true,
       taxs: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   purchase_order_bank: {
@@ -1346,7 +1593,11 @@ const TableConfig = {
     model: PurchaseOrderBankModel,
     includes: {
       bank: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
 
@@ -1376,6 +1627,11 @@ const TableConfig = {
         },
       },
       pricelist_contact: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   pricelist_contact: {
@@ -1386,6 +1642,11 @@ const TableConfig = {
     includes: {
       contacts: true,
       pricelist: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   pricelist_item: {
@@ -1399,6 +1660,11 @@ const TableConfig = {
       order_item: true,
       pricelist_variant: true,
       pricelist_promo: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   pricelist_variant: {
@@ -1415,6 +1681,11 @@ const TableConfig = {
     includes: {
       pricelist_item: true,
       pricelist_variant_type: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   pricelist_variant_type: {
@@ -1424,7 +1695,11 @@ const TableConfig = {
     model: PricelistVariantTypeModel,
     includes: {
       pricelist_variant: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   pricelist_promo: {
@@ -1434,7 +1709,11 @@ const TableConfig = {
     model: PricelistPromoModel,
     includes: {
       pricelist_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   orders: {
@@ -1456,6 +1735,11 @@ const TableConfig = {
       billing_address: true,
       payment_term: true,
       order_item: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   order_item: {
@@ -1475,7 +1759,11 @@ const TableConfig = {
       catalogue: true,
       orders: true,
       pricelist_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   order_item_tax: {
@@ -1485,7 +1773,11 @@ const TableConfig = {
     model: OrderItemTaxModel,
     includes: {
       taxs: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   projects: {
@@ -1496,7 +1788,11 @@ const TableConfig = {
     includes: {
       people_pic: true,
       contracts: true,
-      created: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   contracts: {
@@ -1507,7 +1803,11 @@ const TableConfig = {
     includes: {
       projects: true,
       client: true,
-      created: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   // END SALES
@@ -1523,6 +1823,11 @@ const TableConfig = {
       transction: true,
       parent: true,
       children: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   transactions: {
@@ -1551,6 +1856,11 @@ const TableConfig = {
       bank_account: true,
       bank_account_to: true,
       transaction_items: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   bills: {
@@ -1575,7 +1885,11 @@ const TableConfig = {
       payment_term: true,
       address: true,
       bill_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   bill_item: {
@@ -1586,7 +1900,11 @@ const TableConfig = {
     includes: {
       bills: true,
       purchase_order_item: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   invoices: {
@@ -1613,7 +1931,11 @@ const TableConfig = {
 
     model: InvoicesModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       account: true,
       customer: true,
       vendor: true,
@@ -1632,7 +1954,11 @@ const TableConfig = {
       unit: true,
       invoice: true,
       invoice_tax: true,
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   invoice_tax: {
@@ -1643,6 +1969,11 @@ const TableConfig = {
     includes: {
       invoice_item: true,
       tax: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   payment: {
@@ -1652,6 +1983,11 @@ const TableConfig = {
     model: PaymentModel,
     includes: {
       bank_accounts: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   budgets: {
@@ -1660,7 +1996,11 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "budget_name", "description"],
     model: BudgetsModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   transactions: {
@@ -1684,6 +2024,11 @@ const TableConfig = {
       account_to: true,
       bank_account_to: true,
       files: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
     },
   },
   transaction_items: {
@@ -1692,7 +2037,11 @@ const TableConfig = {
     searchFields: ["unique_id", "transaction_id", "reference_id", "reference_value", "description"],
     model: TransactionItemsModel,
     includes: {
-      people: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
       transaction: true,
     },
   },
