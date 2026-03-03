@@ -514,6 +514,7 @@ const TableConfig = {
       "unit_id",
       "unit_name",
       "catalogue.name",
+      "catalogue.sn",
       "inventory.unit_name",
       "pricetag.name",
       "pricetag.owner_id",
