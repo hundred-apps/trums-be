@@ -25,28 +25,41 @@ export const HelperItemRequestTrail = async (tx, trails, reference, parentData) 
 };
 
 export const HelperTrailQuantity = async (reference_id, existingData) => {
-  // mapping reference -> key di existingData
-  const mapping = {
-    po: "order",
-    pr: "request",
-    inventory: "booking",
-  };
+  const trails = await ItemRequestTrailModel.findMany({
+    where: {
+      reference_id,
+      reference: { in: ["po", "pr", "inventory"] },
+      status: "done",
+    },
+    orderBy: {
+      version: "desc",
+    },
+  });
 
-  for (const [reference, key] of Object.entries(mapping)) {
-    const trail = await ItemRequestTrailModel.findFirst({
-      where: {
-        reference_id,
-        reference,
-        status: "done",
-      },
-      orderBy: { version: "desc" }, // ambil versi terbaru
-    });
+  let order = 0;
+  let request = 0;
+  let booking = 0;
 
-    existingData[key] = trail ? trail.quantity : 0;
+  for (const trail of trails) {
+    if (trail.reference === "po" && order === 0) {
+      order = trail.quantity;
+    }
+
+    if (trail.reference === "pr" && request === 0) {
+      request = trail.quantity;
+    }
+
+    if (trail.reference === "inventory" && booking === 0) {
+      booking = trail.quantity;
+    }
+
+    if (order && request && booking) break;
   }
 
-  // available = quantity - booking
-  existingData.available = existingData.booking ? existingData.quantity - existingData.booking : existingData.quantity;
+  existingData.order = order;
+  existingData.request = request;
+  existingData.booking = booking;
+  existingData.available = (existingData.quantity || 0) - booking;
 
   return existingData;
 };

@@ -4,6 +4,30 @@ import { handleTableSearch, search } from "../libs/HandleSearch";
 import DistrictModel from "../models/DistrictsModel";
 import VillageModel from "../models/VillageModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import BrandsModel from "../models/BrandsModel";
+import { StatisticBrands } from "../statistic/StatisticBrands";
+import cleanObject from "../libs/CleanObject";
+import InventoriyMovementModel from "../models/inventory_management/InventoriesMovementModel";
+import { StatisticInventoryMovement } from "../statistic/StatisticInventoryMovement";
+import CanvassingModel from "../models/scm/CanvassingModel";
+import { StatisticCanvassing } from "../statistic/StatisticCanvassing";
+import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import PriceTagModel from "../models/PricetagModel";
+import { StatusInquiries } from "../helper/HelperInquiries";
+import { StatisticInquiries } from "../statistic/StatisticInquiries";
+import { StatisticRab } from "../statistic/StatisticRab";
+import { StatisticPricetag } from "../statistic/StatisticPricetag";
+import PurchaseOrder from "../models/PurchaseOrderModel";
+import { StatisticPurchaseOrder } from "../statistic/StatisticPurchaseOrder";
+import PurchaseRequestModel from "../models/scm/PurchaseRequestModel";
+import { StatisticPurchaseRequest } from "../statistic/StatisticPurchaseRequest";
+import InvoicesModel from "../models/finance_management/InvoicesModel";
+import { StatisticInvoices } from "../statistic/StatisticInvoices";
+import TransactionsModel from "../models/finance_management/TransactionsModel";
+import { StatisticTransactions } from "../statistic/StatisticTransactions";
+import InventoriesModel from "../models/inventory_management/InventoriesModel";
+import { HelperTrailQuantity } from "../helper/HelperItemRequestTrail";
+import { StatisticInventories } from "../statistic/StatisticInventories";
 
 const SearchControllers = express.Router();
 
@@ -142,6 +166,78 @@ SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
     };
 
     return await BaseResponse(res, 200, req.result_token, formattedResult, "berhasil", true, extra);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+SearchControllers.post(`/statistik`, VerifyToken(), async (req, res) => {
+  try {
+    var data = await req.body;
+    var result;
+
+    data = await cleanObject(data);
+
+    if (!data.table) {
+      throw new Error("Table is required");
+    }
+
+    let whereClause = {};
+
+    if (data.start_date || data.end_date) {
+      whereClause.created_at = {};
+
+      if (data.start_date) {
+        whereClause.created_at.gte = data.start_date;
+      }
+
+      if (data.end_date) {
+        whereClause.created_at.lte = data.end_date;
+      }
+    }
+
+    switch (data.table) {
+      case "brands":
+        result = await StatisticBrands(whereClause);
+        break;
+      case "inventories":
+        result = await StatisticInventories(whereClause);
+        break;
+      case "inventory_movement":
+        result = await StatisticInventoryMovement(whereClause);
+        break;
+      case "canvassing":
+        result = await StatisticCanvassing(whereClause);
+        break;
+      case "inquiries":
+        result = await StatisticInquiries(whereClause);
+        break;
+      case "rab":
+        result = await StatisticRab(whereClause);
+        break;
+      case "pricetag":
+        result = await StatisticPricetag(whereClause);
+        break;
+      case "purchase_order":
+        result = await StatisticPurchaseOrder(data);
+        break;
+      case "purchase_request":
+        result = await StatisticPurchaseRequest(whereClause);
+        break;
+      case "invoices":
+        result = await StatisticInvoices(whereClause);
+        break;
+      case "transactions":
+        result = await StatisticTransactions(whereClause);
+
+      default:
+        throw new Error("Table tidak ditemukan");
+    }
+
+    return await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
   } catch (error) {
     res.status(500).json({
       success: false,
