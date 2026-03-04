@@ -61,7 +61,7 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
     }
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: error,
     });
   }
 });
