@@ -278,6 +278,28 @@ export class ServicesPeople {
         };
       }
 
+      if (dataWithoutPhoto.phone && dataWithoutPhoto.unique_id && existingData) {
+        if (dataWithoutPhoto.unique_id !== existingData.unique_id) {
+          // hapus tanda +
+          const cleanedPhone = dataWithoutPhoto.phone.replace(/\+/g, "");
+
+          // ambil 5 digit terakhir
+          const last5 = cleanedPhone.slice(-6);
+
+          const cekPhone = await model.findFirst({
+            where: {
+              phone: {
+                endsWith: last5,
+              },
+            },
+          });
+
+          if (cekPhone) {
+            throw new Error("phone sudah terdaftar");
+          }
+        }
+      }
+
       // Upsert people
       const result = await tx.people.upsert({
         where: whereCondition,
@@ -341,9 +363,11 @@ export class ServicesPeople {
         await DeleteFiles(uploadedFileId.filename);
       }
 
-      console.log(error);
-
-      throw new Error(`people error : `, error);
+      return {
+        success: false,
+        message: error.message,
+        status: 500,
+      };
     }
   }
 
