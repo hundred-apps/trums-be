@@ -341,7 +341,9 @@ export class ServicesPeople {
         await DeleteFiles(uploadedFileId.filename);
       }
 
-      throw new Error(`people error : `, error.message);
+      console.log(error);
+
+      throw new Error(`people error : `, error);
     }
   }
 
