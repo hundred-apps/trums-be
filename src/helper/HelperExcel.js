@@ -34,20 +34,40 @@ export const handleImage = async (gambar) => {
   // URL
   // =================
   if (typeof gambar === "string" && gambar.startsWith("http")) {
-    const response = await axios({
-      url: gambar,
-      method: "GET",
-      responseType: "arraybuffer",
-    });
+    try {
+      const response = await axios({
+        url: gambar,
+        method: "GET",
+        responseType: "arraybuffer",
+        validateStatus: (status) => status >= 200 && status < 300,
+      });
 
-    fs.writeFileSync(filePath, response.data);
+      const contentType = response.headers["content-type"];
 
-    return {
-      filename: fileName,
-      originalname: `excel-${fileName}`,
-      mimetype: "image/jpeg",
-      image_path: "/files",
-    };
+      // cek apakah benar image
+      if (!contentType || !contentType.startsWith("image/")) {
+        // console.error("URL bukan gambar. Content-Type:", contentType);
+
+        return false;
+      }
+
+      await fs.promises.writeFile(filePath, response.data);
+
+      return {
+        filename: fileName,
+        originalname: `excel-${fileName}`,
+        mimetype: contentType,
+        image_path: "/files",
+      };
+    } catch (err) {
+      // console.error("Gagal download image:", err.message);
+
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+
+      return false;
+    }
   }
 
   // =================

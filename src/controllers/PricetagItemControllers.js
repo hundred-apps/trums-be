@@ -932,6 +932,8 @@ PricetagItemControllers.post("/import-penawaran", VerifyToken(), UploadFile.any(
             if (file) {
               filesData.push(file);
               imageSave.push(file);
+            } else {
+              throw new Error(`gagal download image '${colName}' di ${worksheet.name}`);
             }
           }
         }
