@@ -174,7 +174,7 @@ SearchControllers.post(`/search-indonesia`, VerifyToken(), async (req, res) => {
   }
 });
 
-SearchControllers.post(`/statistik`, VerifyToken(), async (req, res) => {
+SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
     var result;
