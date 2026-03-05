@@ -22,7 +22,7 @@ export const StatisticInquiries = async (where) => {
   }
 
   var result = {
-    total: inq.length,
+    total_inquiries: inq.length,
     total_canvassing,
     total_rab,
     total_penawaran,

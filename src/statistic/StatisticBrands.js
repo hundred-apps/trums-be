@@ -9,12 +9,12 @@ export const StatisticBrands = async (where) => {
     },
   });
 
-  let total = 0;
+  let total_data = 0;
   let brandUtama = 0;
   let subBrand = 0;
 
   grouped.forEach((item) => {
-    total += item._count._all;
+    total_data += item._count._all;
 
     if (item.parent_id === null) {
       brandUtama = item._count._all;
@@ -24,8 +24,8 @@ export const StatisticBrands = async (where) => {
   });
 
   return {
-    total,
-    brand_utama: brandUtama,
-    sub_brand: subBrand,
+    total_brands,
+    total_brand_utama: brandUtama,
+    total_sub_brand: subBrand,
   };
 };

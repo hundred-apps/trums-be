@@ -232,7 +232,7 @@ SearchControllers.post(`/statistik`, VerifyToken(), async (req, res) => {
         break;
       case "transactions":
         result = await StatisticTransactions(whereClause);
-
+        break;
       default:
         throw new Error("Table tidak ditemukan");
     }

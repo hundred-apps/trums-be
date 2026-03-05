@@ -2,7 +2,7 @@ import PurchaseOrder from "../models/PurchaseOrderModel";
 
 export const StatisticPurchaseOrder = async (data) => {
   if (!data.type) {
-    throw new Error("Purchase order wajib pakai type");
+    data.type = "po";
   }
 
   if (data.type !== "po" && data.type !== "so") {
@@ -37,22 +37,27 @@ export const StatisticPurchaseOrder = async (data) => {
   ]);
 
   let result = {
-    total: 0,
+    total_purchase_order: 0,
     total_nominal: 0,
-    total_approve: 0,
-    total_pending_approve: 0,
-    total_vendor: groupedVendor.length, // DISTINCT vendor_id
   };
+
+  if (data.type === "po") {
+    result.total_pending_approve = 0;
+    result.total_approve = 0;
+    result.total_vendor = groupedVendor.length;
+  }
 
   groupedStatus.forEach(({ status, _count, _sum }) => {
     const count = _count._all;
     const nominal = _sum.total_price || 0;
 
-    result.total += count;
+    result.total_purchase_order += count;
     result.total_nominal += nominal;
 
-    if (status === "approve") result.total_approve = count;
-    if (status === "waiting") result.total_pending_approve = count;
+    if (data.type === "po") {
+      if (status === "approve") result.total_approve = count;
+      if (status === "waiting") result.total_pending_approve = count;
+    }
   });
 
   return result;

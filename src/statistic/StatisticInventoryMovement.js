@@ -1,7 +1,7 @@
 import InventoriyMovementModel from "../models/inventory_management/InventoriesMovementModel";
 
-export const StatisticInventoryMovement = async (whereClause) => {
-  const [total, typeGroup, statusGroup] = await Promise.all([
+export const StatisticInventoryMovement = async (where) => {
+  const [total_inventory_movement, typeGroup, statusGroup] = await Promise.all([
     InventoriyMovementModel.count({
       where,
     }),
@@ -35,7 +35,7 @@ export const StatisticInventoryMovement = async (whereClause) => {
   });
 
   const result = {
-    total,
+    total_inventory_movement,
     total_in: totalIn,
     total_out: totalOut,
     total_ready: totalReady,
