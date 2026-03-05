@@ -9,7 +9,7 @@ export const StatisticBrands = async (where) => {
     },
   });
 
-  let total_data = 0;
+  let total_brands = 0;
   let brandUtama = 0;
   let subBrand = 0;
 
