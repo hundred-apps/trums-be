@@ -25,7 +25,7 @@ export const StatisticBrands = async (where) => {
 
   return {
     total_brands,
-    total_brand_utama: brandUtama,
-    total_sub_brand: subBrand,
+    total_brands_utama: brandUtama,
+    total_sub_brands: subBrand,
   };
 };
