@@ -1,3 +1,4 @@
+import PeopleModel from "../models/PeopleModel";
 import cleanObject from "./CleanObject";
 import LoadEnv from "./LoadEnv";
 
@@ -8,6 +9,7 @@ export class ServicesNotification {
   body = {};
   payload = {};
   member = [];
+  sending = {};
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -30,14 +32,54 @@ export class ServicesNotification {
     try {
       const url = await process.env.notif_url;
 
+      const GetMember = await PeopleModel.findMany({
+        where: {
+          unique_id: {
+            not: this.sending.unique_id,
+          },
+          people_devices: {
+            some: {
+              AND: [
+                {
+                  is_active: true,
+                },
+                {
+                  fcm_token: {
+                    not: null,
+                  },
+                },
+              ],
+            },
+          },
+        },
+        include: {
+          people_devices: {
+            select: {
+              fcm_token: true,
+            },
+          },
+        },
+      });
+
+      var member = [];
+      for (const element of GetMember) {
+        for (const devices of element.people_devices) {
+          if (devices.fcm_token !== null) {
+            member.push({ lang: "id", fcm_token: devices.fcm_token });
+          }
+        }
+      }
+
       const data = {
         app_name: "trums",
         display: {
           title: this.title,
           body: this.body,
         },
-        payload: this.payload,
-        member: this.member,
+        send: {
+          payload: this.payload,
+        },
+        member,
       };
 
       const response = await fetch(`${url}/notification-send`, {
@@ -50,7 +92,7 @@ export class ServicesNotification {
 
       const result = await response.json();
 
-      return { status: response.status, result };
+      return { success: response.status, result };
     } catch (error) {
       return {
         success: false,
@@ -59,3 +101,20 @@ export class ServicesNotification {
     }
   }
 }
+
+export const SendNotif = async (data) => {
+  try {
+    const notif = await new ServicesNotification(data);
+    const result = await notif.SendNotification();
+
+    return {
+      success: true,
+      error: result,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error.message,
+    };
+  }
+};

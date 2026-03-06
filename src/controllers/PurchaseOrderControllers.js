@@ -7,6 +7,7 @@ import { BaseResponse } from "../libs/BaseRespon";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import { HelperDelete } from "../helper/HelperDelete";
 import ps from "../models/PrismaModel";
+import { SendNotif } from "../libs/handleNotification";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -29,6 +30,20 @@ PurchaseOrderControllers.post(`/purchase-order-create`, UploadFile.any("files"),
         success: false,
         message: upsert.message,
       });
+    }
+
+    const Notif = await SendNotif({
+      title: { id: "Purchase Order", en: "Purchase Order" },
+      body: {
+        id: upsert.action === "update" ? "Pesanan berhasil diubah" : "Pesanan berhasil dibuat",
+        en: upsert.action === "update" ? "Order successfully edited" : "Order successfully created",
+      },
+      payload: upsert,
+      sending: result_token,
+    });
+
+    if (!Notif.success) {
+      throw new Error(`error notification  ${Notif.message}`);
     }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);

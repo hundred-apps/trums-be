@@ -229,17 +229,7 @@ export class HandlePurchaseOrder {
         });
       });
 
-      // await this.#sendNotif({
-      //   title: { id: "Purchase Order", en: "Purchase Order" },
-      //   body: {
-      //     id: existingData ? "Pesanan berhasil diubah" : "Pesanan berhasil dibuat",
-      //     en: existingData ? "Order successfully edited" : "Order successfully created",
-      //   },
-      //   payload: upsert,
-      //   member: [{ lang: "id", fcm_token: "TOKEN_FCM" }],
-      // });
-
-      return { success: true, message: upsert };
+      return { success: true, message: upsert, action: existingData ? "update" : "add" };
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {
         for (const filePath of savedFiles) {
