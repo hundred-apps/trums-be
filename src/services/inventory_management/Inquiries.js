@@ -272,6 +272,7 @@ export class ServicesInquiries {
       return {
         success: true,
         message: find,
+        action: existingData ? "update" : "add",
       };
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {

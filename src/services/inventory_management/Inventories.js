@@ -311,6 +311,7 @@ export class ServicesInventories {
     return {
       success: true,
       message: result,
+      action: existingData ? "update" : "add",
     };
   }
 

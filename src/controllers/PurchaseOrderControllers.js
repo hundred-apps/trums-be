@@ -35,8 +35,8 @@ PurchaseOrderControllers.post(`/purchase-order-create`, UploadFile.any("files"),
     const Notif = await SendNotif({
       title: { id: "Purchase Order", en: "Purchase Order" },
       body: {
-        id: upsert.action === "update" ? "Pesanan berhasil diubah" : "Pesanan berhasil dibuat",
-        en: upsert.action === "update" ? "Order successfully edited" : "Order successfully created",
+        id: upsert.action === "update" ? "PO diubah" : "PO dibuat",
+        en: upsert.action === "update" ? "PO edited" : "PO created",
       },
       payload: upsert,
       sending: result_token,

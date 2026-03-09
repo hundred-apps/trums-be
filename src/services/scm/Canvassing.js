@@ -245,6 +245,7 @@ export class ServicesCanvassing {
           where: { unique_id: dataWithOutItem.unique_id },
           include: config.includes,
         }),
+        action: existingData ? "update" : "add",
       };
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {

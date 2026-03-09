@@ -5,6 +5,7 @@ import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
+import { SendNotif } from "../../libs/handleNotification";
 
 const InventoriesControllers = express.Router();
 
@@ -21,6 +22,20 @@ InventoriesControllers.post(`/inventories-create`, VerifyToken(), async (req, re
     const upsert = await ps.$transaction(async (tx) => {
       return await inventory.upsert(tx);
     });
+
+    const Notif = await SendNotif({
+      title: { id: "Inventoriess", en: "Inventoriess" },
+      body: {
+        id: upsert.action === "update" ? "Inventories diubah" : "Inventories dibuat",
+        en: upsert.action === "update" ? "Inventories edited" : "Inventories created",
+      },
+      payload: upsert,
+      sending: result_token,
+    });
+
+    if (!Notif.success) {
+      throw new Error(`error notification  ${Notif.message}`);
+    }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
