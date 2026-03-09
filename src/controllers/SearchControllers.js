@@ -178,11 +178,22 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
       whereClause.created_at = {};
 
       if (data.start_date) {
-        whereClause.created_at.gte = data.start_date;
+        whereClause.created_at.gte = +data.start_date;
       }
 
       if (data.end_date) {
-        whereClause.created_at.lte = data.end_date;
+        whereClause.created_at.lte = +data.end_date;
+      }
+    }
+
+    const tableInOut = ["pricetag", "invoices"];
+    if (tableInOut.includes(data.table)) {
+      if (data.type) {
+        if (data.type !== "in" && data.type !== "out") {
+          throw new Error("type harus in atau out");
+        }
+
+        whereClause.type = data.type;
       }
     }
 
@@ -197,7 +208,7 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
         result = await StatisticInventoryMovement(whereClause);
         break;
       case "canvassing":
-        result = await StatisticCanvassing(whereClause);
+        result = await StatisticCanvassing(whereClause, data);
         break;
       case "inquiries":
         result = await StatisticInquiries(whereClause);
@@ -206,10 +217,10 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
         result = await StatisticRab(whereClause);
         break;
       case "pricetag":
-        result = await StatisticPricetag(whereClause);
+        result = await StatisticPricetag(whereClause, data);
         break;
       case "purchase_order":
-        result = await StatisticPurchaseOrder(data);
+        result = await StatisticPurchaseOrder(whereClause, data);
         break;
       case "purchase_request":
         result = await StatisticPurchaseRequest(whereClause);

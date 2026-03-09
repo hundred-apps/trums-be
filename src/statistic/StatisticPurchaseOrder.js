@@ -1,27 +1,22 @@
 import PurchaseOrder from "../models/PurchaseOrderModel";
 
-export const StatisticPurchaseOrder = async (data) => {
+export const StatisticPurchaseOrder = async (where, data) => {
   if (!data.type) {
     data.type = "po";
+    where.type = data.type;
+  } else {
+    where.type = data.type;
   }
 
   if (data.type !== "po" && data.type !== "so") {
     throw new Error("type harus po atau so");
   }
 
-  const baseWhere = {
-    type: data.type,
-    created_at: {
-      gte: data.start_date,
-      lte: data.end_date,
-    },
-  };
-
   const [groupedStatus, groupedVendor] = await Promise.all([
     // Group berdasarkan status
     PurchaseOrder.groupBy({
       by: ["status"],
-      where: baseWhere,
+      where: where,
       _count: { _all: true },
       _sum: { total_price: true },
     }),
@@ -30,7 +25,7 @@ export const StatisticPurchaseOrder = async (data) => {
     PurchaseOrder.groupBy({
       by: ["vendor_id"],
       where: {
-        ...baseWhere,
+        ...where,
         vendor_id: { not: null },
       },
     }),

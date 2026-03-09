@@ -3,10 +3,13 @@ import TransactionsModel from "../models/finance_management/TransactionsModel";
 export const StatisticTransactions = async (where) => {
   const grouped = await TransactionsModel.groupBy({
     by: ["type"],
+    where,
+    _sum: {
+      amount: true,
+    },
     _count: {
       _all: true,
     },
-    where,
   });
 
   let result = {
@@ -16,14 +19,15 @@ export const StatisticTransactions = async (where) => {
     total_transfer: 0,
   };
 
-  grouped.forEach(({ type, _count }) => {
+  grouped.forEach(({ type, _count, _sum }) => {
     const count = _count._all;
+    const amount = _sum.amount || 0;
 
     result.total_transactions += count;
 
-    if (type === "income") result.total_income = count;
-    if (type === "expense") result.total_expense = count;
-    if (type === "transfer") result.total_transfer = count;
+    if (type === "income") result.total_income = amount;
+    if (type === "expense") result.total_expense = amount;
+    if (type === "transfer") result.total_transfer = amount;
   });
 
   return result;
