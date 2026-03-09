@@ -307,11 +307,26 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
 
 LaporanControllers.get(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (req, res) => {
   try {
+    const { start_date, end_date } = req.body;
+
+    // Validasi jika salah satu ada tapi yang lain tidak
+    if ((start_date && !end_date) || (!start_date && end_date)) {
+      return res.status(400).json({
+        success: false,
+        error: "start_date dan end_date harus diisi keduanya",
+      });
+    }
+
+    const monthFilter =
+      start_date && end_date
+        ? { received_date: { gte: parseInt(start_date), lte: parseInt(end_date) } }
+        : { received_date: { not: null } };
+
     const invoices = await InvoicesModel.findMany({
       where: {
         status: "received",
         type: { in: ["in", "out"] },
-        received_date: { not: null },
+        ...monthFilter,
       },
       select: {
         unique_id: true,
@@ -336,7 +351,6 @@ LaporanControllers.get(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (re
       if (inv.type === "in") {
         reportByMonth[monthKey].hutang += amount;
       } else if (inv.type === "out") {
-        // Kurangi dengan pembayaran yang sudah dibayar
         const findTransactionItem = await TransactionItemsModel.findFirst({
           where: {
             reference_id: inv.unique_id,
