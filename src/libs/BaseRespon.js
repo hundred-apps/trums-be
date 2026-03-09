@@ -5,13 +5,14 @@ export const BaseResponse = async (
   result = null,
   message = "berhasil",
   success = true,
-  extra = {} // objek opsional berisi data tambahan
+  extra = {}, // objek opsional berisi data tambahan
 ) => {
   const response = {
     success,
     message,
     privilege: token.user_permissions ?? [],
     data: result ?? null,
+    notification: true,
     ...extra, // tambahkan semua key dari extra di sini
   };
 
