@@ -9,34 +9,34 @@ const LaporanControllers = express.Router();
 
 LaporanControllers.get(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   try {
-    const { page = 1, limit = 10, filter } = await req.query;
+    const { page = 1, limit = 10 } = await req.query;
+    const { contacts_id, start_date, end_date } = await req.body;
     const skip = (page - 1) * limit;
 
-    const totalData = await ContactModel.count({
-      where: {
-        invoices: {
-          some: {
-            AND: [{ status: "received" }],
-          },
-        },
+    const invoiceWhere = {
+      status: "received",
+      ...(start_date && { invoice_date: { gte: +start_date } }),
+      ...(end_date && { invoice_date: { lte: +end_date } }),
+    };
+
+    const where = {
+      invoices: {
+        some: invoiceWhere,
       },
-    });
+      ...(contacts_id?.length && {
+        unique_id: { in: contacts_id },
+      }),
+    };
+
+    const totalData = await ContactModel.count({ where });
 
     const results = await ContactModel.findMany({
-      where: {
-        invoices: {
-          some: {
-            AND: [{ status: "received" }],
-          },
-        },
-      },
+      where,
       skip: parseInt(skip),
       take: parseInt(limit),
       include: {
         invoices: {
-          where: {
-            AND: [{ status: "received" }],
-          },
+          where: invoiceWhere,
         },
       },
     });
@@ -153,7 +153,7 @@ LaporanControllers.get(`/laporan-pengeluaran`, VerifyToken(), async (req, res) =
           total_amount: totalAmount,
           details,
         };
-      })
+      }),
     );
 
     const extra = {
@@ -302,6 +302,66 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
       success: false,
       error: error.message,
     });
+  }
+});
+
+LaporanControllers.get(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (req, res) => {
+  try {
+    const invoices = await InvoicesModel.findMany({
+      where: {
+        status: "received",
+        type: { in: ["in", "out"] },
+        received_date: { not: null },
+      },
+      select: {
+        unique_id: true,
+        total_amount: true,
+        received_date: true,
+        type: true,
+      },
+    });
+
+    const reportByMonth = {};
+
+    for (const inv of invoices) {
+      const dateObj = new Date(inv.received_date * 1000);
+      const monthKey = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
+
+      if (!reportByMonth[monthKey]) {
+        reportByMonth[monthKey] = { hutang: 0, piutang: 0 };
+      }
+
+      const amount = inv.total_amount || 0;
+
+      if (inv.type === "in") {
+        reportByMonth[monthKey].hutang += amount;
+      } else if (inv.type === "out") {
+        // Kurangi dengan pembayaran yang sudah dibayar
+        const findTransactionItem = await TransactionItemsModel.findFirst({
+          where: {
+            reference_id: inv.unique_id,
+            transaction: { type: "income" },
+          },
+          select: { amount: true },
+        });
+
+        const transaksiAmount = findTransactionItem?.amount || 0;
+        const sisa = amount - transaksiAmount;
+        reportByMonth[monthKey].piutang += sisa;
+      }
+    }
+
+    const query = Object.keys(reportByMonth)
+      .sort()
+      .map((monthKey) => ({
+        month: monthKey,
+        hutang: reportByMonth[monthKey].hutang,
+        piutang: reportByMonth[monthKey].piutang,
+      }));
+
+    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, { query });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
   }
 });
 
