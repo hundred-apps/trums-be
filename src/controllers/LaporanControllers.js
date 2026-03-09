@@ -7,7 +7,7 @@ import { BaseResponse } from "../libs/BaseRespon";
 
 const LaporanControllers = express.Router();
 
-LaporanControllers.get(`/laporan-invoice`, VerifyToken(), async (req, res) => {
+LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   try {
     const { page = 1, limit = 10 } = await req.query;
     const { contacts_id, start_date, end_date } = await req.body;
@@ -305,22 +305,19 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
   }
 });
 
-LaporanControllers.get(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (req, res) => {
+LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (req, res) => {
   try {
-    const { start_date, end_date } = req.body;
+    const { start_date, end_date } = await req.body;
 
-    // Validasi jika salah satu ada tapi yang lain tidak
-    if ((start_date && !end_date) || (!start_date && end_date)) {
-      return res.status(400).json({
-        success: false,
-        error: "start_date dan end_date harus diisi keduanya",
-      });
+    var monthFilter = {};
+
+    if (start_date) {
+      monthFilter.received_date = { gte: parseInt(start_date) };
     }
 
-    const monthFilter =
-      start_date && end_date
-        ? { received_date: { gte: parseInt(start_date), lte: parseInt(end_date) } }
-        : { received_date: { not: null } };
+    if (end_date) {
+      monthFilter.received_date = { ...monthFilter.received_date, lte: parseInt(end_date) };
+    }
 
     const invoices = await InvoicesModel.findMany({
       where: {
