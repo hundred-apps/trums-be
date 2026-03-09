@@ -9,8 +9,7 @@ const LaporanControllers = express.Router();
 
 LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = await req.query;
-    const { contacts_id, start_date, end_date } = await req.body;
+    const { contacts_id, start_date, end_date, page = 1, limit = 10 } = await req.body;
     const skip = (page - 1) * limit;
 
     const invoiceWhere = {
