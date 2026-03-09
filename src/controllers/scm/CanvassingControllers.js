@@ -78,19 +78,19 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
       { timeout: 20000, maxWait: 30000 },
     );
 
-    const Notif = await SendNotif({
-      title: { id: "Canvassing", en: "Canvassing" },
-      body: {
-        id: upsert.action === "update" ? "Canvassing diubah" : "Canvassing dibuat",
-        en: upsert.action === "update" ? "Canvassing edited" : "Canvassing created",
-      },
-      payload: upsert,
-      sending: result_token,
-    });
+    // const Notif = await SendNotif({
+    //   title: { id: "Canvassing", en: "Canvassing" },
+    //   body: {
+    //     id: upsert.action === "update" ? "Canvassing diubah" : "Canvassing dibuat",
+    //     en: upsert.action === "update" ? "Canvassing edited" : "Canvassing created",
+    //   },
+    //   payload: upsert,
+    //   sending: result_token,
+    // });
 
-    if (!Notif.success) {
-      throw new Error(`error notification  ${Notif.message}`);
-    }
+    // if (!Notif.success) {
+    //   throw new Error(`error notification  ${Notif.message}`);
+    // }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

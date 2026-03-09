@@ -12,7 +12,7 @@ export const BaseResponse = async (
     message,
     privilege: token.user_permissions ?? [],
     data: result ?? null,
-    notification: true,
+    // notification: true,
     ...extra, // tambahkan semua key dari extra di sini
   };
 

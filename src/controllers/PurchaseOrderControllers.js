@@ -32,19 +32,19 @@ PurchaseOrderControllers.post(`/purchase-order-create`, UploadFile.any("files"),
       });
     }
 
-    const Notif = await SendNotif({
-      title: { id: "Purchase Order", en: "Purchase Order" },
-      body: {
-        id: upsert.action === "update" ? "PO diubah" : "PO dibuat",
-        en: upsert.action === "update" ? "PO edited" : "PO created",
-      },
-      payload: upsert,
-      sending: result_token,
-    });
+    // const Notif = await SendNotif({
+    //   title: { id: "Purchase Order", en: "Purchase Order" },
+    //   body: {
+    //     id: upsert.action === "update" ? "PO diubah" : "PO dibuat",
+    //     en: upsert.action === "update" ? "PO edited" : "PO created",
+    //   },
+    //   payload: upsert,
+    //   sending: result_token,
+    // });
 
-    if (!Notif.success) {
-      throw new Error(`error notification  ${Notif.message}`);
-    }
+    // if (!Notif.success) {
+    //   throw new Error(`error notification  ${Notif.message}`);
+    // }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

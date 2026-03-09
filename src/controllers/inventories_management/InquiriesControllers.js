@@ -58,19 +58,19 @@ InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyTo
       { timeout: 20000, maxWait: 30000 },
     );
 
-    const Notif = await SendNotif({
-      title: { id: "Inquiries", en: "Inquiries" },
-      body: {
-        id: upsert.action === "update" ? "Inquiries diubah" : "Inquiries dibuat",
-        en: upsert.action === "update" ? "Inquiries edited" : "Inquiries created",
-      },
-      payload: upsert,
-      sending: result_token,
-    });
+    // const Notif = await SendNotif({
+    //   title: { id: "Inquiries", en: "Inquiries" },
+    //   body: {
+    //     id: upsert.action === "update" ? "Inquiries diubah" : "Inquiries dibuat",
+    //     en: upsert.action === "update" ? "Inquiries edited" : "Inquiries created",
+    //   },
+    //   payload: upsert,
+    //   sending: result_token,
+    // });
 
-    if (!Notif.success) {
-      throw new Error(`error notification  ${Notif.message}`);
-    }
+    // if (!Notif.success) {
+    //   throw new Error(`error notification  ${Notif.message}`);
+    // }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
