@@ -9,7 +9,19 @@ const LaporanControllers = express.Router();
 
 LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   try {
-    const { contacts_id, start_date, end_date, page = 1, limit = 10 } = await req.body;
+    const {
+      contacts_id,
+      start_date,
+      end_date,
+      page = 1,
+      limit = 10,
+      sort,
+      hutang_min,
+      hutang_max,
+      piutang_min,
+      piutang_max,
+    } = req.body;
+
     const skip = (page - 1) * limit;
 
     const invoiceWhere = {
@@ -27,12 +39,15 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
       }),
     };
 
+    const orderBy = sort?.column === "name" ? { name: sort.order?.toLowerCase() ?? "desc" } : undefined;
+
     const totalData = await ContactModel.count({ where });
 
     const results = await ContactModel.findMany({
       where,
       skip: parseInt(skip),
       take: parseInt(limit),
+      orderBy,
       include: {
         invoices: {
           where: invoiceWhere,
@@ -40,49 +55,84 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
       },
     });
 
-    const enrichedData = [];
+    const invoiceIds = results.flatMap((c) => c.invoices.map((i) => i.unique_id));
 
-    // hutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type expense
-    // piutang = dikurangi transaction_item yang reference idnya invoice unique_id yang type income
+    let transaksiMap = {};
+
+    if (invoiceIds.length) {
+      const transactionItems = await TransactionItemsModel.findMany({
+        where: {
+          reference_id: {
+            in: invoiceIds,
+          },
+        },
+        select: {
+          reference_id: true,
+          amount: true,
+        },
+      });
+
+      for (const t of transactionItems) {
+        if (!transaksiMap[t.reference_id]) {
+          transaksiMap[t.reference_id] = [];
+        }
+
+        transaksiMap[t.reference_id].push(t);
+      }
+    }
+
+    let enrichedData = [];
+
     for (const item of results) {
       let hutang = 0;
       let piutang = 0;
-      const data = {
-        contact_id: item.unique_id,
-        name: item.name,
-      };
 
       for (const invoice of item.invoices) {
-        if (invoice.status !== "received") continue;
+        const transaksi = transaksiMap[invoice.unique_id] || [];
 
-        const typeMap = {
-          in: "expense", // hutang
-          out: "income", // piutang
-        };
+        const transaksiAmount = transaksi.reduce((sum, t) => {
+          return sum + (t.amount || 0);
+        }, 0);
 
-        if (!typeMap[invoice.type]) continue;
-
-        const findTransactionItem = await TransactionItemsModel.findFirst({
-          where: {
-            reference_id: invoice.unique_id,
-            transaction: {
-              type: typeMap[invoice.type],
-            },
-          },
-          select: { amount: true },
-        });
-
-        const transaksiAmount = findTransactionItem?.amount || 0;
         const sisa = (invoice.total_amount || 0) - transaksiAmount;
 
         if (invoice.type === "in") hutang += sisa;
         if (invoice.type === "out") piutang += sisa;
       }
 
-      data.hutang = hutang;
-      data.piutang = piutang;
+      enrichedData.push({
+        contact_id: item.unique_id,
+        name: item.name,
+        hutang,
+        piutang,
+      });
+    }
 
-      enrichedData.push(data);
+    // FILTER RANGE HUTANG
+    if (hutang_min !== undefined) {
+      enrichedData = enrichedData.filter((x) => x.hutang >= hutang_min);
+    }
+
+    if (hutang_max !== undefined) {
+      enrichedData = enrichedData.filter((x) => x.hutang <= hutang_max);
+    }
+
+    // FILTER RANGE PIUTANG
+    if (piutang_min !== undefined) {
+      enrichedData = enrichedData.filter((x) => x.piutang >= piutang_min);
+    }
+
+    if (piutang_max !== undefined) {
+      enrichedData = enrichedData.filter((x) => x.piutang <= piutang_max);
+    }
+
+    // SORTING
+    if (sort?.column === "hutang") {
+      enrichedData.sort((a, b) => (sort.order === "asc" ? a.hutang - b.hutang : b.hutang - a.hutang));
+    }
+
+    if (sort?.column === "piutang") {
+      enrichedData.sort((a, b) => (sort.order === "asc" ? a.piutang - b.piutang : b.piutang - a.piutang));
     }
 
     const extra = {
