@@ -1,18 +1,12 @@
 import PriceTagModel from "../models/PricetagModel";
 
 export const StatisticPricetag = async (where, data) => {
-  // if (data.type) {
-  //   if (data.type !== "in" && data.type !== "out") {
-  //     throw new Error("type harus in atau out");
-  //   }
-
-  //   where.type = data.type;
-  // }
-
   const total_pricetag = await PriceTagModel.count({ where });
 
+  const field = data?.type === "out" ? "to_id" : "owner_id";
+
   const vendors = await PriceTagModel.groupBy({
-    by: ["owner_id"],
+    by: [field],
     where,
   });
 
