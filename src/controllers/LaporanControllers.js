@@ -4,6 +4,7 @@ import TransactionItemsModel from "../models/finance_management/TransactionItems
 import { VerifyToken } from "../libs/jwt";
 import InvoicesModel from "../models/finance_management/InvoicesModel";
 import { BaseResponse } from "../libs/BaseRespon";
+import cleanObject from "../libs/CleanObject";
 
 const LaporanControllers = express.Router();
 
@@ -20,7 +21,7 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
       hutang_max,
       piutang_min,
       piutang_max,
-    } = req.body;
+    } = await cleanObject(req.body);
 
     const skip = (page - 1) * limit;
 
@@ -356,7 +357,7 @@ LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) 
 
 LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (req, res) => {
   try {
-    const { start_date, end_date } = await req.body;
+    const { start_date, end_date } = await cleanObject(req.body);
 
     var monthFilter = {};
 
