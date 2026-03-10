@@ -287,9 +287,15 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
   try {
     const now = Math.floor(Date.now() / 1000);
     const { page = 1, limit = 10 } = req.query;
+    const { sort } = req.body;
     const skip = (page - 1) * limit;
 
-    // Hitung total data untuk pagination
+    // Validasi sort
+    const validColumns = ["0", "30", "60", "90", "total"];
+    const validOrders = ["asc", "desc"];
+    const sortColumn = validColumns.includes(sort?.column) ? sort.column : null;
+    const sortOrder = validOrders.includes(sort?.order) ? sort.order : "asc";
+
     const totalData = await InvoicesModel.count({
       where: {
         status: "received",
@@ -298,7 +304,6 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
       },
     });
 
-    // Ambil semua invoice type in/out
     const invoices = await InvoicesModel.findMany({
       where: {
         status: "received",
@@ -328,13 +333,11 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
       piutang: { 0: 0, 30: 0, 60: 0, 90: 0, total: 0 },
     };
 
-    // Loop data
     for (const inv of invoices) {
       const days = Math.floor((now - inv.received_date) / 86400);
       const customerId = inv.customer_id ?? "unknown";
       const customerName = inv.customer_name ?? "-";
 
-      // Tentukan target report (hutang = in, piutang = out)
       const target = inv.type === "in" ? report.hutang : report.piutang;
       const targetTotal = inv.type === "in" ? grandTotal.hutang : grandTotal.piutang;
 
@@ -368,21 +371,15 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
 
       target[customerId].total += amount;
 
-      // handle piutang dikurangi pembayaran yang sudah dibayar
       let piutang = 0;
-      const typeMap = {
-        in: "expense", // hutang
-        out: "income", // piutang
-      };
+      const typeMap = { in: "expense", out: "income" };
 
       if (!typeMap[inv.type]) continue;
 
       const findTransactionItem = await TransactionItemsModel.findFirst({
         where: {
           reference_id: inv.unique_id,
-          transaction: {
-            type: typeMap[inv.type],
-          },
+          transaction: { type: typeMap[inv.type] },
         },
         select: { amount: true },
       });
@@ -391,28 +388,34 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
       const sisa = (inv.total_amount || 0) - transaksiAmount;
 
       if (inv.type === "out") piutang += sisa;
-      // end handle piutang dikurangi pembayaran yang sudah dibayar
 
       targetTotal.total += amount - piutang;
     }
+
+    // Fungsi sort array by column
+    const sortArray = (arr) => {
+      if (!sortColumn) return arr;
+      return arr.sort((a, b) => {
+        const valA = a[sortColumn] ?? 0;
+        const valB = b[sortColumn] ?? 0;
+        return sortOrder === "asc" ? valA - valB : valB - valA;
+      });
+    };
 
     const extra = {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
       query: {
-        hutang: Object.values(report.hutang),
-        piutang: Object.values(report.piutang),
+        hutang: sortArray(Object.values(report.hutang)),
+        piutang: sortArray(Object.values(report.piutang)),
         grand_total: grandTotal,
       },
     };
 
     await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
+    res.status(500).json({ success: false, error: error.message });
   }
 });
 
