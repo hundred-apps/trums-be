@@ -5,6 +5,7 @@ import { VerifyToken } from "../libs/jwt";
 import InvoicesModel from "../models/finance_management/InvoicesModel";
 import { BaseResponse } from "../libs/BaseRespon";
 import cleanObject from "../libs/CleanObject";
+import TransactionsModel from "../models/finance_management/TransactionsModel";
 
 const LaporanControllers = express.Router();
 
@@ -154,73 +155,131 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   }
 });
 
+// LaporanControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) => {
+//   try {
+//     const { page = 1, limit = 10, filter } = await req.query;
+//     const skip = (page - 1) * limit;
+
+//     const totalData = await TransactionItemsModel.count({
+//       where: { amount: { not: null } },
+//     });
+
+//     const grouped = await TransactionItemsModel.groupBy({
+//       by: ["reference"],
+//       _sum: { amount: true },
+//       where: { amount: { not: null } },
+//       orderBy: { reference: "desc" },
+//       skip: parseInt(skip),
+//       take: parseInt(limit),
+//     });
+
+//     const results = await Promise.all(
+//       grouped.map(async (item) => {
+//         const referenceValue = item.reference ?? "other";
+//         const totalAmount = item._sum.amount || 0;
+
+//         // Kalau total amount = 0, details langsung array kosong
+//         if (totalAmount === 0) {
+//           return {
+//             reference: referenceValue,
+//             total_amount: totalAmount,
+//             details: [],
+//           };
+//         }
+
+//         const details = await TransactionItemsModel.findMany({
+//           where: {
+//             reference: item.reference,
+//             amount: { not: null },
+//           },
+//           select: {
+//             unique_id: true,
+//             description: true,
+//             quantity: true,
+//             price_per_unit: true,
+//             amount: true,
+//           },
+//         });
+
+//         return {
+//           reference: referenceValue,
+//           total_amount: totalAmount,
+//           details,
+//         };
+//       }),
+//     );
+
+//     const extra = {
+//       current_page: parseInt(page),
+//       total_page: Math.ceil(totalData / limit),
+//       total_data: totalData,
+//       query: results,
+//     };
+
+//     await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       error: error.message,
+//     });
+//   }
+// });
+
 LaporanControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) => {
   try {
-    const { page = 1, limit = 10, filter } = await req.query;
-    const skip = (page - 1) * limit;
+    const { start_date, end_date } = req.body;
 
-    const totalData = await TransactionItemsModel.count({
-      where: { amount: { not: null } },
-    });
-
-    const grouped = await TransactionItemsModel.groupBy({
-      by: ["reference"],
-      _sum: { amount: true },
-      where: { amount: { not: null } },
-      orderBy: { reference: "desc" },
-      skip: parseInt(skip),
-      take: parseInt(limit),
-    });
-
-    const results = await Promise.all(
-      grouped.map(async (item) => {
-        const referenceValue = item.reference ?? "other";
-        const totalAmount = item._sum.amount || 0;
-
-        // Kalau total amount = 0, details langsung array kosong
-        if (totalAmount === 0) {
-          return {
-            reference: referenceValue,
-            total_amount: totalAmount,
-            details: [],
-          };
-        }
-
-        const details = await TransactionItemsModel.findMany({
-          where: {
-            reference: item.reference,
-            amount: { not: null },
-          },
-          select: {
-            unique_id: true,
-            description: true,
-            quantity: true,
-            price_per_unit: true,
-            amount: true,
-          },
-        });
-
-        return {
-          reference: referenceValue,
-          total_amount: totalAmount,
-          details,
-        };
-      }),
-    );
-
-    const extra = {
-      current_page: parseInt(page),
-      total_page: Math.ceil(totalData / limit),
-      total_data: totalData,
-      query: results,
+    var dateFilter = {
+      ...(start_date && { date: { gte: +start_date } }),
     };
 
-    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
+    if (end_date) {
+      dateFilter.date = { ...dateFilter.date, lte: +end_date };
+    }
+
+    const findTransaction = await TransactionsModel.findMany({
+      where: dateFilter,
+      select: {
+        amount: true,
+        type: true,
+        date: true,
+      },
     });
+
+    const isValidUnixTimestamp = (ts) => {
+      if (!ts) return false;
+      const str = String(Math.floor(ts));
+      return str.length === 10 && !isNaN(ts) && ts > 0;
+    };
+
+    const reportByMonth = {};
+
+    for (const trx of findTransaction) {
+      if (!isValidUnixTimestamp(trx.date)) continue; // skip jika tidak valid
+
+      const dateObj = new Date(trx.date * 1000);
+      const monthKey = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
+
+      if (!reportByMonth[monthKey]) {
+        reportByMonth[monthKey] = { income: 0, expense: 0, saldo: 0 };
+      }
+
+      if (trx.type === "income") reportByMonth[monthKey].income += trx.amount;
+      if (trx.type === "expense") reportByMonth[monthKey].expense += trx.amount;
+    }
+
+    const query = Object.keys(reportByMonth)
+      .sort()
+      .map((monthKey) => ({
+        month: monthKey,
+        income: reportByMonth[monthKey].income,
+        expense: reportByMonth[monthKey].expense,
+        saldo: reportByMonth[monthKey].income - reportByMonth[monthKey].expense,
+      }));
+
+    await BaseResponse(res, 200, req.result_token, query, "berhasil", true);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
   }
 });
 
