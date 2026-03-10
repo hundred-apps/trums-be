@@ -143,10 +143,9 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
-      query: enrichedData,
     };
 
-    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
+    await BaseResponse(res, 200, req.result_token, enrichedData, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -406,14 +405,15 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit),
       total_data: totalData,
-      query: {
-        hutang: sortArray(Object.values(report.hutang)),
-        piutang: sortArray(Object.values(report.piutang)),
-        grand_total: grandTotal,
-      },
     };
 
-    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, extra);
+    const query = {
+      hutang: sortArray(Object.values(report.hutang)),
+      piutang: sortArray(Object.values(report.piutang)),
+      grand_total: grandTotal,
+    };
+
+    await BaseResponse(res, 200, req.result_token, query, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -422,6 +422,12 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
 LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (req, res) => {
   try {
     const { start_date, end_date } = await cleanObject(req.body);
+
+    const isValidUnixTimestamp = (ts) => {
+      if (!ts) return false;
+      const str = String(Math.floor(ts));
+      return str.length === 10 && !isNaN(ts) && ts > 0;
+    };
 
     var monthFilter = {};
 
@@ -450,6 +456,8 @@ LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (r
     const reportByMonth = {};
 
     for (const inv of invoices) {
+      if (!isValidUnixTimestamp(inv.received_date)) continue; // skip jika tidak valid
+
       const dateObj = new Date(inv.received_date * 1000);
       const monthKey = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
 
@@ -462,7 +470,6 @@ LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (r
       const findTransactionItem = await TransactionItemsModel.findFirst({
         where: {
           reference_id: inv.unique_id,
-          // transaction: { type: "income" },
         },
         select: { amount: true },
       });
@@ -485,7 +492,7 @@ LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (r
         piutang: reportByMonth[monthKey].piutang,
       }));
 
-    await BaseResponse(res, 200, req.result_token, false, "berhasil", true, { query });
+    await BaseResponse(res, 200, req.result_token, query, "berhasil", true);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
