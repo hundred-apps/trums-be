@@ -154,7 +154,7 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
   }
 });
 
-LaporanControllers.get(`/laporan-pengeluaran`, VerifyToken(), async (req, res) => {
+LaporanControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) => {
   try {
     const { page = 1, limit = 10, filter } = await req.query;
     const skip = (page - 1) * limit;
@@ -224,7 +224,7 @@ LaporanControllers.get(`/laporan-pengeluaran`, VerifyToken(), async (req, res) =
   }
 });
 
-LaporanControllers.get(`/laporan-umur-piutang`, VerifyToken(), async (req, res) => {
+LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res) => {
   try {
     const now = Math.floor(Date.now() / 1000);
     const { page = 1, limit = 10 } = req.query;
