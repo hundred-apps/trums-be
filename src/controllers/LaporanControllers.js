@@ -28,8 +28,10 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
     const invoiceWhere = {
       status: "received",
       ...(start_date && { invoice_date: { gte: +start_date } }),
-      ...(end_date && { invoice_date: { lte: +end_date } }),
     };
+    if (end_date) {
+      invoiceWhere.invoice_date = { ...invoiceWhere.invoice_date, lte: +end_date };
+    }
 
     const where = {
       invoices: {
@@ -94,15 +96,6 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
         const transaksiAmount = transaksi.reduce((sum, t) => {
           return sum + (t.amount || 0);
         }, 0);
-
-        // if (invoice.type === "in") {
-        //   console.log({
-        //     inv_id: invoice.unique_id,
-        //     amount: invoice.total_amount,
-        //     type: invoice.type,
-        //     bayar: transaksiAmount,
-        //   });
-        // }
 
         const sisa = (invoice.total_amount || 0) - transaksiAmount;
 
@@ -414,15 +407,6 @@ LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (r
 
       const transaksiAmount = findTransactionItem?.amount || 0;
       const sisa = amount - transaksiAmount;
-
-      // if (inv.type === "in") {
-      //   console.log({
-      //     inv_id: inv.unique_id,
-      //     amount: inv.total_amount,
-      //     type: inv.type,
-      //     bayar: transaksiAmount,
-      //   });
-      // }
 
       if (inv.type === "in") {
         reportByMonth[monthKey].hutang += sisa;
