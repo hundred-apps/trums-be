@@ -95,6 +95,15 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
           return sum + (t.amount || 0);
         }, 0);
 
+        // if (invoice.type === "in") {
+        //   console.log({
+        //     inv_id: invoice.unique_id,
+        //     amount: invoice.total_amount,
+        //     type: invoice.type,
+        //     bayar: transaksiAmount,
+        //   });
+        // }
+
         const sisa = (invoice.total_amount || 0) - transaksiAmount;
 
         if (invoice.type === "in") hutang += sisa;
@@ -395,19 +404,29 @@ LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (r
 
       const amount = inv.total_amount || 0;
 
-      if (inv.type === "in") {
-        reportByMonth[monthKey].hutang += amount;
-      } else if (inv.type === "out") {
-        const findTransactionItem = await TransactionItemsModel.findFirst({
-          where: {
-            reference_id: inv.unique_id,
-            transaction: { type: "income" },
-          },
-          select: { amount: true },
-        });
+      const findTransactionItem = await TransactionItemsModel.findFirst({
+        where: {
+          reference_id: inv.unique_id,
+          // transaction: { type: "income" },
+        },
+        select: { amount: true },
+      });
 
-        const transaksiAmount = findTransactionItem?.amount || 0;
-        const sisa = amount - transaksiAmount;
+      const transaksiAmount = findTransactionItem?.amount || 0;
+      const sisa = amount - transaksiAmount;
+
+      // if (inv.type === "in") {
+      //   console.log({
+      //     inv_id: inv.unique_id,
+      //     amount: inv.total_amount,
+      //     type: inv.type,
+      //     bayar: transaksiAmount,
+      //   });
+      // }
+
+      if (inv.type === "in") {
+        reportByMonth[monthKey].hutang += sisa;
+      } else if (inv.type === "out") {
         reportByMonth[monthKey].piutang += sisa;
       }
     }
