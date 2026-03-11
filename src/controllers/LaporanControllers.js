@@ -510,32 +510,40 @@ LaporanControllers.post(`/laporan-penjualan-bulanan`, VerifyToken(), async (req,
 
     const findPo = await PurchaseOrder.findMany({
       where,
-      select: {
-        total_price: true,
-        date: true,
+      include: {
+        purchase_order_item: true,
       },
     });
 
     // Group by month
     const grouped = {};
     for (const item of findPo) {
-      if (!isValidUnixTimestamp(item.date)) continue;
-      const timestamp = item.date;
+      if (!(await isValidUnixTimestamp(item.date))) continue;
 
-      const d = new Date(timestamp * 1000);
-
+      const d = new Date(item.date * 1000);
       const key = `${d.getFullYear()}-${d.getMonth() + 1}`;
-      if (!grouped[key]) grouped[key] = 0;
-      grouped[key] += item.total_price;
+
+      if (!grouped[key]) grouped[key] = { total: 0, transaction: 0 };
+      grouped[key].total += item.total_price;
+      grouped[key].transaction += item.purchase_order_item.length;
     }
 
     const result = Object.entries(grouped)
-      .map(([month, total]) => ({ month, total }))
+      .map(([month, data]) => ({
+        month,
+        total: data.total,
+        transaction: data.transaction,
+        avg_order: data.transaction > 0 ? Math.round(data.total / data.transaction) : 0,
+      }))
       .sort((a, b) => {
         const column = sort?.column || "total";
         const order = sort?.order || "desc";
-        if (order === "asc") return a[column] - b[column];
-        return b[column] - a[column];
+
+        if (typeof a[column] === "string") {
+          return order === "asc" ? a[column].localeCompare(b[column]) : b[column].localeCompare(a[column]);
+        }
+
+        return order === "asc" ? a[column] - b[column] : b[column] - a[column];
       });
 
     await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
@@ -559,10 +567,8 @@ LaporanControllers.post(`/laporan-penjualan-customer`, VerifyToken(), async (req
 
     const findPo = await PurchaseOrder.findMany({
       where,
-      select: {
-        vendor_name: true,
-        total_price: true,
-        date: true,
+      include: {
+        purchase_order_item: true,
       },
     });
 
@@ -572,12 +578,18 @@ LaporanControllers.post(`/laporan-penjualan-customer`, VerifyToken(), async (req
       if (!(await isValidUnixTimestamp(item.date))) continue;
 
       const key = item.vendor_name;
-      if (!grouped[key]) grouped[key] = 0;
-      grouped[key] += item.total_price;
+      if (!grouped[key]) grouped[key] = { total: 0, transaction: 0 };
+      grouped[key].total += item.total_price;
+      grouped[key].transaction += item.purchase_order_item.length;
     }
 
     const result = Object.entries(grouped)
-      .map(([contact, total]) => ({ contact, total }))
+      .map(([contact, data]) => ({
+        contact,
+        total: data.total,
+        transaction: data.transaction,
+        avg_order: data.transaction > 0 ? Math.round(data.total / data.transaction) : 0,
+      }))
       .sort((a, b) => {
         const column = sort?.column || "total";
         const order = sort?.order || "desc";
@@ -615,42 +627,32 @@ LaporanControllers.post(`/laporan-penjualan-barang`, VerifyToken(), async (req, 
           select: {
             catalogue_name: true,
             total_price: true,
+            quantity: true,
           },
         },
       },
-      // select: {
-      //   vendor_name: true,
-      //   total_price: true,
-      //   date: true,
-      // },
     });
 
     // Group by catalogue_name
     const grouped = {};
-    // HITUNG PER PO
-    // for (const item of findPo) {
-    //   if (!(await isValidUnixTimestamp(item.date))) continue;
 
-    //   for (const poItem of item.purchase_order_item) {
-    //     const key = poItem.catalogue_name;
-    //     if (!grouped[key]) grouped[key] = 0;
-    //     grouped[key] += item.total_price; // dari findPo, bukan poItem
-    //   }
-    // }
-
-    // HITUNG PERITEM
     for (const item of findPo) {
-      if (!isValidUnixTimestamp(item.date)) continue;
+      if (!(await isValidUnixTimestamp(item.date))) continue;
 
       for (const poItem of item.purchase_order_item) {
         const key = poItem.catalogue_name;
-        if (!grouped[key]) grouped[key] = 0;
-        grouped[key] += poItem.total_price;
+        if (!grouped[key]) grouped[key] = { total: 0, qty: 0 };
+        grouped[key].total += poItem.total_price;
+        grouped[key].qty += poItem.quantity;
       }
     }
 
     const result = Object.entries(grouped)
-      .map(([catalogue, total]) => ({ catalogue, total }))
+      .map(([catalogue, data]) => ({
+        catalogue,
+        total: data.total,
+        quantity: data.qty,
+      }))
       .sort((a, b) => {
         const column = sort?.column || "total";
         const order = sort?.order || "desc";
