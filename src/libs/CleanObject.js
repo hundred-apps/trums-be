@@ -1,21 +1,33 @@
-const cleanObject = (obj) => {
-  const cleaned = {};
-
-  for (const [key, value] of Object.entries(obj)) {
-    const trimmedValue = typeof value === "string" ? value.trim() : value;
-
-    if (
-      trimmedValue !== "" &&
-      trimmedValue !== "null" &&
-      trimmedValue !== "undefined" &&
-      trimmedValue !== null &&
-      trimmedValue !== undefined
-    ) {
-      cleaned[key] = trimmedValue;
-    }
+const cleanObject = (data) => {
+  if (Array.isArray(data)) {
+    return data.map((item) => cleanObject(item));
   }
 
-  return cleaned;
+  if (data !== null && typeof data === "object") {
+    const cleaned = {};
+
+    for (const [key, value] of Object.entries(data)) {
+      const cleanedValue = cleanObject(value);
+
+      if (
+        cleanedValue !== "" &&
+        cleanedValue !== "null" &&
+        cleanedValue !== "undefined" &&
+        cleanedValue !== null &&
+        cleanedValue !== undefined
+      ) {
+        cleaned[key] = cleanedValue;
+      }
+    }
+
+    return cleaned;
+  }
+
+  if (typeof data === "string") {
+    return data.trim();
+  }
+
+  return data;
 };
 
 export default cleanObject;

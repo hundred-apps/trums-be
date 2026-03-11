@@ -156,8 +156,10 @@ export class ServicesInventories {
       // Handle catalogue insertion
       let UpsertCatalogue = await HelperCatalogue(tx, this);
 
-      this.catalogue_id = await UpsertCatalogue.unique_id;
-      if (!this.catalogue_version) this.catalogue_version = UpsertCatalogue.version;
+      if (UpsertCatalogue) {
+        this.catalogue_id = await UpsertCatalogue.unique_id;
+        if (!this.catalogue_version) this.catalogue_version = UpsertCatalogue.version;
+      }
 
       // Handle location
       // if (!this.location_id && this.location_name) {

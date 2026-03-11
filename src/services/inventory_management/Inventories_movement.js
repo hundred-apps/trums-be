@@ -219,7 +219,32 @@ export class ServicesInventoryMovement {
 
             const findMoveItem = await InvenMoveItem.get();
 
-            if (!findMoveItem || (findMoveItem && findMoveItem.quantity !== +e.quantity)) {
+            var cekInventory = false;
+
+            if (e.inventory_id) {
+              const findInventories = await new ServicesInventories({ unique_id: e.inventory_id }).get();
+
+              if (findInventories) cekInventory = true;
+            } else {
+              const findInventories = await tx.inventories.findFirst({
+                where: {
+                  AND: [
+                    {
+                      catalogue_id: e.catalogue_id,
+                    },
+                    {
+                      location_id: data.to,
+                    },
+                  ],
+                },
+              });
+
+              if (findInventories) cekInventory = true;
+            }
+
+            // !findMoveItem || (findMoveItem && findMoveItem.quantity !== +e.quantity)
+
+            if (!cekInventory) {
               // Update quantity inventory for delivery/done status
               if (data.status === "delivery" || data.status === "done") {
                 const inventoryData = {
