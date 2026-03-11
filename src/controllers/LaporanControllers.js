@@ -628,26 +628,26 @@ LaporanControllers.post(`/laporan-penjualan-barang`, VerifyToken(), async (req, 
     // Group by catalogue_name
     const grouped = {};
     // HITUNG PER PO
-    for (const item of findPo) {
-      if (!(await isValidUnixTimestamp(item.date))) continue;
-
-      for (const poItem of item.purchase_order_item) {
-        const key = poItem.catalogue_name;
-        if (!grouped[key]) grouped[key] = 0;
-        grouped[key] += item.total_price; // dari findPo, bukan poItem
-      }
-    }
-
-    // HITUNG PERITEM
     // for (const item of findPo) {
-    //   if (!isValidUnixTimestamp(item.date)) continue;
+    //   if (!(await isValidUnixTimestamp(item.date))) continue;
 
     //   for (const poItem of item.purchase_order_item) {
     //     const key = poItem.catalogue_name;
     //     if (!grouped[key]) grouped[key] = 0;
-    //     grouped[key] += poItem.total_price;
+    //     grouped[key] += item.total_price; // dari findPo, bukan poItem
     //   }
     // }
+
+    // HITUNG PERITEM
+    for (const item of findPo) {
+      if (!isValidUnixTimestamp(item.date)) continue;
+
+      for (const poItem of item.purchase_order_item) {
+        const key = poItem.catalogue_name;
+        if (!grouped[key]) grouped[key] = 0;
+        grouped[key] += poItem.total_price;
+      }
+    }
 
     const result = Object.entries(grouped)
       .map(([catalogue, total]) => ({ catalogue, total }))
