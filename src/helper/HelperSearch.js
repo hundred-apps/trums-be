@@ -149,5 +149,8 @@ export const HelperRelation = async (data, table, reference) => {
 };
 
 export const Sanitize = async (text) => {
-  return text.replace(/[^\w]/g, "");
+  return text
+    .replace(/[^\w\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 };
