@@ -6,6 +6,8 @@ import InvoicesModel from "../models/finance_management/InvoicesModel";
 import { BaseResponse } from "../libs/BaseRespon";
 import cleanObject from "../libs/CleanObject";
 import TransactionsModel from "../models/finance_management/TransactionsModel";
+import PurchaseOrder from "../models/PurchaseOrderModel";
+import { isValidUnixTimestamp } from "../helper/HelperLaporan";
 
 const LaporanControllers = express.Router();
 
@@ -30,6 +32,7 @@ LaporanControllers.post(`/laporan-invoice`, VerifyToken(), async (req, res) => {
       status: "received",
       ...(start_date && { invoice_date: { gte: +start_date } }),
     };
+
     if (end_date) {
       invoiceWhere.invoice_date = { ...invoiceWhere.invoice_date, lte: +end_date };
     }
@@ -244,12 +247,6 @@ LaporanControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) 
         date: true,
       },
     });
-
-    const isValidUnixTimestamp = (ts) => {
-      if (!ts) return false;
-      const str = String(Math.floor(ts));
-      return str.length === 10 && !isNaN(ts) && ts > 0;
-    };
 
     const reportByMonth = {};
 
@@ -493,6 +490,179 @@ LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (r
       }));
 
     await BaseResponse(res, 200, req.result_token, query, "berhasil", true);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+LaporanControllers.post(`/laporan-penjualan-bulanan`, VerifyToken(), async (req, res) => {
+  try {
+    const { start_date, end_date, sort } = await cleanObject(req.body);
+
+    var where = {
+      type: "so",
+      ...(start_date && { date: { gte: +start_date } }),
+    };
+
+    if (end_date) {
+      where.date = { ...where.date, lte: +end_date };
+    }
+
+    const findPo = await PurchaseOrder.findMany({
+      where,
+      select: {
+        total_price: true,
+        date: true,
+      },
+    });
+
+    // Group by month
+    const grouped = {};
+    for (const item of findPo) {
+      if (!isValidUnixTimestamp(item.date)) continue;
+      const timestamp = item.date;
+
+      const d = new Date(timestamp * 1000);
+
+      const key = `${d.getFullYear()}-${d.getMonth() + 1}`;
+      if (!grouped[key]) grouped[key] = 0;
+      grouped[key] += item.total_price;
+    }
+
+    const result = Object.entries(grouped)
+      .map(([month, total]) => ({ month, total }))
+      .sort((a, b) => {
+        const column = sort?.column || "total";
+        const order = sort?.order || "desc";
+        if (order === "asc") return a[column] - b[column];
+        return b[column] - a[column];
+      });
+
+    await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+LaporanControllers.post(`/laporan-penjualan-customer`, VerifyToken(), async (req, res) => {
+  try {
+    const { start_date, end_date, sort } = await cleanObject(req.body);
+
+    var where = {
+      type: "so",
+      ...(start_date && { date: { gte: +start_date } }),
+    };
+
+    if (end_date) {
+      where.date = { ...where.date, lte: +end_date };
+    }
+
+    const findPo = await PurchaseOrder.findMany({
+      where,
+      select: {
+        vendor_name: true,
+        total_price: true,
+        date: true,
+      },
+    });
+
+    // Group by vendor_name
+    const grouped = {};
+    for (const item of findPo) {
+      if (!(await isValidUnixTimestamp(item.date))) continue;
+
+      const key = item.vendor_name;
+      if (!grouped[key]) grouped[key] = 0;
+      grouped[key] += item.total_price;
+    }
+
+    const result = Object.entries(grouped)
+      .map(([contact, total]) => ({ contact, total }))
+      .sort((a, b) => {
+        const column = sort?.column || "total";
+        const order = sort?.order || "desc";
+
+        if (typeof a[column] === "string") {
+          return order === "asc" ? a[column].localeCompare(b[column]) : b[column].localeCompare(a[column]);
+        }
+
+        return order === "asc" ? a[column] - b[column] : b[column] - a[column];
+      });
+
+    await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+LaporanControllers.post(`/laporan-penjualan-barang`, VerifyToken(), async (req, res) => {
+  try {
+    const { start_date, end_date, sort } = await cleanObject(req.body);
+
+    var where = {
+      type: "so",
+      ...(start_date && { date: { gte: +start_date } }),
+    };
+
+    if (end_date) {
+      where.date = { ...where.date, lte: +end_date };
+    }
+
+    const findPo = await PurchaseOrder.findMany({
+      where,
+      include: {
+        purchase_order_item: {
+          select: {
+            catalogue_name: true,
+            total_price: true,
+          },
+        },
+      },
+      // select: {
+      //   vendor_name: true,
+      //   total_price: true,
+      //   date: true,
+      // },
+    });
+
+    // Group by catalogue_name
+    const grouped = {};
+    // HITUNG PER PO
+    for (const item of findPo) {
+      if (!(await isValidUnixTimestamp(item.date))) continue;
+
+      for (const poItem of item.purchase_order_item) {
+        const key = poItem.catalogue_name;
+        if (!grouped[key]) grouped[key] = 0;
+        grouped[key] += item.total_price; // dari findPo, bukan poItem
+      }
+    }
+
+    // HITUNG PERITEM
+    // for (const item of findPo) {
+    //   if (!isValidUnixTimestamp(item.date)) continue;
+
+    //   for (const poItem of item.purchase_order_item) {
+    //     const key = poItem.catalogue_name;
+    //     if (!grouped[key]) grouped[key] = 0;
+    //     grouped[key] += poItem.total_price;
+    //   }
+    // }
+
+    const result = Object.entries(grouped)
+      .map(([catalogue, total]) => ({ catalogue, total }))
+      .sort((a, b) => {
+        const column = sort?.column || "total";
+        const order = sort?.order || "desc";
+
+        if (typeof a[column] === "string") {
+          return order === "asc" ? a[column].localeCompare(b[column]) : b[column].localeCompare(a[column]);
+        }
+
+        return order === "asc" ? a[column] - b[column] : b[column] - a[column];
+      });
+
+    await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
