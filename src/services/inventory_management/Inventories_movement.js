@@ -224,7 +224,7 @@ export class ServicesInventoryMovement {
             if (e.inventory_id) {
               const findInventories = await new ServicesInventories({ unique_id: e.inventory_id }).get();
 
-              if (findInventories) cekInventory = true;
+              if (findInventories) e.inventory_id = await findInventories.unique_id;
             } else {
               const findInventories = await tx.inventories.findFirst({
                 where: {
@@ -239,60 +239,62 @@ export class ServicesInventoryMovement {
                 },
               });
 
-              if (findInventories) cekInventory = true;
+              if (findInventories) e.inventory_id = await findInventories.unique_id;
             }
 
             // !findMoveItem || (findMoveItem && findMoveItem.quantity !== +e.quantity)
 
-            if (!cekInventory) {
-              // Update quantity inventory for delivery/done status
-              if (data.status === "delivery" || data.status === "done") {
-                const inventoryData = {
-                  created_by: data.created_by,
-                };
+            // if (!cekInventory) {
+            // Update quantity inventory for delivery/done status
+            if (data.status === "delivery" || data.status === "done") {
+              const inventoryData = {
+                created_by: data.created_by,
+              };
 
-                if (data.status === "delivery" && data.type === "out") {
-                  inventoryData.quantity = e.quantity;
-                }
+              if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
 
-                if (e.contact_id) inventoryData.contact_id = e.contact_id;
-                if (e.contact_name) inventoryData.contact_name = e.contact_name;
-                if (e.contact_version) inventoryData.contact_version = e.contact_version;
-                if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
-                if (e.catalogue_name) inventoryData.catalogue_name = e.name;
-                if (data.type === "in") {
-                  if (data.to) inventoryData.location_id = data.to;
-                  if (data.to_name) inventoryData.location_name = data.to_name;
-                }
+              if (data.status === "delivery" && data.type === "out") {
+                inventoryData.quantity = e.quantity;
+              }
 
-                if (e.inventory_id) inventoryData.unique_id = e.inventory_id || InvenMoveItem.inventory_id;
-                const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
+              if (e.contact_id) inventoryData.contact_id = e.contact_id;
+              if (e.contact_name) inventoryData.contact_name = e.contact_name;
+              if (e.contact_version) inventoryData.contact_version = e.contact_version;
+              if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
+              if (e.catalogue_name) inventoryData.catalogue_name = e.name;
+              if (data.type === "in") {
+                if (data.to) inventoryData.location_id = data.to;
+                if (data.to_name) inventoryData.location_name = data.to_name;
+              }
 
-                let quantityAdjustment = 0;
+              if (e.inventory_id) inventoryData.unique_id = e.inventory_id || InvenMoveItem.inventory_id;
+              const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
 
-                if (findMoveItem) {
-                  if (findMoveItem.quantity !== +e.quantity) {
-                    if (data.type === "in") {
-                      quantityAdjustment = +e.quantity - findMoveItem.quantity;
-                    } else if (data.type === "out") {
-                      quantityAdjustment = findMoveItem.quantity - +e.quantity;
-                    }
+              let quantityAdjustment = 0;
+
+              if (findMoveItem) {
+                if (findMoveItem.quantity !== +e.quantity) {
+                  if (data.type === "in") {
+                    quantityAdjustment = +e.quantity - findMoveItem.quantity;
+                  } else if (data.type === "out") {
+                    quantityAdjustment = findMoveItem.quantity - +e.quantity;
                   }
-                } else {
-                  quantityAdjustment = e.quantity;
                 }
+              } else {
+                quantityAdjustment = e.quantity;
+              }
 
-                inventoryData.quantity = quantityAdjustment;
+              inventoryData.quantity = quantityAdjustment;
 
-                const Inventories = await new ServicesInventories(inventoryData);
+              const Inventories = await new ServicesInventories(inventoryData);
 
-                const updateInventories = await Inventories.upsert(tx, inventoryType);
+              const updateInventories = await Inventories.upsert(tx, inventoryType);
 
-                if (!updateInventories) {
-                  throw new Error(`Failed to update inventories ${result}`);
-                }
+              if (!updateInventories) {
+                throw new Error(`Failed to update inventories ${result}`);
               }
             }
+            // }
 
             const upsert = await InvenMoveItem.upsert(tx);
 
