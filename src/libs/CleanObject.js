@@ -7,7 +7,13 @@ const cleanObject = (data) => {
     const cleaned = {};
 
     for (const [key, value] of Object.entries(data)) {
-      const cleanedValue = cleanObject(value);
+      let cleanedValue = cleanObject(value);
+
+      // jika value "deleted" ubah menjadi null
+      if (cleanedValue === "deleted") {
+        cleaned[key] = null;
+        continue;
+      }
 
       if (
         cleanedValue !== "" &&
