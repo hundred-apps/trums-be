@@ -259,7 +259,7 @@ PeopleControllers.post(`/people-delete`, VerifyToken(), async (req, res) => {
     const upsert = await ps.$transaction(async (tx) => {
       for (const e of data) {
         const hapusData = { unique_id: e, created_by: result_token?.unique_id };
-        const hapus = await HelperDelete(tx, "peoples", hapusData, true);
+        const hapus = await HelperDelete(tx, "people", hapusData, true);
       }
     });
 
