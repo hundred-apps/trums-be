@@ -1,5 +1,6 @@
 name: Deploy Nuxt 3
 
+
 on:
   push:
     branches: ["main"]
