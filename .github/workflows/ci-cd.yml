@@ -1,0 +1,75 @@
+name: Deploy Nuxt 3
+
+on:
+  push:
+    branches: ["main"]
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+
+      - name: Create .env for build
+        run: |
+          cat > .env.development << 'EOF'
+          PORT=${{ secrets.PORT }}
+          DATABASE_URL=${{ secrets.DATABASE_URL }}
+          NODE_ENV=${{ secrets.NODE_ENV }}
+          SECRET_KEY=${{ secrets.SECRET_KEY }}
+          notif_url=${{ secrets.notif_url }}
+          SERVER_FILES=${{ secrets.SERVER_FILES }}
+          EOF
+
+      - name: Install dependencies
+        run: npm i
+
+      - name: Build
+        run: npm run build
+
+      - name: Tar build output
+        run: tar -czf output.tar.gz dist
+
+      - name: Upload build file to server
+        uses: appleboy/scp-action@v0.1.4
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: codev
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT }}
+          source: "output.tar.gz"
+          target: ${{ secrets.APP_DIR }}
+
+      - name: Extract and restart PM2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: codev
+          password: ${{ secrets.SSH_PASSWORD }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            cd ${{ secrets.APP_DIR }}
+
+            echo "📌 test buat file"
+            touch test-ci-cd.txt
+
+            echo "📌 Backup output lama"
+            [ -d "dist" ] && mv dist dist-backup-$(date +%s)
+
+            echo "🧹 Hapus semua backup kecuali yang terbaru"
+            ls -dt dist-backup-* 2>/dev/null | tail -n +2 | xargs rm -rf || true
+
+            echo "📌 Extract build baru"
+            tar -xzf output.tar.gz
+
+            echo "📌 Hapus file tar"
+            rm -f output.tar.gz
+
+            # echo "🔄 Restart PM2" 
+            # pm2 restart "trums-fe_8008" --update-env
