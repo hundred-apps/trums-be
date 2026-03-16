@@ -57,7 +57,7 @@ jobs:
             cd ${{ secrets.APP_DIR }}
 
             echo "📌 test buat file"
-            touch test-ci-cd.txt
+            rm -rf test-ci-cd.txt
 
             echo "📌 Backup output lama"
             [ -d "dist" ] && mv dist dist-backup-$(date +%s)
@@ -68,8 +68,8 @@ jobs:
             echo "📌 Extract build baru"
             tar -xzf output.tar.gz
 
-            echo "📌 Hapus file tar"
-            rm -f output.tar.gz
+            # echo "📌 Hapus file tar"
+            # rm -f output.tar.gz
 
             echo "🔄 Restart PM2" 
             pm2 restart "trums_be_9008" --update-env
