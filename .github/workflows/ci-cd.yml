@@ -56,9 +56,6 @@ jobs:
           script: |
             cd ${{ secrets.APP_DIR }}
 
-            echo "📌 test buat file"
-            rm -rf test-ci-cd.txt
-
             echo "📌 Backup output lama"
             [ -d "dist" ] && mv dist dist-backup-$(date +%s)
 
@@ -67,6 +64,9 @@ jobs:
 
             echo "📌 Extract build baru"
             tar -xzf output.tar.gz
+
+            echo "📌 Hapus file tar"
+            rm -rf output.tar.gz
 
             echo "🔄 Load NVM"
             source ~/.nvm/nvm.sh
