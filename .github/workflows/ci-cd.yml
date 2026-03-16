@@ -57,9 +57,6 @@ jobs:
           script: |
             cd ${{ secrets.APP_DIR }}
 
-            echo "📌 test buat file"
-            touch test-ci-cd.txt
-
             echo "📌 Backup output lama"
             [ -d "dist" ] && mv dist dist-backup-$(date +%s)
 
