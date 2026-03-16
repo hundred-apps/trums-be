@@ -2,7 +2,7 @@ import express from "express";
 import PeopleModel from "../models/PeopleModel";
 import { ServicesPeople } from "../services/human_capital/People";
 import { VerifyToken } from "../libs/jwt";
-import { GenerateDate, GenerateMd5 } from "../libs/HandleGenerate";
+import { GenerateDate } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import ps from "../models/PrismaModel";
@@ -11,8 +11,6 @@ import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
 
 const PeopleControllers = express.Router();
-
-const model = PeopleModel;
 
 // create
 PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req, res) => {
