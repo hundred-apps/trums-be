@@ -68,8 +68,8 @@ jobs:
             echo "📌 Extract build baru"
             tar -xzf output.tar.gz
 
-            # echo "📌 Hapus file tar"
-            # rm -f output.tar.gz
+            echo "🔄 Load NVM"
+            source ~/.nvm/nvm.sh
 
             echo "🔄 Restart PM2" 
             pm2 restart "trums_be_9008" --update-env
