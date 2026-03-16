@@ -8,7 +8,6 @@ export const BaseResponse = async (
   extra = {}, // objek opsional berisi data tambahan
 ) => {
   const response = {
-    test: "development",
     success,
     message,
     privilege: token.user_permissions ?? [],
