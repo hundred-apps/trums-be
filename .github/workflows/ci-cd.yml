@@ -72,10 +72,5 @@ jobs:
             echo "📌 Hapus file tar"
             rm -f output.tar.gz
 
-<<<<<<< HEAD
-            # echo "🔄 Restart PM2" 
-            # pm2 restart "trums-fe_8008" --update-env
-=======
             echo "🔄 Restart PM2" 
             pm2 restart "trums_be_9008" --update-env
->>>>>>> 519ba05 (update response test)
