@@ -1,7 +1,9 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import MaintenancesModel from "../../models/maintenances/Maintenances";
 import ps from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
@@ -18,7 +20,7 @@ export class ServicesMaintenances {
   inspection_item_id = "";
   maintenance_date = 0;
   team_id = "";
-  responsible_id = 0;
+  responsible_id = "";
   duration = "";
   start_date = 0;
   end_date = 0;
@@ -102,57 +104,66 @@ export class ServicesMaintenances {
       dataMaintenances.unique_id = uid;
     }
 
-    // handle inspection item
-    if (this.inspection_item_id) {
-      const findInspection = await new ServicesInspectionItem({
-        unique_id: this.inspection_item_id,
-      }).get();
-
-      if (!findInspection) throw new Error("maintenance error : inspection item not found");
-    }
-
     const upsert = await ps.$transaction(async (tx) => {
+      if (!existingData) {
+        // handle inspection item
+        if (dataMaintenances.inspection_item_id) {
+          const cekInspectionItem = await validateEntity(
+            tx,
+            "inspection_item",
+            dataMaintenances.inspection_item_id,
+            "inspection_item_id",
+          );
+        }
+
+        // handle responsible (contacts)
+        if (dataMaintenances.responsible_id) {
+          const cekResponsible = await validateEntity(tx, "contacts", dataMaintenances.responsible_id, "responsible");
+        }
+
+        // handle inventory
+        if (dataMaintenances.inventory_id) {
+          const cekInventories = await validateEntity(tx, "inventories", dataMaintenances.inventory_id, "inventory");
+          if (cekInventories) {
+            dataMaintenances.inventory_version = dataMaintenances.inventory_version
+              ? dataMaintenances.inventory_version
+              : cekInventories.version;
+          }
+        }
+
+        if (dataMaintenances.team_id) {
+          const cekResponsible = await validateEntity(
+            tx,
+            "maintenance_team",
+            dataMaintenances.team_id,
+            "maintenance team",
+          );
+        }
+      }
+
       if (!dataMaintenances.unique_code && !existingData.unique_code) {
         const Ucode = await generatePricetagCode(tx.maintenances, `MAINTENANCE/TMP`.toUpperCase());
         dataMaintenances.unique_code = Ucode;
       }
 
       // handle location
-      if (dataMaintenances.location_id) {
-        const findLocation = await tx.catalogues.findUnique({
-          where: { unique_id: dataMaintenances.location_id },
-        });
+      const dataLocation = {
+        catalogue_id: dataMaintenances.location_id ?? "",
+        catalogue_name: dataMaintenances.location_name ?? "",
+        created_by: dataMaintenances.created_by,
+      };
 
-        if (!findLocation) throw new Error("maintenance error : location not found");
-
-        dataMaintenances.location_version =
-          dataMaintenances.location_version && dataMaintenances.location_version <= 0
-            ? +dataMaintenances.location_version
-            : +findLocation.version;
+      const upsertLocation = await HelperCatalogue(tx, dataLocation, "place");
+      if (upsertLocation) {
+        dataMaintenances.location_id = dataMaintenances.location_id
+          ? dataMaintenances.location_id
+          : await upsertLocation.unique_id;
+        dataMaintenances.location_version = dataMaintenances.location_version
+          ? dataMaintenances.location_version
+          : await upsertLocation.version;
       }
 
-      // handle inventory
-      if (dataMaintenances.inventory_id) {
-        const findInventory = await tx.inventories.findUnique({
-          where: { unique_id: dataMaintenances.inventory_id },
-        });
-
-        if (!findInventory) throw new Error("maintenance error : inventory not found");
-
-        dataMaintenances.inventory_version =
-          dataMaintenances.inventory_version && dataMaintenances.inventory_version <= 0
-            ? +dataMaintenances.inventory_version
-            : +findInventory.version;
-      }
-
-      // handle team
-      if (dataMaintenances.team_id) {
-        const findTeam = await tx.maintenance_team.findUnique({
-          where: { unique_id: dataMaintenances.team_id },
-        });
-
-        if (!findTeam) throw new Error("maintenance error : team not found");
-      }
+      delete dataMaintenances.location_name;
 
       // upsert
       const result = await tx.maintenances.upsert({
