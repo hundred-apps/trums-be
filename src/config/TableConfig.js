@@ -1943,6 +1943,7 @@ const TableConfig = {
       invoice_item: true,
       billing_address: true,
       bank_account: true,
+      payment_terms: true,
     },
   },
   invoice_item: {

@@ -207,6 +207,7 @@ export class ServicesPeople {
 
       // kombinasi valid + existingData ada → sukses
       const token = await SignJwt({ app: "trums", user: DataJwt, type: dataWithoutPhoto.type ?? "basic" });
+
       await InsertPeopleDevices(tx, people_devices, existingData.unique_id, token);
 
       return {

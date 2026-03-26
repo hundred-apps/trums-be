@@ -9,6 +9,9 @@ import LogModel from "../models/LogModel";
 import PermissionModel from "../models/PermissionModel";
 import UserPermissionModel from "../models/UserPermissionModel";
 import PeopleDevicesModel from "../models/PeopleDevicesModel";
+import { InsertPeopleDevices } from "../helper/HelperPeopleDevices";
+import ps from "../models/PrismaModel";
+import { ServicesPeopleDevices } from "../services/PeopleDevices";
 
 LoadEnv();
 
@@ -206,5 +209,59 @@ export const VerifyToken = () => async (req, res, next) => {
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Internal server error", error: error.message });
+  }
+};
+
+export const RefreshToken = async (token, type) => {
+  try {
+    const decoded = jwt.verify(token, process.env.SECRET_KEY);
+
+    const cekUserDevice = await PeopleDevicesModel.findFirst({
+      where: {
+        people_id: decoded.user.unique_id,
+        identifier: decoded.user.identifier,
+      },
+    });
+
+    if (!cekUserDevice) {
+      return { success: false, message: "token not found" };
+    }
+
+    let DataJwt = {
+      unique_id: decoded.user.unique_id ?? null,
+      unique_code: decoded.user.unique_code ?? null,
+      gid: decoded.user.gid ?? null,
+      photo: decoded.user.photo ?? null,
+    };
+
+    DataJwt = {
+      ...DataJwt,
+      platform: cekUserDevice.platform,
+      fcm_token: cekUserDevice.fcm_token,
+      identifier: cekUserDevice.identifier,
+    };
+
+    const refreshToken = await SignJwt({
+      app: "trums",
+      user: DataJwt,
+      type: type ?? "basic",
+    });
+
+    const device = await ps.$transaction(async (tx) => {
+      const dataDevices = {
+        unique_id: cekUserDevice.unique_id,
+        access_token: refreshToken,
+      };
+
+      const updateDevices = await new ServicesPeopleDevices(dataDevices).upsert(tx);
+
+      if (!updateDevices.success) throw new Error("Error update token");
+
+      return updateDevices.message;
+    });
+
+    return device;
+  } catch (error) {
+    return { success: false, error: error.message };
   }
 };

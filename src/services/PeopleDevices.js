@@ -2,12 +2,11 @@ import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
-import PermissionModel from "../models/PermissionModel";
-import PositionPermissionModel from "../models/PositinPermissionModel";
-import ps from "../models/PrismaModel";
+import LogModel from "../models/LogModel";
+import PeopleDevicesModel from "../models/PeopleDevicesModel";
 import { HandleLog } from "./Log";
 
-const model = PositionPermissionModel;
+const model = PeopleDevicesModel;
 
 export class ServicesPeopleDevices {
   unique_id = "";
@@ -46,7 +45,7 @@ export class ServicesPeopleDevices {
   }
 
   async get() {
-    if (!this.unique_id) return false;
+    if (!this.unique_id && !this.identifier) return false;
 
     return (
       (this.identifier && (await model.findUnique({ where: { identifier: this.identifier } }))) ||
@@ -68,12 +67,13 @@ export class ServicesPeopleDevices {
 
     if (!existingData) {
       if (!this.identifier) throw new Error("people devices error : identifier is required");
+      if (!this.unique_id) {
+        const generateId = await GenerateString();
+        this.unique_id = generateId;
+      }
     }
 
-    if (!this.unique_id) {
-      const generateId = await GenerateString();
-      this.unique_id = generateId;
-    }
+    if (!this.unique_id && existingData) this.unique_id = existingData.unique_id;
 
     if (this.last_active) this.last_active = +this.last_active;
     if (this.is_active) this.is_active = JSON.parse(this.is_active);
@@ -82,11 +82,18 @@ export class ServicesPeopleDevices {
       const findPeople = await validateEntity(tx, "people", this.people_id, "people");
     }
 
+    let where = {};
+    if (this.identifier) {
+      where.identifier = this.identifier;
+    }
+
+    if (!this.identifier && this.unique_id) {
+      where.unique_id = this.unique_id;
+    }
+
     // upsert
     const result = await tx.people_devices.upsert({
-      where: {
-        identifier: this.identifier,
-      },
+      where,
       update: {
         ...this,
         updated_at: generateDate,
@@ -108,7 +115,7 @@ export class ServicesPeopleDevices {
       dataLog: this,
       action: existingData ? "update" : "add",
       created_by: this.created_by,
-      version: +newVersion,
+      version: 1,
     };
 
     const Loghandle = new HandleLog(dataLog);

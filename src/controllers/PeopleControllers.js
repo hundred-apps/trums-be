@@ -1,7 +1,7 @@
 import express from "express";
 import PeopleModel from "../models/PeopleModel";
 import { ServicesPeople } from "../services/human_capital/People";
-import { VerifyToken } from "../libs/jwt";
+import { RefreshToken, SignJwt, VerifyToken } from "../libs/jwt";
 import { GenerateDate } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 import { DeleteFiles } from "../libs/DeleteFiles";
@@ -9,6 +9,8 @@ import ps from "../models/PrismaModel";
 import MaintenanceTeamModel from "../models/maintenances/MaintenanceTeamModel";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
+import { InsertPeopleDevices } from "../helper/HelperPeopleDevices";
+import PeopleDevicesModel from "../models/PeopleDevicesModel";
 
 const PeopleControllers = express.Router();
 
@@ -266,6 +268,31 @@ PeopleControllers.post(`/people-delete`, VerifyToken(), async (req, res) => {
     res.status(500).json({
       success: false,
       message: error.message,
+    });
+  }
+});
+
+// create
+PeopleControllers.post(`/people-refresh`, VerifyToken(), async (req, res) => {
+  try {
+    var data = await req.body;
+    const { headers } = req;
+    const authHeader = headers.authorization;
+    const token = authHeader.split(" ")[1];
+    const type = data.type ? data.type : "basic";
+
+    const refresh = await RefreshToken(token, type);
+
+    res.status(201).json({
+      success: true,
+      message: "berhasil",
+      refresh_token: refresh.access_token,
+      // token: create.token,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error,
     });
   }
 });
