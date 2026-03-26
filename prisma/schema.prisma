@@ -2272,6 +2272,7 @@ model invoices {
   type                    type_invoice?
   notes                   String?                @db.Text
   paid_amount             Float?                 @db.Double
+  test_ahaayy             Float?                 @db.Double
   created_at              Int
   created_by              String
   updated_at              Int
