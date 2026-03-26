@@ -37,8 +37,7 @@ jobs:
           EOF
 
       # ✅ CONDITIONAL npm install
-      - name: Install dependencies jika berubah
-        if: env.CHECK_PACKAGE != ''
+      - name: Install dependencies
         run: npm install
 
       # ✅ CONDITIONAL prisma push
