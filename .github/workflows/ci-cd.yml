@@ -36,14 +36,9 @@ jobs:
           SERVER_FILES=${{ secrets.SERVER_FILES }}
           EOF
 
-      # ✅ CONDITIONAL npm install
+      # npm install
       - name: Install dependencies
         run: npm install
-
-      # ✅ CONDITIONAL prisma push
-      - name: Update database jika schema berubah
-        if: env.CHECK_PRISMA != ''
-        run: npm run push:dev
 
       - name: Build
         run: npm run build
