@@ -23,10 +23,25 @@ export const SignJwt = (payload) => {
   delete payload.user.platforms;
 
   if (payload?.type === "superuser") {
-    return jwt.sign(payload, process.env.SECRET_KEY); // tanpa expiresIn
+    const token = jwt.sign(payload, process.env.SECRET_KEY);
+
+    return {
+      token,
+      expired_at: null, // tidak ada exp
+    };
   }
 
-  return jwt.sign(payload, process.env.SECRET_KEY, { expiresIn: "7d" });
+  const token = jwt.sign(payload, process.env.SECRET_KEY, {
+    expiresIn: "7d",
+  });
+
+  // decode tanpa verify (aman karena token baru dibuat)
+  const decoded = jwt.decode(token);
+
+  return {
+    token,
+    expired_at: decoded.exp, // langsung ambil dari JWT
+  };
 };
 
 // Helper function untuk cleanup files
@@ -250,14 +265,14 @@ export const RefreshToken = async (token, type) => {
     const device = await ps.$transaction(async (tx) => {
       const dataDevices = {
         unique_id: cekUserDevice.unique_id,
-        access_token: refreshToken,
+        access_token: refreshToken.token,
       };
 
       const updateDevices = await new ServicesPeopleDevices(dataDevices).upsert(tx);
 
       if (!updateDevices.success) throw new Error("Error update token");
 
-      return updateDevices.message;
+      return refreshToken;
     });
 
     return device;

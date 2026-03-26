@@ -54,6 +54,7 @@ export class ServiceInvoices {
   status = "";
   received_date = 0;
   subtotal = 0;
+  paid_amount = 0;
   type = "";
   notes = "";
   created_by = "";
@@ -143,6 +144,7 @@ export class ServiceInvoices {
     if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
     if (data.vendor_version) data.vendor_version = +data.vendor_version;
     if (data.customer_version) data.customer_version = +data.customer_version;
+    if (data.paid_amount) data.paid_amount = +data.paid_amount;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();

@@ -1,7 +1,7 @@
 import express from "express";
 import PeopleModel from "../models/PeopleModel";
 import { ServicesPeople } from "../services/human_capital/People";
-import { RefreshToken, SignJwt, VerifyToken } from "../libs/jwt";
+import { RefreshToken, VerifyToken } from "../libs/jwt";
 import { GenerateDate } from "../libs/HandleGenerate";
 import UploadFile from "../libs/HandleUpload";
 import { DeleteFiles } from "../libs/DeleteFiles";
@@ -272,7 +272,7 @@ PeopleControllers.post(`/people-delete`, VerifyToken(), async (req, res) => {
   }
 });
 
-// create
+// refresh
 PeopleControllers.post(`/people-refresh`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
@@ -286,7 +286,7 @@ PeopleControllers.post(`/people-refresh`, VerifyToken(), async (req, res) => {
     res.status(201).json({
       success: true,
       message: "berhasil",
-      refresh_token: refresh.access_token,
+      refresh_token: refresh,
       // token: create.token,
     });
   } catch (error) {
