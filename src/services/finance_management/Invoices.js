@@ -236,11 +236,11 @@ export class ServiceInvoices {
         }
 
         // handle po bank
-        if (purchase_order_bank && purchase_order_bank.length > 0) {
+        if (purchase_order_bank && purchase_order_bank?.length > 0) {
           for (const bank of purchase_order_bank) {
             bank.created_by = data.created_by;
             bank.reference = bank.reference ?? "invoice";
-            bank.reference_id = bank.reference_id.length > 0 ? bank.reference_id : result.unique_id;
+            bank.reference_id = bank.reference_id ? bank.reference_id : result.unique_id;
 
             const po_bank = await new ServicePurchaseOrderBank(bank).upsert(tx);
           }
@@ -249,7 +249,7 @@ export class ServiceInvoices {
         // handle reference_transaction
         await HelperRefrenceTransaction(tx, reference_transaction, data, "invoice");
 
-        if (invoice_items?.length > 0) {
+        if (invoice_items && invoice_items?.length > 0) {
           for (const dataItem of invoice_items) {
             dataItem.invoice_id = result.unique_id;
             dataItem.invoice_version = result.version;
