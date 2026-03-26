@@ -145,6 +145,8 @@ export class ServiceInvoices {
     if (data.vendor_version) data.vendor_version = +data.vendor_version;
     if (data.customer_version) data.customer_version = +data.customer_version;
     if (data.paid_amount) data.paid_amount = +data.paid_amount;
+    if (data.vendor_address_version) data.vendor_address_version = +data.vendor_address_version;
+    if (data.account_version) data.account_version = +data.account_version;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
