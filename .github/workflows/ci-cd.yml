@@ -3,6 +3,7 @@ name: Deploy Nuxt 3
 on:
   push:
     branches: ["main"]
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -10,11 +11,19 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
+        with:
+          fetch-depth: 2 # penting untuk compare perubahan
 
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: 22
+
+      - name: Check perubahan file
+        id: changes
+        run: |
+          echo "CHECK_PACKAGE=$(git diff --name-only HEAD^ HEAD | grep -E 'package.json|package-lock.json' || true)" >> $GITHUB_ENV
+          echo "CHECK_PRISMA=$(git diff --name-only HEAD^ HEAD | grep 'schema.prisma' || true)" >> $GITHUB_ENV
 
       - name: Create .env for build
         run: |
@@ -27,8 +36,15 @@ jobs:
           SERVER_FILES=${{ secrets.SERVER_FILES }}
           EOF
 
-      - name: Install dependencies
-        run: npm i
+      # ✅ CONDITIONAL npm install
+      - name: Install dependencies jika berubah
+        if: env.CHECK_PACKAGE != ''
+        run: npm install
+
+      # ✅ CONDITIONAL prisma push
+      - name: Update database jika schema berubah
+        if: env.CHECK_PRISMA != ''
+        run: npm run push:dev
 
       - name: Build
         run: npm run build
