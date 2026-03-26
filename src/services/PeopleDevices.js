@@ -46,12 +46,30 @@ export class ServicesPeopleDevices {
 
   async get() {
     if (!this.unique_id && !this.identifier) return false;
+    let where = {};
+    if (this.identifier) {
+      where.identifier = this.identifier;
+    }
 
-    return (
-      (this.identifier && (await model.findUnique({ where: { identifier: this.identifier } }))) ||
-      (await model.findUnique({ where: { unique_id: this.unique_id } })) ||
-      false
-    );
+    if (!this.identifier && this.unique_id) {
+      where.unique_id = this.unique_id;
+    }
+
+    const find = model.findUnique({
+      where,
+    });
+
+    if (!find) {
+      return false;
+    } else {
+      return find;
+    }
+
+    // return (
+    //   (this.identifier && (await model.findUnique({ where: { identifier: this.identifier } }))) ||
+    //   (await model.findUnique({ where: { unique_id: this.unique_id } })) ||
+    //   false
+    // );
   }
 
   async getAll() {

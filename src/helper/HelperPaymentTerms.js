@@ -30,6 +30,9 @@ export const GetPaymentTerms = async (existingData, reference) => {
       reference: reference,
       reference_id: existingData.unique_id,
     },
+    orderBy: {
+      order: "asc",
+    },
   });
 
   if (findPaymentTerms && findPaymentTerms.length > 0) existingData.payment_terms = findPaymentTerms;
