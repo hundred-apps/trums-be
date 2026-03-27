@@ -83,10 +83,23 @@ export const VerifyToken = () => async (req, res, next) => {
     const table = TableConfig[resource];
     const token = authHeader.split(" ")[1];
 
+    const refeshUrl = resource + "-" + cleanUrl.action;
+    var payload;
+
     jwt.verify(token, process.env.SECRET_KEY, async (err, decoded) => {
       if (err) {
-        await cleanupFiles(files);
-        return res.status(401).json({ success: false, message: "Failed to authenticate token", error: err });
+        if (err.name === "TokenExpiredError" && refeshUrl === "people-refresh") {
+          // ✅ ambil payload walaupun expired
+          payload = jwt.decode(token);
+          decoded = payload;
+        } else {
+          await cleanupFiles(files);
+          return res.status(401).json({
+            success: false,
+            message: "Failed to authenticate token",
+            error: err,
+          });
+        }
       }
 
       const cekUserDevice = await PeopleDevicesModel.findFirst({
@@ -229,7 +242,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
 export const RefreshToken = async (token, type) => {
   try {
-    const decoded = jwt.verify(token, process.env.SECRET_KEY);
+    const decoded = jwt.decode(token);
 
     const cekUserDevice = await PeopleDevicesModel.findFirst({
       where: {
