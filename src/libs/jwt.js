@@ -32,7 +32,7 @@ export const SignJwt = (payload) => {
   }
 
   const token = jwt.sign(payload, process.env.SECRET_KEY, {
-    expiresIn: "7d",
+    expiresIn: "2m",
   });
 
   // decode tanpa verify (aman karena token baru dibuat)
