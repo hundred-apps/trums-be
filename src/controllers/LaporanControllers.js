@@ -495,6 +495,65 @@ LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (r
   }
 });
 
+// LAPORAN PERNJUALAN
+LaporanControllers.post(`/laporan-penjualan`, VerifyToken(), async (req, res) => {
+  try {
+    const { start_date, end_date } = await cleanObject(req.body);
+
+    let where = {
+      type: "so",
+      ...(start_date && { date: { gte: +start_date } }),
+    };
+
+    if (end_date) {
+      where.date = { ...where.date, lte: +end_date };
+    }
+
+    const findPo = await PurchaseOrder.findMany({
+      where,
+      include: {
+        purchase_order_item: {
+          select: {
+            order_id: true,
+            total_price: true,
+            quantity: true,
+          },
+        },
+      },
+    });
+
+    let total_penjualan = 0;
+    let total_barang = 0;
+    const customerSet = new Set(); // untuk unique vendor_name
+
+    for (const item of findPo) {
+      if (!(await isValidUnixTimestamp(item.date))) continue;
+
+      // hitung customer dari vendor_name
+      if (item.vendor_name) {
+        customerSet.add(item.vendor_name);
+      }
+
+      total_penjualan += item.total_price;
+
+      // total barang & penjualan
+      for (const poItem of item.purchase_order_item) {
+        total_barang += poItem.quantity;
+      }
+    }
+
+    const result = {
+      total_penjualan,
+      total_customer: customerSet.size,
+      total_barang,
+    };
+
+    await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 LaporanControllers.post(`/laporan-penjualan-bulanan`, VerifyToken(), async (req, res) => {
   try {
     const { start_date, end_date, sort } = await cleanObject(req.body);
@@ -576,9 +635,9 @@ LaporanControllers.post(`/laporan-penjualan-customer`, VerifyToken(), async (req
     const grouped = {};
     for (const item of findPo) {
       if (!(await isValidUnixTimestamp(item.date))) continue;
-
       const key = item.vendor_name;
       if (!grouped[key]) grouped[key] = { total: 0, transaction: 0 };
+
       grouped[key].total += item.total_price;
       grouped[key].transaction += item.purchase_order_item.length;
     }
