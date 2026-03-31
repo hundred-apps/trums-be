@@ -15,6 +15,7 @@ import { StatisticPurchaseRequest } from "../statistic/StatisticPurchaseRequest"
 import { StatisticInvoices } from "../statistic/StatisticInvoices";
 import { StatisticTransactions } from "../statistic/StatisticTransactions";
 import { StatisticInventories } from "../statistic/StatisticInventories";
+import { StatisticPenjualan } from "../statistic/StatisticPenjualan";
 
 const SearchControllers = express.Router();
 
@@ -230,6 +231,18 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
         break;
       case "transactions":
         result = await StatisticTransactions(whereClause);
+        break;
+      case "penjualan":
+        if (data.type) {
+          if (data.type !== "po" && data.type !== "so") {
+            throw new Error("type harus po atau so");
+          }
+
+          whereClause.type = data.type;
+        } else {
+          whereClause.type = "so";
+        }
+        result = await StatisticPenjualan(whereClause);
         break;
       default:
         throw new Error("Table tidak ditemukan");
