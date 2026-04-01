@@ -175,15 +175,30 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
 
     let whereClause = {};
 
-    if (data.start_date || data.end_date) {
-      whereClause.created_at = {};
+    const tableDate = ["penjualan"];
+    if (tableDate.includes(data.table)) {
+      if (data.start_date || data.end_date) {
+        whereClause.date = {};
 
-      if (data.start_date) {
-        whereClause.created_at.gte = +data.start_date;
+        if (data.start_date) {
+          whereClause.date.gte = +data.start_date;
+        }
+
+        if (data.end_date) {
+          whereClause.date.lte = +data.end_date;
+        }
       }
+    } else {
+      if (data.start_date || data.end_date) {
+        whereClause.created_at = {};
 
-      if (data.end_date) {
-        whereClause.created_at.lte = +data.end_date;
+        if (data.start_date) {
+          whereClause.created_at.gte = +data.start_date;
+        }
+
+        if (data.end_date) {
+          whereClause.created_at.lte = +data.end_date;
+        }
       }
     }
 

@@ -1,45 +1,69 @@
 import { isValidUnixTimestamp } from "../helper/HelperLaporan";
+import { calcGrowth, calcStats } from "../helper/HelperStatistic";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 
 export const StatisticPenjualan = async (where) => {
-  const findPo = await PurchaseOrder.findMany({
-    where,
-    include: {
-      purchase_order_item: {
-        select: {
-          order_id: true,
-          total_price: true,
-          quantity: true,
-        },
+  // --- Hitung periode sebelumnya dari created_at ---
+  const currentStart = where.date?.gte;
+  const currentEnd = where.date?.lte;
+
+  let wherePrev = { ...where };
+
+  if (currentStart && currentEnd) {
+    const duration = currentEnd - currentStart;
+
+    wherePrev = {
+      ...where,
+      date: {
+        gte: currentStart - duration,
+        lte: currentStart - 1,
       },
-    },
-  });
-
-  let total_penjualan = 0;
-  let total_barang = 0;
-  const customerSet = new Set(); // untuk unique vendor_name
-
-  for (const item of findPo) {
-    if (!(await isValidUnixTimestamp(item.date))) continue;
-
-    // hitung customer dari vendor_name
-    if (item.vendor_name) {
-      customerSet.add(item.vendor_name);
-    }
-
-    total_penjualan += item.total_price;
-
-    // total barang & penjualan
-    for (const poItem of item.purchase_order_item) {
-      total_barang += poItem.quantity;
-    }
+    };
   }
 
-  const result = {
-    total_penjualan,
-    total_customer: customerSet.size,
-    total_barang,
-  };
+  // --- Query dua periode sekaligus ---
+  const [findPo, findPoPrev] = await Promise.all([
+    PurchaseOrder.findMany({
+      where,
+      include: {
+        purchase_order_item: {
+          select: { order_id: true, total_price: true, quantity: true },
+        },
+      },
+    }),
+    PurchaseOrder.findMany({
+      where: wherePrev,
+      include: {
+        purchase_order_item: {
+          select: { order_id: true, total_price: true, quantity: true },
+        },
+      },
+    }),
+  ]);
 
-  return result;
+  // --- Helper hitung agregat ---
+  const [current, prev] = await Promise.all([calcStats(findPo), calcStats(findPoPrev)]);
+
+  // --- Helper hitung growth ---
+  const penjualanGrowth = calcGrowth(current.total_penjualan, prev.total_penjualan);
+  const barangGrowth = calcGrowth(current.total_barang, prev.total_barang);
+  const customerGrowth = calcGrowth(current.total_customer, prev.total_customer);
+
+  return {
+    total_penjualan: {
+      total: current.total_penjualan,
+      growth: penjualanGrowth.growth,
+      percent: penjualanGrowth.percent,
+    },
+    total_customer: {
+      total: current.total_customer,
+      growth: customerGrowth.growth,
+      percent: customerGrowth.percent,
+    },
+    total_barang: {
+      total: current.total_barang,
+      growth: barangGrowth.growth,
+      percent: barangGrowth.percent,
+    },
+  };
 };
