@@ -1152,6 +1152,7 @@ const TableConfig = {
         },
       },
       inventory: true,
+      responsible: true,
       people: {
         select: {
           name: true,

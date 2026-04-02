@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { GetManyReferenceChecklist } from "../../helper/HelperChecklist";
-import { HelperInsertFiles } from "../../helper/HelperFiles";
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -24,6 +24,8 @@ export class ServicesInspection {
   inspection_date = 0;
   inventory_id = "";
   inventory_version = 0;
+  responsible_id = "";
+  responsible_version = 0;
   condition = "";
   status = "";
   inspection_item = [];
@@ -62,6 +64,9 @@ export class ServicesInspection {
       return false;
     }
 
+    const findFiles = await HelperGetFiles("inspections", existingData.unique_id);
+    existingData.files = findFiles;
+
     await GetManyReferenceChecklist("inspections", existingData);
 
     return existingData;
@@ -86,6 +91,8 @@ export class ServicesInspection {
     if (get && get.length > 0) {
       for (const item of get) {
         await GetManyReferenceChecklist("inspections", item);
+        const findFiles = await HelperGetFiles("inspections", item.unique_id);
+        item.files = findFiles;
       }
     }
 
@@ -111,6 +118,8 @@ export class ServicesInspection {
         dataWithOutInspectionItem.inspection_date = +dataWithOutInspectionItem.inspection_date;
       if (dataWithOutInspectionItem.inventory_version)
         dataWithOutInspectionItem.inventory_version = +dataWithOutInspectionItem.inventory_version;
+      if (dataWithOutInspectionItem.responsible_version)
+        dataWithOutInspectionItem.responsible_version = +dataWithOutInspectionItem.responsible_version;
 
       if (!dataWithOutInspectionItem.unique_id) {
         const generateId = await GenerateString();
@@ -132,6 +141,18 @@ export class ServicesInspection {
             dataWithOutInspectionItem.inventory_version =
               +dataWithOutInspectionItem.inventory_version ?? findInven.version;
           }
+
+          if (dataWithOutInspectionItem.responsible_id) {
+            const findResp = await validateEntity(
+              tx,
+              "contacts",
+              dataWithOutInspectionItem.responsible_id,
+              "responsible",
+            );
+
+            dataWithOutInspectionItem.inventory_version =
+              +dataWithOutInspectionItem.inventory_version ?? findResp.version;
+          }
         }
 
         if (!dataWithOutInspectionItem.unique_code && !existingData.unique_code) {
@@ -149,7 +170,7 @@ export class ServicesInspection {
         if (!result) throw new Error(`Failed to upsert ${result}`);
 
         // handle file
-        await HelperInsertFiles(tx, files, result, "inspection");
+        await HelperInsertFiles(tx, files, result, "inspections");
 
         // Insert log
         const logData = {
@@ -200,7 +221,7 @@ export class ServicesInspection {
 
         const find = await tx.inspections.findUnique({
           where: { unique_id: result.unique_id },
-          include: { inspection_item: true },
+          include: config.includes,
         });
 
         return find;

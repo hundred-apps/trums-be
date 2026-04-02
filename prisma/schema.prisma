@@ -340,7 +340,7 @@ enum reference_files {
   canvassing_item
   canvassing_vendor
   item_request
-  inspection
+  inspections
 }
 
 model documents {
@@ -446,6 +446,7 @@ model contacts {
   children     contacts[]     @relation("parent")
   pricetag_to  pricetag[]     @relation("pricetag_to")
   maintenances maintenances[]
+  inspections  inspections[]
 }
 
 model units {
@@ -1920,22 +1921,25 @@ model stok_opname_item {
 
 // MAINTENANCE
 model inspections {
-  id                Int                 @id @default(autoincrement())
-  unique_id         String?             @unique @db.VarChar(255)
-  unique_code       String?             @unique @db.VarChar(255)
-  inspection_name   String?
-  inspection_date   Int?
-  inventory_id      String?
-  inventory_version Int?
-  condition         String?
-  status            status_inspections? @default(draft)
-  created_at        Int
-  created_by        String
-  updated_at        Int
-  version           Int                 @default(1)
+  id                  Int                 @id @default(autoincrement())
+  unique_id           String?             @unique @db.VarChar(255)
+  unique_code         String?             @unique @db.VarChar(255)
+  inspection_name     String?
+  inspection_date     Int?
+  inventory_id        String?
+  inventory_version   Int?
+  responsible_id      String?
+  responsible_version Int?
+  condition           String?
+  status              status_inspections? @default(draft)
+  created_at          Int
+  created_by          String
+  updated_at          Int
+  version             Int                 @default(1)
 
-  people    people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventory inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  people      people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventory   inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  responsible contacts?    @relation(fields: [responsible_id], references: [unique_id], onDelete: Cascade)
 
   inspection_item inspection_item[]
 }
