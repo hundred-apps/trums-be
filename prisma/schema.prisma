@@ -1741,7 +1741,7 @@ model inventories {
   unit                         units?                         @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   contact                      contacts?                      @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
   inventory_movement_item      inventory_movement_item[]
-  inspection_item              inspection_item?
+  inspection_item              inspection_item[]
   item_request                 item_request[]
   maintenances                 maintenances[]
   stok_opname_item             stok_opname_item[]
@@ -1948,7 +1948,7 @@ model inspection_item {
   id            Int     @id @default(autoincrement())
   unique_id     String? @unique @db.VarChar(255)
   inspection_id String?
-  inventory_id  String? @unique
+  inventory_id  String?
   pic_id        String?
   condition     String?
   created_at    Int
