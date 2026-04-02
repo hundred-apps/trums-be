@@ -59,10 +59,10 @@ export class ServicesInspectionItem {
     this.version = +newVersion;
 
     if (!existingData) {
-      if (!this.inspection_id) throw new Error(`inspection item error : inspection_id harus di isi`);
+      // if (!this.inspection_id) throw new Error(`inspection item error : inspection_id harus di isi`);
       // if (!this.inventory_id) throw new Error(`inspection item error : inventory_id harus di isi`);
-      if (!this.pic_id) throw new Error(`inspection item error : pic harus di isi`);
-      if (!this.condition) throw new Error(`inspection item error : condition harus di isi`);
+      // if (!this.pic_id) throw new Error(`inspection item error : pic harus di isi`);
+      // if (!this.condition) throw new Error(`inspection item error : condition harus di isi`);
     }
 
     if (!this.unique_id) {

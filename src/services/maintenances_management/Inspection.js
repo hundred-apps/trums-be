@@ -192,9 +192,11 @@ export class ServicesInspection {
             e.created_by = this.created_by;
 
             if (!e.pic_id || e.pic_id === "") {
-              const create_pic = await this.addPic({ name: e.pic_name }, tx);
+              if (e.pic_name) {
+                const create_pic = await this.addPic({ name: e.pic_name }, tx);
 
-              e.pic_id = await create_pic.unique_id;
+                e.pic_id = await create_pic.unique_id;
+              }
             }
 
             delete e.pic_name;
