@@ -1938,7 +1938,7 @@ model inspections {
   version             Int                 @default(1)
 
   people      people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  inventory   inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
+  inventories inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
   responsible contacts?    @relation(fields: [responsible_id], references: [unique_id], onDelete: Cascade)
 
   inspection_item inspection_item[]
