@@ -1,11 +1,13 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { GetManyReferenceChecklist } from "../../helper/HelperChecklist";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import MaintenancesModel from "../../models/maintenances/Maintenances";
 import ps from "../../models/PrismaModel";
+import { ServiceChecklist } from "../Checklist";
 import { HandleLog } from "../Log";
 import { ServicesInspectionItem } from "./InspectionItem";
 import { ServiceMaintenanceItem } from "./MaintenanceItem";
@@ -37,6 +39,7 @@ export class ServicesMaintenances {
   note = "";
   maintenances_item = [];
   maintenances_jobs = [];
+  checklist = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -65,7 +68,13 @@ export class ServicesMaintenances {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (!existingData) {
+      return false;
+    }
+
+    await GetManyReferenceChecklist("maintenances", existingData);
+
+    return existingData;
   }
 
   async getAll() {
@@ -84,6 +93,12 @@ export class ServicesMaintenances {
       include: config.includes,
     });
 
+    if (get && get.length > 0) {
+      for (const item of get) {
+        await GetManyReferenceChecklist("maintenances", item);
+      }
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
@@ -96,7 +111,7 @@ export class ServicesMaintenances {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { maintenance_items, maintenance_jobs, ...dataMaintenances } = await this;
+    const { maintenance_items, maintenance_jobs, checklist, ...dataMaintenances } = await this;
     dataMaintenances.version = +newVersion;
 
     if (!dataMaintenances.unique_id) {
@@ -208,6 +223,19 @@ export class ServicesMaintenances {
           await jobs.upsert(tx);
         }
       }
+
+      // handle checklist
+      if (checklist && checklist?.length > 0) {
+        for (const e of checklist) {
+          e.reference = "maintenances";
+          e.reference_id = result.unique_id;
+          e.created_by = this.created_by;
+
+          const ChecklistServ = new ServiceChecklist(e);
+          const insert = await ChecklistServ.upsert(tx);
+        }
+      }
+      // handle checklist end
 
       // insert log
       const dataLog = {

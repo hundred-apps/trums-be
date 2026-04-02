@@ -28,6 +28,11 @@ InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyTo
 
     // Grouping
     for (const f of files) {
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
       // files (root)
       var n = f.fieldname.match(/^files\[(\d+)\]$/);
       if (n) {

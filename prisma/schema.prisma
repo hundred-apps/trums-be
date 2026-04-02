@@ -340,6 +340,7 @@ enum reference_files {
   canvassing_item
   canvassing_vendor
   item_request
+  inspection
 }
 
 model documents {
@@ -439,6 +440,7 @@ model contacts {
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
   purchase_request              purchase_request[]
   inquiries_request_to          inquiries[]                     @relation("request_to")
+  inspection_item               inspection_item[]
 
   parent       contacts?      @relation("parent", fields: [parent_id], references: [unique_id])
   children     contacts[]     @relation("parent")
@@ -674,6 +676,29 @@ model maintenance_checklist {
 
   maintenance_options     maintenance_options[]
   template_checklist_item template_checklist_item[]
+  checklists              checklist[]
+}
+
+model checklist {
+  unique_id         String               @id
+  reference         reference_checklist?
+  reference_id      String?
+  reference_version Int?
+  checklist_id      String?
+  checklist_version Int?
+  created_at        Int?
+  created_by        String?
+  updated_at        Int?
+  version           Int                  @default(1)
+
+  people                people?                @relation(fields: [created_by], references: [unique_id])
+  maintenance_checklist maintenance_checklist? @relation(fields: [checklist_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum reference_checklist {
+  inspections
+  maintenances
+  inventories
 }
 
 enum type_maintenance_checklist {
@@ -956,7 +981,6 @@ model people {
   inventory_movement_item          inventory_movement_item[]
   inspections                      inspections[]
   inspection_item                  inspection_item[]                  @relation("people")
-  inspection_item_pic              inspection_item[]                  @relation("people_pic")
   maintenances                     maintenances[]                     @relation("people")
   maintenance_team                 maintenance_team[]
   maintenance_team_member          maintenance_team_member[]          @relation("people")
@@ -1033,6 +1057,7 @@ model people {
   people_devices                   people_devices[]
   pricetagItems                    pricetag_item[]
   documents                        documents[]
+  checklists                       checklist[]
 }
 
 model departements {
@@ -1724,6 +1749,7 @@ model inventories {
   pricetag_item                pricetag_item[]
   template_checklist_inventory template_checklist_inventory[]
   maintenance_item             maintenance_item[]
+  inspections                  inspections[]
 }
 
 model inquiries {
@@ -1894,19 +1920,22 @@ model stok_opname_item {
 
 // MAINTENANCE
 model inspections {
-  id              Int                 @id @default(autoincrement())
-  unique_id       String?             @unique @db.VarChar(255)
-  unique_code     String?             @unique @db.VarChar(255)
-  inspection_name String?
-  inspection_date Int?
-  condition       String?
-  status          status_inspections? @default(draft)
-  created_at      Int
-  created_by      String
-  updated_at      Int
-  version         Int                 @default(1)
+  id                Int                 @id @default(autoincrement())
+  unique_id         String?             @unique @db.VarChar(255)
+  unique_code       String?             @unique @db.VarChar(255)
+  inspection_name   String?
+  inspection_date   Int?
+  inventory_id      String?
+  inventory_version Int?
+  condition         String?
+  status            status_inspections? @default(draft)
+  created_at        Int
+  created_by        String
+  updated_at        Int
+  version           Int                 @default(1)
 
-  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people    people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventory inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
 
   inspection_item inspection_item[]
 }
@@ -1925,7 +1954,7 @@ model inspection_item {
 
   people       people         @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id], onDelete: Cascade)
-  pic          people?        @relation("people_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
+  pic          contacts?      @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
   inventories  inventories?   @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
   maintenances maintenances[]
 }

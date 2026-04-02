@@ -523,6 +523,20 @@ const TableConfig = {
       template_checklist_item: true,
     },
   },
+  checklist: {
+    oneToMany: [],
+    oneToOne: [],
+    searchFields: ["unique_id", "reference_id", "checklist_id"],
+    model: ChecklistModel,
+    includes: {
+      maintenance_checklist: true,
+      people: {
+        select: {
+          name: true,
+        },
+      },
+    },
+  },
   maintenance_options: {
     oneToMany: [],
     oneToOne: ["maintenance_checklist"],
@@ -1123,7 +1137,7 @@ const TableConfig = {
   inspections: {
     oneToMany: ["inspection_item"],
     oneToOne: ["people"],
-    searchFields: ["unique_id", "unique_code", "inspection_name", "condition"],
+    searchFields: ["unique_id", "unique_code", "inspection_name", "condition", "inventory_id"],
     model: InspectionModel,
     includes: {
       inspection_item: {
@@ -1137,6 +1151,7 @@ const TableConfig = {
           pic: true,
         },
       },
+      inventory: true,
       people: {
         select: {
           name: true,

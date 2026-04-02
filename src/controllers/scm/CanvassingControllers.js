@@ -31,6 +31,11 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
     for (const f of files) {
       let m;
 
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
       // ✅ ROOT files[i]
       m = f.fieldname.match(/^files\[(\d+)\]$/);
       if (m) {

@@ -78,7 +78,7 @@ export class ServicesInspectionItem {
 
       // PIC
       if (this.pic_id) {
-        const findPic = await validateEntity(tx, "people", this.pic_id, "PIC");
+        const findPic = await validateEntity(tx, "contacts", this.pic_id, "PIC");
       }
 
       // INVENTORY

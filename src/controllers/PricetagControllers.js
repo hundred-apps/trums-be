@@ -24,6 +24,11 @@ PricetagControllers.post(`/pricetag-create`, UploadFile.any("files"), VerifyToke
 
     // Grouping
     for (const f of files) {
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
       // files (root)
       var n = f.fieldname.match(/^files(?:\[(\d+)\])?$/);
       if (n) {

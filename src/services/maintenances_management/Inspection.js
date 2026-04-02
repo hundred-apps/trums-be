@@ -1,9 +1,15 @@
 import TableConfig from "../../config/TableConfig";
+import { GetManyReferenceChecklist } from "../../helper/HelperChecklist";
+import { HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
+import ChecklistModel from "../../models/ChecklistModel";
 import InspectionModel from "../../models/maintenances/InspectionModel";
 import ps from "../../models/PrismaModel";
+import { ServiceChecklist } from "../Checklist";
 import { ServicesPeople } from "../human_capital/People";
 import { HandleLog } from "../Log";
 import { ServicesInspectionItem } from "./InspectionItem";
@@ -16,9 +22,13 @@ export class ServicesInspection {
   unique_code = "";
   inspection_name = "";
   inspection_date = 0;
+  inventory_id = "";
+  inventory_version = 0;
   condition = "";
   status = "";
   inspection_item = [];
+  checklist = [];
+  files = [];
   created_by = "";
 
   constructor(data) {
@@ -48,7 +58,13 @@ export class ServicesInspection {
       include: config.includes,
     });
 
-    return !existingData ? false : existingData;
+    if (!existingData) {
+      return false;
+    }
+
+    await GetManyReferenceChecklist("inspections", existingData);
+
+    return existingData;
   }
 
   async getAll() {
@@ -67,6 +83,12 @@ export class ServicesInspection {
       include: config.includes,
     });
 
+    if (get && get.length > 0) {
+      for (const item of get) {
+        await GetManyReferenceChecklist("inspections", item);
+      }
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
@@ -76,78 +98,127 @@ export class ServicesInspection {
   }
 
   async upsert() {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    var { inspection_item, ...dataWithOutInspectionItem } = this;
-    const newVersion = await HandleVersion(existingData);
-    dataWithOutInspectionItem.version = +newVersion;
+    let savedFiles = [];
 
-    if (!dataWithOutInspectionItem.unique_id) {
-      const generateId = await GenerateString();
-      dataWithOutInspectionItem.unique_id = generateId;
-    }
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      var { inspection_item, checklist, files, ...dataWithOutInspectionItem } = this;
+      const newVersion = await HandleVersion(existingData);
+      dataWithOutInspectionItem.version = +newVersion;
 
-    const upsert = await ps.$transaction(async (tx) => {
-      if (!dataWithOutInspectionItem.unique_code && !existingData.unique_code) {
-        const Ucode = await generatePricetagCode(tx.inspections, `INSPECTION/TMP`.toUpperCase());
-        dataWithOutInspectionItem.unique_code = Ucode;
+      if (dataWithOutInspectionItem.inspection_date)
+        dataWithOutInspectionItem.inspection_date = +dataWithOutInspectionItem.inspection_date;
+      if (dataWithOutInspectionItem.inventory_version)
+        dataWithOutInspectionItem.inventory_version = +dataWithOutInspectionItem.inventory_version;
+
+      if (!dataWithOutInspectionItem.unique_id) {
+        const generateId = await GenerateString();
+        dataWithOutInspectionItem.unique_id = generateId;
       }
-      // Upsert inspections
-      const result = await tx.inspections.upsert({
-        where: { unique_id: dataWithOutInspectionItem.unique_id },
-        update: { ...dataWithOutInspectionItem, updated_at: generateDate },
-        create: { ...dataWithOutInspectionItem, created_at: generateDate, updated_at: generateDate },
+
+      savedFiles = files;
+
+      const upsert = await ps.$transaction(async (tx) => {
+        if (!existingData) {
+          if (dataWithOutInspectionItem.inventory_id) {
+            const findInven = await validateEntity(
+              tx,
+              "inventories",
+              dataWithOutInspectionItem.inventory_id,
+              "inventory",
+            );
+
+            dataWithOutInspectionItem.inventory_version =
+              +dataWithOutInspectionItem.inventory_version ?? findInven.version;
+          }
+        }
+
+        if (!dataWithOutInspectionItem.unique_code && !existingData.unique_code) {
+          const Ucode = await generatePricetagCode(tx.inspections, `INSPECTION/TMP`.toUpperCase());
+          dataWithOutInspectionItem.unique_code = Ucode;
+        }
+
+        // Upsert inspections
+        const result = await tx.inspections.upsert({
+          where: { unique_id: dataWithOutInspectionItem.unique_id },
+          update: { ...dataWithOutInspectionItem, updated_at: generateDate },
+          create: { ...dataWithOutInspectionItem, created_at: generateDate, updated_at: generateDate },
+        });
+
+        if (!result) throw new Error(`Failed to upsert ${result}`);
+
+        // handle file
+        await HelperInsertFiles(tx, files, result, "inspection");
+
+        // Insert log
+        const logData = {
+          dataLog: this,
+          reference: "inspections",
+          reference_id: result.unique_id,
+          action: existingData ? "update" : "add",
+          created_by: this.created_by,
+          version: +newVersion,
+        };
+
+        const log = await new HandleLog(logData).create(tx.logs);
+        if (!log.success) throw new Error(log.message);
+
+        // handle inspection item
+        if (inspection_item && inspection_item?.length > 0) {
+          for (const e of inspection_item) {
+            e.inspection_id = result.unique_id;
+            e.created_by = this.created_by;
+
+            if (!e.pic_id || e.pic_id === "") {
+              const create_pic = await this.addPic({ name: e.pic_name }, tx);
+
+              e.pic_id = await create_pic.unique_id;
+            }
+
+            delete e.pic_name;
+
+            const itemService = new ServicesInspectionItem(e);
+
+            const insert = await itemService.upsert(tx);
+          }
+        }
+        // handle inspection item end
+
+        // handle checklist
+        if (checklist && checklist?.length > 0) {
+          for (const e of checklist) {
+            e.reference = "inspections";
+            e.reference_id = result.unique_id;
+            e.created_by = this.created_by;
+
+            const ChecklistServ = new ServiceChecklist(e);
+            const insert = await ChecklistServ.upsert(tx);
+          }
+        }
+        // handle checklist end
+
+        const find = await tx.inspections.findUnique({
+          where: { unique_id: result.unique_id },
+          include: { inspection_item: true },
+        });
+
+        return find;
       });
 
-      if (!result) throw new Error(`Failed to upsert ${result}`);
-
-      // Insert log
-      const logData = {
-        dataLog: this,
-        reference: "inspections",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: this.created_by,
-        version: +newVersion,
+      return {
+        success: true,
+        message: upsert,
       };
-
-      const log = await new HandleLog(logData).create(tx.logs);
-      if (!log.success) throw new Error(log.message);
-
-      // handle inspection item
-
-      if (inspection_item && inspection_item?.length > 0) {
-        for (const e of inspection_item) {
-          e.inspection_id = result.unique_id;
-          e.created_by = this.created_by;
-
-          if (!e.pic_id || e.pic_id === "") {
-            const create_pic = await this.addPic({ name: e.pic_name }, tx);
-
-            e.pic_id = await create_pic.unique_id;
-          }
-
-          delete e.pic_name;
-
-          const itemService = new ServicesInspectionItem(e);
-
-          const insert = await itemService.upsert(tx);
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
         }
       }
-      // handle inspection item end
 
-      const find = await tx.inspections.findUnique({
-        where: { unique_id: result.unique_id },
-        include: { inspection_item: true },
-      });
-
-      return find;
-    });
-
-    return {
-      success: true,
-      message: upsert,
-    };
+      throw new Error(`inspection error : Failed to upsert  ${error.message}`);
+    }
   }
 
   async addPic(data, tx) {

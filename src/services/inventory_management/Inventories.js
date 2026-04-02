@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { GetManyReferenceChecklist } from "../../helper/HelperChecklist";
 import { HelperTrailQuantity } from "../../helper/HelperItemRequestTrail";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
@@ -89,10 +90,9 @@ export class ServicesInventories {
     if (existingData) {
       // langsung attach trail quantities
       await HelperTrailQuantity(existingData.unique_id, existingData);
+      await GetManyReferenceChecklist("inventories", existingData);
 
       return existingData;
-    } else {
-      return false;
     }
   }
 
@@ -115,6 +115,7 @@ export class ServicesInventories {
     if (get.length > 0) {
       for (const item of get) {
         await HelperTrailQuantity(item.unique_id, item);
+        await GetManyReferenceChecklist("inventories", item);
       }
     }
 

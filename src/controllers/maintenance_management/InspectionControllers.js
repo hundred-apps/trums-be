@@ -4,14 +4,34 @@ import { VerifyToken } from "../../libs/jwt";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
+import UploadFile from "../../libs/HandleUpload";
 const InspectionControllers = express.Router();
 
 // create
-InspectionControllers.post(`/inspection-create`, VerifyToken(), async (req, res) => {
+InspectionControllers.post(`/inspection-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
+    const files = req.files || [];
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+
+    const rootFiles = []; // files[i]
+    for (const f of files) {
+      let m;
+
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
+      m = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (m) {
+        rootFiles.push(f);
+        continue;
+      }
+    }
+
+    data.files = rootFiles;
 
     const inpection = new ServicesInspection(data);
     const upsert = await inpection.upsert();
@@ -46,8 +66,7 @@ InspectionControllers.get(`/inspection-read/:uid?`, VerifyToken(), async (req, r
       const find = await inspection.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, find, "inspection not found", false);
         return;
       }
 
