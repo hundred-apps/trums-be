@@ -1151,7 +1151,11 @@ const TableConfig = {
           pic: true,
         },
       },
-      inventory: true,
+      inventory: {
+        include: {
+          catalogue: true,
+        },
+      },
       responsible: true,
       people: {
         select: {
