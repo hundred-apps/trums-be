@@ -30,6 +30,8 @@ const file = [
   "canvassing_item",
   "canvassing_vendor",
   "item_request",
+  "inspections",
+  "inspection_item",
 ];
 
 export const HelperFilter = async (input) => {
@@ -143,6 +145,15 @@ export const HelperRelation = async (data, table, reference) => {
     } else if (table === "item_request") {
       for (const item of data) {
         await TotalCanvassingVendor(item);
+      }
+    } else if (table === "inspections") {
+      for (const item of data) {
+        if (item.inspection_item && item.inspection_item.length > 0) {
+          for (const inspectionItem of item.inspection_item) {
+            const findItemFiles = await HelperGetFiles("inspection_item", inspectionItem.unique_id);
+            inspectionItem.files = findItemFiles;
+          }
+        }
       }
     }
   }

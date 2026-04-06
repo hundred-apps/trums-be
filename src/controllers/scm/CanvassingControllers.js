@@ -9,14 +9,17 @@ import ApprovalPermissionPic from "../../models/ApprovalPermissionPicModel";
 import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import { SendNotif } from "../../libs/handleNotification";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 
 const CanvassingControllers = express.Router();
 
 // create
 CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
+  const files = req.files || [];
+
+  let savedFiles = files;
   try {
     let data = req.body;
-    const files = req.files || [];
     const { result_token } = req;
 
     // created_by
@@ -99,6 +102,12 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
+    if (savedFiles && savedFiles?.length >= 1) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+    }
+
     res.status(500).json({
       success: false,
       message: error.message,

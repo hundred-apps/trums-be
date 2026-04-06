@@ -4,15 +4,35 @@ import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
+import UploadFile from "../../libs/HandleUpload";
 
 const InspectionItemControllers = express.Router();
 
 // create
-InspectionItemControllers.post(`/inspection-item-create`, VerifyToken(), async (req, res) => {
+InspectionItemControllers.post(`/inspection-item-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
+    const files = req.files || [];
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+
+    const rootFiles = []; // files[i]
+    for (const f of files) {
+      let m;
+
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
+      m = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (m) {
+        rootFiles.push(f);
+        continue;
+      }
+    }
+
+    data.files = rootFiles;
 
     const inpectionItem = new ServicesInspectionItem(data);
     const upsert = await ps.$transaction(async (tx) => {

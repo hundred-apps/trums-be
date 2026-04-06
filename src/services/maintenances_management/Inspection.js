@@ -67,6 +67,13 @@ export class ServicesInspection {
     const findFiles = await HelperGetFiles("inspections", existingData.unique_id);
     existingData.files = findFiles;
 
+    if (existingData.inspection_item && existingData.inspection_item.length > 0) {
+      for (const item of existingData.inspection_item) {
+        const findItemFiles = await HelperGetFiles("inspection_item", item.unique_id);
+        item.files = findItemFiles;
+      }
+    }
+
     await GetManyReferenceChecklist("inspections", existingData);
 
     return existingData;
@@ -93,6 +100,13 @@ export class ServicesInspection {
         await GetManyReferenceChecklist("inspections", item);
         const findFiles = await HelperGetFiles("inspections", item.unique_id);
         item.files = findFiles;
+
+        if (item.inspection_item && item.inspection_item.length > 0) {
+          for (const item of item.inspection_item) {
+            const findItemFiles = await HelperGetFiles("inspection_item", item.unique_id);
+            item.files = findItemFiles;
+          }
+        }
       }
     }
 

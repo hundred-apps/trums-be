@@ -1,4 +1,6 @@
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
@@ -16,6 +18,7 @@ export class ServicesInspectionItem {
   pic_name = "";
   condition = "";
   created_by = "";
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -43,7 +46,14 @@ export class ServicesInspectionItem {
       where: { unique_id: this.unique_id },
     });
 
-    return !existingData ? false : existingData;
+    if (!existingData) {
+      return false;
+    }
+
+    const findFiles = await HelperGetFiles("inspection_item", existingData.unique_id);
+    existingData.files = findFiles;
+
+    return existingData;
   }
 
   async getAll() {
@@ -53,81 +63,98 @@ export class ServicesInspectionItem {
   }
 
   async upsert(tx) {
+    let savedFiles = [];
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { files, ...data } = this;
+    data.version = +newVersion;
 
-    if (!existingData) {
-      // if (!this.inspection_id) throw new Error(`inspection item error : inspection_id harus di isi`);
-      // if (!this.inventory_id) throw new Error(`inspection item error : inventory_id harus di isi`);
-      // if (!this.pic_id) throw new Error(`inspection item error : pic harus di isi`);
-      // if (!this.condition) throw new Error(`inspection item error : condition harus di isi`);
-    }
+    savedFiles = files;
 
-    if (!this.unique_id) {
-      const generateId = await GenerateString();
-      this.unique_id = generateId;
-    }
-
-    if (!existingData) {
-      // inspection
-      if (this.inspection_id) {
-        const findInspection = await validateEntity(tx, "inspections", this.inspection_id, "INSPECTION");
+    try {
+      if (!existingData) {
+        // if (!data.inspection_id) throw new Error(`inspection item error : inspection_id harus di isi`);
+        // if (!data.inventory_id) throw new Error(`inspection item error : inventory_id harus di isi`);
+        // if (!data.pic_id) throw new Error(`inspection item error : pic harus di isi`);
+        // if (!data.condition) throw new Error(`inspection item error : condition harus di isi`);
       }
 
-      // PIC
-      if (this.pic_id) {
-        const findPic = await validateEntity(tx, "contacts", this.pic_id, "PIC");
+      if (!data.unique_id) {
+        const generateId = await GenerateString();
+        data.unique_id = generateId;
       }
 
-      // INVENTORY
-      if (this.inventory_id) {
-        const findInventory = await validateEntity(tx, "inventories", this.inventory_id, "INVENTORY");
+      if (!existingData) {
+        // inspection
+        if (data.inspection_id) {
+          const findInspection = await validateEntity(tx, "inspections", data.inspection_id, "INSPECTION");
+        }
+
+        // PIC
+        if (data.pic_id) {
+          const findPic = await validateEntity(tx, "contacts", data.pic_id, "PIC");
+        }
+
+        // INVENTORY
+        if (data.inventory_id) {
+          const findInventory = await validateEntity(tx, "inventories", data.inventory_id, "INVENTORY");
+        }
       }
+
+      const result = await tx.inspection_item.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert  ${result}`);
+      }
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "inspection_item");
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "inspections_item",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      return {
+        success: true,
+        message: result,
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`inspection item error : Failed to upsert  ${error}`);
     }
-
-    const result = await tx.inspection_item.upsert({
-      where: {
-        unique_id: this.unique_id,
-      },
-      update: {
-        ...this,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    // insert log
-    const dataLog = {
-      dataLog: this,
-      reference: "inspections_item",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: this.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-
-    const insertLog = await log.create(tx.logs);
-
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
-
-    return {
-      success: true,
-      message: result,
-    };
   }
 
   async save() {
