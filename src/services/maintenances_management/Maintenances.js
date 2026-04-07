@@ -39,8 +39,8 @@ export class ServicesMaintenances {
   inventory_id = "";
   inventory_version = 0;
   note = "";
-  maintenances_item = [];
-  maintenances_jobs = [];
+  maintenance_items = [];
+  maintenance_jobs = [];
   checklist = [];
   files = [];
   version = 0;

@@ -1,6 +1,8 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import MaintenanceItemModel from "../../models/maintenances/MaintenanceItemModel";
@@ -21,12 +23,13 @@ export class ServiceMaintenanceItem {
   catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 0;
-  quantity = "";
+  quantity = 0;
   unit_id = "";
   unit_name = "";
-  unit_version = "";
+  unit_version = 0;
   status = "";
   created_by = "";
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -50,7 +53,15 @@ export class ServiceMaintenanceItem {
       where: { unique_id: this.unique_id },
       include: config.includes,
     });
-    return !existingData ? false : existingData;
+
+    if (!existingData) {
+      return false;
+    }
+
+    const findFiles = await HelperGetFiles("maintenance_item", existingData.unique_id);
+    existingData.files = findFiles;
+
+    return existingData;
   }
 
   async getAll() {
@@ -63,6 +74,14 @@ export class ServiceMaintenanceItem {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get && get.length > 0) {
+      for (const item of get) {
+        const findFiles = await HelperGetFiles("maintenance_item", item.unique_id);
+        item.files = findFiles;
+      }
+    }
+
     return {
       currentPage: parseInt(page),
       total_page: Math.ceil(totalData / limit),
@@ -72,77 +91,101 @@ export class ServiceMaintenanceItem {
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    let savedFiles = [];
 
-    if (!existingData) {
-      if (!this.maintenance_id) throw new Error("maintenance_id is required");
-    }
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      const newVersion = await HandleVersion(existingData);
+      const { files, ...data } = this;
 
-    if (!this.unique_id) {
-      const generateId = await GenerateString();
-      this.unique_id = generateId;
-    }
+      data.version = +newVersion;
+      savedFiles = files;
 
-    if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("MAINTENANCE ITEM");
-      this.unique_code = Ucode;
-    }
-    // handle maintenance
-    if (this.maintenance_id) {
-      const findMaintenance = await tx.maintenances.findUnique({
-        where: { unique_id: this.maintenance_id },
+      if (!existingData) {
+        if (!data.maintenance_id) throw new Error("maintenance_id is required");
+      }
+
+      if (data.maintenance_version) data.maintenance_version = +data.maintenance_version;
+      if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
+      if (data.inventory_version) data.inventory_version = +data.inventory_version;
+      if (data.unit_version) data.unit_version = +data.unit_version;
+      if (data.quantity) data.quantity = +data.quantity;
+
+      if (!data.unique_id) {
+        const generateId = await GenerateString();
+        data.unique_id = generateId;
+      }
+
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await GenerateUniqueCode("MAINTENANCE ITEM");
+        data.unique_code = Ucode;
+      }
+      // handle maintenance
+      if (data.maintenance_id) {
+        const findMaintenance = await tx.maintenances.findUnique({
+          where: { unique_id: data.maintenance_id },
+        });
+
+        if (!findMaintenance) throw new Error("maintenance item error : maintenance not found");
+        data.maintenance_version = data.maintenance_version ? +data.maintenance_version : +findMaintenance.version;
+      }
+
+      // handle catalogue
+      const catalogue = await this.handleCatalogue(tx);
+      if (catalogue) {
+        data.catalogue_id = await catalogue.unique_id;
+        data.catalogue_version = !data.catalogue_version ? catalogue.version : data.catalogue_version;
+      } else {
+        delete data.catalogue_id;
+      }
+
+      // handle inventory
+      if (data.inventory_id) {
+        const findInventory = await tx.inventories.findUnique({
+          where: { unique_id: data.inventory_id },
+        });
+
+        if (!findInventory) throw new Error("maintenance item error : inventory not found");
+        if (!data.inventory_name) throw new Error("maintenance item error : inventory_name is required");
+        data.inventory_version = data.inventory_version ? +data.inventory_version : +findInventory.version;
+      }
+
+      // handle unit
+      const units = await HelperUnit(tx, data);
+
+      const result = await tx.maintenance_item.upsert({
+        where: { unique_id: data.unique_id },
+        update: { ...data, updated_at: generateDate },
+        create: { ...data, created_at: generateDate, updated_at: generateDate },
       });
+      if (!result) throw new Error(`Failed to upsert result`);
 
-      if (!findMaintenance) throw new Error("maintenance item error : maintenance not found");
-      this.maintenance_version = this.maintenance_version ? +this.maintenance_version : +findMaintenance.version;
+      // handle file
+      await HelperInsertFiles(tx, files, result, "maintenance_item");
+
+      const dataLog = {
+        dataLog: data,
+        reference: "maintenance_item",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: +newVersion,
+      };
+      const log = await new HandleLog(dataLog);
+      const insertLog = await log.create(tx.logs);
+      if (!insertLog.success) throw new Error(insertLog.message);
+
+      return { success: true, message: result };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`maintenance item error : Failed to upsert  ${error.message}`);
     }
-
-    // handle catalogue
-    const catalogue = await this.handleCatalogue(tx);
-    if (catalogue) {
-      this.catalogue_id = await catalogue.unique_id;
-      this.catalogue_version = !this.catalogue_version ? catalogue.version : this.catalogue_version;
-    } else {
-      delete this.catalogue_id;
-    }
-
-    // handle inventory
-    if (this.inventory_id) {
-      const findInventory = await tx.inventories.findUnique({
-        where: { unique_id: this.inventory_id },
-      });
-
-      if (!findInventory) throw new Error("maintenance item error : inventory not found");
-      if (!this.inventory_name) throw new Error("maintenance item error : inventory_name is required");
-      this.inventory_version = this.inventory_version ? +this.inventory_version : +findInventory.version;
-    }
-
-    // handle unit
-    const units = await HelperUnit(tx, this);
-
-    const result = await tx.maintenance_item.upsert({
-      where: { unique_id: this.unique_id },
-      update: { ...this, updated_at: generateDate },
-      create: { ...this, created_at: generateDate, updated_at: generateDate },
-    });
-    if (!result) throw new Error(`Failed to upsert result`);
-
-    const dataLog = {
-      dataLog: this,
-      reference: "maintenance_item",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: this.created_by,
-      version: +newVersion,
-    };
-    const log = await new HandleLog(dataLog);
-    const insertLog = await log.create(tx.logs);
-    if (!insertLog.success) throw new Error(insertLog.message);
-
-    return { success: true, message: result };
   }
 
   async handleCatalogue(tx) {

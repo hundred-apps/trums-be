@@ -22,6 +22,7 @@ MaintenancesControllers.post(`/maintenances-create`, UploadFile.any("files"), Ve
 
     // Map penampung
     const rootFiles = []; // files[i]
+    const itemFiles = {}; // { itemIdx: [files] }
 
     for (const f of files) {
       let m;
@@ -37,16 +38,20 @@ MaintenancesControllers.post(`/maintenances-create`, UploadFile.any("files"), Ve
         continue;
       }
 
-      // ✅ inspection_item[i][files]
-      // m = f.fieldname.match(/^inspection_item\[(\d+)\]\[files\]$/);
-      // if (m) {
-      //   (itemFiles[m[1]] ??= []).push(f);
+      // ✅ maintenance_item[i][files]
+      m = f.fieldname.match(/^maintenance_items\[(\d+)\]\[files\]$/);
+      if (m) {
+        (itemFiles[m[1]] ??= []).push(f);
 
-      //   continue;
-      // }
+        continue;
+      }
     }
 
     data.files = rootFiles;
+    data.maintenance_items = (data.maintenance_items || []).map((item, i) => ({
+      ...item,
+      files: itemFiles[i] || [],
+    }));
 
     const maintenances = new ServicesMaintenances(data);
     const upsert = await maintenances.upsert();

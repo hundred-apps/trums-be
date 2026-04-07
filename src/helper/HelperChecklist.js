@@ -2,6 +2,7 @@ import ChecklistModel from "../models/ChecklistModel";
 import { ServicesInventories } from "../services/inventory_management/Inventories";
 import { ServicesInspection } from "../services/maintenances_management/Inspection";
 import { ServicesMaintenances } from "../services/maintenances_management/Maintenances";
+import { HelperGetFiles } from "./HelperFiles";
 
 export const GetReferenceChecklist = async (existingData, reference) => {
   if (existingData.reference && existingData.reference_id) {
@@ -43,6 +44,13 @@ export const GetReferenceChecklist = async (existingData, reference) => {
 };
 
 export const GetManyReferenceChecklist = async (reference, existingData) => {
+  if (existingData.maintenance_item && existingData.maintenance_item.length > 0) {
+    for (const item of existingData.maintenance_item) {
+      const findFiles = await HelperGetFiles("maintenance_item", item.unique_id);
+      item.files = findFiles;
+    }
+  }
+
   if (!reference || !existingData.unique_id) {
     throw new Error("reference and reference_id are required");
   }

@@ -22,7 +22,39 @@ InventoryMovementControllers.post(
       const { result_token } = await req;
 
       data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
-      if (files) data = { ...data, files: files };
+      // if (files) data = { ...data, files: files };
+
+      const rootFiles = []; // files[i]
+      const itemFiles = {}; // { itemIdx: [files] }
+
+      for (const f of files) {
+        let m;
+
+        if (f.fieldname === "files") {
+          rootFiles.push(f);
+          continue;
+        }
+
+        m = f.fieldname.match(/^files\[(\d+)\]$/);
+        if (m) {
+          rootFiles.push(f);
+          continue;
+        }
+
+        // ✅ movement_item[i][files]
+        m = f.fieldname.match(/^movement_item\[(\d+)\]\[files\]$/);
+        if (m) {
+          (itemFiles[m[1]] ??= []).push(f);
+
+          continue;
+        }
+      }
+
+      data.files = rootFiles;
+      data.movement_item = (data.movement_item || []).map((item, i) => ({
+        ...item,
+        files: itemFiles[i] || [],
+      }));
 
       const inventory_movement = new ServicesInventoryMovement(data);
       const upsert = await inventory_movement.upsert();

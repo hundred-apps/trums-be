@@ -13,6 +13,7 @@ import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import { TotalCanvassingVendor } from "./HelperItemRequest";
 import PriceTagModel from "../models/PricetagModel";
+import { GetManyReferenceChecklist } from "./HelperChecklist";
 
 const file = [
   "people",
@@ -33,6 +34,7 @@ const file = [
   "inspections",
   "inspection_item",
   "maintenances",
+  "maintenance_item",
   "inventories",
   "inventory_movement_item",
 ];
@@ -157,6 +159,10 @@ export const HelperRelation = async (data, table, reference) => {
             inspectionItem.files = findItemFiles;
           }
         }
+      }
+    } else if (table === "maintenances") {
+      for (const item of data) {
+        await GetManyReferenceChecklist("maintenances", item);
       }
     }
   }

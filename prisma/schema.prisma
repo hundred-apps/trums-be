@@ -343,6 +343,7 @@ enum reference_files {
   inspections
   inspection_item
   maintenances
+  maintenance_item
   inventories
   inventory_movement_item
 }
