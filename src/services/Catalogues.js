@@ -156,7 +156,7 @@ export class CatalogueExample {
             name: brand_name,
             created_by: dataWithoutFiles.created_by,
           };
-          const upsert = await new ServiceBrands(data).upsert();
+          const upsert = await new ServiceBrands(data).upsert(prisma);
           if (upsert.success) dataWithoutFiles.brand_id = upsert.message.unique_id;
         }
       }

@@ -31,7 +31,33 @@ PricetagItemControllers.post(`/pricetag-item-create`, UploadFile.any("files"), V
     var data = await req.body;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
-    if (files) data = { ...data, files: files };
+
+    const rootFiles = []; // files[i]
+    // const itemFiles = []; // files[i]
+    for (const f of files) {
+      let m;
+
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
+      m = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (m) {
+        rootFiles.push(f);
+        continue;
+      }
+
+      // ✅ inspection_item[i][files]
+      // m = f.fieldname.match(/^inspection_item\[(\d+)\]\[files\]$/);
+      // if (m) {
+      //   (itemFiles[m[1]] ??= []).push(f);
+
+      //   continue;
+      // }
+    }
+
+    data.files = rootFiles;
 
     const PricetagItem = await new ServicePricetagItem(data);
     const upsert = await ps.$transaction(

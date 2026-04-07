@@ -346,6 +346,7 @@ enum reference_files {
   maintenance_item
   inventories
   inventory_movement_item
+  transaction_items
 }
 
 model documents {

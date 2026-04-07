@@ -1850,39 +1850,7 @@ const TableConfig = {
       },
     },
   },
-  transactions: {
-    oneToMany: ["transaction_items"],
-    oneToOne: [, "people", "account", "account_to", "bank_account", "bank_account_to"],
-    searchFields: [
-      "unique_id",
-      "unique_code",
-      "description",
 
-      "account_id",
-      "account_name",
-      "recipient_bank",
-      "account_bank_name",
-      "account_bank_number",
-      "recipient_bank_to",
-      "account_bank_to_name",
-      "account_bank_to_number",
-      "account_to_id",
-      "account_to_name",
-    ],
-    model: TransactionsModel,
-    includes: {
-      account: true,
-      account_to: true,
-      bank_account: true,
-      bank_account_to: true,
-      transaction_items: true,
-      people: {
-        select: {
-          name: true,
-        },
-      },
-    },
-  },
   bills: {
     oneToMany: ["bill_item"],
     oneToOne: ["address", "payment_term"],
@@ -2031,7 +1999,7 @@ const TableConfig = {
       "unique_id",
       "unique_code",
       "recipient_bank",
-      "accont_bank_name",
+      "account_bank_name",
       "account_bank_number",
       "description",
       "account_id",

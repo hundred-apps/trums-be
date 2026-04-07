@@ -5,18 +5,53 @@ import { ServiceTransactions } from "../../services/finance_management/Transacti
 import UploadFile from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 
 const TransactionsControllers = express.Router();
 
 // create
 TransactionsControllers.post(`/transaction-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
+  const files = req.files || [];
+
+  let savedFiles = files;
   try {
     var data = await req.body;
-    const files = await req.files;
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
-    if (files && files.length > 0) data = { ...data, files: files };
+
+    const rootFiles = []; // files[i]
+    const itemFiles = {}; // { itemIdx: [files] }
+
+    for (const f of files) {
+      let m;
+
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
+      m = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (m) {
+        rootFiles.push(f);
+        continue;
+      }
+
+      // ✅ transaction_items[i][files]
+      m = f.fieldname.match(/^transaction_items\[(\d+)\]\[files\]$/);
+      if (m) {
+        (itemFiles[m[1]] ??= []).push(f);
+
+        continue;
+      }
+    }
+
+    data.files = rootFiles;
+
+    data.transaction_items = (data.transaction_items || []).map((item, i) => ({
+      ...item,
+      files: itemFiles[i] || [],
+    }));
 
     const transaction = await new ServiceTransactions(data);
     const upsert = await ps.$transaction(async (tx) => {
@@ -25,6 +60,12 @@ TransactionsControllers.post(`/transaction-create`, UploadFile.any("files"), Ver
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
+    if (savedFiles && savedFiles?.length >= 1) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+    }
+
     res.status(500).json({
       success: false,
       error: error.message,

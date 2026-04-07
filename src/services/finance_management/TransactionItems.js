@@ -1,4 +1,6 @@
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import TransactionItemsModel from "../../models/finance_management/TransactionItemsModel";
@@ -17,6 +19,7 @@ export class ServiceTransactionItems {
   price_per_unit = 0;
   amount = 0;
   created_by = "";
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -47,7 +50,14 @@ export class ServiceTransactionItems {
       },
     });
 
-    return !existingData ? false : existingData;
+    if (!existingData) {
+      return false;
+    }
+
+    const findFiles = await HelperGetFiles("transaction_items", existingData.unique_id);
+    existingData.files = findFiles;
+
+    return existingData;
   }
 
   async getAll() {
@@ -68,6 +78,13 @@ export class ServiceTransactionItems {
       },
     });
 
+    if (get.length > 0) {
+      for (const item of get) {
+        const findFiles = await HelperGetFiles("transaction_items", item.unique_id);
+        item.files = findFiles;
+      }
+    }
+
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
@@ -77,62 +94,80 @@ export class ServiceTransactionItems {
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    let savedFiles = [];
 
-    if (!this.unique_id) {
-      const uid = await GenerateString();
-      this.unique_id = uid;
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      const newVersion = await HandleVersion(existingData);
+      const { files, ...data } = this;
+      savedFiles = files;
+
+      data.version = +newVersion;
+
+      if (!data.unique_id) {
+        const uid = await GenerateString();
+        data.unique_id = uid;
+      }
+
+      if (data.quantity) data.quantity = +data.quantity;
+      if (data.price_per_unit) data.price_per_unit = +data.price_per_unit;
+      if (data.amount) data.amount = +data.amount;
+
+      // upsert
+      const result = await tx.transaction_items.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert  ${result}`);
+      }
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "transaction_items");
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "transaction_items",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      return {
+        success: true,
+        message: result,
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`transaction item error : Failed to upsert  ${error}`);
     }
-
-    if (this.quantity) this.quantity = +this.quantity;
-    if (this.price_per_unit) this.price_per_unit = +this.price_per_unit;
-    if (this.amount) this.amount = +this.amount;
-
-    // upsert
-    const result = await tx.transaction_items.upsert({
-      where: {
-        unique_id: this.unique_id,
-      },
-      update: {
-        ...this,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    // insert log
-    const dataLog = {
-      dataLog: this,
-      reference: "transaction_items",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: this.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-
-    const insertLog = await log.create(tx.logs);
-
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
-
-    return {
-      success: true,
-      message: result,
-    };
   }
 
   async save() {

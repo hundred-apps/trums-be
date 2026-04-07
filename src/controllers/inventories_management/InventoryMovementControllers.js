@@ -7,6 +7,7 @@ import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 
 const InventoryMovementControllers = express.Router();
 
@@ -16,13 +17,14 @@ InventoryMovementControllers.post(
   UploadFile.any("files"),
   VerifyToken(),
   async (req, res) => {
+    const files = req.files || [];
+
+    let savedFiles = files;
     try {
       var data = await req.body;
-      const files = await req.files;
       const { result_token } = await req;
 
       data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
-      // if (files) data = { ...data, files: files };
 
       const rootFiles = []; // files[i]
       const itemFiles = {}; // { itemIdx: [files] }
@@ -61,6 +63,12 @@ InventoryMovementControllers.post(
 
       await BaseResponse(res, 201, req.result_token, upsert, "berhasil");
     } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
       res.status(500).json({
         success: false,
         message: error.message,
