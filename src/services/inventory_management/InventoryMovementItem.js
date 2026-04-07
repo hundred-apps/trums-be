@@ -1,9 +1,11 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { ReferenceMoveItem } from "../../helper/HelperInventoryMoveItem";
 import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
@@ -40,6 +42,7 @@ export class ServicesInventoryMovementItem {
   is_traceable = false;
   created_by = "";
   item_request_trail = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -68,9 +71,14 @@ export class ServicesInventoryMovementItem {
       include: config.includes,
     });
 
-    if (existingData) await ReferenceMoveItem(existingData);
+    if (!existingData) return false;
 
-    return !existingData ? false : existingData;
+    await ReferenceMoveItem(existingData);
+
+    const findFiles = await HelperGetFiles("inventory_movement_item", existingData.unique_id);
+    existingData.files = findFiles;
+
+    return existingData;
   }
 
   async getAll() {
@@ -78,187 +86,216 @@ export class ServicesInventoryMovementItem {
       include: config.includes,
     });
 
+    if (get && get.length > 0) {
+      for (const item of get) {
+        const findFiles = await HelperGetFiles("inventory_movement_item", item.unique_id);
+        item.files = findFiles;
+      }
+    }
+
     return get;
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    const newVersion = await HandleVersion(existingData);
-    let type;
-    const { item_request_trail, ...data } = this;
-    data.version = +newVersion;
+    let savedFiles = [];
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      const newVersion = await HandleVersion(existingData);
+      let type;
+      const { item_request_trail, files, ...data } = this;
+      data.version = +newVersion;
+      savedFiles = files;
 
-    if (!existingData) {
-      if (!data.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
-      if (!data.cost) throw new Error(`inventory movement item error : cost harus di isi`);
-    }
-
-    if (data.quantity) data.quantity = +data.quantity;
-    if (data.cost) data.cost = +data.cost;
-    if (data.selling_price) data.selling_price = +data.selling_price;
-
-    if (!data.unique_id) {
-      const generateId = await GenerateString();
-      data.unique_id = generateId;
-    }
-
-    if (data.movement_id) {
-      const FindMovementItem = await validateEntity(tx, "inventory_movement", data.movement_id, "inventory movement");
-
-      // handle item request trail
-      if (FindMovementItem.type) {
-        type =
-          FindMovementItem.type === "in"
-            ? "checkin"
-            : FindMovementItem.type === "out"
-              ? "checkout"
-              : FindMovementItem.type;
-      }
-    }
-
-    if (data.inventory_id || data.catalogue_id) {
-      var dataWhere;
-
-      if (data.catalogue_id) {
-        dataWhere = { catalogue_id: data.catalogue_id };
+      if (!existingData) {
+        if (!data.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
+        if (!data.cost) throw new Error(`inventory movement item error : cost harus di isi`);
       }
 
-      if (data.inventory_id) {
-        dataWhere = { unique_id: data.inventory_id };
+      if (data.quantity) data.quantity = +data.quantity;
+      if (data.cost) data.cost = +data.cost;
+      if (data.selling_price) data.selling_price = +data.selling_price;
+      if (data.unit_version) data.unit_version = +data.unit_version;
+      if (data.contact_version) data.contact_version = +data.contact_version;
+      if (data.is_traceable) data.is_traceable = JSON.parse(data.is_traceable);
+
+      if (!data.unique_id) {
+        const generateId = await GenerateString();
+        data.unique_id = generateId;
       }
-      const FindInventory = await tx.inventories.findFirst({
-        where: dataWhere,
-      });
 
-      if (FindInventory) {
-        data.inventory_id = data.inventory_id ? data.inventory_id : FindInventory.unique_id;
-      }
-    }
+      if (data.movement_id) {
+        const FindMovementItem = await validateEntity(tx, "inventory_movement", data.movement_id, "inventory movement");
 
-    // contact
-    let UpsertContact;
-    if (data.contact_name && !data.contact_id) {
-      // Buat unit baru karena hanya ada nama
-      const Upsert = await new ServiceContact({
-        name: data.contact_name,
-      }).upsert(tx);
-
-      UpsertContact = Upsert.message;
-    } else if (data.contact_id) {
-      UpsertContact = await new ServiceContact({ unique_id: data.contact_id }).get();
-
-      if (!UpsertContact) {
-        if (data.contact_name) {
-          // Kalau contact_name ada, buat baru
-          const Upsert = await new ServiceContact({
-            unique_id: data.contact_id,
-            name: data.contact_name,
-            created_by: data.created_by,
-          }).upsert(tx);
-
-          UpsertContact = Upsert.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`contact dengan ID ${data.contact_id} tidak ditemukan`);
+        // handle item request trail
+        if (FindMovementItem.type) {
+          type =
+            FindMovementItem.type === "in"
+              ? "checkin"
+              : FindMovementItem.type === "out"
+                ? "checkout"
+                : FindMovementItem.type;
         }
       }
-    }
 
-    if (UpsertContact) {
-      data.contact_name = data.contact_name ?? UpsertContact.name;
-      data.contact_version = data.contact_version ?? UpsertContact.version;
-    }
+      if (data.inventory_id || data.catalogue_id) {
+        var dataWhere;
 
-    // location
-    let UpsertLocation = await HelperCatalogue(tx, data, "place");
-    delete data.location_version;
+        if (data.catalogue_id) {
+          dataWhere = { catalogue_id: data.catalogue_id };
+        }
 
-    if (UpsertLocation) {
-      data.location_name = data.location_name ?? UpsertLocation.name;
-    }
+        if (data.inventory_id) {
+          dataWhere = { unique_id: data.inventory_id };
+        }
 
-    // unit
-    let UpsertUnit = await HelperUnit(tx, data);
+        const FindInventory = await tx.inventories.findFirst({
+          where: dataWhere,
+        });
 
-    // handle inventory
-    if (data.is_traceable === "true") {
-      data.is_traceable = JSON.parse(data.is_traceable);
-      const dataInventories = {
-        unique_id: data.inventory_id ?? null,
-        catalogue_name: data.name,
-        location_name: data.location_name,
-        is_traceable: JSON.parse(data.is_traceable ?? "false"), // Default false jika undefined/null
-        sn: data.sn ?? null,
-        quantity: data.quantity ?? 0, // Jika tidak ada, default 0 (bukan null)
-        cost: data.cost ?? 0,
-        selling_price: data.selling_price ?? 0,
-        unit_name: data.unit_name ?? null,
+        if (FindInventory) {
+          data.inventory_id = FindInventory.unique_id;
+        } else {
+          const FindInvetories = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
+          data.inventory_id = FindInvetories.unique_id;
+        }
+      }
+
+      // contact
+      let UpsertContact;
+      if (data.contact_name && !data.contact_id) {
+        // Buat unit baru karena hanya ada nama
+        const Upsert = await new ServiceContact({
+          name: data.contact_name,
+        }).upsert(tx);
+
+        UpsertContact = Upsert.message;
+      } else if (data.contact_id) {
+        UpsertContact = await new ServiceContact({ unique_id: data.contact_id }).get();
+
+        if (!UpsertContact) {
+          if (data.contact_name) {
+            // Kalau contact_name ada, buat baru
+            const Upsert = await new ServiceContact({
+              unique_id: data.contact_id,
+              name: data.contact_name,
+              created_by: data.created_by,
+            }).upsert(tx);
+
+            UpsertContact = Upsert.message;
+          } else {
+            // Unit tidak ada dan nama tidak ada → error
+            throw new Error(`contact dengan ID ${data.contact_id} tidak ditemukan`);
+          }
+        }
+      }
+
+      if (UpsertContact) {
+        data.contact_name = data.contact_name ?? UpsertContact.name;
+        data.contact_version = data.contact_version ?? UpsertContact.version;
+      }
+
+      // location
+      let UpsertLocation = await HelperCatalogue(tx, data, "place");
+      delete data.location_version;
+
+      if (UpsertLocation) {
+        data.location_name = data.location_name ?? UpsertLocation.name;
+      }
+
+      // unit
+      let UpsertUnit = await HelperUnit(tx, data);
+
+      // handle inventory
+      if (data.is_traceable === "true") {
+        data.is_traceable = JSON.parse(data.is_traceable);
+        const dataInventories = {
+          unique_id: data.inventory_id ?? null,
+          catalogue_name: data.name,
+          location_name: data.location_name,
+          is_traceable: JSON.parse(data.is_traceable ?? "false"), // Default false jika undefined/null
+          sn: data.sn ?? null,
+          quantity: data.quantity ?? 0, // Jika tidak ada, default 0 (bukan null)
+          cost: data.cost ?? 0,
+          selling_price: data.selling_price ?? 0,
+          unit_name: data.unit_name ?? null,
+          created_by: data.created_by,
+          contact_id: data.contact_id ?? null, // Hanya null jika undefined/null
+          contact_name: data.contact_name ?? null,
+          contact_version: data.contact_version ?? null,
+          unit_id: data.unit_id ?? null,
+          catalogue_id: data.catalogue_id ?? null,
+          location_id: data.location_id ?? null,
+        };
+
+        const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
+
+        data.inventory_id = createInventories.message.unique_id;
+      }
+
+      delete data.is_traceable;
+      delete data.name;
+      delete data.catalogue_id;
+      delete data.catalogue_name;
+      delete data.catalogue_version;
+      delete data.location_id;
+      delete data.location_name;
+
+      // insert invetories
+      const result = await tx.inventory_movement_item.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) throw new Error(`Failed to upsert  ${result}`);
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "inventory_movement_item");
+
+      // handle items request trail
+      if (item_request_trail && item_request_trail?.length >= 1) {
+        const upsertItemRequestTrail = await HelperItemRequestTrail(tx, item_request_trail, type, data);
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "inventory_movement_item",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
         created_by: data.created_by,
-        contact_id: data.contact_id ?? null, // Hanya null jika undefined/null
-        contact_name: data.contact_name ?? null,
-        contact_version: data.contact_version ?? null,
-        unit_id: data.unit_id ?? null,
-        catalogue_id: data.catalogue_id ?? null,
-        location_id: data.location_id ?? null,
+        version: +newVersion,
       };
 
-      const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
+      const log = await new HandleLog(dataLog);
+      const insertLog = await log.create(tx.logs);
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
 
-      data.inventory_id = createInventories.message.unique_id;
+      return {
+        success: true,
+        message: result,
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`inventory movement item error : Failed to upsert  ${error.message}`);
     }
-
-    delete data.is_traceable;
-    delete data.name;
-    delete data.catalogue_id;
-    delete data.catalogue_name;
-    delete data.catalogue_version;
-    delete data.location_id;
-    delete data.location_name;
-
-    // insert invetories
-    const result = await tx.inventory_movement_item.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
-
-    if (!result) throw new Error(`Failed to upsert  ${result}`);
-
-    // handle items request trail
-    if (item_request_trail && item_request_trail?.length >= 1) {
-      const upsertItemRequestTrail = await HelperItemRequestTrail(tx, item_request_trail, type, data);
-    }
-
-    // insert log
-    const dataLog = {
-      dataLog: data,
-      reference: "inventory_movement_item",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: data.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-    const insertLog = await log.create(tx.logs);
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
-
-    return {
-      success: true,
-      message: result,
-    };
   }
 
   async save() {

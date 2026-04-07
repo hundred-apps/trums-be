@@ -6,25 +6,56 @@ import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { SendNotif } from "../../libs/handleNotification";
+import UploadFile from "../../libs/HandleUpload";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 
 const InventoriesControllers = express.Router();
 
 // create
-InventoriesControllers.post(`/inventories-create`, VerifyToken(), async (req, res) => {
+InventoriesControllers.post(`/inventories-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
+  const files = req.files || [];
+
+  let savedFiles = files;
+
   try {
     var data = await req.body;
     const { result_token } = await req;
 
     data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
-    const inventory = new ServicesInventories(data);
+    const rootFiles = []; // files[i]
+    for (const f of files) {
+      let m;
 
+      if (f.fieldname === "files") {
+        rootFiles.push(f);
+        continue;
+      }
+
+      m = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (m) {
+        rootFiles.push(f);
+        continue;
+      }
+
+      // ✅ inspection_item[i][files]
+      // m = f.fieldname.match(/^inspection_item\[(\d+)\]\[files\]$/);
+      // if (m) {
+      //   (itemFiles[m[1]] ??= []).push(f);
+
+      //   continue;
+      // }
+    }
+
+    data.files = rootFiles;
+
+    const inventory = new ServicesInventories(data);
     const upsert = await ps.$transaction(async (tx) => {
       return await inventory.upsert(tx);
     });
 
     // const Notif = await SendNotif({
-    //   title: { id: "Inventoriess", en: "Inventoriess" },
+    //   title: { id: "Inventories", en: "Inventories" },
     //   body: {
     //     id: upsert.action === "update" ? "Inventories diubah" : "Inventories dibuat",
     //     en: upsert.action === "update" ? "Inventories edited" : "Inventories created",
@@ -39,6 +70,12 @@ InventoriesControllers.post(`/inventories-create`, VerifyToken(), async (req, re
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
+    if (savedFiles && savedFiles?.length >= 1) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+    }
+
     res.status(500).json({
       success: false,
       message: error.message,

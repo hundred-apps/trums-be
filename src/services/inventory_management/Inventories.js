@@ -1,9 +1,11 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { GetManyReferenceChecklist } from "../../helper/HelperChecklist";
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperTrailQuantity } from "../../helper/HelperItemRequestTrail";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
@@ -37,6 +39,8 @@ export class ServicesInventories {
   contact_version = 0;
   created_by = "";
   type = "";
+  files = [];
+  version = 0;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -92,6 +96,9 @@ export class ServicesInventories {
       await HelperTrailQuantity(existingData.unique_id, existingData);
       await GetManyReferenceChecklist("inventories", existingData);
 
+      const findFiles = await HelperGetFiles("inventories", existingData.unique_id);
+      existingData.files = findFiles;
+
       return existingData;
     }
   }
@@ -116,6 +123,8 @@ export class ServicesInventories {
       for (const item of get) {
         await HelperTrailQuantity(item.unique_id, item);
         await GetManyReferenceChecklist("inventories", item);
+        const findFiles = await HelperGetFiles("inventories", item.unique_id);
+        item.files = findFiles;
       }
     }
 
@@ -128,194 +137,215 @@ export class ServicesInventories {
   }
 
   async upsert(tx, type) {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    let savedFiles = [];
 
-    if (this.selling_price) this.selling_price = +this.selling_price;
-    if (this.quantity) {
-      this.quantity = +this.quantity;
-    } else this.quantity = 0;
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      const newVersion = await HandleVersion(existingData);
+      const { files, ...data } = this;
 
-    if (!this.unique_id) {
-      const uid = await GenerateString();
-      this.unique_id = uid;
-    }
+      data.version = +newVersion;
+      savedFiles = files;
 
-    if (!this.unique_code && !existingData.unique_code) {
-      const Ucode = await generatePricetagCode(tx.inventories, `INV/TMP`.toUpperCase());
-      this.unique_code = Ucode;
-    }
+      if (data.selling_price) data.selling_price = +data.selling_price;
+      if (data.location_version) data.location_version = +data.location_version;
+      if (data.is_traceable) data.is_traceable = JSON.parse(data.is_traceable);
+      if (data.unit_version) data.unit_version = +data.unit_version;
+      if (data.quantity) data.quantity = +data.quantity ?? 0;
+      if (data.cost) data.cost = +data.cost;
+      if (data.contact_version) data.contact_version = +data.contact_version;
 
-    // handle quantity
-    if (this.is_traceable && !existingData?.quantity && this.quantity == null) {
-      this.quantity = 1;
-    }
-
-    if (!existingData) {
-      // Handle catalogue insertion
-      let UpsertCatalogue = await HelperCatalogue(tx, this);
-
-      if (UpsertCatalogue) {
-        this.catalogue_id = await UpsertCatalogue.unique_id;
-        if (!this.catalogue_version) this.catalogue_version = UpsertCatalogue.version;
+      if (!data.unique_id) {
+        const uid = await GenerateString();
+        data.unique_id = uid;
       }
 
-      // Handle location
-      // if (!this.location_id && this.location_name) {
-      const dataLocation = {
-        catalogue_id: this.location_id ?? null,
-        catalogue_name: this.location_name ?? null,
-        created_by: this.created_by,
-      };
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await generatePricetagCode(tx.inventories, `INV/TMP`.toUpperCase());
+        data.unique_code = Ucode;
+      }
 
-      let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
+      // handle quantity
+      if (data.is_traceable && !existingData?.quantity && data.quantity == null) {
+        data.quantity = 1;
+      }
 
-      if (!this.location_version && UpsertLocation) this.location_version = UpsertLocation.version;
-    }
+      if (!existingData) {
+        // Handle catalogue insertion
+        let UpsertCatalogue = await HelperCatalogue(tx, data);
 
-    // Handle unit insertion
-    const units = await HelperUnit(tx, this);
+        if (UpsertCatalogue) {
+          data.catalogue_id = await UpsertCatalogue.unique_id;
+          if (!data.catalogue_version) data.catalogue_version = UpsertCatalogue.version;
+        }
 
-    delete this.catalogue_name;
-    delete this.location_name;
+        // Handle location
+        // if (!data.location_id && data.location_name) {
+        const dataLocation = {
+          catalogue_id: data.location_id ?? null,
+          catalogue_name: data.location_name ?? null,
+          created_by: data.created_by,
+        };
 
-    if (this.catalogue_id && this.location_id && this.is_traceable === false) {
-      const find = await tx.inventories.findFirst({
+        let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
+
+        if (!data.location_version && UpsertLocation) data.location_version = UpsertLocation.version;
+      }
+
+      // Handle unit insertion
+      const units = await HelperUnit(tx, data);
+
+      delete data.catalogue_name;
+      delete data.location_name;
+
+      if (data.catalogue_id && data.location_id && data.is_traceable === false) {
+        const find = await tx.inventories.findFirst({
+          where: {
+            AND: [
+              { catalogue_id: { contains: data.catalogue_id } },
+              { location_id: { contains: data.location_id } },
+              { is_traceable: false },
+            ],
+          },
+        });
+        if (find) {
+          data.unique_id = find.unique_id;
+          data.unique_code = find.unique_code;
+          if (data.type === "out") {
+            data.quantity = find.quantity - data.quantity;
+          } else {
+            data.quantity = find.quantity + data.quantity;
+          }
+        }
+      }
+
+      delete data.type;
+
+      // contact
+      let UpsertContact;
+      if (data.contact_name && !data.contact_id) {
+        // Buat unit baru karena hanya ada nama
+        const Upsert = await new ServiceContact({
+          name: data.contact_name,
+        }).upsert(tx);
+
+        UpsertContact = Upsert.message;
+      } else if (data.contact_id) {
+        UpsertContact = await validateEntity(tx, "contacts", data.contact_id, "contact");
+
+        if (!UpsertContact) {
+          if (data.contact_name) {
+            // Kalau contact_name ada, buat baru
+            const Upsert = await new ServiceContact({
+              unique_id: data.contact_id,
+              name: data.contact_name,
+              created_by: data.created_by,
+            }).upsert(tx);
+
+            UpsertContact = Upsert.message;
+          } else {
+            // Unit tidak ada dan nama tidak ada → error
+            throw new Error(`contact dengan ID ${data.contact_id} tidak ditemukan`);
+          }
+        }
+      }
+
+      if (UpsertContact) {
+        data.contact_name = data.contact_name ?? UpsertContact.name;
+        data.contact_version = data.contact_version ?? UpsertContact.version;
+      }
+
+      let newQuantity;
+      if (type) {
+        if (existingData) data.unique_id = existingData.unique_id;
+
+        if (type === "in") {
+          newQuantity = !existingData ? 0 + +data.quantity : +existingData.quantity + +data.quantity;
+
+          if (existingData) {
+            delete data.location_id;
+            delete data.location_name;
+          }
+        } else if (type === "out") {
+          if (!existingData) throw new Error("inventory not found");
+
+          // type === "out" validation
+          if (+existingData.quantity === 0) {
+            throw new Error("Stok kosong");
+          }
+
+          if (+existingData.quantity < +data.quantity) {
+            throw new Error(
+              `Stok tidak mencukupi: diminta ${+data.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`,
+            );
+          }
+
+          newQuantity = +existingData.quantity - +data.quantity;
+        } else {
+          throw new Error(`type must in or out`);
+        }
+
+        data.quantity = +newQuantity;
+      }
+
+      // Insert or update inventories
+      const result = await tx.inventories.upsert({
         where: {
-          AND: [
-            { catalogue_id: { contains: this.catalogue_id } },
-            { location_id: { contains: this.location_id } },
-            { is_traceable: false },
-          ],
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+        include: {
+          catalogue: true,
+          unit: true,
+          location: true,
         },
       });
-      if (find) {
-        this.unique_id = find.unique_id;
-        this.unique_code = find.unique_code;
-        if (this.type === "out") {
-          this.quantity = find.quantity - this.quantity;
-        } else {
-          this.quantity = find.quantity + this.quantity;
+
+      if (!result.unique_id) throw new Error(`Failed to upsert ${result}`);
+
+      // handle file
+      await HelperInsertFiles(tx, files, result, "inventories");
+
+      // Insert log
+      await this.insertLog({
+        data: data,
+        reference: "inventories",
+        referenceId: result.unique_id,
+        action: existingData ? "update" : "add",
+        createdBy: data.created_by,
+        transaction: tx.logs,
+        newVersion,
+      });
+
+      // return result;
+      // } catch (error) {
+      //   throw new Error(`Failed to upsert ${error}`);
+      // }
+      // });
+
+      return {
+        success: true,
+        message: result,
+        action: existingData ? "update" : "add",
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
         }
       }
+
+      throw new Error(`inventories error : Failed to upsert  ${error.message}`);
     }
-
-    delete this.type;
-
-    // contact
-    let UpsertContact;
-    if (this.contact_name && !this.contact_id) {
-      // Buat unit baru karena hanya ada nama
-      const Upsert = await new ServiceContact({
-        name: this.contact_name,
-      }).upsert(tx);
-
-      UpsertContact = Upsert.message;
-    } else if (this.contact_id) {
-      UpsertContact = await validateEntity(tx, "contacts", this.contact_id, "contact");
-
-      if (!UpsertContact) {
-        if (this.contact_name) {
-          // Kalau contact_name ada, buat baru
-          const Upsert = await new ServiceContact({
-            unique_id: this.contact_id,
-            name: this.contact_name,
-            created_by: this.created_by,
-          }).upsert(tx);
-
-          UpsertContact = Upsert.message;
-        } else {
-          // Unit tidak ada dan nama tidak ada → error
-          throw new Error(`contact dengan ID ${this.contact_id} tidak ditemukan`);
-        }
-      }
-    }
-
-    if (UpsertContact) {
-      this.contact_name = this.contact_name ?? UpsertContact.name;
-      this.contact_version = this.contact_version ?? UpsertContact.version;
-    }
-
-    let newQuantity;
-    if (type) {
-      if (existingData) this.unique_id = existingData.unique_id;
-
-      if (type === "in") {
-        newQuantity = !existingData ? 0 + +this.quantity : +existingData.quantity + +this.quantity;
-
-        if (existingData) {
-          delete this.location_id;
-          delete this.location_name;
-        }
-      } else if (type === "out") {
-        if (!existingData) throw new Error("inventory not found");
-
-        // type === "out" validation
-        if (+existingData.quantity === 0) {
-          throw new Error("Stok kosong");
-        }
-
-        if (+existingData.quantity < +this.quantity) {
-          throw new Error(
-            `Stok tidak mencukupi: diminta ${+this.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`,
-          );
-        }
-
-        newQuantity = +existingData.quantity - +this.quantity;
-      } else {
-        throw new Error(`type must in or out`);
-      }
-
-      this.quantity = +newQuantity;
-    }
-
-    // Insert or update inventories
-    const result = await tx.inventories.upsert({
-      where: {
-        unique_id: this.unique_id,
-      },
-      update: {
-        ...this,
-        updated_at: generateDate,
-      },
-      create: {
-        ...this,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-      include: {
-        catalogue: true,
-        unit: true,
-        location: true,
-      },
-    });
-
-    if (!result.unique_id) throw new Error(`Failed to upsert ${result}`);
-
-    // Insert log
-    await this.insertLog({
-      data: this,
-      reference: "inventories",
-      referenceId: result.unique_id,
-      action: existingData ? "update" : "add",
-      createdBy: this.created_by,
-      transaction: tx.logs,
-      newVersion,
-    });
-
-    // return result;
-    // } catch (error) {
-    //   throw new Error(`Failed to upsert ${error}`);
-    // }
-    // });
-
-    return {
-      success: true,
-      message: result,
-      action: existingData ? "update" : "add",
-    };
   }
 
   /**

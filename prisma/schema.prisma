@@ -342,6 +342,9 @@ enum reference_files {
   item_request
   inspections
   inspection_item
+  maintenances
+  inventories
+  inventory_movement_item
 }
 
 model documents {

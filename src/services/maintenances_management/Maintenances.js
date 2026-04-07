@@ -1,7 +1,9 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { GetManyReferenceChecklist } from "../../helper/HelperChecklist";
+import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
+import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
@@ -40,6 +42,9 @@ export class ServicesMaintenances {
   maintenances_item = [];
   maintenances_jobs = [];
   checklist = [];
+  files = [];
+  version = 0;
+  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -74,6 +79,9 @@ export class ServicesMaintenances {
 
     await GetManyReferenceChecklist("maintenances", existingData);
 
+    const findFiles = await HelperGetFiles("maintenances", existingData.unique_id);
+    existingData.files = findFiles;
+
     return existingData;
   }
 
@@ -96,6 +104,9 @@ export class ServicesMaintenances {
     if (get && get.length > 0) {
       for (const item of get) {
         await GetManyReferenceChecklist("maintenances", item);
+
+        const findFiles = await HelperGetFiles("maintenances", item.unique_id);
+        item.files = findFiles;
       }
     }
 
@@ -108,162 +119,185 @@ export class ServicesMaintenances {
   }
 
   async upsert() {
-    const generateDate = await GenerateDate();
-    const existingData = await this.get();
-    const newVersion = await HandleVersion(existingData);
-    const { maintenance_items, maintenance_jobs, checklist, ...dataMaintenances } = await this;
-    dataMaintenances.version = +newVersion;
+    let savedFiles = [];
+    try {
+      const generateDate = await GenerateDate();
+      const existingData = await this.get();
+      const newVersion = await HandleVersion(existingData);
+      const { maintenance_items, maintenance_jobs, checklist, files, ...dataMaintenances } = await this;
+      dataMaintenances.version = +newVersion;
+      savedFiles = files;
 
-    if (!dataMaintenances.unique_id) {
-      const uid = await GenerateString();
-      dataMaintenances.unique_id = uid;
-    }
+      if (dataMaintenances.maintenance_date) dataMaintenances.maintenance_date = +dataMaintenances.maintenance_date;
+      if (dataMaintenances.start_date) dataMaintenances.start_date = +dataMaintenances.start_date;
+      if (dataMaintenances.end_date) dataMaintenances.end_date = +dataMaintenances.end_date;
+      if (dataMaintenances.repeate_value) dataMaintenances.repeate_value = +dataMaintenances.repeate_value;
+      if (dataMaintenances.location_version) dataMaintenances.location_version = +dataMaintenances.location_version;
+      if (dataMaintenances.inventory_version) dataMaintenances.inventory_version = +dataMaintenances.inventory_version;
+      if (dataMaintenances.is_repeate) dataMaintenances.is_repeate = JSON.parse(dataMaintenances.is_repeate);
 
-    const upsert = await ps.$transaction(async (tx) => {
-      if (!existingData) {
-        // handle inspection item
-        if (dataMaintenances.inspection_item_id) {
-          const cekInspectionItem = await validateEntity(
-            tx,
-            "inspection_item",
-            dataMaintenances.inspection_item_id,
-            "inspection_item_id",
-          );
-        }
+      if (!dataMaintenances.unique_id) {
+        const uid = await GenerateString();
+        dataMaintenances.unique_id = uid;
+      }
 
-        // handle responsible (contacts)
-        if (dataMaintenances.responsible_id) {
-          const cekResponsible = await validateEntity(tx, "contacts", dataMaintenances.responsible_id, "responsible");
-        }
+      const upsert = await ps.$transaction(async (tx) => {
+        if (!existingData) {
+          // handle inspection item
+          if (dataMaintenances.inspection_item_id) {
+            const cekInspectionItem = await validateEntity(
+              tx,
+              "inspection_item",
+              dataMaintenances.inspection_item_id,
+              "inspection_item_id",
+            );
+          }
 
-        // handle inventory
-        if (dataMaintenances.inventory_id) {
-          const cekInventories = await validateEntity(tx, "inventories", dataMaintenances.inventory_id, "inventory");
-          if (cekInventories) {
-            dataMaintenances.inventory_version = dataMaintenances.inventory_version
-              ? dataMaintenances.inventory_version
-              : cekInventories.version;
+          // handle responsible (contacts)
+          if (dataMaintenances.responsible_id) {
+            const cekResponsible = await validateEntity(tx, "contacts", dataMaintenances.responsible_id, "responsible");
+          }
+
+          // handle inventory
+          if (dataMaintenances.inventory_id) {
+            const cekInventories = await validateEntity(tx, "inventories", dataMaintenances.inventory_id, "inventory");
+            if (cekInventories) {
+              dataMaintenances.inventory_version = dataMaintenances.inventory_version
+                ? dataMaintenances.inventory_version
+                : cekInventories.version;
+            }
+          }
+
+          if (dataMaintenances.team_id) {
+            const cekResponsible = await validateEntity(
+              tx,
+              "maintenance_team",
+              dataMaintenances.team_id,
+              "maintenance team",
+            );
           }
         }
 
-        if (dataMaintenances.team_id) {
-          const cekResponsible = await validateEntity(
-            tx,
-            "maintenance_team",
-            dataMaintenances.team_id,
-            "maintenance team",
-          );
+        if (!dataMaintenances.unique_code && !existingData.unique_code) {
+          const Ucode = await generatePricetagCode(tx.maintenances, `MAINTENANCE/TMP`.toUpperCase());
+          dataMaintenances.unique_code = Ucode;
         }
-      }
 
-      if (!dataMaintenances.unique_code && !existingData.unique_code) {
-        const Ucode = await generatePricetagCode(tx.maintenances, `MAINTENANCE/TMP`.toUpperCase());
-        dataMaintenances.unique_code = Ucode;
-      }
+        // handle location
+        const dataLocation = {
+          catalogue_id: dataMaintenances.location_id ?? "",
+          catalogue_name: dataMaintenances.location_name ?? "",
+          created_by: dataMaintenances.created_by,
+        };
 
-      // handle location
-      const dataLocation = {
-        catalogue_id: dataMaintenances.location_id ?? "",
-        catalogue_name: dataMaintenances.location_name ?? "",
-        created_by: dataMaintenances.created_by,
-      };
+        const upsertLocation = await HelperCatalogue(tx, dataLocation, "place");
+        if (upsertLocation) {
+          dataMaintenances.location_id = dataMaintenances.location_id
+            ? dataMaintenances.location_id
+            : await upsertLocation.unique_id;
+          dataMaintenances.location_version = dataMaintenances.location_version
+            ? dataMaintenances.location_version
+            : await upsertLocation.version;
+        }
 
-      const upsertLocation = await HelperCatalogue(tx, dataLocation, "place");
-      if (upsertLocation) {
-        dataMaintenances.location_id = dataMaintenances.location_id
-          ? dataMaintenances.location_id
-          : await upsertLocation.unique_id;
-        dataMaintenances.location_version = dataMaintenances.location_version
-          ? dataMaintenances.location_version
-          : await upsertLocation.version;
-      }
+        delete dataMaintenances.location_name;
 
-      delete dataMaintenances.location_name;
+        // upsert
+        const result = await tx.maintenances.upsert({
+          where: {
+            unique_id: dataMaintenances.unique_id,
+          },
+          update: {
+            ...dataMaintenances,
+            updated_at: generateDate,
+          },
+          create: {
+            ...dataMaintenances,
+            created_at: generateDate,
+            updated_at: generateDate,
+          },
+        });
 
-      // upsert
-      const result = await tx.maintenances.upsert({
-        where: {
-          unique_id: dataMaintenances.unique_id,
-        },
-        update: {
-          ...dataMaintenances,
-          updated_at: generateDate,
-        },
-        create: {
-          ...dataMaintenances,
-          created_at: generateDate,
-          updated_at: generateDate,
-        },
+        if (!result) {
+          throw new Error(`Failed to upsert  ${result}`);
+        }
+
+        // handle file
+        await HelperInsertFiles(tx, files, result, "maintenances");
+
+        // handle maintenance item
+        if (maintenance_items?.length > 0) {
+          for (const element of maintenance_items) {
+            element.maintenance_id = result.unique_id;
+            element.maintenance_version = result.version;
+            element.created_by = dataMaintenances.created_by;
+
+            const item = new ServiceMaintenanceItem(element);
+            await item.upsert(tx);
+          }
+        }
+
+        // handle maintenance jobs
+        if (maintenance_jobs?.length > 0) {
+          for (const element of maintenance_jobs) {
+            element.maintenance_id = result.unique_id;
+            element.maintenance_version = result.version;
+            element.created_by = dataMaintenances.created_by;
+
+            const jobs = new ServiceMaintenanceJobs(element);
+            await jobs.upsert(tx);
+          }
+        }
+
+        // handle checklist
+        if (checklist && checklist?.length > 0) {
+          for (const e of checklist) {
+            e.reference = "maintenances";
+            e.reference_id = result.unique_id;
+            e.created_by = this.created_by;
+
+            const ChecklistServ = new ServiceChecklist(e);
+            const insert = await ChecklistServ.upsert(tx);
+          }
+        }
+        // handle checklist end
+
+        // insert log
+        const dataLog = {
+          dataLog: dataMaintenances,
+          reference: "maintenances",
+          reference_id: result.unique_id,
+          action: existingData ? "update" : "add",
+          created_by: dataMaintenances.created_by,
+          version: +newVersion,
+        };
+
+        const log = await new HandleLog(dataLog);
+
+        const insertLog = await log.create(tx.logs);
+        if (!insertLog.success) {
+          throw new Error(insertLog.message);
+        }
+
+        return await tx.maintenances.findUnique({
+          where: { unique_id: result.unique_id },
+          include: config.includes,
+        });
       });
 
-      if (!result) {
-        throw new Error(`Failed to upsert  ${result}`);
-      }
-
-      // handle maintenance item
-      if (maintenance_items?.length > 0) {
-        for (const element of maintenance_items) {
-          element.maintenance_id = result.unique_id;
-          element.maintenance_version = result.version;
-          element.created_by = dataMaintenances.created_by;
-
-          const item = new ServiceMaintenanceItem(element);
-          await item.upsert(tx);
-        }
-      }
-
-      // handle maintenance jobs
-      if (maintenance_jobs?.length > 0) {
-        for (const element of maintenance_jobs) {
-          element.maintenance_id = result.unique_id;
-          element.maintenance_version = result.version;
-          element.created_by = dataMaintenances.created_by;
-
-          const jobs = new ServiceMaintenanceJobs(element);
-          await jobs.upsert(tx);
-        }
-      }
-
-      // handle checklist
-      if (checklist && checklist?.length > 0) {
-        for (const e of checklist) {
-          e.reference = "maintenances";
-          e.reference_id = result.unique_id;
-          e.created_by = this.created_by;
-
-          const ChecklistServ = new ServiceChecklist(e);
-          const insert = await ChecklistServ.upsert(tx);
-        }
-      }
-      // handle checklist end
-
-      // insert log
-      const dataLog = {
-        dataLog: dataMaintenances,
-        reference: "maintenances",
-        reference_id: result.unique_id,
-        action: existingData ? "update" : "add",
-        created_by: dataMaintenances.created_by,
-        version: +newVersion,
+      return {
+        success: true,
+        message: upsert,
       };
-
-      const log = await new HandleLog(dataLog);
-
-      const insertLog = await log.create(tx.logs);
-      if (!insertLog.success) {
-        throw new Error(insertLog.message);
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
       }
 
-      return await tx.maintenances.findUnique({
-        where: { unique_id: result.unique_id },
-        include: config.includes,
-      });
-    });
-
-    return {
-      success: true,
-      message: upsert,
-    };
+      throw new Error(`maintenance error : Failed to upsert  ${error.message}`);
+    }
   }
 
   async save() {
