@@ -176,6 +176,8 @@ export const Sanitize = async (text) => {
     .trim();
 };
 
+const NotAllowedSortManual = ["source", "reference", "reference_data"];
+
 export const buildOrderBy = (sort) => {
   if (!sort?.column) return {};
 
@@ -185,7 +187,7 @@ export const buildOrderBy = (sort) => {
   // 🔹 kalau nested
   if (path.length > 1) {
     // 🔥 handle khusus prefix source
-    if (path[0] === "source" || path[0] === "reference" || path[0] === "reference_data") {
+    if (NotAllowedSortManual.includes(path[0])) {
       return {};
     }
 
@@ -201,21 +203,25 @@ const getValue = (obj, path) => {
   return path.split(".").reduce((o, key) => o?.[key], obj);
 };
 
-export const dynamicSortForManual = (path, order = "asc") => {
-  return (a, b) => {
-    const valA = getValue(a, path);
-    const valB = getValue(b, path);
+export const dynamicSortForManual = (column, order = "asc") => {
+  const path = column.split(".");
 
-    // handle null / undefined
-    if (valA == null) return 1;
-    if (valB == null) return -1;
+  if (NotAllowedSortManual.includes(path[0])) {
+    return (a, b) => {
+      const valA = getValue(a, path);
+      const valB = getValue(b, path);
 
-    // string
-    if (typeof valA === "string") {
-      return order === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
-    }
+      // handle null / undefined
+      if (valA == null) return 1;
+      if (valB == null) return -1;
 
-    // number / timestamp
-    return order === "asc" ? valA - valB : valB - valA;
-  };
+      // string
+      if (typeof valA === "string") {
+        return order === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
+      }
+
+      // number / timestamp
+      return order === "asc" ? valA - valB : valB - valA;
+    };
+  }
 };
