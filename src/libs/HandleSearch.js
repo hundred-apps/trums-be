@@ -146,7 +146,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
-  data.sort(dynamicSortForManual(sort.column, sort.order));
+  if (sort !== null) {
+    data.sort(dynamicSortForManual(sort.column, sort.order));
+  }
 
   return {
     data,

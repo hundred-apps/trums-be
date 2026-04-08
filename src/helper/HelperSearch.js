@@ -179,7 +179,7 @@ export const Sanitize = async (text) => {
 const NotAllowedSortManual = ["source", "reference", "reference_data"];
 
 export const buildOrderBy = (sort) => {
-  if (!sort?.column) return {};
+  if (sort === null && !sort?.column) return {};
 
   const order = sort.order?.toLowerCase() ?? "desc";
   const path = sort.column.split(".");
