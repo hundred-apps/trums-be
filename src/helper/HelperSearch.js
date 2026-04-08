@@ -175,3 +175,47 @@ export const Sanitize = async (text) => {
     .replace(/\s+/g, " ")
     .trim();
 };
+
+export const buildOrderBy = (sort) => {
+  if (!sort?.column) return {};
+
+  const order = sort.order?.toLowerCase() ?? "desc";
+  const path = sort.column.split(".");
+
+  // 🔹 kalau nested
+  if (path.length > 1) {
+    // 🔥 handle khusus prefix source
+    if (path[0] === "source" || path[0] === "reference" || path[0] === "reference_data") {
+      return {};
+    }
+
+    // 🔹 selain source (general nested)
+    return path.reduceRight((acc, key) => ({ [key]: acc }), order);
+  }
+
+  // 🔹 kalau bukan nested
+  return { [sort.column]: order };
+};
+
+const getValue = (obj, path) => {
+  return path.split(".").reduce((o, key) => o?.[key], obj);
+};
+
+export const dynamicSortForManual = (path, order = "asc") => {
+  return (a, b) => {
+    const valA = getValue(a, path);
+    const valB = getValue(b, path);
+
+    // handle null / undefined
+    if (valA == null) return 1;
+    if (valB == null) return -1;
+
+    // string
+    if (typeof valA === "string") {
+      return order === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
+    }
+
+    // number / timestamp
+    return order === "asc" ? valA - valB : valB - valA;
+  };
+};

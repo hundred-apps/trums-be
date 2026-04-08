@@ -1,5 +1,5 @@
 import TableConfig from "../config/TableConfig";
-import { HelperFilter, HelperRelation, Sanitize } from "../helper/HelperSearch";
+import { buildOrderBy, dynamicSortForManual, HelperFilter, HelperRelation, Sanitize } from "../helper/HelperSearch";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
@@ -12,12 +12,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     keyword = sanitasi;
   }
 
-  // handle sort
-  let order = sort
-    ? sort.column.includes(".")
-      ? sort.column.split(".").reduceRight((acc, key) => ({ [key]: acc }), sort.order?.toLowerCase() ?? "desc")
-      : { [sort.column]: sort.order?.toLowerCase() ?? "desc" }
-    : {};
+  const order = buildOrderBy(sort);
 
   const InquiryCanvassing = [];
 
@@ -150,6 +145,8 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       ...(queryOptions.where && { where: queryOptions.where }),
     });
   }
+
+  data.sort(dynamicSortForManual(sort.column, sort.order));
 
   return {
     data,
