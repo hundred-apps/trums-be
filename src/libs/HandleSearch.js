@@ -12,7 +12,13 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     keyword = sanitasi;
   }
 
-  let order = sort ? { [sort.column]: sort.order?.toLowerCase() ?? "desc" } : {};
+  // handle sort
+  let order = sort
+    ? sort.column.includes(".")
+      ? sort.column.split(".").reduceRight((acc, key) => ({ [key]: acc }), sort.order?.toLowerCase() ?? "desc")
+      : { [sort.column]: sort.order?.toLowerCase() ?? "desc" }
+    : {};
+
   const InquiryCanvassing = [];
 
   if (!config) throw new Error(`Table configuration not found for ${table}`);
