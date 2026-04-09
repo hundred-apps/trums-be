@@ -155,6 +155,10 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     for (const key in condition) {
       if (skippedKeys.includes(key)) {
         const value = condition[key];
+
+        // ❗ skip kalau kosong atau bukan array atau length 0
+        if (!Array.isArray(value) || value.length === 0) continue;
+
         hasFiltered = true;
 
         // ✅ filter disini
