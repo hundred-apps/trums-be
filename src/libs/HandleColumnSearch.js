@@ -1,3 +1,5 @@
+import { SKIP_KEYS_BY_TABLE } from "../config/SkipKeysTables";
+
 export const handleColumn = (column, oneToManyFields = []) => {
   if (!Array.isArray(column) || column.length === 0) return [];
 
@@ -152,15 +154,19 @@ const buildCondition = (key, value, isRelation = false) => {
 
 // build end
 
-export const handleColumn2 = (column, oneToMany = [], oneToOne = []) => {
+export const handleColumn2 = (table, column, oneToMany = [], oneToOne = []) => {
   if (!Array.isArray(column) || column.length === 0) return false;
 
+  const skippedKeys = SKIP_KEYS_BY_TABLE[table] || [];
   const orConditions = [];
 
   for (const condition of column) {
     const newCondition = {};
 
     for (const key in condition) {
+      // ✅ Skip key berdasarkan config table
+      if (skippedKeys.includes(key)) continue;
+
       const value = condition[key];
 
       // case 1: kolom langsung
@@ -180,8 +186,7 @@ export const handleColumn2 = (column, oneToMany = [], oneToOne = []) => {
           const relValue = value[relKey];
 
           if (typeof relValue === "object" && !Array.isArray(relValue)) {
-            // rekursif untuk nested relasi
-            const nested = handleColumn2([{ [relKey]: relValue }], oneToMany, oneToOne);
+            const nested = handleColumn2(table, [{ [relKey]: relValue }], oneToMany, oneToOne);
             if (nested && nested.length > 0) {
               relationConditions[relKey] = nested[0][relKey];
             }
@@ -194,11 +199,9 @@ export const handleColumn2 = (column, oneToMany = [], oneToOne = []) => {
         }
 
         if (Object.keys(relationConditions).length > 0) {
-          // 👇 kalau key = pricetag_condition selalu pakai some
           if (key === "pricetag_condition") {
             newCondition[key] = { some: relationConditions };
           } else {
-            // fallback normal: oneToMany / oneToOne
             if (oneToMany.includes(key)) {
               newCondition[key] = { some: relationConditions };
             } else {

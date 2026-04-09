@@ -1,3 +1,4 @@
+import { SKIP_KEYS_BY_TABLE } from "../config/SkipKeysTables";
 import TableConfig from "../config/TableConfig";
 import { buildOrderBy, dynamicSortForManual, HelperFilter, HelperRelation, Sanitize } from "../helper/HelperSearch";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
@@ -18,7 +19,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   if (!config) throw new Error(`Table configuration not found for ${table}`);
 
-  const dataColumn = await handleColumn2(column, config.oneToMany, config.oneToOne);
+  const dataColumn = await handleColumn2(table, column, config.oneToMany, config.oneToOne);
   let orConditions = [];
 
   if (keyword) {
@@ -146,8 +147,31 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
+  const skippedKeys = SKIP_KEYS_BY_TABLE[table] || [];
+  let filteredData = [...data];
+  let hasFiltered = false;
+
+  for (const condition of column) {
+    for (const key in condition) {
+      if (skippedKeys.includes(key)) {
+        const value = condition[key];
+        hasFiltered = true;
+
+        // ✅ filter disini
+        if (key === "status") {
+          filteredData = filteredData.filter((item) => value.includes(item.status));
+        }
+      }
+    }
+  }
+
   if (sort !== null) {
     data.sort(dynamicSortForManual(sort.column, sort.order));
+  }
+
+  if (hasFiltered) {
+    data = filteredData;
+    total = filteredData.length;
   }
 
   return {
