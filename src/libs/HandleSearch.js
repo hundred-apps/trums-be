@@ -6,11 +6,11 @@ import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter, relation) => {
   const config = TableConfig[table];
 
-  if (keyword) {
-    var sanitasi = await Sanitize(keyword);
+  // if (keyword) {
+  //   var sanitasi = await Sanitize(keyword);
 
-    keyword = sanitasi;
-  }
+  //   keyword = sanitasi;
+  // }
 
   const order = buildOrderBy(sort);
 
