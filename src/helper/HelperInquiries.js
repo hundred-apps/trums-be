@@ -42,7 +42,7 @@ export const RelationInquiries = async (existingData, reference) => {
     }
   }
 
-  await StatusInquiries(existingData);
+  // await StatusInquiries(existingData);
 };
 
 export const GetCanvassingInquiries = async (existingData, reference) => {

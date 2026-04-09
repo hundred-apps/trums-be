@@ -10,7 +10,7 @@ export const StatisticInquiries = async (where) => {
   var total_penawaran = 0;
 
   for (const element of inq) {
-    const inqStatus = await StatusInquiries(element);
+    // const inqStatus = await StatusInquiries(element);
 
     if (element.status === "canvassing") {
       total_canvassing += 1;
