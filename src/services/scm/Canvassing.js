@@ -229,10 +229,13 @@ export class ServicesCanvassing {
       }
 
       if (dataWithOutItem.source_document) {
-        const findSourceDocument = await validateEntity(tx, "inquiries", dataWithOutItem.source_document, "inquiries");
+        const findSourceDocument = await tx.inquiries.findFirst({
+          where: { unique_code: dataWithOutItem.source_document },
+        });
+
         if ((findSourceDocument && dataWithOutItem.status === "rab") || dataWithOutItem.status === "canvassing") {
           const updateInquiries = await new ServicesInquiries({
-            unique_id: dataWithOutItem.source_document,
+            unique_id: findSourceDocument.unique_id,
             status: dataWithOutItem.status,
           }).upsert(tx);
           if (!updateInquiries.success)
