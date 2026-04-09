@@ -2806,6 +2806,9 @@ enum status {
   cancelled
   repair
   delivery
+  rab
+  canvassing
+  quotation
 }
 
 enum status_inventories_movement {

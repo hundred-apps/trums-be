@@ -154,7 +154,19 @@ export class ServicesInquiries {
       savedFiles = files;
 
       if (dataInquiries.status) {
-        const num = ["progress", "draft", "waiting", "approve", "done", "cancelled", "repair", "repair"];
+        const num = [
+          "progress",
+          "draft",
+          "waiting",
+          "approve",
+          "done",
+          "cancelled",
+          "repair",
+          "repair",
+          "rab",
+          "canvassing",
+          "quotation",
+        ];
         await ValidateEnum(dataInquiries.status, num, "");
       }
 

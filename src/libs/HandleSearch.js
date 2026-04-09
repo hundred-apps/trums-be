@@ -97,7 +97,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   if (dataColumn && table === "contacts") {
     findColumn = await config.model.findMany({
-      where: { AND: dataColumn },
+      where: { AND: dataColumn, ...searchConditions },
     });
   }
 
@@ -147,36 +147,38 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
-  const skippedKeys = SKIP_KEYS_BY_TABLE[table] || [];
-  let filteredData = [...data];
-  let hasFiltered = false;
+  // UNTUK HANDLE RELATION NON LINK
+  // const skippedKeys = SKIP_KEYS_BY_TABLE[table] || [];
+  // let filteredData = [...data];
+  // let hasFiltered = false;
 
-  for (const condition of column) {
-    for (const key in condition) {
-      if (skippedKeys.includes(key)) {
-        const value = condition[key];
+  // for (const condition of column) {
+  //   for (const key in condition) {
+  //     if (skippedKeys.includes(key)) {
+  //       const value = condition[key];
 
-        // ❗ skip kalau kosong atau bukan array atau length 0
-        if (!Array.isArray(value) || value.length === 0) continue;
+  //       // ❗ skip kalau kosong atau bukan array atau length 0
+  //       if (!Array.isArray(value) || value.length === 0) continue;
 
-        hasFiltered = true;
+  //       hasFiltered = true;
 
-        // ✅ filter disini
-        if (key === "status") {
-          filteredData = filteredData.filter((item) => value.includes(item.status));
-        }
-      }
-    }
-  }
+  //       // ✅ filter disini
+  //       if (key === "status") {
+  //         filteredData = filteredData.filter((item) => value.includes(item.status));
+  //       }
+  //     }
+  //   }
+  // }
 
   if (sort !== null) {
     data.sort(dynamicSortForManual(sort.column, sort.order));
   }
 
-  if (hasFiltered) {
-    data = filteredData;
-    total = filteredData.length;
-  }
+  // UNTUK HANDLE RELATION NON LINK
+  // if (hasFiltered) {
+  //   data = filteredData;
+  //   total = filteredData.length;
+  // }
 
   return {
     data,

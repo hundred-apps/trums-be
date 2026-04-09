@@ -9,6 +9,7 @@ import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
+import { ServicesInquiries } from "../inventory_management/Inquiries";
 import { HandleLog } from "../Log";
 import { ServicePaymentTerms } from "../PaymentTerms";
 import { ServicesCanvassingItem } from "./CanvassingItem";
@@ -224,6 +225,18 @@ export class ServicesCanvassing {
 
           const servicePaymentTerms = new ServicePaymentTerms(term);
           const upsertTerm = await servicePaymentTerms.upsert(tx);
+        }
+      }
+
+      if (dataWithOutItem.source_document) {
+        const findSourceDocument = await validateEntity(tx, "inquiries", dataWithOutItem.source_document, "inquiries");
+        if ((findSourceDocument && dataWithOutItem.status === "rab") || dataWithOutItem.status === "canvassing") {
+          const updateInquiries = await new ServicesInquiries({
+            unique_id: dataWithOutItem.source_document,
+            status: dataWithOutItem.status,
+          }).upsert(tx);
+          if (!updateInquiries.success)
+            throw new Error(`Failed to update source document ${dataWithOutItem.source_document}`);
         }
       }
 
