@@ -37,6 +37,10 @@ export class ServiceInvoices {
   vendor_address_id = "";
   vendor_address_version = "";
 
+  pic_id = "";
+  pic_name = "";
+  pic_version = 0;
+
   billing_address_id = "";
   billing_address_version = 0;
   invoice_date = 0;
@@ -218,6 +222,13 @@ export class ServiceInvoices {
 
         if (data.payment_term_id && !existingData) {
           const findAccount = await validateEntity(tx, "payment_terms", data.payment_term_id, "payment term");
+        }
+
+        if (data.pic_id && !existingData) {
+          const findPic = await validateEntity(tx, "contacts", data.pic_id, "PIC");
+
+          data.pic_name = data.pic_name || findPic.name;
+          data.pic_version = +(data.pic_version || findPic.version);
         }
 
         // upsert

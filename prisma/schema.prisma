@@ -439,6 +439,7 @@ model contacts {
   pricetag                      pricetag[]
   invoices                      invoices[]
   invoices_vendor               invoices[]                      @relation("vendor")
+  invoice_pic                   invoices[]                      @relation("pic")
   orders                        orders[]
   deliveries                    deliveries[]
   canvassing_vendor             canvassing_vendor[]
@@ -2293,6 +2294,9 @@ model invoices {
   vendor_address_version  Int?
   billing_address_id      String?
   billing_address_version Int?
+  pic_id                  String?
+  pic_name                String?
+  pic_version             Int?
   invoice_date            Int?
   due_date                Int?
   is_tempo                Boolean?
@@ -2320,6 +2324,7 @@ model invoices {
   people          people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   customer        contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
   vendor          contacts?      @relation("vendor", fields: [vendor_id], references: [unique_id], onDelete: Cascade)
+  pic             contacts?      @relation("pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
   account         accounts?      @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
   bank_account    bank_accounts? @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
   billing_address address?       @relation(fields: [billing_address_id], references: [unique_id], onDelete: Cascade)
