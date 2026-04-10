@@ -63,6 +63,7 @@ export const VerifyToken = () => async (req, res, next) => {
       body.flag === "form" ||
       param.flag === "form" ||
       (cleanUrl.resource === "canvassing-pending" && cleanUrl.action === "approval") ||
+      (cleanUrl.resource === "canvassing" && cleanUrl.action === "vendor") ||
       (cleanUrl.resource === "check" && cleanUrl.action === "permission") ||
       (cleanUrl.resource === "search" && cleanUrl.action === "indonesia") ||
       (cleanUrl.resource === "people" && cleanUrl.action === "logout") ||
