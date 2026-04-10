@@ -7,6 +7,8 @@ import { BaseResponse } from "../libs/BaseRespon";
 import UploadFile from "../libs/HandleUpload";
 import { HelperDelete } from "../helper/HelperDelete";
 import { DeleteFiles } from "../libs/DeleteFiles";
+import ItemRequestModel from "../models/ItemRequestModel";
+import { TotalCanvassingVendor } from "../helper/HelperItemRequest";
 
 const ItemRequestControllers = express.Router();
 
@@ -102,6 +104,46 @@ ItemRequestControllers.get(`/item-request-read/:uid?`, VerifyToken(), async (req
       const find = await item_request.getAll();
       result = find;
     }
+
+    await BaseResponse(res, 200, req.result_token, result);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// rincian canvassing vendor
+ItemRequestControllers.get(`/canvassing-vendor/:uid`, VerifyToken(), async (req, res) => {
+  try {
+    const { uid } = req.params;
+
+    const FindItemRequest = await ItemRequestModel.findFirst({
+      where: {
+        unique_id: uid,
+      },
+      include: {
+        inquiry: {
+          select: {
+            unique_id: true,
+            unique_code: true,
+          },
+        },
+      },
+    });
+
+    if (!FindItemRequest) {
+      await BaseResponse(res, 404, req.result_token, null, false, "item request tidak ditemukan");
+      return;
+    }
+
+    await TotalCanvassingVendor(FindItemRequest, true);
+
+    const result = {
+      total_canvassing_vendor: FindItemRequest.total_canvassing_vendor,
+      data_canvassing_vendor: FindItemRequest.data_canvassing_vendor,
+    };
 
     await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
