@@ -57,6 +57,7 @@ export class ServiceInvoices {
   paid_amount = 0;
   type = "";
   notes = "";
+  subject = "";
   created_by = "";
   invoice_items = [];
   files = [];
