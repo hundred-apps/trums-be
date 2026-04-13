@@ -226,7 +226,7 @@ const TableConfig = {
   units: {
     oneToMany: ["inventories", "item_request"],
     oneToOne: ["people"],
-    searchFields: ["unique_id", "name", "inventories.some.unit_name", "item_request.some.catalogue_name"],
+    searchFields: ["name"],
     model: UnitsModel,
     includes: {
       item_request: true,
