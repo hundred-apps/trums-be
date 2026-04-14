@@ -115,3 +115,24 @@ export const TotalCanvassingVendor = async (existingData, detail = false) => {
 
   return existingData;
 };
+
+export const sortDataCanvassingVendor = (data, sort) => {
+  const { column, order } = sort;
+
+  return data.sort((a, b) => {
+    let valA = a[column];
+    let valB = b[column];
+
+    // Handle null biar aman
+    if (valA == null) return 1;
+    if (valB == null) return -1;
+
+    // Kalau string → pakai localeCompare
+    if (typeof valA === "string" && typeof valB === "string") {
+      return order === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
+    }
+
+    // Default number
+    return order === "asc" ? valA - valB : valB - valA;
+  });
+};

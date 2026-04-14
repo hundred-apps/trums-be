@@ -8,7 +8,7 @@ import UploadFile from "../libs/HandleUpload";
 import { HelperDelete } from "../helper/HelperDelete";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import ItemRequestModel from "../models/ItemRequestModel";
-import { TotalCanvassingVendor } from "../helper/HelperItemRequest";
+import { sortDataCanvassingVendor, TotalCanvassingVendor } from "../helper/HelperItemRequest";
 
 const ItemRequestControllers = express.Router();
 
@@ -115,9 +115,10 @@ ItemRequestControllers.get(`/item-request-read/:uid?`, VerifyToken(), async (req
 });
 
 // rincian canvassing vendor
-ItemRequestControllers.get(`/canvassing-vendor/:uid`, VerifyToken(), async (req, res) => {
+ItemRequestControllers.post(`/canvassing-vendor/:uid`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = req.params;
+    const { sort } = req.body;
 
     const FindItemRequest = await ItemRequestModel.findFirst({
       where: {
@@ -139,6 +140,8 @@ ItemRequestControllers.get(`/canvassing-vendor/:uid`, VerifyToken(), async (req,
     }
 
     await TotalCanvassingVendor(FindItemRequest, true);
+
+    await sortDataCanvassingVendor(FindItemRequest.data_canvassing_vendor, sort);
 
     const result = {
       total_canvassing_vendor: FindItemRequest.total_canvassing_vendor,
