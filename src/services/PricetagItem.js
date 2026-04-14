@@ -30,6 +30,7 @@ export class ServicePricetagItem {
   reference_id = "";
   price = 0;
   quantity = 0;
+  note = 0;
   files = [];
 
   constructor(data) {

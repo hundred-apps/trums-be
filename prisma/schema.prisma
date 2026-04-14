@@ -815,6 +815,7 @@ model pricetag_item {
   reference_id      String?
   price             Int?
   quantity          Float?                   @default(0) @db.Double
+  note              String?                  @db.Text
   version           Int?                     @default(1)
   created_at        Int?
   created_by        String?
