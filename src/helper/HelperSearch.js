@@ -176,10 +176,11 @@ export const Sanitize = async (text) => {
     .trim();
 };
 
-const NotAllowedSortManual = ["source", "reference", "reference_data"];
+const NotAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor"];
 
 export const buildOrderBy = (sort) => {
   if (sort === null && !sort?.column) return {};
+  if (sort.column === "total_canvassing_vendor") return {};
 
   const order = sort.order?.toLowerCase() ?? "desc";
   const path = sort.column.split(".");
@@ -200,11 +201,13 @@ export const buildOrderBy = (sort) => {
 };
 
 const getValue = (obj, path) => {
-  return path.split(".").reduce((o, key) => o?.[key], obj);
+  const columnPath = Array.isArray(path) ? path : path.includes(".") ? path.split(".") : [path];
+
+  return columnPath.reduce((o, key) => o?.[key], obj);
 };
 
 export const dynamicSortForManual = (column, order = "asc") => {
-  const path = column.split(".");
+  const path = column.includes(".") ? column.split(".") : [column];
 
   if (NotAllowedSortManual.includes(path[0])) {
     return (a, b) => {
@@ -212,11 +215,12 @@ export const dynamicSortForManual = (column, order = "asc") => {
       const valB = getValue(b, path);
 
       // handle null / undefined
+      if (valA == null && valB == null) return 0;
       if (valA == null) return 1;
       if (valB == null) return -1;
 
       // string
-      if (typeof valA === "string") {
+      if (typeof valA === "string" && typeof valB === "string") {
         return order === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
       }
 
@@ -224,4 +228,7 @@ export const dynamicSortForManual = (column, order = "asc") => {
       return order === "asc" ? valA - valB : valB - valA;
     };
   }
+
+  // fallback kalau tidak termasuk NotAllowedSortManual
+  return () => 0;
 };

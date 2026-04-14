@@ -170,8 +170,12 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   //   }
   // }
 
+  const ColumnAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor"];
+
   if (sort !== null) {
-    data.sort(dynamicSortForManual(sort.column, sort.order));
+    if (ColumnAllowedSortManual.includes(sort.column)) {
+      data.sort(dynamicSortForManual(sort.column, sort.order));
+    }
   }
 
   // UNTUK HANDLE RELATION NON LINK
