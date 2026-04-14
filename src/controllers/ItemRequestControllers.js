@@ -141,7 +141,7 @@ ItemRequestControllers.post(`/canvassing-vendor/:uid`, VerifyToken(), async (req
 
     await TotalCanvassingVendor(FindItemRequest, true);
 
-    await sortDataCanvassingVendor(FindItemRequest.data_canvassing_vendor, sort);
+    // await sortDataCanvassingVendor(FindItemRequest.data_canvassing_vendor, sort);
 
     const result = {
       total_canvassing_vendor: FindItemRequest.total_canvassing_vendor,
