@@ -166,6 +166,7 @@ export class ServicesInquiries {
           "rab",
           "canvassing",
           "quotation",
+          "delivery",
         ];
         await ValidateEnum(dataInquiries.status, num, "");
       }
