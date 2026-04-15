@@ -109,7 +109,7 @@ const TableConfig = {
       "sn",
       "year",
       "description",
-      // "brand.name",
+      "brand.name",
     ],
     model: CataloguesModel,
     includes: {
