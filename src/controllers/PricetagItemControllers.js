@@ -1046,18 +1046,4 @@ PricetagItemControllers.post(`/pricetag-item-delete`, VerifyToken(), async (req,
   }
 });
 
-PricetagItemControllers.get(`/test`, VerifyToken(), async (req, res) => {
-  try {
-    res.status(200).json({
-      success: true,
-      message: "hallo",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-});
-
 export default PricetagItemControllers;
