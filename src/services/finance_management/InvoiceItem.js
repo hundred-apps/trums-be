@@ -140,7 +140,7 @@ export class ServiceInvoiceItem {
       data.unique_code = await Ucode;
     }
 
-    if (!existingData) {
+    if (data.inventory_movement_item_id && !existingData) {
       const findInventoryMovementItem = await validateEntity(
         tx,
         "inventory_movement_item",
