@@ -10,6 +10,8 @@ import { ServicesInventories } from "../../services/inventory_management/Invento
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
+import { RelationInventoryMovement } from "../../helper/HelperInventoryMovement";
+import TableConfig from "../../config/TableConfig";
 
 const InventoryMovementControllers = express.Router();
 
@@ -113,47 +115,52 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken()
 });
 
 // read
-InventoryMovementControllers.get(`/inventory-movement-inquiry/:uid?`, VerifyToken(), async (req, res) => {
+InventoryMovementControllers.get(`/inventory-movement-po/:uid?`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = await req.params;
+    const { uid } = req.params;
 
     const FindPo = await PurchaseOrder.findUnique({
-      where: {
-        unique_id: uid,
-      },
+      where: { unique_id: uid },
     });
 
     if (!FindPo) {
       return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
     }
 
-    console.log(FindPo);
-
-    const FindInquirySo = await InquiriesModel.findFirst({
+    const FindInquirySo = await InquiriesModel.findMany({
       where: {
         reference: "so",
         reference_id: FindPo.unique_id,
       },
     });
 
-    if (!FindInquirySo) {
+    if (FindInquirySo.length === 0) {
       return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
     }
 
-    const FindInvenMovement = await InventoriyMovementModel.findFirst({
+    const inquiryIds = FindInquirySo.map((inq) => inq.unique_id);
+
+    const config = TableConfig["inventory_movement"];
+
+    const FindInvenMovement = await InventoriyMovementModel.findMany({
+      // Fix typo
       where: {
         reference: "inquiry",
-        reference_id: FindInquirySo.unique_id,
+        reference_id: { in: inquiryIds },
       },
+      include: config.includes,
     });
 
-    if (!FindInvenMovement) {
-      return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
+    // Tambahkan handling jika inventory movement tidak ditemukan (optional)
+    if (!FindInvenMovement || FindInvenMovement.length === 0) {
+      return await BaseResponse(res, 404, req.result_token, false, "Inventory movement tidak ditemukan", false);
     }
 
-    var result = FindInquirySo;
+    // for (const item of FindInvenMovement) {
+    //   await RelationInventoryMovement(item);
+    // }
 
-    await BaseResponse(res, 200, req.result_token, result, "berhasil");
+    await BaseResponse(res, 200, req.result_token, FindInvenMovement, "berhasil");
   } catch (error) {
     res.status(500).json({
       success: false,

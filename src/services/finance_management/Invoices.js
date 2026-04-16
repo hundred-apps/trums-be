@@ -65,6 +65,7 @@ export class ServiceInvoices {
   paid_amount = 0;
   type = "";
   notes = "";
+  decision_note = "";
   subject = "";
   created_by = "";
   invoice_items = [];
@@ -237,11 +238,13 @@ export class ServiceInvoices {
         }
 
         if (data.status === "approved") {
-          const FindPeople = await validateEntity(tx, "people", data.created_by, "Approved");
+          const approved = data.approved_by_id ? data.approved_by_id : data.created_by;
+
+          const FindPeople = await validateEntity(tx, "people", approved, "Approved");
 
           data.approved_by_id = FindPeople.unique_id;
-          data.approved_by_name = FindPeople.name;
-          data.approved_by_version = +FindPeople.version;
+          data.approved_by_name = data.approved_by_name ? data.approved_by_name : FindPeople.name;
+          data.approved_by_version = data.approved_by_version ? +data.approved_by_version : +FindPeople.version;
         }
 
         // upsert
