@@ -171,7 +171,7 @@ export const HelperRelation = async (data, table, reference) => {
 
 export const Sanitize = async (text) => {
   return text
-    .replace(/[^\w\s]/g, "")
+    .replace(/[^a-zA-Z0-9\s]/g, "") // Hapus underscore juga
     .replace(/\s+/g, " ")
     .trim();
 };
