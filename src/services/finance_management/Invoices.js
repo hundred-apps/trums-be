@@ -236,11 +236,12 @@ export class ServiceInvoices {
           data.pic_version = +(data.pic_version || findPic.version);
         }
 
-        if (data.approved_by_id && !existingData) {
-          const findPic = await validateEntity(tx, "contacts", data.approved_by_id, "Approved");
+        if (data.status === "approved") {
+          const FindPeople = await validateEntity(tx, "people", data.created_by, "Approved");
 
-          data.approved_by_name = data.approved_by_name || findPic.name;
-          data.approved_by_version = +(data.approved_by_version || findPic.version);
+          data.approved_by_id = FindPeople.unique_id;
+          data.approved_by_name = FindPeople.name;
+          data.approved_by_version = +FindPeople.version;
         }
 
         // upsert

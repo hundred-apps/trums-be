@@ -440,7 +440,6 @@ model contacts {
   invoices                      invoices[]
   invoices_vendor               invoices[]                      @relation("vendor")
   invoice_pic                   invoices[]                      @relation("pic")
-  invoice_approved              invoices[]                      @relation("approved")
   orders                        orders[]
   deliveries                    deliveries[]
   canvassing_vendor             canvassing_vendor[]
@@ -1016,6 +1015,7 @@ model people {
   bills                            bills[]
   bill_item                        bill_item[]
   invoices                         invoices[]
+  invoice_approved                 invoices[]                         @relation("approved")
   invoice_item                     invoice_item[]
   invoice_tax                      invoice_tax[]
   payment                          payment[]
@@ -2333,7 +2333,7 @@ model invoices {
   customer        contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
   vendor          contacts?      @relation("vendor", fields: [vendor_id], references: [unique_id], onDelete: Cascade)
   pic             contacts?      @relation("pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
-  approved        contacts?      @relation("approved", fields: [approved_by_id], references: [unique_id], onDelete: Cascade)
+  approved        people?        @relation("approved", fields: [approved_by_id], references: [unique_id], onDelete: Cascade)
   account         accounts?      @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
   bank_account    bank_accounts? @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
   billing_address address?       @relation(fields: [billing_address_id], references: [unique_id], onDelete: Cascade)

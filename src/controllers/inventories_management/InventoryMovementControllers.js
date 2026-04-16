@@ -8,6 +8,8 @@ import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import { ServicesInventories } from "../../services/inventory_management/Inventories";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import InquiriesModel from "../../models/inventory_management/InquiriesModel";
+import PurchaseOrder from "../../models/PurchaseOrderModel";
 
 const InventoryMovementControllers = express.Router();
 
@@ -100,6 +102,56 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken()
       const find = await inventories.getAll();
       result = find;
     }
+
+    await BaseResponse(res, 200, req.result_token, result, "berhasil");
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+// read
+InventoryMovementControllers.get(`/inventory-movement-inquiry/:uid?`, VerifyToken(), async (req, res) => {
+  try {
+    const { uid } = await req.params;
+
+    const FindPo = await PurchaseOrder.findUnique({
+      where: {
+        unique_id: uid,
+      },
+    });
+
+    if (!FindPo) {
+      return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
+    }
+
+    console.log(FindPo);
+
+    const FindInquirySo = await InquiriesModel.findFirst({
+      where: {
+        reference: "so",
+        reference_id: FindPo.unique_id,
+      },
+    });
+
+    if (!FindInquirySo) {
+      return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
+    }
+
+    const FindInvenMovement = await InventoriyMovementModel.findFirst({
+      where: {
+        reference: "inquiry",
+        reference_id: FindInquirySo.unique_id,
+      },
+    });
+
+    if (!FindInvenMovement) {
+      return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
+    }
+
+    var result = FindInquirySo;
 
     await BaseResponse(res, 200, req.result_token, result, "berhasil");
   } catch (error) {
