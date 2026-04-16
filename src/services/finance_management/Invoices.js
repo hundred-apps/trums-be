@@ -41,6 +41,10 @@ export class ServiceInvoices {
   pic_name = "";
   pic_version = 0;
 
+  approved_by_id = "";
+  approved_by_name = "";
+  approved_by_version = 0;
+
   billing_address_id = "";
   billing_address_version = 0;
   invoice_date = 0;
@@ -152,6 +156,7 @@ export class ServiceInvoices {
     if (data.paid_amount) data.paid_amount = +data.paid_amount;
     if (data.vendor_address_version) data.vendor_address_version = +data.vendor_address_version;
     if (data.account_version) data.account_version = +data.account_version;
+    if (data.approved_by_version) data.approved_by_version = +data.approved_by_version;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -229,6 +234,13 @@ export class ServiceInvoices {
 
           data.pic_name = data.pic_name || findPic.name;
           data.pic_version = +(data.pic_version || findPic.version);
+        }
+
+        if (data.approved_by_id && !existingData) {
+          const findPic = await validateEntity(tx, "contacts", data.approved_by_id, "Approved");
+
+          data.approved_by_name = data.approved_by_name || findPic.name;
+          data.approved_by_version = +(data.approved_by_version || findPic.version);
         }
 
         // upsert

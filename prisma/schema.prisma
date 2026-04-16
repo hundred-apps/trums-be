@@ -440,6 +440,7 @@ model contacts {
   invoices                      invoices[]
   invoices_vendor               invoices[]                      @relation("vendor")
   invoice_pic                   invoices[]                      @relation("pic")
+  invoice_approved              invoices[]                      @relation("approved")
   orders                        orders[]
   deliveries                    deliveries[]
   canvassing_vendor             canvassing_vendor[]
@@ -1885,6 +1886,7 @@ model inventory_movement_item {
   inventory_movement inventory_movement? @relation(fields: [movement_id], references: [unique_id], onDelete: Cascade)
   contacts           contacts?           @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
   unit               units?              @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  invoice_items      invoice_item[]
 }
 
 model stok_opname {
@@ -2278,8 +2280,8 @@ model bill_item {
 }
 
 model invoices {
-  id                      Int                    @id @default(autoincrement())
-  unique_id               String?                @unique
+  id                      Int                @id @default(autoincrement())
+  unique_id               String?            @unique
   reference               reference_invoice?
   reference_id            String?
   reference_number        String?
@@ -2305,28 +2307,33 @@ model invoices {
   account_id              String?
   account_name            String?
   account_version         Int?
-  payment_term_id         String?
-  payment_term            payment_term_invoices?
-  payment_method          payment_method?
-  recipient_bank          String?
-  account_bank_name       String?
-  account_bank_number     String?
-  subtotal                Float?                 @db.Double
-  status                  status_invoice?        @default(draft)
-  received_date           Int?
-  type                    type_invoice?
-  notes                   String?                @db.Text
-  subject                 String?                @db.Text
-  paid_amount             Float?                 @db.Double
-  created_at              Int
-  created_by              String
-  updated_at              Int
-  version                 Int                    @default(1)
+  approved_by_id          String?
+  approved_by_name        String?
+  approved_by_version     Int?
+
+  payment_term_id     String?
+  payment_term        payment_term_invoices?
+  payment_method      payment_method?
+  recipient_bank      String?
+  account_bank_name   String?
+  account_bank_number String?
+  subtotal            Float?                 @db.Double
+  status              status_invoice?        @default(draft)
+  received_date       Int?
+  type                type_invoice?
+  notes               String?                @db.Text
+  subject             String?                @db.Text
+  paid_amount         Float?                 @db.Double
+  created_at          Int
+  created_by          String
+  updated_at          Int
+  version             Int                    @default(1)
 
   people          people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   customer        contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
   vendor          contacts?      @relation("vendor", fields: [vendor_id], references: [unique_id], onDelete: Cascade)
   pic             contacts?      @relation("pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
+  approved        contacts?      @relation("approved", fields: [approved_by_id], references: [unique_id], onDelete: Cascade)
   account         accounts?      @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
   bank_account    bank_accounts? @relation(fields: [recipient_bank], references: [unique_id], onDelete: Cascade)
   billing_address address?       @relation(fields: [billing_address_id], references: [unique_id], onDelete: Cascade)
@@ -2358,6 +2365,9 @@ model files_invoice {
 
 enum status_invoice {
   draft
+  waiting
+  approved
+  rejected
   paid
   unpaid
   received
@@ -2376,14 +2386,17 @@ enum reference_invoice {
 }
 
 model invoice_item {
-  id              Int     @id @default(autoincrement())
-  unique_id       String? @unique
-  unique_code     String? @unique
-  item_id         String?
-  item_name       String?
-  item_version    Int?    @default(1)
-  unit_id         String?
-  unit_name       String?
+  id                              Int     @id @default(autoincrement())
+  unique_id                       String? @unique
+  unique_code                     String? @unique
+  item_id                         String?
+  item_name                       String?
+  item_version                    Int?    @default(1)
+  unit_id                         String?
+  unit_name                       String?
+  inventory_movement_item_id      String?
+  inventory_movement_item_version Int?
+
   quantity        Float?  @default(0)
   price           Float?
   total_amount    Float?
@@ -2394,10 +2407,11 @@ model invoice_item {
   updated_at      Int
   version         Int     @default(1)
 
-  people      people       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  unit        units?       @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
-  invoice     invoices?    @relation(fields: [invoice_id], references: [unique_id], onDelete: Cascade)
-  invoice_tax invoice_tax?
+  people                  people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  unit                    units?                   @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
+  invoice                 invoices?                @relation(fields: [invoice_id], references: [unique_id], onDelete: Cascade)
+  inventory_movement_item inventory_movement_item? @relation(fields: [inventory_movement_item_id], references: [unique_id], onDelete: Cascade)
+  invoice_tax             invoice_tax?
 }
 
 model invoice_tax {

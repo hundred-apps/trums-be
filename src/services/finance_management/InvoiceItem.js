@@ -4,6 +4,7 @@ import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import InvoiceItemModel from "../../models/finance_management/InvoiceItemModel";
 import { HandleLog } from "../Log";
 import { ServiceInvoiceTax } from "./InvoiceTax";
@@ -19,6 +20,8 @@ export class ServiceInvoiceItem {
   item_id = "";
   item_version = 0;
   item_name = "";
+  inventory_movement_item_id = "";
+  inventory_movement_item_version = 0;
   unit_id = "";
   unit_name = "";
   quantity = 0;
@@ -104,6 +107,8 @@ export class ServiceInvoiceItem {
     if (data.total_amount) data.total_amount = +data.total_amount;
     if (data.invoice_version) data.invoice_version = +data.invoice_version;
     if (data.item_version) data.item_version = +data.item_version;
+    if (data.inventory_movement_item_version)
+      data.inventory_movement_item_version = +data.inventory_movement_item_version;
 
     // handle catalogue
     if (data.item_id) {
@@ -133,6 +138,18 @@ export class ServiceInvoiceItem {
     if (!data.unique_code && !existingData.unique_code) {
       const Ucode = await GenerateUniqueCode("INVOICE ITEM");
       data.unique_code = await Ucode;
+    }
+
+    if (!existingData) {
+      const findInventoryMovementItem = await validateEntity(
+        tx,
+        "inventory_movement_item",
+        data.inventory_movement_item_id,
+        "inventory_movement_item",
+      );
+      data.inventory_movement_item_version = data.inventory_movement_item_version
+        ? +data.inventory_movement_item_version
+        : +findInventoryMovementItem.version;
     }
 
     // upsert
