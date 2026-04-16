@@ -261,7 +261,7 @@ export class ServicesInventories {
         if (existingData) data.unique_id = existingData.unique_id;
 
         if (type === "in") {
-          newQuantity = !existingData ? 0 + +data.quantity : +existingData.quantity + +data.quantity;
+          newQuantity = !existingData ? 0 + +data.quantity : +data.quantity + +existingData.quantity;
 
           if (existingData) {
             delete data.location_id;

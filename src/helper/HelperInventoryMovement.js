@@ -62,3 +62,81 @@ export const RelationInventoryMovement = async (existingData) => {
   const findFiles = await HelperGetFiles("inventory_movement", existingData.unique_id);
   existingData.files = findFiles;
 };
+
+export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveItem }) => {
+  let quantityAdjustment = 0;
+
+  const doneStatusList = ["done", "delivery"];
+  const pendingStatusList = ["draft", "waiting", "ready"];
+
+  const currentStatus = existingData?.status?.toLowerCase().trim();
+  const newStatus = data?.status?.toLowerCase().trim();
+
+  const isFromPending = pendingStatusList.includes(currentStatus);
+  const isToPending = pendingStatusList.includes(newStatus);
+
+  const isFromDone = doneStatusList.includes(currentStatus);
+  const isToDone = doneStatusList.includes(newStatus);
+
+  // console.log("STATUS:", currentStatus, "→", newStatus);
+
+  // =====================
+  // CREATE
+  // =====================
+  if (!existingData) {
+    if (isToDone) {
+      if (data.type === "in") {
+        quantityAdjustment = Number(e.quantity);
+      } else if (data.type === "out") {
+        quantityAdjustment = Number(e.quantity);
+      }
+    } else {
+      quantityAdjustment = 0;
+    }
+  }
+
+  // =====================
+  // UPDATE
+  // =====================
+  else {
+    // 🔥 DONE → PENDING (rollback)
+    if (isFromDone && isToPending) {
+      quantityAdjustment = -Number(findMoveItem?.quantity || 0);
+      // console.log("ROLLBACK:", quantityAdjustment);
+    }
+
+    // 🔥 PENDING → DONE (apply)
+    else if (isFromPending && isToDone) {
+      if (data.type === "in") {
+        quantityAdjustment = -Number(e.quantity);
+      } else if (data.type === "out") {
+        quantityAdjustment = Number(e.quantity);
+      }
+    }
+
+    // 🔥 DONE → DONE (adjust selisih)
+    else if (isFromDone && isToDone) {
+      const oldQty = Number(findMoveItem?.quantity || 0);
+      const newQty = Number(e.quantity);
+
+      if (oldQty !== newQty) {
+        if (data.type === "in") {
+          quantityAdjustment = oldQty - newQty;
+        } else if (data.type === "out") {
+          quantityAdjustment = newQty - oldQty;
+        }
+      } else {
+        quantityAdjustment = 0;
+      }
+    }
+
+    // 🔥 PENDING → PENDING
+    else {
+      quantityAdjustment = 0;
+    }
+  }
+
+  // console.log("FINAL:", quantityAdjustment);
+
+  return quantityAdjustment;
+};
