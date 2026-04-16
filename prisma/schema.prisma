@@ -1233,7 +1233,7 @@ model deliveries {
   unique_code     String? @unique @db.VarChar(255)
   reference_from  String?
   reference_to    String?
-  to              String
+  to              String?
   to_name         String?
   to_version      Int?
   address_id      String?
@@ -1873,6 +1873,7 @@ model inventory_movement_item {
   contact_id      String?
   contact_name    String?
   contact_version Int?
+  note            String? @db.Text
 
   created_at Int
   created_by String

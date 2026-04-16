@@ -39,6 +39,7 @@ export class ServicesInventoryMovementItem {
   contact_id = "";
   contact_name = "";
   contact_version = 0;
+  note = "";
   is_traceable = false;
   created_by = "";
   item_request_trail = [];
@@ -109,7 +110,7 @@ export class ServicesInventoryMovementItem {
 
       if (!existingData) {
         if (!data.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
-        if (!data.cost) throw new Error(`inventory movement item error : cost harus di isi`);
+        // if (!data.cost) throw new Error(`inventory movement item error : cost harus di isi`);
       }
 
       if (data.quantity) data.quantity = +data.quantity;
