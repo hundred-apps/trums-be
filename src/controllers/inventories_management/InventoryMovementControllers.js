@@ -115,7 +115,7 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken()
 });
 
 // read
-InventoryMovementControllers.get(`/inventory-movement-po/:uid?`, VerifyToken(), async (req, res) => {
+InventoryMovementControllers.get(`/inventory-movement-by-so/:uid?`, VerifyToken(), async (req, res) => {
   try {
     const { uid } = req.params;
 

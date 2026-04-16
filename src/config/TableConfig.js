@@ -843,6 +843,8 @@ const TableConfig = {
     model: UserPermissionModel,
     includes: {
       permission: true,
+      departement: true,
+      position: true,
       people: {
         select: {
           name: true,
