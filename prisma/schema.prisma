@@ -402,6 +402,8 @@ model logs {
   updated_at   Int
 
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+
+  @@index([reference, reference_id, key, version(sort: Desc)])
 }
 
 model contacts {
