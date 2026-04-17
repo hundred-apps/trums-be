@@ -144,23 +144,14 @@ export class ServicesItemRequestTrail {
       const item_request_id = existingData.item_request_id ?? this.item_request_id;
       // const findItemRequest = await validateEntity(tx, "item_request", item_request_id, "item request");
 
-      const log = await prisma.$transaction(
-        async (tx) => {
-          const log = await tx.logs.findFirst({
-            where: {
-              reference: "item_request",
-              reference_id: item_request_id,
-              key: "request_qty",
-            },
-            orderBy: { version: "desc" },
-          });
-
-          return log;
+      const log = await tx.logs.findFirst({
+        where: {
+          reference: "item_request",
+          reference_id: item_request_id,
+          key: "request_qty",
         },
-        {
-          timeout: 10000,
-        },
-      );
+        orderBy: { version: "desc" },
+      });
 
       const request_qty_from_logs = log ? Number(log.value) : 0;
 
