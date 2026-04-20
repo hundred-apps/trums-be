@@ -114,13 +114,22 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken()
   }
 });
 
-// read
-InventoryMovementControllers.get(`/inventory-movement-by-so/:uid?`, VerifyToken(), async (req, res) => {
+InventoryMovementControllers.post(`/inventory-movement-by-so`, VerifyToken(), async (req, res) => {
   try {
-    const { uid } = req.params;
+    const { uid_po, keyword = "", offset = 1, limit = 10 } = req.body;
+
+    // Validasi input
+    if (!uid_po) {
+      return await BaseResponse(res, 400, req.result_token, false, "UID harus di isi", false);
+    }
+
+    // Konversi page dan limit ke number
+    const pageNumber = Math.max(1, parseInt(offset) || 1);
+    const limitNumber = Math.max(1, parseInt(limit) || 10);
+    const skip = (pageNumber - 1) * limitNumber;
 
     const FindPo = await PurchaseOrder.findUnique({
-      where: { unique_id: uid },
+      where: { unique_id: uid_po },
     });
 
     if (!FindPo) {
@@ -142,25 +151,90 @@ InventoryMovementControllers.get(`/inventory-movement-by-so/:uid?`, VerifyToken(
 
     const config = TableConfig["inventory_movement"];
 
-    const FindInvenMovement = await InventoriyMovementModel.findMany({
-      // Fix typo
-      where: {
-        reference: "inquiry",
-        reference_id: { in: inquiryIds },
-      },
-      include: config.includes,
+    // Build where clause dengan keyword search
+    const whereClause = {
+      reference: "inquiry",
+      reference_id: { in: inquiryIds },
+    };
+
+    // Jika ada keyword, tambahkan filter search
+    if (keyword && keyword.trim() !== "") {
+      whereClause.OR = [
+        // { from_name: { contains: keyword } },
+        { to_name: { contains: keyword } },
+        {
+          inventory_movement_item: {
+            some: {
+              inventory: {
+                catalogue: {
+                  name: {
+                    contains: keyword,
+                  },
+                },
+              },
+            },
+          },
+        },
+        {
+          inventory_movement_item: {
+            some: {
+              inventory: {
+                catalogue: {
+                  brand: {
+                    name: {
+                      contains: keyword,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        {
+          inventory_movement_item: {
+            some: {
+              inventory: {
+                catalogue: {
+                  sn: {
+                    contains: keyword,
+                  },
+                },
+              },
+            },
+          },
+        },
+      ];
+    }
+
+    // Get total count untuk pagination
+    const totalData = await InventoriyMovementModel.count({
+      where: whereClause,
     });
 
-    // Tambahkan handling jika inventory movement tidak ditemukan (optional)
+    // Get data dengan pagination dan search
+    const FindInvenMovement = await InventoriyMovementModel.findMany({
+      where: whereClause,
+      include: config.includes,
+      skip: skip,
+      take: limitNumber,
+      orderBy: { created_at: "desc" }, // Sesuaikan dengan field yang ada
+    });
+
     if (!FindInvenMovement || FindInvenMovement.length === 0) {
       return await BaseResponse(res, 404, req.result_token, false, "Inventory movement tidak ditemukan", false);
     }
 
-    // for (const item of FindInvenMovement) {
-    //   await RelationInventoryMovement(item);
-    // }
+    // Format response dengan pagination info
+    const paginationData = {
+      pagination: {
+        page: pageNumber,
+        limit: limitNumber,
+        total_data: totalData,
+        total_pages: Math.ceil(totalData / limitNumber),
+      },
+    };
 
-    await BaseResponse(res, 200, req.result_token, FindInvenMovement, "berhasil");
+    await BaseResponse(res, 200, req.result_token, FindInvenMovement, "berhasil", true, paginationData);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -168,7 +242,6 @@ InventoryMovementControllers.get(`/inventory-movement-by-so/:uid?`, VerifyToken(
     });
   }
 });
-
 // read
 InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (req, res) => {
   try {

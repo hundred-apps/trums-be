@@ -617,7 +617,15 @@ const TableConfig = {
           to: true,
         },
       },
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       inventory: true,
       unit: true,
       canvassing_vendor: true,
