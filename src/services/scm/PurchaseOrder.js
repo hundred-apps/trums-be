@@ -36,6 +36,10 @@ export class HandlePurchaseOrder {
   vendor_id = "";
   vendor_name = "";
   vendor_version = 0;
+  pic_id = "";
+  pic_name = "";
+  pic_version = 0;
+
   sourcing_document = "";
   total_price = 0;
   delivery_address_id = "";
@@ -148,6 +152,7 @@ export class HandlePurchaseOrder {
       if (data.is_discount) data.is_discount = JSON.parse(data.is_discount);
       if (data.is_tempo) data.is_tempo = JSON.parse(data.is_tempo);
       if (data.term_payment_value) data.term_payment_value = +data.term_payment_value;
+      if (data.pic_version) data.pic_version = +data.pic_version;
 
       data.unique_id = data.unique_id || (await GenerateString());
 
@@ -168,6 +173,13 @@ export class HandlePurchaseOrder {
             "delivery address",
           );
           data.delivery_address_version = data.delivery_address_version || FindDevliveryAddress.version;
+        }
+
+        // handle pic
+        if (data.pic_id && !existingData) {
+          const findPic = await validateEntity(tx, "contacts", data.pic_id, "pic");
+          data.pic_name = data.pic_name || findPic.name;
+          data.pic_version = +data.pic_version || findPic.version;
         }
 
         // handle po

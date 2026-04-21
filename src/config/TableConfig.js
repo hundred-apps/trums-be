@@ -1543,7 +1543,7 @@ const TableConfig = {
   purchase_order: {
     oneToMany: ["purchase_order_item"],
     oneToOne: ["people", "vendor", "address"],
-    searchFields: ["unique_id", "unique_code", "vendor_name"],
+    searchFields: ["unique_id", "unique_code", "vendor_name", "pic_name"],
     model: PurchaseOrder,
     includes: {
       purchase_order_item: {
@@ -1559,6 +1559,7 @@ const TableConfig = {
       },
       address: true,
       vendor: true,
+      pic: true,
       bills: true,
       people: {
         select: {
