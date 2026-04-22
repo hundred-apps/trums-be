@@ -181,7 +181,13 @@ export class ServiceInvoices {
         }
 
         if (data.status === "performa") {
-          Ucode = await generatePricetagCode(tx.invoices, `PERFM/TMP`.toUpperCase());
+          Ucode = await generatePricetagCode(tx.invoices, `PERFM-INV/TMP`.toUpperCase());
+
+          data.unique_code = Ucode;
+        }
+
+        if (data.status === "draft") {
+          Ucode = await generatePricetagCode(tx.invoices, `DRAFT-INV/TMP`.toUpperCase());
 
           data.unique_code = Ucode;
         }
