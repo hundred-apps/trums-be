@@ -141,6 +141,7 @@ export class ServiceInvoices {
     const newVersion = await HandleVersion(existingData);
     const { invoice_items, files, reference_transaction, purchase_order_bank, ...data } = this;
     data.version = +newVersion;
+    let Ucode = "";
 
     // simpan path untuk rollback jika error
     savedFiles = files;
@@ -168,8 +169,6 @@ export class ServiceInvoices {
     try {
       const upsert = await ps.$transaction(async (tx) => {
         if (!data.unique_code && !existingData.unique_code) {
-          let Ucode = "";
-
           if (data.type === "out") {
             Ucode = await generatePricetagCode(tx.invoices, `INV/TMP`.toUpperCase());
           } else if (data.type === "in") {
@@ -178,9 +177,11 @@ export class ServiceInvoices {
             throw new Error("Invalid type for invoice (in or out)");
           }
 
-          if (data.status === "performa") {
-            Ucode = await generatePricetagCode(tx.invoices, `PERFM/TMP`.toUpperCase());
-          }
+          data.unique_code = Ucode;
+        }
+
+        if (data.status === "performa") {
+          Ucode = await generatePricetagCode(tx.invoices, `PERFM/TMP`.toUpperCase());
 
           data.unique_code = Ucode;
         }
