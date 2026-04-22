@@ -2372,6 +2372,7 @@ model files_invoice {
 
 enum status_invoice {
   draft
+  performa
   waiting
   approved
   rejected

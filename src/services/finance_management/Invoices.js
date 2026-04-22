@@ -169,6 +169,7 @@ export class ServiceInvoices {
       const upsert = await ps.$transaction(async (tx) => {
         if (!data.unique_code && !existingData.unique_code) {
           let Ucode = "";
+
           if (data.type === "out") {
             Ucode = await generatePricetagCode(tx.invoices, `INV/TMP`.toUpperCase());
           } else if (data.type === "in") {
@@ -176,6 +177,11 @@ export class ServiceInvoices {
           } else {
             throw new Error("Invalid type for invoice (in or out)");
           }
+
+          if (data.status === "performa") {
+            Ucode = await generatePricetagCode(tx.invoices, `PERFM/TMP`.toUpperCase());
+          }
+
           data.unique_code = Ucode;
         }
 
@@ -238,12 +244,20 @@ export class ServiceInvoices {
           data.pic_version = +(data.pic_version || findPic.version);
         }
 
+        // handle status
         if (data.status === "approved") {
           const approved = data.approved_by_id ? data.approved_by_id : data.created_by;
 
           const FindPeople = await validateEntity(tx, "people", approved, "Approved");
 
           data.approved_by_id = FindPeople.unique_id;
+          data.approved_by_name = data.approved_by_name ? data.approved_by_name : FindPeople.name;
+          data.approved_by_version = data.approved_by_version ? +data.approved_by_version : +FindPeople.version;
+        }
+
+        if (data.approved_by_id && !existingData) {
+          const FindPeople = await validateEntity(tx, "people", data.approved_by_id, "Approved");
+
           data.approved_by_name = data.approved_by_name ? data.approved_by_name : FindPeople.name;
           data.approved_by_version = data.approved_by_version ? +data.approved_by_version : +FindPeople.version;
         }
