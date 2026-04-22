@@ -168,29 +168,35 @@ export class ServiceInvoices {
 
     try {
       const upsert = await ps.$transaction(async (tx) => {
-        if (!data.unique_code && !existingData.unique_code) {
-          if (data.type === "out") {
-            Ucode = await generatePricetagCode(tx.invoices, `INV/TMP`.toUpperCase());
-          } else if (data.type === "in") {
-            Ucode = await generatePricetagCode(tx.invoices, `BILL/TMP`.toUpperCase());
-          } else {
-            throw new Error("Invalid type for invoice (in or out)");
-          }
+        // handle unique_code
+        const statusPrefixMap = {
+          draft: "DRAFT-INV/TMP",
+          performa: "PERFM-INV/TMP",
+        };
 
-          data.unique_code = Ucode;
+        const type = existingData ? existingData.type : data.type;
+
+        // prefix lama (ambil dari unique_code yang ada)
+        const oldCode = existingData?.unique_code || "";
+
+        // tentukan prefix baru
+        let newPrefix = statusPrefixMap[data.status];
+        if (!newPrefix) {
+          newPrefix = type === "out" ? "INV/TMP" : "BILL/TMP";
         }
 
-        if (data.status === "performa") {
-          Ucode = await generatePricetagCode(tx.invoices, `PERFM-INV/TMP`.toUpperCase());
+        newPrefix = newPrefix.toUpperCase();
 
-          data.unique_code = Ucode;
+        // cek apakah prefix berubah
+        const isPrefixChanged = !oldCode.startsWith(newPrefix);
+
+        const shouldRegenerate = (!data.unique_code && !existingData.unique_code) || isPrefixChanged;
+
+        if (shouldRegenerate) {
+          data.unique_code = await generatePricetagCode(tx.invoices, newPrefix);
         }
 
-        if (data.status === "draft") {
-          Ucode = await generatePricetagCode(tx.invoices, `DRAFT-INV/TMP`.toUpperCase());
-
-          data.unique_code = Ucode;
-        }
+        // END HANDLE UNIQUE CODE
 
         // Handle customer (contact)
         if (data.customer_id || data.customer_name) {
