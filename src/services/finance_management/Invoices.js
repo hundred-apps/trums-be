@@ -154,7 +154,7 @@ export class ServiceInvoices {
     if (data.billing_address_version) data.billing_address_version = +data.billing_address_version;
     if (data.received_date) data.received_date = +data.received_date;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
-    if (data.is_performa) data.is_performa = data.is_performa ? JSON.parse(data.is_performa) : false;
+    if (data.is_performa) data.is_performa = JSON.parse(data.is_performa);
     if (data.vendor_version) data.vendor_version = +data.vendor_version;
     if (data.customer_version) data.customer_version = +data.customer_version;
     if (data.paid_amount) data.paid_amount = +data.paid_amount;
