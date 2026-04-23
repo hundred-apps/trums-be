@@ -10,10 +10,11 @@ import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
 export const HelpeInvoiceRelation = async (existingData) => {
-  existingData.approved.position_name = existingData.approved.position.name ?? null;
+  if (existingData.approved) {
+    existingData.approved.position_name = existingData.approved.position?.name ?? null;
 
-  delete existingData.approved.position;
-
+    delete existingData.approved.position;
+  }
   await HelperInvoiceRefence(existingData);
   const findFiles = await HelperGetFiles("invoices", existingData.unique_id);
   existingData.files = findFiles;
