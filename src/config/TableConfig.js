@@ -1919,7 +1919,7 @@ const TableConfig = {
       // "vendor_id",
       "vendor_name",
       // "vendor_address_id",
-      "approved_name",
+      "approved_by_name",
       // "billing_address_id",
       // "account_id",
       "account_name",
