@@ -1939,7 +1939,15 @@ const TableConfig = {
       customer: true,
       vendor: true,
       pic: true,
-      approved: true,
+      approved: {
+        include: {
+          position: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       vendor_address: true,
       invoice_item: true,
       billing_address: true,
