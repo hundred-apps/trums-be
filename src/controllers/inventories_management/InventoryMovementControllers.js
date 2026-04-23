@@ -116,7 +116,7 @@ InventoryMovementControllers.get(`/inventory-movement-read/:uid?`, VerifyToken()
 
 InventoryMovementControllers.post(`/inventory-movement-by-so`, VerifyToken(), async (req, res) => {
   try {
-    const { uid_po, keyword = "", offset = 1, limit = 10 } = req.body;
+    const { uid_po, keyword = "", offset = 1, limit = 10, type = "so" } = req.body;
 
     // Validasi input
     if (!uid_po) {
@@ -138,7 +138,7 @@ InventoryMovementControllers.post(`/inventory-movement-by-so`, VerifyToken(), as
 
     const FindInquirySo = await InquiriesModel.findMany({
       where: {
-        reference: "so",
+        reference: type,
         reference_id: FindPo.unique_id,
       },
     });
