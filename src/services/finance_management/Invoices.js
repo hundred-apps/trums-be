@@ -27,10 +27,11 @@ export class ServiceInvoices {
   source_document = "";
   unique_code = "";
   total_amount = 0;
+  is_performa = false;
+
   customer_id = "";
   customer_name = "";
   customer_version = 0;
-
   vendor_id = "";
   vendor_name = "";
   vendor_version = 0;
@@ -153,6 +154,7 @@ export class ServiceInvoices {
     if (data.billing_address_version) data.billing_address_version = +data.billing_address_version;
     if (data.received_date) data.received_date = +data.received_date;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
+    if (data.is_performa) data.is_performa = data.is_performa ? JSON.parse(data.is_performa) : false;
     if (data.vendor_version) data.vendor_version = +data.vendor_version;
     if (data.customer_version) data.customer_version = +data.customer_version;
     if (data.paid_amount) data.paid_amount = +data.paid_amount;
@@ -169,33 +171,47 @@ export class ServiceInvoices {
     try {
       const upsert = await ps.$transaction(async (tx) => {
         // handle unique_code
-        const statusPrefixMap = {
-          draft: "DRAFT-INV/TMP",
-          performa: "PERFM-INV/TMP",
-        };
 
-        const type = existingData ? existingData.type : data.type;
+        if (!existingData || existingData?.is_performa === false) {
+          const statusPrefixMap = {
+            draft: "DRAFT-INV/TMP",
+            // performa: "PERFM-INV/TMP",
+          };
 
-        // prefix lama (ambil dari unique_code yang ada)
-        const oldCode = existingData?.unique_code || "";
+          const type = existingData ? existingData.type : data.type;
 
-        // tentukan prefix baru
-        let newPrefix = statusPrefixMap[data.status];
-        if (!newPrefix) {
-          newPrefix = type === "out" ? "INV/TMP" : "BILL/TMP";
+          // prefix lama
+          const oldCode = existingData?.unique_code || "";
+
+          let newPrefix;
+
+          // ✅ kondisi khusus
+          if (type === "in" && data.status === "draft") {
+            newPrefix = "DRAFT-BILL/TMP";
+          } else {
+            // default dari map
+            newPrefix = statusPrefixMap[data.status];
+
+            if (!newPrefix) {
+              newPrefix = type === "out" ? "INV/TMP" : "BILL/TMP";
+            }
+          }
+
+          newPrefix = newPrefix.toUpperCase();
+
+          // cek apakah prefix berubah
+          const isPrefixChanged = !oldCode.startsWith(newPrefix);
+
+          const shouldRegenerate = (!data.unique_code && !existingData.unique_code) || isPrefixChanged;
+
+          if (shouldRegenerate) {
+            data.unique_code = await generatePricetagCode(tx.invoices, newPrefix);
+          }
         }
 
-        newPrefix = newPrefix.toUpperCase();
-
-        // cek apakah prefix berubah
-        const isPrefixChanged = !oldCode.startsWith(newPrefix);
-
-        const shouldRegenerate = (!data.unique_code && !existingData.unique_code) || isPrefixChanged;
-
-        if (shouldRegenerate) {
-          data.unique_code = await generatePricetagCode(tx.invoices, newPrefix);
+        if (!existingData && data.is_performa) {
+          data.unique_code = await generatePricetagCode(tx.invoices, `PERFM-INV/TMP`.toUpperCase());
         }
-
         // END HANDLE UNIQUE CODE
 
         // Handle customer (contact)

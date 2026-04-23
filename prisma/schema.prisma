@@ -2286,8 +2286,8 @@ model bill_item {
 }
 
 model invoices {
-  id                      Int                @id @default(autoincrement())
-  unique_id               String?            @unique
+  id                      Int                    @id @default(autoincrement())
+  unique_id               String?                @unique
   reference               reference_invoice?
   reference_id            String?
   reference_number        String?
@@ -2316,25 +2316,25 @@ model invoices {
   approved_by_id          String?
   approved_by_name        String?
   approved_by_version     Int?
-
-  payment_term_id     String?
-  payment_term        payment_term_invoices?
-  payment_method      payment_method?
-  recipient_bank      String?
-  account_bank_name   String?
-  account_bank_number String?
-  subtotal            Float?                 @db.Double
-  status              status_invoice?        @default(draft)
-  received_date       Int?
-  type                type_invoice?
-  notes               String?                @db.Text
-  decision_note       String?                @db.Text
-  subject             String?                @db.Text
-  paid_amount         Float?                 @db.Double
-  created_at          Int
-  created_by          String
-  updated_at          Int
-  version             Int                    @default(1)
+  is_performa             Boolean?               @default(false)
+  payment_term_id         String?
+  payment_term            payment_term_invoices?
+  payment_method          payment_method?
+  recipient_bank          String?
+  account_bank_name       String?
+  account_bank_number     String?
+  subtotal                Float?                 @db.Double
+  status                  status_invoice?        @default(draft)
+  received_date           Int?
+  type                    type_invoice?
+  notes                   String?                @db.Text
+  decision_note           String?                @db.Text
+  subject                 String?                @db.Text
+  paid_amount             Float?                 @db.Double
+  created_at              Int
+  created_by              String
+  updated_at              Int
+  version                 Int                    @default(1)
 
   people          people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   customer        contacts?      @relation(fields: [customer_id], references: [unique_id], onDelete: Cascade)
