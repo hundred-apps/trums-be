@@ -28,6 +28,7 @@ export class ServiceInvoices {
   unique_code = "";
   total_amount = 0;
   is_performa = false;
+  is_termin = false;
 
   customer_id = "";
   customer_name = "";
@@ -156,6 +157,7 @@ export class ServiceInvoices {
     if (data.received_date) data.received_date = +data.received_date;
     if (data.is_tempo) data.is_tempo = data.is_tempo ? JSON.parse(data.is_tempo) : false;
     if (data.is_performa) data.is_performa = JSON.parse(data.is_performa);
+    if (data.is_termin) data.is_termin = JSON.parse(data.is_termin);
     if (data.vendor_version) data.vendor_version = +data.vendor_version;
     if (data.customer_version) data.customer_version = +data.customer_version;
     if (data.paid_amount) data.paid_amount = +data.paid_amount;

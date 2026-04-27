@@ -2325,6 +2325,7 @@ model invoices {
   approved_by_name        String?
   approved_by_version     Int?
   is_performa             Boolean?               @default(false)
+  is_termin               Boolean?               @default(false)
   payment_term_id         String?
   payment_term            payment_term_invoices?
   payment_method          payment_method?
