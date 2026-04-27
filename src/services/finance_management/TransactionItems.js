@@ -116,7 +116,7 @@ export class ServiceTransactionItems {
       if (data.price_per_unit) data.price_per_unit = +data.price_per_unit;
       if (data.amount) data.amount = +data.amount;
 
-      if (data.reference === "invoice") {
+      if (data.reference_id) {
         // cek invoice sekarang
         const findInvoice = await tx.invoices.findUnique({
           where: { unique_id: data.reference_id },
