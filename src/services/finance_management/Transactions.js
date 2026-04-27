@@ -50,6 +50,7 @@ export class ServiceTransactions {
   version = 1;
   transaction_items = [];
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -123,7 +124,7 @@ export class ServiceTransactions {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     let savedFiles = [];
-    const { transaction_items, files, ...data } = this;
+    const { transaction_items, files, type_file, ...data } = this;
     data.version = +newVersion;
     try {
       // simpan path untuk rollback jika error
@@ -217,7 +218,7 @@ export class ServiceTransactions {
       }
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "transactions");
+      await HelperInsertFiles(tx, files, result, "transactions", type_file);
 
       if (transaction_items?.length > 0) {
         for (const dataItem of transaction_items) {

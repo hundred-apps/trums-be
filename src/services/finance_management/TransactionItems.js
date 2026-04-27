@@ -20,6 +20,7 @@ export class ServiceTransactionItems {
   amount = 0;
   created_by = "";
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -100,7 +101,7 @@ export class ServiceTransactionItems {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
-      const { files, ...data } = this;
+      const { files, type_file, ...data } = this;
       savedFiles = files;
 
       data.version = +newVersion;
@@ -135,7 +136,7 @@ export class ServiceTransactionItems {
       }
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "transaction_items");
+      await HelperInsertFiles(tx, files, result, "transaction_items", type_file);
 
       // insert log
       const dataLog = {

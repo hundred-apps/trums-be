@@ -44,6 +44,7 @@ export class ServicesInventoryMovementItem {
   created_by = "";
   item_request_trail = [];
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -104,7 +105,7 @@ export class ServicesInventoryMovementItem {
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
       let type;
-      const { item_request_trail, files, ...data } = this;
+      const { item_request_trail, files, type_file, ...data } = this;
       data.version = +newVersion;
       savedFiles = files;
 
@@ -261,7 +262,7 @@ export class ServicesInventoryMovementItem {
       if (!result) throw new Error(`Failed to upsert  ${result}`);
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "inventory_movement_item");
+      await HelperInsertFiles(tx, files, result, "inventory_movement_item", type_file);
 
       // handle items request trail
       if (item_request_trail && item_request_trail?.length >= 1) {

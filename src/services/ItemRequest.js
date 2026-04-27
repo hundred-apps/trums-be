@@ -37,6 +37,7 @@ export class ServicesItemRequest {
   rejected_qty = 0;
   remaining_qty = 0;
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -116,7 +117,7 @@ export class ServicesItemRequest {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { item_request_trail, files, ...data } = this;
+    const { item_request_trail, files, type_file, ...data } = this;
     data.version = +newVersion;
 
     savedFiles = files;
@@ -209,7 +210,7 @@ export class ServicesItemRequest {
       }
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "item_request");
+      await HelperInsertFiles(tx, files, result, "item_request", type_file);
 
       // Insert log
       await this.insertLog({

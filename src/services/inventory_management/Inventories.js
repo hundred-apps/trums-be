@@ -40,6 +40,7 @@ export class ServicesInventories {
   created_by = "";
   type = "";
   files = [];
+  type_file = "";
   version = 0;
 
   constructor(data) {
@@ -143,7 +144,7 @@ export class ServicesInventories {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
-      const { files, ...data } = this;
+      const { files, type_file, ...data } = this;
 
       data.version = +newVersion;
       savedFiles = files;
@@ -313,7 +314,7 @@ export class ServicesInventories {
       if (!result.unique_id) throw new Error(`Failed to upsert ${result}`);
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "inventories");
+      await HelperInsertFiles(tx, files, result, "inventories", type_file);
 
       // Insert log
       await this.insertLog({

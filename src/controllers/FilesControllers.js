@@ -14,16 +14,23 @@ const model = FilesModel;
 FilesControllers.post(`/file-create`, UploadFile.single("file"), async (req, res) => {
   try {
     var file = await req.file;
+    const data = await req.body;
 
-    const data = {
+    const dataFile = {
       unique_id: file.filename.split(".")[0],
       filename: file.filename,
       mime_type: file.mimetype,
+      filename_original: file.originalname,
+      reference: data.reference ?? null,
+      reference_id: data.reference_id ?? null,
+      type: data.type ?? null,
       image_path: "/files",
     };
 
-    const files = await new ServicesFiles(data);
-    const upsert = await files.upsert();
+    const files = await new ServicesFiles(dataFile);
+    const upsert = await ps.$transaction(async (tx) => {
+      return await files.upsert(tx);
+    });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

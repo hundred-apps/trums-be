@@ -60,6 +60,7 @@ export class ServicesCanvassingVendor {
   reference_transaction = [];
   location_id = ""; //kebutuhan pricetag
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -155,7 +156,7 @@ export class ServicesCanvassingVendor {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { canvassing_vendor_tax, reference_transaction, files, ...data } = await this;
+    const { canvassing_vendor_tax, reference_transaction, files, type_file, ...data } = await this;
     data.version = +newVersion;
     savedFiles = files;
 
@@ -310,7 +311,7 @@ export class ServicesCanvassingVendor {
       }
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "canvassing_vendor");
+      await HelperInsertFiles(tx, files, result, "canvassing_vendor", type_file);
 
       // handle reference_transaction
       await HelperRefrenceTransaction(tx, reference_transaction, data, "canvassing_vendor");

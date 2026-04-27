@@ -31,6 +31,7 @@ export class ServicesInspection {
   inspection_item = [];
   checklist = [];
   files = [];
+  type_file = "";
   created_by = "";
 
   constructor(data) {
@@ -124,7 +125,7 @@ export class ServicesInspection {
     try {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
-      var { inspection_item, checklist, files, ...dataWithOutInspectionItem } = this;
+      var { inspection_item, checklist, files, type_file, ...dataWithOutInspectionItem } = this;
       const newVersion = await HandleVersion(existingData);
       dataWithOutInspectionItem.version = +newVersion;
 
@@ -184,7 +185,7 @@ export class ServicesInspection {
         if (!result) throw new Error(`Failed to upsert ${result}`);
 
         // handle file
-        await HelperInsertFiles(tx, files, result, "inspections");
+        await HelperInsertFiles(tx, files, result, "inspections", type_file);
 
         // Insert log
         const logData = {

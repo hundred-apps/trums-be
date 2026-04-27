@@ -2,7 +2,7 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import FilesModel from "../models/FilesModel";
 import { ServicesFiles } from "../services/Files";
 
-export const HelperInsertFiles = async (tx, files, data, reference) => {
+export const HelperInsertFiles = async (tx, files, data, reference, type) => {
   var result = [];
 
   if (!reference) throw new Error("insert files error : reference is required");
@@ -15,6 +15,7 @@ export const HelperInsertFiles = async (tx, files, data, reference) => {
         filename: dataFIles.filename,
         filename_original: dataFIles.originalname,
         mime_type: dataFIles.mimetype,
+        type: dataFIles.type,
         image_path: "/files",
       };
 

@@ -43,6 +43,7 @@ export class ServicesMaintenances {
   maintenance_jobs = [];
   checklist = [];
   files = [];
+  type_file = "";
   version = 0;
   created_by = "";
 
@@ -124,7 +125,7 @@ export class ServicesMaintenances {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
-      const { maintenance_items, maintenance_jobs, checklist, files, ...dataMaintenances } = await this;
+      const { maintenance_items, maintenance_jobs, checklist, files, type_file, ...dataMaintenances } = await this;
       dataMaintenances.version = +newVersion;
       savedFiles = files;
 
@@ -223,7 +224,7 @@ export class ServicesMaintenances {
         }
 
         // handle file
-        await HelperInsertFiles(tx, files, result, "maintenances");
+        await HelperInsertFiles(tx, files, result, "maintenances", type_file);
 
         // handle maintenance item
         if (maintenance_items?.length > 0) {

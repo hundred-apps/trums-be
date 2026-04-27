@@ -35,6 +35,7 @@ export class ServicesCanvassing {
   created_by = "";
   canvassing_item = [];
   files = [];
+  type_file = "";
   reference_transaction = [];
   payment_terms = [];
 
@@ -124,6 +125,7 @@ export class ServicesCanvassing {
     const {
       canvassing_items,
       files,
+      type_file,
       canvassing_items_vendor_summery,
       reference_transaction,
       payment_terms,
@@ -166,7 +168,7 @@ export class ServicesCanvassing {
       await HelperRefrenceTransaction(tx, reference_transaction, dataWithOutItem, "canvassing");
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "canvassing");
+      await HelperInsertFiles(tx, files, result, "canvassing", type_file);
 
       // handle canvassing_items
       // handle canvassing_items

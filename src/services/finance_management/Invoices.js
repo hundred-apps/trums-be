@@ -71,6 +71,7 @@ export class ServiceInvoices {
   created_by = "";
   invoice_items = [];
   files = [];
+  type_file = "";
   reference_transaction = [];
   purchase_order_bank = [];
 
@@ -140,7 +141,7 @@ export class ServiceInvoices {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { invoice_items, files, reference_transaction, purchase_order_bank, ...data } = this;
+    const { invoice_items, files, reference_transaction, purchase_order_bank, type_file, ...data } = this;
     data.version = +newVersion;
     let Ucode = "";
 
@@ -336,7 +337,7 @@ export class ServiceInvoices {
         }
 
         // handle file
-        await HelperInsertFiles(tx, files, result, "invoices");
+        await HelperInsertFiles(tx, files, result, "invoices", type_file);
 
         // insert log
         const dataLog = {

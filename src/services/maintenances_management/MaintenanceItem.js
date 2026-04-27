@@ -30,6 +30,7 @@ export class ServiceMaintenanceItem {
   status = "";
   created_by = "";
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -97,7 +98,7 @@ export class ServiceMaintenanceItem {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
-      const { files, ...data } = this;
+      const { files, type_file, ...data } = this;
 
       data.version = +newVersion;
       savedFiles = files;
@@ -162,7 +163,7 @@ export class ServiceMaintenanceItem {
       if (!result) throw new Error(`Failed to upsert result`);
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "maintenance_item");
+      await HelperInsertFiles(tx, files, result, "maintenance_item", type_file);
 
       const dataLog = {
         dataLog: data,

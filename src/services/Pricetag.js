@@ -41,6 +41,7 @@ export class ServicePriceTag {
   pricetag_item = [];
   condition = [];
   files = [];
+  type_file = "";
   payment_terms = [];
   ref_trans_adj = [];
 
@@ -112,7 +113,7 @@ export class ServicePriceTag {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { pricetag_item, condition, ref_trans_adj, payment_terms, files, ...data } = await this;
+    const { pricetag_item, condition, ref_trans_adj, payment_terms, files, type_file, ...data } = await this;
     data.version = +newVersion;
     savedFiles = files;
 
@@ -169,7 +170,7 @@ export class ServicePriceTag {
 
       // handle file
       if (files && files.length > 0) {
-        const upsertFiles = await HelperInsertFiles(tx, files, data, "pricetag");
+        const upsertFiles = await HelperInsertFiles(tx, files, data, "pricetag", type_file);
 
         if (data.reference === "document") {
           if (upsertFiles[0].success) {

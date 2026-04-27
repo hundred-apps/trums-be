@@ -316,11 +316,19 @@ model files {
   filename_original String?
   mime_type         String
   image_path        String
+  type              String?
   created_at        Int
 
   //relasi
   people       people?
   recruitments recruitments[]
+}
+
+enum type_files {
+  logo
+  kop_surat
+  stempel
+  tanda_tangan
 }
 
 enum reference_files {

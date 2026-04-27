@@ -62,6 +62,7 @@ export class HandlePurchaseOrder {
   ref_trans_adj = [];
   purchase_order_bank = [];
   files = [];
+  type_file = "";
   created_by = "";
   payment_terms = [];
 
@@ -136,7 +137,8 @@ export class HandlePurchaseOrder {
     let savedFiles = [];
 
     try {
-      const { item, item_request_trail, files, ref_trans_adj, purchase_order_bank, payment_terms, ...data } = this;
+      const { item, item_request_trail, files, type_file, ref_trans_adj, purchase_order_bank, payment_terms, ...data } =
+        this;
       const timestamp = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
@@ -224,7 +226,7 @@ export class HandlePurchaseOrder {
         await HelperRefrenceTransaction(tx, ref_trans_adj, data, "po");
 
         // handle file
-        await HelperInsertFiles(tx, files, upsertResult, "purchase_order");
+        await HelperInsertFiles(tx, files, upsertResult, "purchase_order", type_file);
 
         await this.#createLog(tx, {
           dataLog: data,

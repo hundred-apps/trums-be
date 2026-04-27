@@ -19,6 +19,7 @@ export class ServicesInspectionItem {
   condition = "";
   created_by = "";
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -67,7 +68,7 @@ export class ServicesInspectionItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { files, ...data } = this;
+    const { files, type_file, ...data } = this;
     data.version = +newVersion;
 
     savedFiles = files;
@@ -122,7 +123,7 @@ export class ServicesInspectionItem {
       }
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "inspection_item");
+      await HelperInsertFiles(tx, files, result, "inspection_item", type_file);
 
       // insert log
       const dataLog = {

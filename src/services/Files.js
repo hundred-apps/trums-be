@@ -16,6 +16,7 @@ export class ServicesFiles {
   filename_original = "";
   mime_type = "";
   image_path = "";
+  type = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -72,6 +73,11 @@ export class ServicesFiles {
   async upsert(tx) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
+    const typeEnum = ["logo", "kop_surat", "stempel", "tanda_tangan"];
+
+    if (!this.type || !typeEnum.includes(this.type)) {
+      throw new Error("Type wajib dan harus salah satu dari: " + typeEnum.join(", "));
+    }
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

@@ -26,6 +26,7 @@ export class ServicePurchaseRequest {
   created_by = "";
   // purchase_request_items = [];
   files = [];
+  type_file = "";
   item_request_trail = [];
 
   constructor(data) {
@@ -106,7 +107,7 @@ export class ServicePurchaseRequest {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
-      const { purchase_request_items, files, item_request_trail, ...data } = this;
+      const { purchase_request_items, files, type_file, item_request_trail, ...data } = this;
       data.version = +newVersion;
 
       // simpan path untuk rollback jika error
@@ -153,7 +154,7 @@ export class ServicePurchaseRequest {
       }
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "purchase_request");
+      await HelperInsertFiles(tx, files, result, "purchase_request", type_file);
 
       // handle items
       // if (purchase_request_items && purchase_request_items?.length >= 1) {

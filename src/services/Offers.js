@@ -39,6 +39,7 @@ export class ServiceOffers {
   location_version = 0;
   offer_item_vendor = [];
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -112,7 +113,7 @@ export class ServiceOffers {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     let savedFiles = [];
-    const { offer_item_vendor, files, ...dataOffers } = this;
+    const { offer_item_vendor, files, type_file, ...dataOffers } = this;
     dataOffers.version = +newVersion;
 
     // simpan path untuk rollback jika error
@@ -167,7 +168,7 @@ export class ServiceOffers {
       if (!result) throw new Error(`Failed to upsert  ${result}`);
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "offers");
+      await HelperInsertFiles(tx, files, result, "offers", type_file);
 
       if (offer_item_vendor) {
         const BATCH_SIZE = 50;

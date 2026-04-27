@@ -42,6 +42,7 @@ export class ServicesInventoryMovement {
   created_by = "";
   movement_item = [];
   files = [];
+  type_file = "";
   note = "";
 
   constructor(data) {
@@ -106,7 +107,7 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const { movement_item, files, description, ...data } = await this;
+    const { movement_item, files, type_file, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
     let savedFiles = files;
@@ -186,7 +187,7 @@ export class ServicesInventoryMovement {
           }
 
           // handle file
-          await HelperInsertFiles(tx, files, result, "inventory_movement");
+          await HelperInsertFiles(tx, files, result, "inventory_movement", type_file);
 
           // update inventory_movement_item dan quantity
           if (movement_item) {

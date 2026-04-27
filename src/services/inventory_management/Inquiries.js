@@ -39,6 +39,7 @@ export class ServicesInquiries {
   created_by = "";
   item_request = [];
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -146,7 +147,7 @@ export class ServicesInquiries {
     try {
       const generateDate = await GenerateDate();
       const existingData = await this.get(relation);
-      let { item_request, files, ...dataInquiries } = this;
+      let { item_request, files, type_file, ...dataInquiries } = this;
       const newVersion = await HandleVersion(existingData);
       dataInquiries.version = +newVersion;
 
@@ -260,7 +261,7 @@ export class ServicesInquiries {
       }
 
       // handle file
-      await HelperInsertFiles(tx, files, result, "inquiries");
+      await HelperInsertFiles(tx, files, result, "inquiries", type_file);
 
       // Insert log
       const logData = {
