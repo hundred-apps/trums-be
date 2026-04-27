@@ -108,7 +108,7 @@ export class ServiceAddress {
       // if (!this.contact_id) throw new Error(`contact id harus di isi`);
       if (!this.contact_name) throw new Error(`contact name harus di isi`);
       if (!this.address_name) throw new Error(`address name harus di isi`);
-      if (!this.village_id) throw new Error(`village id harus di isi`);
+      // if (!this.village_id) throw new Error(`village id harus di isi`);
     }
 
     if (!this.unique_id) {
