@@ -84,7 +84,7 @@ export class ServicesFiles {
       this.unique_id = generateId;
     }
 
-    if (existingData) {
+    if (!existingData) {
       if (!this.reference) throw new Error("reference is required ");
       if (!this.reference_id) throw new Error("reference_id is required ");
     }
