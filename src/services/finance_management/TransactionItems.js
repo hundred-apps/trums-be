@@ -5,6 +5,7 @@ import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/Han
 import { HandleVersion } from "../../libs/HandleVersion";
 import TransactionItemsModel from "../../models/finance_management/TransactionItemsModel";
 import { HandleLog } from "../Log";
+import { ServiceInvoices } from "./Invoices";
 
 const model = TransactionItemsModel;
 
@@ -114,6 +115,45 @@ export class ServiceTransactionItems {
       if (data.quantity) data.quantity = +data.quantity;
       if (data.price_per_unit) data.price_per_unit = +data.price_per_unit;
       if (data.amount) data.amount = +data.amount;
+
+      if (data.reference === "invoice") {
+        // cek invoice sekarang
+        const findInvoice = await tx.invoices.findUnique({
+          where: { unique_id: data.reference_id },
+        });
+
+        if (!findInvoice) {
+          throw new Error("Invoice tidak ditemukan");
+        }
+
+        // track pembayaran invoice apakah pernah ada bayar
+        const PaymentInvoiceBefore = await tx.transaction_items.findMany({
+          where: { reference_id: data.reference_id },
+        });
+
+        // jumlahkan pembayaran sebelumnya
+        let totalBefore = 0;
+
+        if (PaymentInvoiceBefore.length > 0) {
+          totalBefore = PaymentInvoiceBefore.reduce((acc, item) => {
+            return acc + (item.amount || 0);
+          }, 0);
+        }
+
+        // total setelah pembayaran sekarang
+        const totalNow = totalBefore + (data.amount || 0);
+
+        // cek apakah sudah lunas
+        if (Math.round(totalNow) >= Math.round(findInvoice.paid_amount)) {
+          const dataInvoice = {
+            unique_id: data.reference_id,
+            status: "paid",
+            created_by: data.created_by,
+          };
+
+          const updateInvoice = await new ServiceInvoices(dataInvoice).upsert();
+        }
+      }
 
       // upsert
       const result = await tx.transaction_items.upsert({
