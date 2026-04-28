@@ -91,8 +91,8 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
         quantityAdjustment = Number(e.quantity);
       }
     } else {
-      // quantityAdjustment = 0;
-      quantityAdjustment = Number(e.quantity);
+      quantityAdjustment = 0;
+      // quantityAdjustment = Number(e.quantity);
     }
   }
 
@@ -127,15 +127,15 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
           quantityAdjustment = newQty - oldQty;
         }
       } else {
-        // quantityAdjustment = 0;
-        quantityAdjustment = Number(e.quantity);
+        quantityAdjustment = 0;
+        // quantityAdjustment = Number(e.quantity);
       }
     }
 
     // 🔥 PENDING → PENDING
     else {
-      // quantityAdjustment = 0;
-      quantityAdjustment = Number(e.quantity);
+      quantityAdjustment = 0;
+      // quantityAdjustment = Number(e.quantity);
     }
   }
 
