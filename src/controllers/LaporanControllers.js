@@ -349,43 +349,41 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
         };
       }
 
-      let amount = inv.total_amount || 0;
-
-      if (days >= 0 && days <= 30) {
-        target[customerId]["0"] += amount;
-        targetTotal["0"] += amount;
-      } else if (days > 30 && days <= 60) {
-        target[customerId]["30"] += amount;
-        targetTotal["30"] += amount;
-      } else if (days > 60 && days <= 90) {
-        target[customerId]["60"] += amount;
-        targetTotal["60"] += amount;
-      } else if (days > 90) {
-        target[customerId]["90"] += amount;
-        targetTotal["90"] += amount;
-      }
-
-      target[customerId].total += amount;
-
-      let piutang = 0;
+      // Hitung sisa (amount yang belum dibayar) untuk semua tipe
       const typeMap = { in: "expense", out: "income" };
 
-      if (!typeMap[inv.type]) continue;
+      let effectiveAmount = inv.total_amount || 0; // default: pakai full amount
 
-      const findTransactionItem = await TransactionItemsModel.findFirst({
-        where: {
-          reference_id: inv.unique_id,
-          transaction: { type: typeMap[inv.type] },
-        },
-        select: { amount: true },
-      });
+      if (typeMap[inv.type]) {
+        const findTransactionItem = await TransactionItemsModel.findFirst({
+          where: {
+            reference_id: inv.unique_id,
+            transaction: { type: typeMap[inv.type] },
+          },
+          select: { amount: true },
+        });
 
-      const transaksiAmount = findTransactionItem?.amount || 0;
-      const sisa = (inv.total_amount || 0) - transaksiAmount;
+        const transaksiAmount = findTransactionItem?.amount || 0;
+        effectiveAmount = (inv.total_amount || 0) - transaksiAmount; // sisa belum bayar
+      }
 
-      if (inv.type === "out") piutang += sisa;
+      // Gunakan effectiveAmount secara konsisten untuk bucket DAN total
+      if (days >= 0 && days <= 30) {
+        target[customerId]["0"] += effectiveAmount;
+        targetTotal["0"] += effectiveAmount;
+      } else if (days > 30 && days <= 60) {
+        target[customerId]["30"] += effectiveAmount;
+        targetTotal["30"] += effectiveAmount;
+      } else if (days > 60 && days <= 90) {
+        target[customerId]["60"] += effectiveAmount;
+        targetTotal["60"] += effectiveAmount;
+      } else if (days > 90) {
+        target[customerId]["90"] += effectiveAmount;
+        targetTotal["90"] += effectiveAmount;
+      }
 
-      targetTotal.total += amount - piutang;
+      target[customerId].total += effectiveAmount;
+      targetTotal.total += effectiveAmount;
     }
 
     // Fungsi sort array by column
