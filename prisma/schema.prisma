@@ -316,7 +316,7 @@ model files {
   filename_original String?
   mime_type         String
   image_path        String
-  type              String?
+  type              type_files?
   created_at        Int
 
   //relasi
@@ -329,6 +329,7 @@ enum type_files {
   kop_surat
   stempel
   tanda_tangan
+  faktur_pajak
 }
 
 enum reference_files {
@@ -2388,6 +2389,7 @@ enum status_invoice {
   paid
   unpaid
   received
+  release
 }
 
 enum type_invoice {
