@@ -52,13 +52,19 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
       let m;
 
       if (f.fieldname === "files") {
-        rootFiles.push(f);
+        rootFiles.push({
+          ...f,
+          type: req.body.files?.[index]?.type || null,
+        });
         continue;
       }
 
       m = f.fieldname.match(/^files\[(\d+)\]$/);
       if (m) {
-        rootFiles.push(f);
+        rootFiles.push({
+          ...f,
+          type: req.body.files?.[index]?.type || null,
+        });
         continue;
       }
 
@@ -108,7 +114,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, r
     const filter = req.body;
 
     const data = {
-      unique_id: uid,
+      id: uid,
       page,
       limit,
       filter,

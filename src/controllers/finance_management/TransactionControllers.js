@@ -26,21 +26,41 @@ TransactionsControllers.post(`/transaction-create`, UploadFile.any("files"), Ver
     for (const f of files) {
       let m;
 
+      // ===== ROOT FILES =====
       if (f.fieldname === "files") {
-        rootFiles.push(f);
+        const index = rootFiles.length;
+
+        rootFiles.push({
+          ...f,
+          type: req.body.files?.[index]?.type || null,
+        });
+
         continue;
       }
 
       m = f.fieldname.match(/^files\[(\d+)\]$/);
       if (m) {
-        rootFiles.push(f);
+        const index = Number(m[1]);
+
+        rootFiles[index] = {
+          ...f,
+          type: req.body.files?.[index]?.type || null,
+        };
+
         continue;
       }
 
-      // ✅ transaction_items[i][files]
+      // ===== ITEM FILES =====
+      // transaction_items[0][files]
       m = f.fieldname.match(/^transaction_items\[(\d+)\]\[files\]$/);
       if (m) {
-        (itemFiles[m[1]] ??= []).push(f);
+        const itemIdx = Number(m[1]);
+        const fileIdx = itemFiles[itemIdx]?.length ?? 0;
+
+        (itemFiles[itemIdx] ??= []).push({
+          ...f,
+          type: req.body.transaction_items?.[itemIdx]?.files?.[fileIdx]?.type || null,
+        });
 
         continue;
       }
