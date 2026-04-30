@@ -2151,10 +2151,11 @@ enum type_accounts_finance {
 }
 
 model transactions {
-  unique_id   String                   @id @unique
-  unique_code String?                  @unique
-  type        type_transction_finance?
-  date        Int?
+  unique_id      String                   @id @unique
+  unique_code    String?                  @unique
+  type           type_transction_finance?
+  date           Int?
+  payment_method payment_method?
 
   recipient_bank         String?
   recipient_bank_version Int?

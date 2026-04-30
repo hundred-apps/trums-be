@@ -20,6 +20,7 @@ export class ServiceTransactions {
   date = 0;
   description = "";
   amount = 0;
+  payment_method = "";
 
   recipient_bank = "";
   recipient_bank_version = 0;
