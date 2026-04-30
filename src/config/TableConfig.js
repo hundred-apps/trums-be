@@ -1360,7 +1360,7 @@ const TableConfig = {
   purchase_request: {
     oneToMany: [],
     oneToOne: ["people"],
-    searchFields: ["unique_id", "unique_code", "source_document", "requester_id"],
+    searchFields: ["unique_id", "unique_code", "source_document", "requester_id", "requester.name"],
     model: PurchaseRequestModel,
     includes: {
       // purchase_request_items: {
