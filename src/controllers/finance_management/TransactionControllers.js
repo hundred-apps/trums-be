@@ -6,6 +6,9 @@ import UploadFile from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import { HelperSetupFiles } from "../../helper/HelperFiles";
+import cleanObject from "../../libs/CleanObject";
+import { HelperInvoiceRefence } from "../../helper/HelperInvoice";
 
 const TransactionsControllers = express.Router();
 
@@ -20,57 +23,12 @@ TransactionsControllers.post(`/transaction-create`, UploadFile.any("files"), Ver
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const rootFiles = []; // files[i]
-    const itemFiles = {}; // { itemIdx: [files] }
-
-    for (const f of files) {
-      let m;
-
-      // ===== ROOT FILES =====
-      if (f.fieldname === "files") {
-        const index = rootFiles.length;
-
-        rootFiles.push({
-          ...f,
-          type: req.body.files?.[index]?.type || null,
-        });
-
-        continue;
-      }
-
-      m = f.fieldname.match(/^files\[(\d+)\]$/);
-      if (m) {
-        const index = Number(m[1]);
-
-        rootFiles[index] = {
-          ...f,
-          type: req.body.files?.[index]?.type || null,
-        };
-
-        continue;
-      }
-
-      // ===== ITEM FILES =====
-      // transaction_items[0][files]
-      m = f.fieldname.match(/^transaction_items\[(\d+)\]\[files\]$/);
-      if (m) {
-        const itemIdx = Number(m[1]);
-        const fileIdx = itemFiles[itemIdx]?.length ?? 0;
-
-        (itemFiles[itemIdx] ??= []).push({
-          ...f,
-          type: req.body.transaction_items?.[itemIdx]?.files?.[fileIdx]?.type || null,
-        });
-
-        continue;
-      }
-    }
-
+    const { rootFiles, itemFilesMap } = await HelperSetupFiles(files, req.body, ["transaction_items"]);
     data.files = rootFiles;
 
     data.transaction_items = (data.transaction_items || []).map((item, i) => ({
       ...item,
-      files: itemFiles[i] || [],
+      files: itemFilesMap["transaction_items"]?.[i] || [],
     }));
 
     const transaction = await new ServiceTransactions(data);
@@ -152,6 +110,174 @@ TransactionsControllers.post(`/transaction-delete`, VerifyToken(), async (req, r
     res.status(500).json({
       success: false,
       error: error.message,
+    });
+  }
+});
+
+TransactionsControllers.post(`/search-financial-data`, VerifyToken(), async (req, res) => {
+  try {
+    const clean = cleanObject(req.body);
+
+    const { keyword, sort = "desc", limit = 10, offset = 1 } = clean;
+
+    const skip = (+offset - 1) * +limit;
+
+    // 🔍 WHERE dynamic
+    let whereAdjTrans = {};
+    let whereCatalogues = {};
+    let whereInvoices = {};
+
+    if (keyword) {
+      whereAdjTrans = {
+        name: {
+          contains: keyword,
+        },
+      };
+
+      whereCatalogues = {
+        name: {
+          contains: keyword,
+        },
+      };
+
+      whereInvoices = {
+        AND: [
+          {
+            reference: {
+              not: null,
+            },
+          },
+          {
+            reference_id: {
+              not: null,
+            },
+          },
+          ...(keyword
+            ? [
+                {
+                  OR: [
+                    {
+                      unique_code: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      customer_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      vendor_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      account_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      pic_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      approved_by_name: {
+                        contains: keyword,
+                      },
+                    },
+                  ],
+                },
+              ]
+            : []),
+        ],
+      };
+    }
+
+    // 🚀 Query
+    const [adjustment, catalogues, invoices] = await Promise.all([
+      ps.adjustments_transaction.findMany({ where: whereAdjTrans }),
+      ps.catalogues.findMany({ where: whereCatalogues }),
+      ps.invoices.findMany({ where: whereInvoices }),
+    ]);
+
+    // 🧠 Mapping + normalize date
+    const combined = [
+      ...adjustment.map((i) => ({
+        unique_id: i.unique_id,
+        type: "adjustment_transaction",
+        name: i.name || null,
+        reference: i,
+        created_at: i.created_at ? new Date(i.created_at) : new Date(0),
+      })),
+      ...catalogues.map((i) => ({
+        unique_id: i.unique_id,
+        type: "catalogues",
+        name: i.name || null,
+        reference: i,
+        created_at: i.created_at ? new Date(i.created_at) : new Date(0),
+      })),
+      ...invoices.map((i) => ({
+        unique_id: i.unique_id,
+        type: "invoices",
+        name: null,
+        reference: i,
+        created_at: i.created_at ? new Date(i.created_at) : new Date(0),
+      })),
+    ];
+
+    // 🔃 SORT
+    // combined.sort((a, b) => {
+    //   const aTime = a.created_at.getTime();
+    //   const bTime = b.created_at.getTime();
+
+    //   if (aTime === bTime) {
+    //     if (a.type === "adjustment_transaction") return -1;
+    //     if (b.type === "adjustment_transaction") return 1;
+    //     return 0;
+    //   }
+
+    //   return sort === "asc" ? aTime - bTime : bTime - aTime;
+    // });
+
+    // 📄 PAGINATION
+    const paginated = combined.slice(skip, skip + +limit);
+
+    const total = combined.length;
+
+    // ❗ remove created_at
+    const rawData = paginated.map(({ created_at, ...rest }) => rest);
+
+    // 🚀 Inject HelperInvoiceRefence (PARALLEL)
+    const finalData = await Promise.all(
+      rawData.map(async (item) => {
+        if (item.type === "invoices") {
+          const ref = await HelperInvoiceRefence(item.reference);
+
+          delete ref.history_payment;
+
+          return {
+            ...item,
+            // data_reference: ref?.data_reference || null,
+          };
+        }
+
+        return item;
+      }),
+    );
+
+    const extra = {
+      current_page: +offset,
+      total_page: Math.ceil(total / +limit),
+      total_data: total,
+      data: finalData,
+    };
+
+    await BaseResponse(res, 200, req.result_token, finalData, "berhasil", true, extra);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
     });
   }
 });
