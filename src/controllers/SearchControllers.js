@@ -16,6 +16,13 @@ import { StatisticInvoices } from "../statistic/StatisticInvoices";
 import { StatisticTransactions } from "../statistic/StatisticTransactions";
 import { StatisticInventories } from "../statistic/StatisticInventories";
 import { StatisticPenjualan } from "../statistic/StatisticPenjualan";
+import CataloguesModel from "../models/CataloguesModel";
+import Elastic from "../config/ElasticSearch";
+import { HelperGetFiles } from "../helper/HelperFiles";
+import { buildSearchV2Query } from "../helper/HelperSearchV2";
+import { GetAllProductTrumecs } from "../services/ExternalApi";
+import ps from "../models/PrismaModel";
+import { HelperInvoiceRefence } from "../helper/HelperInvoice";
 
 const SearchControllers = express.Router();
 
@@ -273,4 +280,250 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
     });
   }
 });
+
+SearchControllers.post("/search-v2", async (req, res) => {
+  try {
+    let { q, page = 1, limit = 10, table } = await req.body;
+    // let ProducTrumecs = [];
+    const FindProductTrumecs = await GetAllProductTrumecs(q, page, limit);
+
+    // if (FindProductTrumecs.data.length > 0) {
+    //   for (const e of FindProductTrumecs.data) {
+    //     ProducTrumecs.push({
+    //       name: e.tittle,
+    //       sn: e.partnumber,
+    //       price: e.price,
+    //       unit: e.unit,
+    //       brand: e.brand !== "other" ? e.brand : null,
+    //       store: e.store,
+    //     });
+    //   }
+    // }
+
+    page = Number(page);
+    limit = Number(limit);
+
+    if (!table) {
+      return res.status(404).json({
+        success: false,
+        message: "table harus di isi",
+      });
+    }
+
+    const from = (page - 1) * limit;
+
+    const query = buildSearchV2Query({
+      table,
+      q,
+    });
+
+    if (!query.success) {
+      return res.status(404).json({
+        success: false,
+        message: query.message,
+      });
+    }
+
+    const result = await Elastic.search({
+      index: table,
+      from,
+      size: limit,
+      query: query.message,
+    });
+
+    const data = result.hits.hits.map((item) => ({
+      id: item._id,
+      score: item._score,
+      ...item._source,
+    }));
+
+    const total = result.hits.total.value;
+
+    return res.status(200).json({
+      success: true,
+      message: "Berhasil ambil data",
+      pagination: {
+        page,
+        limit,
+        total,
+        total_page: Math.ceil(total / limit),
+      },
+      data,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+SearchControllers.post(`/search-financial-data`, VerifyToken(), async (req, res) => {
+  try {
+    const clean = cleanObject(req.body);
+
+    const { keyword, sort = "desc", limit = 10, offset = 1 } = clean;
+
+    const skip = (+offset - 1) * +limit;
+
+    // 🔍 WHERE dynamic
+    let whereAdjTrans = {};
+    let whereCatalogues = {};
+    let whereInvoices = {};
+
+    if (keyword) {
+      whereAdjTrans = {
+        name: {
+          contains: keyword,
+        },
+      };
+
+      whereCatalogues = {
+        name: {
+          contains: keyword,
+        },
+      };
+
+      whereInvoices = {
+        AND: [
+          {
+            reference: {
+              not: null,
+            },
+          },
+          {
+            reference_id: {
+              not: null,
+            },
+          },
+          ...(keyword
+            ? [
+                {
+                  OR: [
+                    {
+                      unique_code: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      customer_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      vendor_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      account_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      pic_name: {
+                        contains: keyword,
+                      },
+                    },
+                    {
+                      approved_by_name: {
+                        contains: keyword,
+                      },
+                    },
+                  ],
+                },
+              ]
+            : []),
+        ],
+      };
+    }
+
+    // 🚀 Query
+    const [adjustment, catalogues, invoices] = await Promise.all([
+      ps.adjustments_transaction.findMany({ where: whereAdjTrans }),
+      ps.catalogues.findMany({ where: whereCatalogues }),
+      ps.invoices.findMany({ where: whereInvoices }),
+    ]);
+
+    // 🧠 Mapping + normalize date
+    const combined = [
+      ...adjustment.map((i) => ({
+        unique_id: i.unique_id,
+        type: "adjustment_transaction",
+        name: i.name || null,
+        reference: i,
+        created_at: i.created_at ? new Date(i.created_at) : new Date(0),
+      })),
+      ...catalogues.map((i) => ({
+        unique_id: i.unique_id,
+        type: "catalogues",
+        name: i.name || null,
+        reference: i,
+        created_at: i.created_at ? new Date(i.created_at) : new Date(0),
+      })),
+      ...invoices.map((i) => ({
+        unique_id: i.unique_id,
+        type: "invoices",
+        name: null,
+        reference: i,
+        created_at: i.created_at ? new Date(i.created_at) : new Date(0),
+      })),
+    ];
+
+    // 🔃 SORT
+    // combined.sort((a, b) => {
+    //   const aTime = a.created_at.getTime();
+    //   const bTime = b.created_at.getTime();
+
+    //   if (aTime === bTime) {
+    //     if (a.type === "adjustment_transaction") return -1;
+    //     if (b.type === "adjustment_transaction") return 1;
+    //     return 0;
+    //   }
+
+    //   return sort === "asc" ? aTime - bTime : bTime - aTime;
+    // });
+
+    // 📄 PAGINATION
+    const paginated = combined.slice(skip, skip + +limit);
+
+    const total = combined.length;
+
+    // ❗ remove created_at
+    const rawData = paginated.map(({ created_at, ...rest }) => rest);
+
+    // 🚀 Inject HelperInvoiceRefence (PARALLEL)
+    const finalData = await Promise.all(
+      rawData.map(async (item) => {
+        if (item.type === "invoices") {
+          const ref = await HelperInvoiceRefence(item.reference);
+
+          delete ref.history_payment;
+
+          return {
+            ...item,
+            // data_reference: ref?.data_reference || null,
+          };
+        }
+
+        return item;
+      }),
+    );
+
+    const extra = {
+      current_page: +offset,
+      total_page: Math.ceil(total / +limit),
+      total_data: total,
+      data: finalData,
+    };
+
+    await BaseResponse(res, 200, req.result_token, finalData, "berhasil", true, extra);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 export default SearchControllers;
