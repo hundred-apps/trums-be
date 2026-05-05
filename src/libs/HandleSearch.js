@@ -97,7 +97,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   if (dataColumn && table === "contacts") {
     findColumn = await config.model.findMany({
-      where: { AND: dataColumn, ...searchConditions },
+      where: searchConditions,
     });
   }
 
