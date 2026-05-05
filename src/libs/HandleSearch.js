@@ -128,6 +128,16 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
+  if (table === "address") {
+    findColumn = await config.model.findMany({
+      where: searchConditions,
+    });
+
+    const merged = [...findColumn, ...data];
+
+    data = merged;
+  }
+
   // get relation
   await HelperRelation(data, table, reference);
 
@@ -141,6 +151,8 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
         ...(queryOptions.where && { where: queryOptions.where }),
       })
     ).length;
+  } else if (table === "address") {
+    total = data.length;
   } else {
     total = await config.model.count({
       ...(queryOptions.where && { where: queryOptions.where }),
