@@ -100,3 +100,61 @@ export const HelperDeleteFiles = async (reference, reference_id) => {
     return files;
   }
 };
+
+export const HelperSetupFiles = (files, body, itemPrefixes = []) => {
+  const rootFiles = [];
+  // { [prefix]: [[files item 0], [files item 1], ...] }
+  const itemFilesMap = {};
+
+  const itemFileCount = {};
+
+  const itemPatterns = itemPrefixes.map((prefix) => ({
+    prefix,
+    regex: new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\[(\\d+)\\]\\[files\\]$`),
+  }));
+
+  for (const f of files) {
+    let m;
+
+    // ===== ROOT FILES =====
+    if (f.fieldname === "files") {
+      const index = rootFiles.length;
+      rootFiles.push({ ...f, type: body.files?.[index]?.type || null });
+      continue;
+    }
+
+    m = f.fieldname.match(/^files\[(\d+)\]$/);
+    if (m) {
+      const index = Number(m[1]);
+      rootFiles[index] = { ...f, type: body.files?.[index]?.type || null };
+      continue;
+    }
+
+    // ===== DYNAMIC ITEM FILES =====
+    let matched = false;
+    for (const { prefix, regex } of itemPatterns) {
+      m = f.fieldname.match(regex);
+      if (!m) continue;
+
+      const itemIdx = Number(m[1]);
+      const countKey = `${prefix}[${itemIdx}]`;
+
+      itemFilesMap[prefix] ??= [];
+      itemFilesMap[prefix][itemIdx] ??= [];
+      itemFileCount[countKey] ??= 0;
+
+      const fileIdx = itemFileCount[countKey]++;
+      const filesBody = body[prefix]?.[itemIdx]?.files;
+      const fileType = Array.isArray(filesBody) ? filesBody[fileIdx]?.type : filesBody?.type || null;
+
+      itemFilesMap[prefix][itemIdx].push({ ...f, type: fileType || null });
+
+      matched = true;
+      break;
+    }
+
+    if (matched) continue;
+  }
+
+  return { rootFiles, itemFilesMap };
+};
