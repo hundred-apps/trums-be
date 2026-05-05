@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
+import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -50,6 +51,8 @@ export class ServiceTransactions {
   updated_at = 0;
   version = 1;
   transaction_items = [];
+  reference_transaction = [];
+
   files = [];
   type_file = "";
 
@@ -125,7 +128,7 @@ export class ServiceTransactions {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     let savedFiles = [];
-    const { transaction_items, files, type_file, ...data } = this;
+    const { transaction_items, reference_transaction, files, type_file, ...data } = this;
     data.version = +newVersion;
     try {
       // simpan path untuk rollback jika error
@@ -229,6 +232,9 @@ export class ServiceTransactions {
           const upsetTransactionItem = await new ServiceTransactionItems(dataItem).upsert(tx);
         }
       }
+
+      // handle reference_transaction
+      await HelperRefrenceTransaction(tx, reference_transaction, data, "transaction");
 
       // insert log
       const dataLog = {

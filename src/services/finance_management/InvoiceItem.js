@@ -113,7 +113,7 @@ export class ServiceInvoiceItem {
     // handle catalogue
     if (data.item_id) {
       const findCatalogue = await tx.catalogues.findUnique({ where: { unique_id: data.item_id } });
-      if (!findCatalogue) throw new Error("bill item error : catalogue tidak ditemukan");
+      if (!findCatalogue) throw new Error(`bill item error : item ${data.item_id} tidak ditemukan`);
 
       data.item_name = data.item_name ? data.item_name : findCatalogue.name;
       data.item_version = data.item_version ? +data.item_version : +findCatalogue.version;
