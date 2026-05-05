@@ -128,7 +128,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
-  if (table === "address" && data.length <= 0) {
+  if (table === "address") {
     findColumn = await config.model.findMany({
       where: {
         OR: [
@@ -146,7 +146,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       },
     });
 
-    const merged = [...findColumn, ...data];
+    const merged = [...data, ...findColumn];
 
     data = merged;
   }
