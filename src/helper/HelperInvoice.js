@@ -32,18 +32,23 @@ export const HelperInvoiceRefence = async (existingData) => {
         relatedData = await TransactionRecaps.findUnique({ where: { unique_id: existingData.reference_id } });
         if (relatedData) existingData.data_reference = relatedData;
 
-        for (const e of existingData.invoice_item) {
-          const item = await HelperInvoiceItemRefence(e, existingData.reference);
+        if (existingData.invoice_item) {
+          for (const e of existingData.invoice_item) {
+            const item = await HelperInvoiceItemRefence(e, existingData.reference);
+          }
         }
+
         break;
       case "purchase_order":
       case "sales":
         relatedData = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
         if (relatedData) existingData.data_reference = relatedData;
 
-        for (const e of existingData.invoice_item) {
-          const item = await HelperInvoiceItemRefence(e, existingData.reference);
-          await PurchaseOrderRelation(e);
+        if (existingData.invoice_item) {
+          for (const e of existingData.invoice_item) {
+            const item = await HelperInvoiceItemRefence(e, existingData.reference);
+            await PurchaseOrderRelation(e);
+          }
         }
 
         break;

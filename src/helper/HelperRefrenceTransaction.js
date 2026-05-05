@@ -18,13 +18,15 @@ export const HelperRefrenceTransaction = async (tx, reference_transaction, data,
 
   if (reference_transaction && reference_transaction.length > 0) {
     for (const element of reference_transaction) {
-      element.reference = reference;
-      element.reference_id = data.unique_id;
-      element.created_by = data.created_by;
+      if (element) {
+        element.reference = reference;
+        element.reference_id = data.unique_id;
+        element.created_by = data.created_by;
 
-      const UpsertRefTrx = await new ServiceRefrenceTransaction(element).upsert(tx);
+        const UpsertRefTrx = await new ServiceRefrenceTransaction(element).upsert(tx);
 
-      result.push(UpsertRefTrx);
+        result.push(UpsertRefTrx.message);
+      }
     }
   }
 
