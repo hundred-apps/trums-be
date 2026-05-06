@@ -194,7 +194,7 @@ export class ServicePriceTag {
           item.created_by = data.created_by;
 
           if (!item.tag_id) {
-            console.error("tag_id is missing!");
+            // console.error("tag_id is missing!");
             continue;
           }
 

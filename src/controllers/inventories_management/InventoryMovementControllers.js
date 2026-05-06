@@ -12,6 +12,7 @@ import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { RelationInventoryMovement } from "../../helper/HelperInventoryMovement";
 import TableConfig from "../../config/TableConfig";
+import { HelperSetupFiles } from "../../helper/HelperFiles";
 
 const InventoryMovementControllers = express.Router();
 
@@ -30,36 +31,12 @@ InventoryMovementControllers.post(
 
       data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-      const rootFiles = []; // files[i]
-      const itemFiles = {}; // { itemIdx: [files] }
-
-      for (const f of files) {
-        let m;
-
-        if (f.fieldname === "files") {
-          rootFiles.push(f);
-          continue;
-        }
-
-        m = f.fieldname.match(/^files\[(\d+)\]$/);
-        if (m) {
-          rootFiles.push(f);
-          continue;
-        }
-
-        // ✅ movement_item[i][files]
-        m = f.fieldname.match(/^movement_item\[(\d+)\]\[files\]$/);
-        if (m) {
-          (itemFiles[m[1]] ??= []).push(f);
-
-          continue;
-        }
-      }
-
+      const { rootFiles, itemFilesMap } = await HelperSetupFiles(files, req.body, ["movement_item"]);
       data.files = rootFiles;
+
       data.movement_item = (data.movement_item || []).map((item, i) => ({
         ...item,
-        files: itemFiles[i] || [],
+        files: itemFilesMap["movement_item"]?.[i] || [],
       }));
 
       const inventory_movement = new ServicesInventoryMovement(data);
@@ -242,6 +219,7 @@ InventoryMovementControllers.post(`/inventory-movement-by-so`, VerifyToken(), as
     });
   }
 });
+
 // read
 InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (req, res) => {
   try {

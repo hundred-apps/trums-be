@@ -15,7 +15,7 @@ export const HelperInsertFiles = async (tx, files, data, reference, type) => {
         filename: dataFIles.filename,
         filename_original: dataFIles.originalname,
         mime_type: dataFIles.mimetype,
-        type: dataFIles.type,
+        type: type,
         image_path: "/files",
       };
 
