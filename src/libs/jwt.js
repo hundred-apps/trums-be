@@ -32,7 +32,7 @@ export const SignJwt = (payload) => {
   }
 
   const token = jwt.sign(payload, process.env.SECRET_KEY, {
-    expiresIn: "1m",
+    expiresIn: "7d",
   });
 
   // decode tanpa verify (aman karena token baru dibuat)
@@ -112,13 +112,11 @@ export const VerifyToken = () => async (req, res, next) => {
         },
       });
 
-      console.log(cekUserDevice);
+      // if (!cekUserDevice?.access_token) {
+      //   return res.status(401).json({ success: false, message: "please login" });
+      // }
 
-      if (!cekUserDevice?.access_token) {
-        return res.status(401).json({ success: false, message: "please login" });
-      }
-
-      if (cekUserDevice === null || cekUserDevice.identifier !== decoded.user.identifier) {
+      if (cekUserDevice === null) {
         return res.status(401).json({ success: false, message: "user berbeda" });
       }
 
