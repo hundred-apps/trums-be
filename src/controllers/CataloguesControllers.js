@@ -27,28 +27,42 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    if (!data.unique_id) {
-      const find = await CataloguesModel.findMany();
-      const cekName = find.some((e) => e.name?.toLowerCase() === data.name?.trim().toLowerCase());
+    if (!data.unique_id && data.name) {
+      const name = data.name.trim();
+      const sn = data.sn?.trim();
 
-      if (cekName) {
-        if (data.sn) {
-          const cekSn = find.find((e) => e?.sn === data.sn?.trim());
+      let whereCondition = {
+        name: {
+          equals: name,
+        },
+      };
 
-          if (!cekSn) {
-            const generateId = await GenerateString();
-            data = { ...data, unique_id: generateId };
-          } else {
-            await BaseResponse(res, 200, req.result_token, cekSn, "berhasil");
-            return;
-          }
-        }
+      // kalau SN ada → cek name + sn
+      if (sn) {
+        whereCondition.sn = sn;
+      } else {
+        // kalau SN kosong → cek yang SN nya juga kosong/null
+        whereCondition.sn = null;
       }
+
+      const cekData = await CataloguesModel.findFirst({
+        where: whereCondition,
+      });
+
+      if (cekData) {
+        await BaseResponse(res, 200, req.result_token, cekData, "berhasil");
+        return;
+      }
+
+      const generateId = await GenerateString();
+      data = { ...data, unique_id: generateId };
     }
 
     const rootFiles = []; // files[i]
     // const itemFiles = []; // files[i]
     for (const f of files) {
+      const index = rootFiles.length;
+
       let m;
 
       if (f.fieldname === "files") {
@@ -61,10 +75,12 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
 
       m = f.fieldname.match(/^files\[(\d+)\]$/);
       if (m) {
-        rootFiles.push({
+        const index = Number(m[1]);
+
+        rootFiles[index] = {
           ...f,
           type: req.body.files?.[index]?.type || null,
-        });
+        };
         continue;
       }
 
