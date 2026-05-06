@@ -32,7 +32,7 @@ export const SignJwt = (payload) => {
   }
 
   const token = jwt.sign(payload, process.env.SECRET_KEY, {
-    expiresIn: "7d",
+    expiresIn: "1m",
   });
 
   // decode tanpa verify (aman karena token baru dibuat)
@@ -111,6 +111,8 @@ export const VerifyToken = () => async (req, res, next) => {
           identifier: decoded.user.identifier,
         },
       });
+
+      console.log(cekUserDevice);
 
       if (!cekUserDevice?.access_token) {
         return res.status(401).json({ success: false, message: "please login" });
