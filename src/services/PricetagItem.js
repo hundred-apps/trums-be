@@ -4,7 +4,7 @@ import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import { HelperUnit } from "../helper/HelperUnits";
-import { syncToElastic } from "../helper/SycnElasticSearch";
+// import { syncToElastic } from "../helper/SycnElasticSearch";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
@@ -192,17 +192,17 @@ export class ServicePricetagItem {
       if (!insertLog.success) throw new Error(insertLog.message);
 
       // sync to elastic
-      const sync = await syncToElastic({
-        tx: tx,
-        index: "pricetag_item",
-        action: existingData ? "update" : "create",
-        id: result.unique_id,
-        data: result,
-      });
+      // const sync = await syncToElastic({
+      //   tx: tx,
+      //   index: "pricetag_item",
+      //   action: existingData ? "update" : "create",
+      //   id: result.unique_id,
+      //   data: result,
+      // });
 
-      if (!sync.success) {
-        throw new Error("sync error ", sync.data);
-      }
+      // if (!sync.success) {
+      //   throw new Error("sync error ", sync.data);
+      // }
 
       return { success: true, message: result };
     } catch (error) {
