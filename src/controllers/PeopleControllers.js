@@ -11,6 +11,8 @@ import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
 import { InsertPeopleDevices } from "../helper/HelperPeopleDevices";
 import PeopleDevicesModel from "../models/PeopleDevicesModel";
+import { ServiceContact } from "../services/Contact";
+import ContactModel from "../models/ContactModel";
 
 const PeopleControllers = express.Router();
 
@@ -36,24 +38,60 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
       data = { ...data, photo: dataPhoto };
     }
 
-    const people = new ServicesPeople(data);
+    const result = await ps.$transaction(async (tx) => {
+      const create = await new ServicesPeople(data).upsert(tx);
 
-    const create = await ps.$transaction(async (tx) => {
-      return await people.upsert(tx);
-    });
+      if (!create.success) {
+        throw {
+          status: create.status,
+          message: create.message,
+        };
+      }
 
-    if (!create.success) {
-      return res.status(create.status).json({
-        success: create.success,
-        message: create.message,
+      // cek contact
+      const findContact = await tx.contacts.findFirst({
+        where: {
+          internal_id: create.message.unique_id,
+        },
       });
-    }
+
+      if (findContact) {
+        var contact = findContact;
+      }
+
+      // create contact jika belum ada
+      if (!findContact) {
+        const dataContact = {
+          name: create.message.name,
+          email: create.message.email,
+          phone: create.message.phone,
+          internal_id: create.message.unique_id,
+        };
+
+        const createContact = await new ServiceContact(dataContact).upsert(tx);
+
+        if (!createContact.success) {
+          throw {
+            status: createContact.status,
+            message: createContact.message,
+          };
+        }
+
+        contact = createContact.message;
+      }
+
+      create.message.contact = contact;
+
+      delete create.message.contacts;
+
+      return create;
+    });
 
     res.status(201).json({
       success: true,
       message: "berhasil",
-      data: create.message,
-      token: create.token,
+      data: result.message,
+      token: result.token,
     });
   } catch (error) {
     if (file) {
@@ -61,7 +99,7 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
     }
     res.status(500).json({
       success: false,
-      message: error,
+      message: error.message,
     });
   }
 });
