@@ -42,6 +42,8 @@ export class HandlePurchaseOrder {
 
   sourcing_document = "";
   total_price = 0;
+  po_unit_price = 0;
+  buy_price = 0;
   delivery_address_id = "";
   delivery_address_version = 0;
   expected_arrival = 0;
@@ -146,6 +148,8 @@ export class HandlePurchaseOrder {
 
       if (data.vendor_version) data.vendor_version = +data.vendor_version;
       if (data.total_price) data.total_price = parseFloat(data.total_price);
+      if (data.po_unit_price) data.po_unit_price = parseFloat(data.po_unit_price);
+      if (data.buy_price) data.buy_price = parseFloat(data.buy_price);
       if (data.delivery_address_version) data.delivery_address_version = +data.delivery_address_version;
       if (data.expected_arrival) data.expected_arrival = +data.expected_arrival;
       if (data.discount) data.discount = parseFloat(data.discount);
