@@ -16,12 +16,14 @@ const cleanObject = (data) => {
       }
 
       if (
-        cleanedValue !== "" &&
-        cleanedValue !== "null" &&
-        cleanedValue !== "undefined" &&
-        cleanedValue !== null &&
-        cleanedValue !== undefined
+        cleanedValue === "" ||
+        cleanedValue === "null" ||
+        cleanedValue === "undefined" ||
+        cleanedValue === null ||
+        cleanedValue === undefined
       ) {
+        cleaned[key] = null;
+      } else {
         cleaned[key] = cleanedValue;
       }
     }

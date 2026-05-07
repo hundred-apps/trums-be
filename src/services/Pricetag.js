@@ -198,6 +198,12 @@ export class ServicePriceTag {
             continue;
           }
 
+          if (item.files) {
+            for (const file of item.files) {
+              savedFiles.push(file);
+            }
+          }
+
           const PricetagItem = new ServicePricetagItem(item);
 
           await PricetagItem.upsert(tx);
