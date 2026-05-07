@@ -3,6 +3,7 @@ import { HelperCatalogue } from "../helper/HelperCatalogues";
 import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
+import { getReferencePricetagItem } from "../helper/HelperPricetagItem";
 import { HelperUnit } from "../helper/HelperUnits";
 // import { syncToElastic } from "../helper/SycnElasticSearch";
 import cleanObject from "../libs/CleanObject";
@@ -11,6 +12,7 @@ import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagItemModel from "../models/PriceTagItemModel";
+import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 import { HandleLog } from "./Log";
 import { ServicesUnits } from "./Units";
 
@@ -76,6 +78,8 @@ export class ServicePricetagItem {
 
       await HelperRelationGetTrails(existingData);
 
+      await getReferencePricetagItem(existingData);
+
       return existingData;
     } else {
       return false;
@@ -105,6 +109,8 @@ export class ServicePricetagItem {
           const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
           e.pricetag.files = findFiles;
         }
+
+        await getReferencePricetagItem(e);
       }
     }
 

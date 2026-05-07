@@ -14,6 +14,7 @@ import CanvassingModel from "../models/scm/CanvassingModel";
 import { TotalCanvassingVendor } from "./HelperItemRequest";
 import PriceTagModel from "../models/PricetagModel";
 import { GetManyReferenceChecklist } from "./HelperChecklist";
+import { getReferencePricetagItem } from "./HelperPricetagItem";
 
 const file = [
   "people",
@@ -98,6 +99,7 @@ export const HelperRelation = async (data, table, reference) => {
 
         if (e.pricetag.pricetag_condition)
           e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+        await getReferencePricetagItem(e);
       }
     } else if (table === "inventories") {
       for (const e of data) {
