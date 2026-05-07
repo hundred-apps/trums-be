@@ -1580,8 +1580,6 @@ model purchase_order {
 
   sourcing_document        String?
   total_price              Float?
-  po_unit_price            Float?
-  buy_price                Float?
   delivery_address_id      String?
   delivery_address_version Int?
   expected_arrival         Int?
@@ -1679,6 +1677,8 @@ model purchase_order_item {
   quantity                      Float?              @default(0)
   unit_price                    Float?
   total_price                   Float?
+  po_unit_price                 Float?
+  buy_price                     Float?
   is_warranty                   Boolean?
   warranty                      Float?
   warranty_unit                 warranty_unit?

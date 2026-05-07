@@ -38,6 +38,8 @@ export class HandlePurchaseOrderItem {
   quantity = 0;
   unit_price = 0;
   total_price = 0;
+  po_unit_price = 0;
+  buy_price = 0;
   is_warranty = false;
   warranty = 0;
   warranty_unit = "hari";
@@ -153,6 +155,9 @@ export class HandlePurchaseOrderItem {
       if (data.quantity) data.quantity = +data.quantity;
       if (data.unit_price) data.unit_price = +data.unit_price;
       if (data.total_price) data.total_price = +data.total_price;
+      if (data.po_unit_price) data.po_unit_price = +data.po_unit_price;
+      if (data.buy_price) data.buy_price = +data.buy_price;
+
       if (data.warranty) data.warranty = +data.warranty;
       if (data.discount) data.discount = +data.discount;
       if (data.delivery_costs) data.delivery_costs = +data.delivery_costs;
