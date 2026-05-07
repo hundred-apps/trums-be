@@ -6,6 +6,7 @@ import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import UploadFile from "../../libs/HandleUpload";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import { HelperSetupFiles } from "../../helper/HelperFiles";
 
 const MaintenancesControllers = express.Router();
 
@@ -20,37 +21,12 @@ MaintenancesControllers.post(`/maintenances-create`, UploadFile.any("files"), Ve
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    // Map penampung
-    const rootFiles = []; // files[i]
-    const itemFiles = {}; // { itemIdx: [files] }
-
-    for (const f of files) {
-      let m;
-
-      if (f.fieldname === "files") {
-        rootFiles.push(f);
-        continue;
-      }
-
-      m = f.fieldname.match(/^files\[(\d+)\]$/);
-      if (m) {
-        rootFiles.push(f);
-        continue;
-      }
-
-      // ✅ maintenance_item[i][files]
-      m = f.fieldname.match(/^maintenance_items\[(\d+)\]\[files\]$/);
-      if (m) {
-        (itemFiles[m[1]] ??= []).push(f);
-
-        continue;
-      }
-    }
-
+    const { rootFiles, itemFilesMap } = await HelperSetupFiles(files, data, ["maintenance_items"]);
     data.files = rootFiles;
+
     data.maintenance_items = (data.maintenance_items || []).map((item, i) => ({
       ...item,
-      files: itemFiles[i] || [],
+      files: itemFilesMap["maintenance_items"]?.[i] || [],
     }));
 
     const maintenances = new ServicesMaintenances(data);

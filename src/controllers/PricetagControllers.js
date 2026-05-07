@@ -5,6 +5,7 @@ import { ServicePriceTag } from "../services/Pricetag";
 import UploadFile from "../libs/HandleUpload";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
+import { HelperSetupFiles } from "../helper/HelperFiles";
 
 const PricetagControllers = express.Router();
 
@@ -18,49 +19,30 @@ PricetagControllers.post(`/pricetag-create`, UploadFile.any("files"), VerifyToke
     // created_by
     data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
-    // Penampung
-    const rootFiles = [];
-    const itemFiles = {};
-
-    // Grouping
-    for (const f of files) {
-      if (f.fieldname === "files") {
-        rootFiles.push(f);
-        continue;
-      }
-
-      // files (root)
-      var n = f.fieldname.match(/^files(?:\[(\d+)\])?$/);
-      if (n) {
-        rootFiles.push(f);
-        continue;
-      }
-      // pricetag_item[i][files]
-      const m = f.fieldname.match(/^pricetag_item\[(\d+)\]\[files\]$/);
-      if (m) {
-        (itemFiles[m[1]] ??= []).push(f);
-      }
-    }
-
-    // Assign
-    if (rootFiles.length) data.files = rootFiles;
+    const { rootFiles, itemFilesMap } = await HelperSetupFiles(files, req.body, ["pricetag_item"]);
+    data.files = rootFiles;
 
     data.pricetag_item = (data.pricetag_item || []).map((item, i) => ({
       ...item,
-      files: itemFiles[i] || [],
+      files: itemFilesMap["pricetag_item"]?.[i] || [],
     }));
+
     const Pricetag = await new ServicePriceTag(data);
     const upsert = await ps.$transaction(
       async (tx) => {
-        return await Pricetag.upsert(tx);
+        const result = await Pricetag.upsert(tx);
+
+        if (!result.success) {
+          throw new Error(result.message);
+        }
+
+        return result;
       },
       {
-        timeout: 180000, // 3 menit
+        timeout: 180000,
         maxWait: 200000,
       },
     );
-
-    if (!upsert.success) throw new Error(upsert.message);
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

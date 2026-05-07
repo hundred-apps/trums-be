@@ -6,6 +6,7 @@ import UploadFile from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { SendNotif } from "../../libs/handleNotification";
+import { HelperSetupFiles } from "../../helper/HelperFiles";
 
 const InquiriesControllers = express.Router();
 
@@ -19,36 +20,12 @@ InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyTo
     // created_by
     data.created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
 
-    // Penampung
-    const rootFiles = [];
-    const itemFiles = {};
-
-    // Grouping
-    for (const f of files) {
-      if (f.fieldname === "files") {
-        rootFiles.push(f);
-        continue;
-      }
-
-      // files (root)
-      var n = f.fieldname.match(/^files\[(\d+)\]$/);
-      if (n) {
-        rootFiles.push(f);
-        continue;
-      }
-      // item_request[i][files]
-      const m = f.fieldname.match(/^item_request\[(\d+)\]\[files\]$/);
-      if (m) {
-        (itemFiles[m[1]] ??= []).push(f);
-      }
-    }
-
-    // Assign
-    if (rootFiles.length) data.files = rootFiles;
+    const { rootFiles, itemFilesMap } = await HelperSetupFiles(files, req.body, ["item_request"]);
+    data.files = rootFiles;
 
     data.item_request = (data.item_request || []).map((item, i) => ({
       ...item,
-      files: itemFiles[i] || [],
+      files: itemFilesMap["item_request"]?.[i] || [],
     }));
 
     const inquiries = new ServicesInquiries(data);

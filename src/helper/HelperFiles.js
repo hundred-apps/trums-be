@@ -145,7 +145,7 @@ export const HelperSetupFiles = (files, body, itemPrefixes = []) => {
 
       const fileIdx = itemFileCount[countKey]++;
       const filesBody = body[prefix]?.[itemIdx]?.files;
-      const fileType = Array.isArray(filesBody) ? filesBody[fileIdx]?.type : filesBody?.type || null;
+      const fileType = Array.isArray(filesBody) ? filesBody[fileIdx]?.type_file : filesBody?.type_file || null;
 
       itemFilesMap[prefix][itemIdx].push({ ...f, type: fileType || null });
 

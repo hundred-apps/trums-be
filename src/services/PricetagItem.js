@@ -4,9 +4,11 @@ import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import { HelperUnit } from "../helper/HelperUnits";
+import { syncToElastic } from "../helper/SycnElasticSearch";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
+import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import PriceTagItemModel from "../models/PriceTagItemModel";
 import { HandleLog } from "./Log";
@@ -32,6 +34,7 @@ export class ServicePricetagItem {
   quantity = 0;
   note = 0;
   files = [];
+  type_file = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -116,9 +119,12 @@ export class ServicePricetagItem {
   async upsert(tx) {
     let savedFiles = [];
     const generateDate = await GenerateDate();
-    const { files, ...data } = this;
+    const { files, type_file, ...data } = this;
     const existingData = await this.get();
+    const newVersion = await HandleVersion(existingData);
+
     savedFiles = files;
+    data.version = +newVersion;
 
     try {
       if (!data.unique_id) {
@@ -162,11 +168,15 @@ export class ServicePricetagItem {
         where: { unique_id: data.unique_id },
         update: { ...data, updated_at: generateDate },
         create: { ...data, created_at: generateDate, updated_at: generateDate },
+        include: config.includes,
       });
+
       if (!result) throw new Error(`Failed to upsert result`);
 
+      // console.log("lohh ", files, type_file);
+
       // handle file
-      await HelperInsertFiles(tx, files, result, "pricetag_item");
+      await HelperInsertFiles(tx, files, result, "pricetag_item", type_file);
 
       const dataLog = {
         dataLog: data,
@@ -174,11 +184,25 @@ export class ServicePricetagItem {
         reference_id: result.unique_id,
         action: existingData ? "update" : "add",
         created_by: data.created_by,
-        version: 1,
+        version: +newVersion,
       };
+
       const log = await new HandleLog(dataLog);
       const insertLog = await log.create(tx.logs);
       if (!insertLog.success) throw new Error(insertLog.message);
+
+      // sync to elastic
+      const sync = await syncToElastic({
+        tx: tx,
+        index: "pricetag_item",
+        action: existingData ? "update" : "create",
+        id: result.unique_id,
+        data: result,
+      });
+
+      if (!sync.success) {
+        throw new Error("sync error ", sync.data);
+      }
 
       return { success: true, message: result };
     } catch (error) {

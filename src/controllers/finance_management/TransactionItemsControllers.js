@@ -25,17 +25,32 @@ TransactionItemsControllers.post(
       data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
       const rootFiles = []; // files[i]
+
       for (const f of files) {
         let m;
 
+        // files (tanpa index) → anggap index 0
         if (f.fieldname === "files") {
-          rootFiles.push(f);
+          const index = rootFiles.length;
+
+          rootFiles.push({
+            ...f,
+            type: req.body.files?.[index]?.type || null,
+          });
+
           continue;
         }
 
+        // files[0], files[1], dst
         m = f.fieldname.match(/^files\[(\d+)\]$/);
         if (m) {
-          rootFiles.push(f);
+          const index = Number(m[1]);
+
+          rootFiles[index] = {
+            ...f,
+            type: req.body.files?.[index]?.type || null,
+          };
+
           continue;
         }
       }

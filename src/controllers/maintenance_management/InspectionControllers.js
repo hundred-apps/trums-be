@@ -6,6 +6,7 @@ import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import UploadFile from "../../libs/HandleUpload";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import { HelperSetupFiles } from "../../helper/HelperFiles";
 const InspectionControllers = express.Router();
 
 // create
@@ -19,37 +20,12 @@ InspectionControllers.post(`/inspection-create`, UploadFile.any("files"), Verify
     const { result_token } = await req;
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const rootFiles = []; // files[i]
-    const itemFiles = {}; // { itemIdx: [files] }
-
-    for (const f of files) {
-      let m;
-
-      if (f.fieldname === "files") {
-        rootFiles.push(f);
-        continue;
-      }
-
-      m = f.fieldname.match(/^files\[(\d+)\]$/);
-      if (m) {
-        rootFiles.push(f);
-        continue;
-      }
-
-      // ✅ inspection_item[i][files]
-      m = f.fieldname.match(/^inspection_item\[(\d+)\]\[files\]$/);
-      if (m) {
-        (itemFiles[m[1]] ??= []).push(f);
-
-        continue;
-      }
-    }
-
+    const { rootFiles, itemFilesMap } = await HelperSetupFiles(files, req.body, ["inspection_item"]);
     data.files = rootFiles;
 
     data.inspection_item = (data.inspection_item || []).map((item, i) => ({
       ...item,
-      files: itemFiles[i] || [],
+      files: itemFilesMap["inspection_item"]?.[i] || [],
     }));
 
     const inpection = new ServicesInspection(data);
