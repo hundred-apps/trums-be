@@ -136,6 +136,20 @@ PeopleControllers.post(`/people-read/:gid?`, async (req, res) => {
         });
       }
 
+      delete find.contacts;
+
+      const findCOntact = await ContactModel.findFirst({
+        where: {
+          internal_id: find.unique_id,
+          name: find.name,
+          phone: find.phone,
+        },
+      });
+
+      if (findCOntact) {
+        find.contact = findCOntact;
+      }
+
       result = find;
     } else {
       const find = await people.getAll();
