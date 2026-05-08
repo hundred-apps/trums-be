@@ -34,7 +34,7 @@ export class ServicePricetagItem {
   reference_id = "";
   price = 0;
   quantity = 0;
-  note = 0;
+  note = "";
   files = [];
   type_file = "";
 
