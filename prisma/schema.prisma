@@ -104,6 +104,7 @@ model address {
   contact_name    String?
   contact_version Int?
   address_name    String?
+  phone           String?
   street          String? @db.Text()
   village_id      String?
   village         String?
