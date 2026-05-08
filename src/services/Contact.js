@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { UpsertContactPic } from "../helper/HelperContact";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -28,6 +29,7 @@ export class ServiceContact {
   parent_version = 0;
   created_by = "";
   address = [];
+  children = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -101,7 +103,7 @@ export class ServiceContact {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { address, ...data } = this;
+    const { address, children, ...data } = this;
     data.version = +newVersion;
 
     if (!data.unique_id) {
@@ -154,6 +156,17 @@ export class ServiceContact {
         element.created_by = result.created_by;
 
         const upsertAddress = await new ServiceAddress(element).upsert(tx);
+      }
+    }
+
+    if (children && children.length > 0) {
+      for (const element of children) {
+        element.parent_id = result.unique_id;
+        if (!element.unique_id) element.created_by = data.created_by;
+
+        const resultPic = await UpsertContactPic(tx, element);
+
+        if (!resultPic.success) throw new Error("upsert PIC error ");
       }
     }
 
