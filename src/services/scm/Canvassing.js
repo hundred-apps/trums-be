@@ -160,6 +160,9 @@ export class ServicesCanvassing {
         where: { unique_id: dataWithOutItem.unique_id },
         update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
         create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
+        include: {
+          canvassing_items: true,
+        },
       });
 
       if (!result) throw new Error(`Failed to upsert ${result}`);
@@ -170,7 +173,6 @@ export class ServicesCanvassing {
       // handle file
       await HelperInsertFiles(tx, files, result, "canvassing", type_file);
 
-      // handle canvassing_items
       // handle canvassing_items
       if (canvassing_items?.length > 0) {
         const baseData = {
@@ -243,6 +245,81 @@ export class ServicesCanvassing {
           if (!updateInquiries.success)
             throw new Error(`Failed to update source document ${dataWithOutItem.source_document}`);
         }
+      }
+
+      // generate penawaran
+      const finalStatus = dataWithOutItem.status ?? existingData.status;
+
+      // hanya saat berubah jadi done
+      if (finalStatus === "done" && existingData.status !== "done") {
+        const findInq = await tx.inquiries.findFirst({
+          where: {
+            unique_code: dataWithOutItem.source_document ?? existingData.source_document,
+          },
+        });
+
+        if (!findInq || !findInq?.request_to_id) {
+          throw new Error("inquiry not found request_to");
+        }
+
+        const findTiyasa = await tx.contacts.findFirst({
+          where: {
+            name: {
+              contains: "tiyasa makmur perkasa",
+            },
+            is_company: 1,
+          },
+        });
+
+        if (!findTiyasa) {
+          throw new Error("pt tiyasa not found");
+        }
+
+        const DataPricetag = {
+          reference: "canvassing",
+          reference_id: result.unique_id,
+          reference_version: result.version,
+          start_date: generateDate,
+
+          owner_id: findTiyasa.unique_id,
+
+          type: "out",
+          category: "penawaran",
+
+          to_id: findInq.request_to_id,
+          to_version: findInq.request_to_version,
+
+          pic_id: findInq.request_by_id,
+          pic_version: findInq.request_by_version,
+
+          created_by: dataWithOutItem.created_by,
+
+          pricetag_item: [],
+        };
+
+        const pricetag_item = [];
+
+        for (const item of canvassing_items) {
+          pricetag_item.push({
+            catalogue_id: item.catalogue_id,
+            catalogue_name: item.catalogue_name,
+            catalogue_version: item.catalogue_version,
+
+            unit_id: item.unit_id,
+            unit_name: item.unit_name,
+            unit_version: item.unit_version,
+
+            reference: "canvassing_vendor",
+
+            // biasanya vendor terpilih
+            reference_id: item.canvassing_vendor[0]?.unique_id,
+
+            price: item.unit_selling_price,
+            quantity: item.quantity,
+          });
+        }
+
+        DataPricetag.pricetag_item = pricetag_item;
       }
 
       const logData = {

@@ -230,6 +230,81 @@ export class HandlePurchaseOrder {
         // handle file
         await HelperInsertFiles(tx, files, upsertResult, "purchase_order", type_file);
 
+        const finalStatus = data.status ?? existingData.status;
+        const finalType = data.type ?? existingData.type;
+
+        // hanya ketika berubah jadi approve dan type nya so
+        if (finalType === "so" && finalStatus === "approve" && existingData.status !== "approve") {
+          const inq = {
+            reference: "so",
+            reference_id: upsertResult.unique_id,
+            reference_version: upsertResult.version,
+            request_by_id: data.created_by,
+            status: "draft",
+            priority: "high",
+            type: "sales_inquiry",
+            request_to_id: upsertResult.vendor_id,
+            request_to_version: upsertResult.vendor_version,
+            address_id: upsertResult.delivery_address_id,
+            address_version: upsertResult.delivery_address_version,
+            item_request: [],
+          };
+
+          const item_request = [];
+
+          for (const item of upsertResult.purchase_order_item) {
+            item_request.push({
+              catalogue_id: item.catalogue_id,
+              catalogue_name: item.catalogue_name,
+              catalogue_version: item.catalogue_version,
+              unit_id: item.unit_id,
+              unit_name: item.unit_name,
+              unit_version: item.unit_version,
+              quantity: item.quantity,
+              created_by: data.created_by,
+              request_qty: item.quantity,
+            });
+          }
+
+          inq.item_request = item_request;
+        }
+
+        // GENERATE CEKIN INVENTORY MOVEMENT
+        if (finalType === "po" && finalStatus === "approve" && existingData.status !== "approve") {
+          const findInq = await tx.inquiries.findUnique({
+            where: {
+              reference: "po",
+              reference_id: upsertResult.unique_id,
+            },
+          });
+
+          if (!findInq) throw new Error("inq not found");
+
+          const dataInvenMove = {
+            type: "in",
+            reference: "inquiry",
+            reference_id: findInq.unique_id,
+            reference_from: "contact",
+            from: upsertResult.vendor_id,
+            from_name: upsertResult.vendor_name,
+            from_version: upsertResult.vendor_version,
+
+            // selalu gudang HO ?
+            reference_to: "catalogue",
+            to: "",
+            to_name: "",
+            to_version: "",
+
+            status: "draft",
+            address_id: upsertResult.delivery_address_id,
+            address_version: upsertResult.delivery_address_version,
+            // delivery_id: "",
+            // schedule_date: "",
+            // source_document: "",
+            created_by: data.created_by,
+          };
+        }
+
         await this.#createLog(tx, {
           dataLog: data,
           reference: "purchase_order",
@@ -289,6 +364,9 @@ export class HandlePurchaseOrder {
       where: { unique_id: data.unique_id },
       update: { ...data, version, updated_at: timestamp },
       create: { ...data, version, created_at: timestamp, updated_at: timestamp },
+      include: {
+        purchase_order_item: true,
+      },
     });
   }
 
