@@ -465,6 +465,7 @@ model contacts {
   parent       contacts?      @relation("parent", fields: [parent_id], references: [unique_id])
   children     contacts[]     @relation("parent")
   pricetag_to  pricetag[]     @relation("pricetag_to")
+  pricetag_pic pricetag[]     @relation("pricetag_pic")
   maintenances maintenances[]
   inspections  inspections[]
 }
@@ -800,6 +801,7 @@ model pricetag {
   owner              contacts?            @relation(fields: [owner_id], references: [unique_id], onDelete: Cascade)
   location           catalogues?          @relation(fields: [location_id], references: [unique_id], onDelete: Cascade)
   to                 contacts?            @relation("pricetag_to", fields: [to_id], references: [unique_id], onDelete: Cascade)
+  pic                contacts?            @relation("pricetag_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
   pricetag_item      pricetag_item[]
   pricetag_condition pricetag_condition[]
 }

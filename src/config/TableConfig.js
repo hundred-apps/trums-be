@@ -88,6 +88,10 @@ import PurchaseOrderBankModel from "../models/scm/PurchaseOrderBankModel";
 import PeopleDevicesModel from "../models/PeopleDevicesModel";
 import CataloguesSubtitution from "../models/CataloguesSubsitutionModel";
 import SubstitutionNameModel from "../models/SubstitutionNameModel";
+import ProvinceModel from "../models/ProvinceModel";
+import DistrictModel from "../models/DistrictsModel";
+import RegencyModel from "../models/RegencyModel";
+import VillageModel from "../models/VillageModel";
 
 const TableConfig = {
   catalogues: {
@@ -2057,6 +2061,45 @@ const TableConfig = {
     },
   },
   // END FINANCE
+
+  districts: {
+    oneToMany: ["villages"],
+    oneToOne: ["regencies"],
+    searchFields: ["id", "regency_id", "name", "kode_jne"],
+    model: DistrictModel,
+    includes: {
+      villages: true,
+      regencies: true,
+    },
+  },
+  regencies: {
+    oneToMany: ["districts"],
+    oneToOne: ["province"],
+    searchFields: ["id", "province_id", "name"],
+    model: RegencyModel,
+    includes: {
+      districts: true,
+      province: true,
+    },
+  },
+  provinces: {
+    oneToMany: ["regencies"],
+    oneToOne: [],
+    searchFields: ["id", "name"],
+    model: ProvinceModel,
+    includes: {
+      regencies: true,
+    },
+  },
+  villages: {
+    oneToMany: [],
+    oneToOne: ["districts"],
+    searchFields: ["id", "district_id"],
+    model: VillageModel,
+    includes: {
+      districts: true,
+    },
+  },
 };
 
 export default TableConfig;
