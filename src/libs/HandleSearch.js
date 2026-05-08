@@ -129,26 +129,28 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   }
 
   if (table === "address") {
-    findColumn = await config.model.findMany({
-      where: {
-        OR: [
-          {
-            address_name: {
-              contains: keyword,
+    if (keyword) {
+      findColumn = await config.model.findMany({
+        where: {
+          OR: [
+            {
+              address_name: {
+                contains: keyword,
+              },
             },
-          },
-          {
-            street: {
-              contains: keyword,
+            {
+              street: {
+                contains: keyword,
+              },
             },
-          },
-        ],
-      },
-    });
+          ],
+        },
+      });
 
-    const merged = [...data, ...findColumn];
+      const merged = [...data, ...findColumn];
 
-    data = merged;
+      data = merged;
+    }
   }
 
   // get relation
