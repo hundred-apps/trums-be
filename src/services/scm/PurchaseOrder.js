@@ -264,17 +264,47 @@ export class HandlePurchaseOrder {
           const item_request = [];
 
           for (const item of upsertResult.purchase_order_item) {
-            item_request.push({
-              catalogue_id: item.catalogue_id,
-              catalogue_name: item.catalogue_name,
-              catalogue_version: item.catalogue_version,
+            let finalItem = item;
 
-              unit_id: item.unit_id,
-              unit_name: item.unit_name,
-              unit_version: item.unit_version,
+            // jika catalogue_id kosong
+            if (!item.catalogue_id) {
+              const findItem = await tx.purchase_order_item.findFirst({
+                where: {
+                  unique_id: item.unique_id,
+                },
+              });
+
+              if (findItem) {
+                finalItem = {
+                  ...item,
+
+                  catalogue_id: findItem.catalogue_id,
+                  catalogue_name: findItem.catalogue_name,
+                  catalogue_version: findItem.catalogue_version,
+
+                  unit_id: findItem.unit_id,
+                  unit_name: findItem.unit_name,
+                  unit_version: findItem.unit_version,
+
+                  quantity: findItem.quantity,
+                };
+              }
+            }
+
+            // skip jika masih tidak ada catalogue_id
+            if (!finalItem.catalogue_id) continue;
+
+            item_request.push({
+              catalogue_id: finalItem.catalogue_id,
+              catalogue_name: finalItem.catalogue_name,
+              catalogue_version: finalItem.catalogue_version,
+
+              unit_id: finalItem.unit_id,
+              unit_name: finalItem.unit_name,
+              unit_version: finalItem.unit_version,
 
               created_by: data.created_by,
-              request_qty: item.quantity,
+              request_qty: finalItem.quantity,
             });
           }
 
