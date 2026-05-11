@@ -202,10 +202,11 @@ export class ServicesCanvassingItem {
       // handle canvassing vendor
       if (canvassing_vendor && canvassing_vendor.length > 0) {
         for (const vendor of canvassing_vendor) {
-          vendor.canvassing_item_id = result.unique_id;
-          vendor.created_by = data.created_by;
+          vendor.canvassing_item_id = await result?.unique_id;
 
-          const upsertVendorTax = await new ServicesCanvassingVendor(vendor).upsert(tx);
+          vendor.created_by = await data.created_by;
+
+          const upsertVendorCanvassing = await new ServicesCanvassingVendor(vendor).upsert(tx);
         }
       }
 

@@ -12,6 +12,7 @@ import CanvassingModel from "../../models/scm/CanvassingModel";
 import { ServicesInquiries } from "../inventory_management/Inquiries";
 import { HandleLog } from "../Log";
 import { ServicePaymentTerms } from "../PaymentTerms";
+import { ServicePriceTag } from "../Pricetag";
 import { ServicesCanvassingItem } from "./CanvassingItem";
 import { ServiceCanvassingItemVendorSummery } from "./CanvassingItemVendorSummery";
 
@@ -161,7 +162,7 @@ export class ServicesCanvassing {
         update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
         create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
         include: {
-          canvassing_items: true,
+          canvassing_item: true,
         },
       });
 
@@ -267,7 +268,7 @@ export class ServicesCanvassing {
             name: {
               contains: "tiyasa makmur perkasa",
             },
-            is_company: 1,
+            is_company: true,
           },
         });
 
@@ -300,26 +301,49 @@ export class ServicesCanvassing {
         const pricetag_item = [];
 
         for (const item of canvassing_items) {
-          pricetag_item.push({
-            catalogue_id: item.catalogue_id,
-            catalogue_name: item.catalogue_name,
-            catalogue_version: item.catalogue_version,
+          // jika tidak ada vendor
+          if (!item.canvassing_vendor || item.canvassing_vendor.length === 0) {
+            pricetag_item.push({
+              catalogue_id: item.catalogue_id,
+              catalogue_name: item.catalogue_name,
+              catalogue_version: item.catalogue_version,
 
-            unit_id: item.unit_id,
-            unit_name: item.unit_name,
-            unit_version: item.unit_version,
+              unit_id: item.unit_id,
+              unit_name: item.unit_name,
+              unit_version: item.unit_version,
 
-            reference: "canvassing_vendor",
+              price: item.unit_selling_price,
+              quantity: item.quantity,
+            });
 
-            // biasanya vendor terpilih
-            reference_id: item.canvassing_vendor[0]?.unique_id,
+            continue;
+          }
 
-            price: item.unit_selling_price,
-            quantity: item.quantity,
+          // jika ada vendor
+          item.canvassing_vendor.forEach((vendor, index) => {
+            pricetag_item.push({
+              catalogue_id: item.catalogue_id,
+              catalogue_name: item.catalogue_name,
+              catalogue_version: item.catalogue_version,
+
+              unit_id: item.unit_id,
+              unit_name: item.unit_name,
+              unit_version: item.unit_version,
+
+              reference: "canvassing_vendor",
+              reference_id: vendor.unique_id,
+
+              price: item.unit_selling_price,
+              quantity: item.quantity,
+            });
           });
         }
 
         DataPricetag.pricetag_item = pricetag_item;
+
+        const UpsertPricetag = await new ServicePriceTag(DataPricetag).upsert(tx);
+
+        if (!UpsertPricetag.success) throw new Error(`Failed to generate pricetag from canvassing ${result.unique_id}`);
       }
 
       const logData = {

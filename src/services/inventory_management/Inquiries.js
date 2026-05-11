@@ -191,12 +191,27 @@ export class ServicesInquiries {
       if (!existingData) {
         // request_by
         if (dataInquiries.request_by_id) {
-          const FindRequest = await validateEntity(
-            tx,
-            "contacts",
-            dataInquiries.request_by_id,
-            "inquiries error : request_by (contact)",
-          );
+          const FindRequest = await tx.contacts.findFirst({
+            where: {
+              OR: [
+                {
+                  unique_id: dataInquiries.request_by_id,
+                },
+                {
+                  internal_id: dataInquiries.request_by_id,
+                },
+              ],
+            },
+          });
+
+          if (!FindRequest) {
+            throw new Error(
+              `request_by (contact) with unique_id or internal_id ${dataInquiries.request_by_id} not found`,
+            );
+          }
+
+          dataInquiries.request_by_id = FindRequest.unique_id;
+
           dataInquiries.request_by_version = dataInquiries.request_by_version
             ? +dataInquiries.request_by_version
             : FindRequest.version;
@@ -295,7 +310,7 @@ export class ServicesInquiries {
         }
       }
 
-      throw new Error(`inquiries error : Failed to upsert  ${error}`);
+      throw new Error(`inquiries error : Failed to upsert  ${error.message}`);
     }
   }
 

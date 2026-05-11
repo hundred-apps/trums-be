@@ -1,5 +1,6 @@
 import TableConfig from "../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
+// import { syncToElastic } from "../helper/SycnElasticSearch";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
@@ -30,6 +31,7 @@ export class CatalogueExample {
   version = 0;
   price = 0;
   files = [];
+  type_file = "";
   is_asset = false;
   created_by = "";
   brand_name = "";
@@ -109,7 +111,7 @@ export class CatalogueExample {
     const cekData = await this.get();
     const newVersion = await HandleVersion(cekData);
     const generateDate = await GenerateDate();
-    const { files, catalogue_substitutions_id, ...dataWithoutFiles } = this;
+    const { files, type_file, catalogue_substitutions_id, ...dataWithoutFiles } = this;
 
     if (!cekData) {
       if (!dataWithoutFiles.name) throw new Error(`catalogue error : name harus di isi`);
@@ -197,7 +199,7 @@ export class CatalogueExample {
       }
 
       // handle file
-      await HelperInsertFiles(prisma, files, upsertResult, "catalogues");
+      await HelperInsertFiles(prisma, files, upsertResult, "catalogues", type_file);
 
       // Buat log untuk operasi upsert
       const log = await this.#handleLog(upsertResult.unique_id, newVersion, cekData, prisma.logs);
@@ -206,6 +208,44 @@ export class CatalogueExample {
 
       const findFiles = await HelperGetFiles("catalogues", upsertResult.unique_id, prisma);
       upsertResult.files = findFiles;
+
+      // sync to elastic
+      // const sync = await syncToElastic({
+      //   tx: prisma,
+      //   index: "catalogues",
+      //   action: cekData ? "update" : "create",
+      //   id: upsertResult.unique_id,
+      //   data: {
+      //     id: upsertResult.id,
+      //     unique_id: upsertResult.unique_id,
+      //     unique_code: upsertResult.unique_code ?? null,
+      //     name: upsertResult.name ?? null,
+      //     brand_name: upsertResult.brand_id ? upsertResult.brand.name : null,
+      //     year: upsertResult.year ?? null,
+      //     sn: upsertResult.sn ?? null,
+      //     description: upsertResult.description ?? null,
+      //     berat: upsertResult.berat ?? null,
+      //     length: upsertResult.length ?? null,
+      //     width: upsertResult.width ?? null,
+      //     height: upsertResult.height ?? null,
+      //     volume: upsertResult.volume ?? null,
+      //     is_asset: upsertResult.is_asset ?? null,
+      //     type: upsertResult.type ?? null,
+      //     created_by: upsertResult.people.name ?? null,
+      //     created_at: upsertResult.created_at ?? null,
+      //     updated_at: upsertResult.updated_at ?? null,
+      //     files: upsertResult.files.map((file) => ({
+      //       filename: file.filename,
+      //       filename_original: file.filename_original,
+      //       mime_type: file.mime_type,
+      //       image_path: file.image_path,
+      //     })),
+      //   },
+      // });
+
+      // if (!sync.success) {
+      //   throw new Error("sync error ", sync.data);
+      // }
 
       return { success: true, message: upsertResult };
     } catch (error) {
@@ -221,7 +261,7 @@ export class CatalogueExample {
 
   async #upsertCatalog(dataWithoutFiles, newVersion, generateDate, prisma) {
     // Upsert data katalog ke database
-    return await prisma.catalogues.upsert({
+    const upsert = await prisma.catalogues.upsert({
       where: { unique_id: dataWithoutFiles.unique_id },
       update: {
         ...dataWithoutFiles,
@@ -237,8 +277,16 @@ export class CatalogueExample {
       },
       include: {
         files: true,
+        brand: true,
+        people: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
+
+    return upsert;
   }
 
   async #handleLog(referenceId, newVersion, cekData, prisma) {
@@ -303,6 +351,8 @@ export class CatalogueExample {
     if (!insertLog.success) {
       throw new Error(insertLog.message);
     }
+
+    // const deleteSync = await syncToElastic({ tx: tx, index: "catalogues", id: find.unique_id, action: "delete" });
 
     return {
       success: true,

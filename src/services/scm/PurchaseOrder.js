@@ -24,6 +24,7 @@ import { PurchaseOrderRelation } from "../../helper/HelperPurchaseOrder";
 import { ServicePurchaseOrderBank } from "./PurchaseOrderBank";
 import { ServicesItemRequestTrail } from "../ItemRequestTrail";
 import { ServicePaymentTerms } from "../PaymentTerms";
+import { ServicesInquiries } from "../inventory_management/Inquiries";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -209,6 +210,10 @@ export class HandlePurchaseOrder {
           }));
 
           const cekItem = await this.#upsertItems(tx, upsertResult.unique_id, itemsWithTrail);
+
+          if (cekItem.length > 0) {
+            upsertResult.purchase_order_item = cekItem;
+          }
         }
 
         if (payment_terms && payment_terms.length > 0) {
@@ -234,11 +239,16 @@ export class HandlePurchaseOrder {
         const finalType = data.type ?? existingData.type;
 
         // hanya ketika berubah jadi approve dan type nya so
-        if (finalType === "so" && finalStatus === "approve" && existingData.status !== "approve") {
+        // INQUIRY CEKIN
+
+        if (
+          (finalType === "so" || finalType === "po") &&
+          finalStatus === "approve" &&
+          existingData.status !== "approve"
+        ) {
           const inq = {
-            reference: "so",
+            reference: finalType,
             reference_id: upsertResult.unique_id,
-            reference_version: upsertResult.version,
             request_by_id: data.created_by,
             status: "draft",
             priority: "high",
@@ -248,6 +258,7 @@ export class HandlePurchaseOrder {
             address_id: upsertResult.delivery_address_id,
             address_version: upsertResult.delivery_address_version,
             item_request: [],
+            created_by: data.created_by,
           };
 
           const item_request = [];
@@ -257,52 +268,23 @@ export class HandlePurchaseOrder {
               catalogue_id: item.catalogue_id,
               catalogue_name: item.catalogue_name,
               catalogue_version: item.catalogue_version,
+
               unit_id: item.unit_id,
               unit_name: item.unit_name,
               unit_version: item.unit_version,
-              quantity: item.quantity,
+
               created_by: data.created_by,
               request_qty: item.quantity,
             });
           }
 
           inq.item_request = item_request;
-        }
 
-        // GENERATE CEKIN INVENTORY MOVEMENT
-        if (finalType === "po" && finalStatus === "approve" && existingData.status !== "approve") {
-          const findInq = await tx.inquiries.findUnique({
-            where: {
-              reference: "po",
-              reference_id: upsertResult.unique_id,
-            },
-          });
+          const UpserInq = await new ServicesInquiries(inq).upsert(tx);
 
-          if (!findInq) throw new Error("inq not found");
-
-          const dataInvenMove = {
-            type: "in",
-            reference: "inquiry",
-            reference_id: findInq.unique_id,
-            reference_from: "contact",
-            from: upsertResult.vendor_id,
-            from_name: upsertResult.vendor_name,
-            from_version: upsertResult.vendor_version,
-
-            // selalu gudang HO ?
-            reference_to: "catalogue",
-            to: "",
-            to_name: "",
-            to_version: "",
-
-            status: "draft",
-            address_id: upsertResult.delivery_address_id,
-            address_version: upsertResult.delivery_address_version,
-            // delivery_id: "",
-            // schedule_date: "",
-            // source_document: "",
-            created_by: data.created_by,
-          };
+          if (!UpserInq.success) {
+            throw new Error(UpserInq.message);
+          }
         }
 
         await this.#createLog(tx, {
