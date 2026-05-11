@@ -385,10 +385,19 @@ export class HandlePurchaseOrder {
   async #upsertItems(tx, orderId, item) {
     var result = [];
     for (const e of item) {
-      ((e.catalogue_id = e.item_id ?? ""),
-        (e.catalogue_name = e.item_name ?? ""),
-        (e.catalogue_version = e.item_version ?? ""),
-        (e.order_id = orderId));
+      if (e.item_id) {
+        e.catalogue_id = e.item_id;
+      }
+
+      if (e.item_name) {
+        e.catalogue_name = e.item_name;
+      }
+
+      if (e.item_version) {
+        e.catalogue_version = e.item_version;
+      }
+
+      e.order_id = orderId;
       e.status = e.status || this.status;
       e.created_by = this.created_by;
 
