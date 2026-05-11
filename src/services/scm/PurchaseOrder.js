@@ -258,6 +258,7 @@ export class HandlePurchaseOrder {
             address_id: upsertResult.delivery_address_id,
             address_version: upsertResult.delivery_address_version,
             item_request: [],
+            date: timestamp,
             created_by: data.created_by,
           };
 
