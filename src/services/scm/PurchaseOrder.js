@@ -252,7 +252,7 @@ export class HandlePurchaseOrder {
             request_by_id: data.created_by,
             status: "draft",
             priority: "high",
-            type: "sales_inquiry",
+            type: "internal",
             request_to_id: upsertResult.vendor_id,
             request_to_version: upsertResult.vendor_version,
             address_id: upsertResult.delivery_address_id,
