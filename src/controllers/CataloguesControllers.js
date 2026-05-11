@@ -130,7 +130,7 @@ CataloguesControllers.get(`/catalogues-read/:uid?`, VerifyToken(), async (req, r
     const filter = req.body;
 
     const data = {
-      id: uid,
+      unique_id: uid,
       page,
       limit,
       filter,
