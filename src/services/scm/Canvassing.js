@@ -259,8 +259,12 @@ export class ServicesCanvassing {
           },
         });
 
-        if (!findInq || !findInq?.request_to_id) {
-          throw new Error("inquiry not found request_to");
+        if (!findInq) {
+          throw new Error("inquiry not found");
+
+          if (!findInq?.request_to_id) {
+            throw new Error("request to id not found in inquiry");
+          }
         }
 
         const findTiyasa = await tx.contacts.findFirst({
@@ -301,42 +305,75 @@ export class ServicesCanvassing {
         const pricetag_item = [];
 
         for (const item of canvassing_items) {
+          let finalItem = item;
+
+          // jika catalogue_id kosong
+          if (!item.catalogue_id) {
+            const findItem = await tx.canvassing_item.findFirst({
+              where: {
+                unique_id: item.unique_id,
+              },
+            });
+
+            if (findItem) {
+              finalItem = {
+                ...item,
+
+                catalogue_id: findItem.catalogue_id,
+                catalogue_name: findItem.catalogue_name,
+                catalogue_version: findItem.catalogue_version,
+
+                unit_id: findItem.unit_id,
+                unit_name: findItem.unit_name,
+                unit_version: findItem.unit_version,
+
+                price: findItem.unit_selling_price,
+                quantity: findItem.quantity,
+              };
+            }
+          }
+
+          // skip jika masih tidak ada catalogue_id
+          if (!finalItem.catalogue_id) continue;
+
           // jika tidak ada vendor
-          if (!item.canvassing_vendor || item.canvassing_vendor.length === 0) {
+          if (!finalItem.canvassing_vendor || finalItem.canvassing_vendor.length === 0) {
             pricetag_item.push({
-              catalogue_id: item.catalogue_id,
-              catalogue_name: item.catalogue_name,
-              catalogue_version: item.catalogue_version,
+              catalogue_id: finalItem.catalogue_id,
+              catalogue_name: finalItem.catalogue_name,
+              catalogue_version: finalItem.catalogue_version,
 
-              unit_id: item.unit_id,
-              unit_name: item.unit_name,
-              unit_version: item.unit_version,
+              unit_id: finalItem.unit_id,
+              unit_name: finalItem.unit_name,
+              unit_version: finalItem.unit_version,
 
-              price: item.unit_selling_price,
-              quantity: item.quantity,
+              price: finalItem.unit_selling_price,
+              quantity: finalItem.quantity,
             });
 
             continue;
           }
 
           // jika ada vendor
-          item.canvassing_vendor.forEach((vendor, index) => {
+          finalItem.canvassing_vendor.forEach((vendor) => {
             pricetag_item.push({
-              catalogue_id: item.catalogue_id,
-              catalogue_name: item.catalogue_name,
-              catalogue_version: item.catalogue_version,
+              catalogue_id: finalItem.catalogue_id,
+              catalogue_name: finalItem.catalogue_name,
+              catalogue_version: finalItem.catalogue_version,
 
-              unit_id: item.unit_id,
-              unit_name: item.unit_name,
-              unit_version: item.unit_version,
+              unit_id: finalItem.unit_id,
+              unit_name: finalItem.unit_name,
+              unit_version: finalItem.unit_version,
 
               reference: "canvassing_vendor",
               reference_id: vendor.unique_id,
 
-              price: item.unit_selling_price,
-              quantity: item.quantity,
+              price: finalItem.price ?? finalItem.unit_selling_price,
+              quantity: finalItem.quantity,
             });
           });
+
+          DataPricetag.pricetag_item = pricetag_item;
         }
 
         DataPricetag.pricetag_item = pricetag_item;
