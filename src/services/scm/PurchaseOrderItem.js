@@ -52,6 +52,7 @@ export class HandlePurchaseOrderItem {
   sourcing_document = "";
   additional_information = "";
   status = "";
+  reason = "";
   created_by = "";
   purchase_order_item_tax = [];
 
