@@ -175,6 +175,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
           { unique_id: { contains: keyword } },
           { name: { contains: keyword } },
           { sn: { contains: keyword } },
+          { description: { contains: keyword } },
         ];
       }
 
@@ -194,6 +195,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
                   { unique_id: { contains: keyword } },
                   { name: { contains: keyword } },
                   { sn: { contains: keyword } },
+                  { description: { contains: keyword } },
                 ],
               },
             },
@@ -203,6 +205,7 @@ CataloguesControllers.post(`/catalogues-inventory`, VerifyToken(), async (req, r
                   { unique_id: { contains: keyword } },
                   { name: { contains: keyword } },
                   { sn: { contains: keyword } },
+                  { description: { contains: keyword } },
                 ],
               },
             },
