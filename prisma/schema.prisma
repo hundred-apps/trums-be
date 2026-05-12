@@ -847,7 +847,7 @@ model pricetag_item {
 }
 
 enum reference_pricetag_item {
-  canvassing_vendor
+  canvassing_item
 }
 
 model pricetag_condition {
