@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { getReferencePricetagItem } from "../../helper/HelperPricetagItem";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -82,6 +83,10 @@ export class HandlePurchaseOrderItem {
 
     if (!existingData) {
       return existingData;
+    }
+
+    if (existingData.pricetag_item.reference_id) {
+      await getReferencePricetagItem(existingData.pricetag_item);
     }
 
     return existingData;
