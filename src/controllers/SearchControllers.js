@@ -16,6 +16,8 @@ import { StatisticInvoices } from "../statistic/StatisticInvoices";
 import { StatisticTransactions } from "../statistic/StatisticTransactions";
 import { StatisticInventories } from "../statistic/StatisticInventories";
 import { StatisticPenjualan } from "../statistic/StatisticPenjualan";
+// import { buildSearchV2Query } from "../helper/HelperSearchV2";
+// import Elastic from "../config/ElasticSearch";
 
 const SearchControllers = express.Router();
 
@@ -273,4 +275,85 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
     });
   }
 });
+
+// SearchControllers.post("/search-v2", async (req, res) => {
+//   try {
+//     let { q, page = 1, limit = 10, table } = await req.body;
+//     // let ProducTrumecs = [];
+//     // const FindProductTrumecs = await GetAllProductTrumecs(q, page, limit);
+
+//     // if (FindProductTrumecs.data.length > 0) {
+//     //   for (const e of FindProductTrumecs.data) {
+//     //     ProducTrumecs.push({
+//     //       name: e.tittle,
+//     //       sn: e.partnumber,
+//     //       price: e.price,
+//     //       unit: e.unit,
+//     //       brand: e.brand !== "other" ? e.brand : null,
+//     //       store: e.store,
+//     //     });
+//     //   }
+//     // }
+
+//     page = Number(page);
+//     limit = Number(limit);
+
+//     console.log(table);
+
+//     if (!table) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "table harus di isi",
+//       });
+//     }
+
+//     const from = (page - 1) * limit;
+
+//     const query = buildSearchV2Query({
+//       table,
+//       q,
+//     });
+
+//     if (!query.success) {
+//       return res.status(404).json({
+//         success: false,
+//         message: query.message,
+//       });
+//     }
+
+//     const result = await Elastic.search({
+//       index: table,
+//       from,
+//       size: limit,
+//       query: query.message,
+//     });
+
+//     console.log(result);
+
+//     const data = result.hits.hits.map((item) => ({
+//       id: item._id,
+//       score: item._score,
+//       ...item._source,
+//     }));
+
+//     const total = result.hits.total.value;
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Berhasil ambil data",
+//       pagination: {
+//         page,
+//         limit,
+//         total,
+//         total_page: Math.ceil(total / limit),
+//       },
+//       data,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message,
+//     });
+//   }
+// });
 export default SearchControllers;
