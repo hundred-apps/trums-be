@@ -95,7 +95,7 @@ export class ServiceBrands {
     }
 
     if (this.name) {
-      const findName = this.name.trim().toLowerCase();
+      const findName = await this.name.trim().toLowerCase();
 
       // const upsert = await ps.$transaction(async (tx) => {
       const find = await tx.brands.findFirst({
