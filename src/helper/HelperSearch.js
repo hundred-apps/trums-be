@@ -150,6 +150,12 @@ export const HelperRelation = async (data, table, reference) => {
       for (const item of data) {
         await PurchaseOrderRelation(item);
       }
+    } else if (table === "purchase_order_item") {
+      for (const item of data) {
+        if (item.pricetag_item.reference_id) {
+          await getReferencePricetagItem(item.pricetag_item);
+        }
+      }
     } else if (table === "item_request") {
       for (const item of data) {
         await TotalCanvassingVendor(item);
