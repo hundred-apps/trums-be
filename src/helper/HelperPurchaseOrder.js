@@ -19,7 +19,7 @@ export const PurchaseOrderRelation = async (existingData) => {
 
   if (existingData.purchase_order_item) {
     for (const item of existingData.purchase_order_item) {
-      if (item.pricetag_item.reference_id) {
+      if (item.pricetag_item?.reference_id) {
         await getReferencePricetagItem(item.pricetag_item);
       }
     }
