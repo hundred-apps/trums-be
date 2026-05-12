@@ -373,7 +373,7 @@ export class ServicesCanvassing {
             });
           });
 
-          DataPricetag.pricetag_item = pricetag_item;
+          // DataPricetag.pricetag_item = pricetag_item;
         }
 
         DataPricetag.pricetag_item = pricetag_item;

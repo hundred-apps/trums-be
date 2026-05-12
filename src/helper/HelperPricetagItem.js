@@ -1,3 +1,4 @@
+import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 
 export const getReferencePricetagItem = async (existingData) => {
@@ -5,8 +6,8 @@ export const getReferencePricetagItem = async (existingData) => {
 
   if (existingData.reference_id && existingData.reference) {
     switch (existingData.reference) {
-      case "canvassing_vendor":
-        const findRef = await CanvassingVendorModel.findUnique({ where: { unique_id: existingData.reference_id } });
+      case "canvassing_item":
+        const findRef = await CanvassingItemModel.findUnique({ where: { unique_id: existingData.reference_id } });
 
         if (findRef) existingData.data_reference = findRef;
         break;
