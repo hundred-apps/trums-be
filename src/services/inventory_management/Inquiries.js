@@ -91,11 +91,11 @@ export class ServicesInquiries {
 
     const { reference, ...include } = config.includes;
 
-    include.item_request = {
-      ...include.item_request,
-      skip: parseInt(skip),
-      take: parseInt(limit),
-    };
+    // include.item_request = {
+    //   ...include.item_request,
+    //   skip: parseInt(skip),
+    //   take: parseInt(limit),
+    // };
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
