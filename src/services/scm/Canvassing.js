@@ -365,7 +365,7 @@ export class ServicesCanvassing {
               unit_name: finalItem.unit_name,
               unit_version: finalItem.unit_version,
 
-              reference: "canvassing_vendor",
+              reference: "canvassing_item",
               reference_id: vendor.unique_id,
 
               price: finalItem.price ?? finalItem.unit_selling_price,
