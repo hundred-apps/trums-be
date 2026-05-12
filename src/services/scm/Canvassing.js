@@ -355,25 +355,25 @@ export class ServicesCanvassing {
           // }
 
           // jika ada vendor
-          // finalItem.canvassing_vendor.forEach((vendor) => {
-          //   pricetag_item.push({
-          //     catalogue_id: finalItem.catalogue_id,
-          //     catalogue_name: finalItem.catalogue_name,
-          //     catalogue_version: finalItem.catalogue_version,
+          finalItem.canvassing_vendor.forEach((vendor) => {
+            pricetag_item.push({
+              catalogue_id: finalItem.catalogue_id,
+              catalogue_name: finalItem.catalogue_name,
+              catalogue_version: finalItem.catalogue_version,
 
-          //     unit_id: finalItem.unit_id,
-          //     unit_name: finalItem.unit_name,
-          //     unit_version: finalItem.unit_version,
+              unit_id: finalItem.unit_id,
+              unit_name: finalItem.unit_name,
+              unit_version: finalItem.unit_version,
 
-          //     reference: "canvassing_vendor",
-          //     reference_id: vendor.unique_id,
+              reference: "canvassing_vendor",
+              reference_id: vendor.unique_id,
 
-          //     price: finalItem.price ?? finalItem.unit_selling_price,
-          //     quantity: finalItem.quantity,
-          //   });
-          // });
+              price: finalItem.price ?? finalItem.unit_selling_price,
+              quantity: finalItem.quantity,
+            });
+          });
 
-          // DataPricetag.pricetag_item = pricetag_item;
+          DataPricetag.pricetag_item = pricetag_item;
         }
 
         DataPricetag.pricetag_item = pricetag_item;
