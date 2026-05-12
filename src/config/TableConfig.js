@@ -588,6 +588,7 @@ const TableConfig = {
     },
     to: true,
   },
+
   pricetag_item: {
     oneToMany: ["canvassing_vendor"],
     oneToOne: ["pricetag", "catalogue", "inventory"],
@@ -603,7 +604,7 @@ const TableConfig = {
       "inventory.unit_name",
       "pricetag.name",
 
-      // "pricetag.owner_id",
+      "pricetag.owner.name",
       // "pricetag.to_id",
     ],
     model: PriceTagItemModel,

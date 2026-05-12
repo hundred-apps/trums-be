@@ -220,41 +220,34 @@ export const handleColumn2 = (table, column, oneToMany = [], oneToOne = []) => {
   return orConditions.length > 0 ? orConditions : false;
 };
 
+// Helper: build nested object dari array keys
+// ['pricetag', 'owner', 'name'] → { pricetag: { owner: { name: { contains: keyword } } } }
+const buildNestedQuery = (keys, value) => {
+  if (keys.length === 1) return { [keys[0]]: value };
+  return { [keys[0]]: buildNestedQuery(keys.slice(1), value) };
+};
+
 export const handleKeyword = (fields, keyword) => {
   return fields.flatMap((field) => {
     const keys = field.split(".");
 
-    // Deteksi apakah ada "some" atau "in" dalam path
     const someIndex = keys.indexOf("some");
     const inIndex = keys.indexOf("in");
     const enumIndex = keys.indexOf("enum");
 
     if (inIndex !== -1) {
       if (!isNaN(Number(keyword))) {
-        return [
-          {
-            [keys[inIndex - 1]]: {
-              in: [Number(keyword)],
-            },
-          },
-        ];
+        return [{ [keys[inIndex - 1]]: { in: [Number(keyword)] } }];
       } else {
         return [];
       }
     } else if (enumIndex !== -1) {
       if (isNaN(Number(keyword))) {
-        return [
-          {
-            [keys[enumIndex - 1]]: {
-              in: [keyword],
-            },
-          },
-        ];
+        return [{ [keys[enumIndex - 1]]: { in: [keyword] } }];
       } else {
         return [];
       }
     } else if (someIndex !== -1) {
-      // Handle one-to-many relation dengan some
       return [
         {
           [keys[someIndex - 1]]: {
@@ -265,21 +258,10 @@ export const handleKeyword = (fields, keyword) => {
         },
       ];
     } else if (keys.length > 1) {
-      // Handle nested field biasa
-      return [
-        {
-          [keys[0]]: {
-            [keys[1]]: { contains: keyword },
-          },
-        },
-      ];
+      // ✅ Sekarang handle semua level kedalaman
+      return [buildNestedQuery(keys, { contains: keyword })];
     } else {
-      // Handle field tunggal
-      return [
-        {
-          [field]: { contains: keyword },
-        },
-      ];
+      return [{ [field]: { contains: keyword } }];
     }
   });
 };
