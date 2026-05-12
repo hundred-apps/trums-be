@@ -7,7 +7,12 @@ export const getReferencePricetagItem = async (existingData) => {
   if (existingData.reference_id && existingData.reference) {
     switch (existingData.reference) {
       case "canvassing_item":
-        const findRef = await CanvassingItemModel.findUnique({ where: { unique_id: existingData.reference_id } });
+        const findRef = await CanvassingItemModel.findUnique({
+          where: { unique_id: existingData.reference_id },
+          include: {
+            canvassing_vendor: true,
+          },
+        });
 
         if (findRef) existingData.data_reference = findRef;
         break;
