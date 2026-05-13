@@ -152,7 +152,7 @@ export const HelperRelation = async (data, table, reference) => {
       }
     } else if (table === "purchase_order_item") {
       for (const item of data) {
-        if (item.pricetag_item.reference_id) {
+        if (item?.pricetag_item?.reference_id) {
           await getReferencePricetagItem(item.pricetag_item);
         }
       }
