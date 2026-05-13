@@ -53,6 +53,9 @@ export const RelationInquiries = async (existingData, reference) => {
           }
         }
       }
+
+      // urutkan created_at terbaru ke terlama
+      item.item_request_trail.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
   }
 
