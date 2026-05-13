@@ -1,4 +1,7 @@
 import TableConfig from "../config/TableConfig";
+import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import ItemRequestModel from "../models/ItemRequestModel";
+import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
 import PriceTagModel from "../models/PricetagModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
@@ -27,6 +30,28 @@ export const RelationInquiries = async (existingData, reference) => {
 
       for (const element of item.item_request_trail) {
         await HelperRelationGetTrails(element);
+
+        const InqPo = await ItemRequestModel.findFirst({
+          where: {
+            catalogue_id: item.catalogue_id,
+            inquiry: {
+              reference: "po",
+              reference_id: element.reference_id,
+            },
+          },
+        });
+
+        if (InqPo) {
+          const findTrail = await ItemRequestTrailModel.findFirst({
+            where: {
+              item_request_id: InqPo.unique_id,
+            },
+          });
+
+          if (findTrail) {
+            item.item_request_trail.push(findTrail);
+          }
+        }
       }
     }
   }
