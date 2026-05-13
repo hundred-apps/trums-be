@@ -85,7 +85,7 @@ export class HandlePurchaseOrderItem {
       return existingData;
     }
 
-    if (existingData.pricetag_item.reference_id) {
+    if (existingData?.pricetag_item?.reference_id) {
       await getReferencePricetagItem(existingData.pricetag_item);
     }
 

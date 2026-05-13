@@ -195,7 +195,7 @@ export class HandlePurchaseOrder {
           for (const bank of purchase_order_bank) {
             bank.created_by = data.created_by;
             bank.reference = bank.reference ?? "purchase_order";
-            bank.reference_id = bank.reference_id.length > 0 ? bank.reference_id : upsertResult.unique_id;
+            bank.reference_id = bank.reference_id.length > 0 ? bank?.reference_id : upsertResult.unique_id;
 
             const po_bank = await new ServicePurchaseOrderBank(bank).upsert(tx);
           }
