@@ -108,6 +108,9 @@ export const HelperRelationGetTrails = async (existingData) => {
       case "movement_item":
         const FindMovementItem = await InventoriyMovementItemModel.findUnique({
           where: { unique_id: existingData.reference_id },
+          include: {
+            inventory_movement: true,
+          },
         });
         existingData.data_reference = FindMovementItem ?? null;
         break;
