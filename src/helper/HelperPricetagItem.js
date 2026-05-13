@@ -4,8 +4,6 @@ import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 export const getReferencePricetagItem = async (existingData) => {
   existingData.data_reference = null;
 
-  console.log(existingData);
-
   if (existingData?.reference_id && existingData?.reference) {
     switch (existingData.reference) {
       case "canvassing_item":
