@@ -924,7 +924,11 @@ const TableConfig = {
         include: {
           inventory: true,
           catalogue: true,
-          item_request_trail: true,
+          item_request_trail: {
+            orderBy: {
+              created_at: "desc",
+            },
+          },
         },
       },
       location: true,
@@ -1559,7 +1563,11 @@ const TableConfig = {
               item_request: true,
             },
           },
-          pricetag_item: true,
+          pricetag_item: {
+            include: {
+              pricetag: true,
+            },
+          },
         },
       },
       address: true,
@@ -1598,7 +1606,11 @@ const TableConfig = {
       pr_item_request_trail: true,
       purchase_order_item_tax: true,
       bill_item: true,
-      pricetag_item: true,
+      pricetag_item: {
+        include: {
+          pricetag: true,
+        },
+      },
       people: {
         select: {
           name: true,
