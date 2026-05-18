@@ -3,7 +3,9 @@ import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import ItemRequestModel from "../models/ItemRequestModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
 import PriceTagModel from "../models/PricetagModel";
+import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
+import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import { ServicesMaintenances } from "../services/maintenances_management/Maintenances";
 import { CanvassingRelation } from "./HelperCanvassing";
@@ -67,6 +69,60 @@ export const RelationInquiries = async (existingData, reference) => {
   if (existingData.item_request && existingData.item_request.length > 0) {
     for (const value of existingData.item_request) {
       await CountStokItemRequest(value);
+    }
+  }
+
+  if (existingData?.item_request.length > 0) {
+    for (const element of existingData.item_request) {
+      element.vendor = [];
+
+      // vendor
+      if (existingData.reference === "so") {
+        // 2 & 3. so item ambil dari include inquiry
+        const findItem = await PurchaseOrderItemModel.findFirst({
+          where: {
+            AND: [
+              {
+                order_id: existingData.reference_id,
+              },
+              {
+                catalogue_id: element.catalogue_id,
+              },
+            ],
+          },
+          include: {
+            pricetag_item: true,
+          },
+        });
+
+        if (findItem?.pricetag_item) {
+          // 4. cek pricetag_item dari include
+          if (findItem.pricetag_item.reference === "canvassing_item") {
+            // 5. cek canvassing_item
+            const findCavItem = await CanvassingItemModel.findUnique({
+              where: {
+                unique_id: findItem.pricetag_item.reference_id,
+              },
+              include: {
+                canvassing_vendor: {
+                  include: {
+                    vendor: true,
+                  },
+                },
+              },
+            });
+
+            // 6. ambil yang ada canvassing_vendor lalu input ke item_request sebagai vendor nya
+            if (findCavItem?.canvassing_vendor) {
+              for (const vendor of findCavItem.canvassing_vendor) {
+                if (vendor.status === "selected") {
+                  element.vendor.push(vendor);
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 
