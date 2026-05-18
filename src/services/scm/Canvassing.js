@@ -336,44 +336,27 @@ export class ServicesCanvassing {
           // skip jika masih tidak ada catalogue_id
           if (!finalItem.catalogue_id) continue;
 
-          // jika tidak ada vendor
-          // if (!finalItem.canvassing_vendor || finalItem.canvassing_vendor.length === 0) {
-          //   pricetag_item.push({
-          //     catalogue_id: finalItem.catalogue_id,
-          //     catalogue_name: finalItem.catalogue_name,
-          //     catalogue_version: finalItem.catalogue_version,
+          // ambil hanya vendor selected pertama
+          const selectedVendor = finalItem.canvassing_vendor?.find((vendor) => vendor.status === "selected");
 
-          //     unit_id: finalItem.unit_id,
-          //     unit_name: finalItem.unit_name,
-          //     unit_version: finalItem.unit_version,
+          // skip jika tidak ada vendor selected
+          if (!selectedVendor) continue;
 
-          //     price: finalItem.unit_selling_price,
-          //     quantity: finalItem.quantity,
-          //   });
+          pricetag_item.push({
+            catalogue_id: finalItem.catalogue_id,
+            catalogue_name: finalItem.catalogue_name,
+            catalogue_version: finalItem.catalogue_version,
 
-          //   continue;
-          // }
+            unit_id: finalItem.unit_id,
+            unit_name: finalItem.unit_name,
+            unit_version: finalItem.unit_version,
 
-          // jika ada vendor
-          finalItem.canvassing_vendor.forEach((vendor) => {
-            pricetag_item.push({
-              catalogue_id: finalItem.catalogue_id,
-              catalogue_name: finalItem.catalogue_name,
-              catalogue_version: finalItem.catalogue_version,
+            reference: "canvassing_item",
+            reference_id: selectedVendor.unique_id,
 
-              unit_id: finalItem.unit_id,
-              unit_name: finalItem.unit_name,
-              unit_version: finalItem.unit_version,
-
-              reference: "canvassing_item",
-              reference_id: vendor.unique_id,
-
-              price: finalItem.price ?? finalItem.unit_selling_price,
-              quantity: finalItem.quantity,
-            });
+            price: finalItem.price ?? finalItem.unit_selling_price,
+            quantity: finalItem.quantity,
           });
-
-          // DataPricetag.pricetag_item = pricetag_item;
         }
 
         DataPricetag.pricetag_item = pricetag_item;
