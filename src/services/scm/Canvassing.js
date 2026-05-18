@@ -336,7 +336,7 @@ export class ServicesCanvassing {
           // skip jika masih tidak ada catalogue_id
           if (!finalItem.catalogue_id) continue;
 
-          // ambil hanya vendor selected pertama
+          // cek apakah ada vendor selected
           const selectedVendor = finalItem.canvassing_vendor?.find((vendor) => vendor.status === "selected");
 
           // skip jika tidak ada vendor selected
@@ -352,7 +352,9 @@ export class ServicesCanvassing {
             unit_version: finalItem.unit_version,
 
             reference: "canvassing_item",
-            reference_id: selectedVendor.unique_id,
+
+            // pakai unique_id canvassing_item
+            reference_id: finalItem.unique_id,
 
             price: finalItem.price ?? finalItem.unit_selling_price,
             quantity: finalItem.quantity,
