@@ -303,7 +303,13 @@ const TableConfig = {
     searchFields: ["unique_id", "item_request_id", "reference_id"],
     model: ItemRequestTrailModel,
     includes: {
-      item_request: true,
+      item_request: {
+        include: {
+          catalogue: true,
+          inventory: true,
+          inquiry: true,
+        },
+      },
       purchase_order_item: true,
       pr_purchase_order_item: true,
       canvassing_item: true,

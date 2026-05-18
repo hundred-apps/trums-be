@@ -1,5 +1,5 @@
 import { HelperInvoiceRefence } from "./HelperInvoice";
-import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity } from "./HelperItemRequestTrail";
+import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity, VendorTrails } from "./HelperItemRequestTrail";
 import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } from "./HelperPricetag";
 import { GetRefTransaction } from "./HelperRefrenceTransaction";
 import { CanvassingRelation } from "./HelperCanvassing";
@@ -112,6 +112,7 @@ export const HelperRelation = async (data, table, reference) => {
     } else if (table === "item_request_trail") {
       for (const e of data) {
         await HelperRelationGetTrails(e);
+        await VendorTrails(e);
       }
     } else if (table === "reference_transaction_adjustment") {
       for (const e of data) {
