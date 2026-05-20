@@ -5,6 +5,14 @@ import ps from "../../models/PrismaModel";
 import { BaseResponse } from "../../libs/BaseRespon";
 import UploadFile from "../../libs/HandleUpload";
 import { HelperDelete } from "../../helper/HelperDelete";
+import CanvassingVendorModel from "../../models/scm/CanvassingVendorModel";
+import PriceTagItemModel from "../../models/PriceTagItemModel";
+import PurchaseOrderItemModel from "../../models/PurchaseOrderItemModel";
+import PurchaseOrder from "../../models/PurchaseOrderModel";
+import InquiriesModel from "../../models/inventory_management/InquiriesModel";
+import ItemRequestModel from "../../models/ItemRequestModel";
+import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
+import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
 
 const CanvassingVendorControllers = express.Router();
 
@@ -135,6 +143,120 @@ CanvassingVendorControllers.put(`/canvassing-vendor-update-status`, VerifyToken(
     }
 
     await BaseResponse(res, 201, req.result_token, result, "berhasil");
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+CanvassingVendorControllers.get(`/item-vendor`, VerifyToken(), async (req, res) => {
+  try {
+    // canvassing vendor
+    const canvassingVendor = await CanvassingVendorModel.findMany({
+      include: {
+        vendor: true,
+        canvassing_item: true,
+      },
+    });
+
+    const groupedVendor = {};
+
+    for (const item of canvassingVendor) {
+      if (item.canvassing_item) {
+        // pricetag item manual relation
+        const pricetagItem = await PriceTagItemModel.findFirst({
+          where: {
+            reference: "canvassing_item",
+            reference_id: item.canvassing_item.unique_id,
+          },
+          include: {
+            catalogue: true,
+          },
+        });
+
+        // purchase order item
+        const poItem = await PurchaseOrderItemModel.findFirst({
+          where: {
+            pricetag_item_id: pricetagItem?.unique_id,
+          },
+        });
+
+        // purchase order
+        const po = poItem
+          ? await PurchaseOrder.findFirst({
+              where: {
+                unique_id: poItem.order_id,
+              },
+            })
+          : null;
+
+        // inquiry
+        const inquiry = po
+          ? await InquiriesModel.findFirst({
+              where: {
+                reference: "so",
+                reference_id: po.unique_id,
+              },
+            })
+          : null;
+
+        // item request
+        const itemRequest = inquiry
+          ? await ItemRequestModel.findFirst({
+              where: {
+                inquiry_id: inquiry.unique_id,
+              },
+            })
+          : null;
+
+        // item request trail
+        const itemRequestTrail = itemRequest
+          ? await ItemRequestTrailModel.findFirst({
+              where: {
+                item_request_id: itemRequest.unique_id,
+                reference: "pr",
+              },
+            })
+          : null;
+
+        // purchase request
+        const pr = itemRequestTrail
+          ? await PurchaseRequestModel.findFirst({
+              where: {
+                unique_id: itemRequestTrail.reference_id,
+              },
+            })
+          : null;
+
+        const vendorName = item.vendor?.name || "Unknown Vendor";
+
+        // buat group vendor kalau belum ada
+        if (!groupedVendor[vendorName]) {
+          groupedVendor[vendorName] = {
+            vendor: vendorName,
+            item: [],
+          };
+        }
+
+        // push item ke vendor yang sama
+        if (pr) {
+          groupedVendor[vendorName].item.push({
+            // catalogue_name: pricetagItem?.catalogue?.name || null,
+            po_unique_code: po?.unique_code || null,
+            quantity: item.quantity,
+            pr_id: pr?.unique_id || null,
+            unique_code: pr?.unique_code || null,
+          });
+        }
+      }
+    }
+
+    // ubah object jadi array + hanya yang punya item
+    const result = Object.values(groupedVendor).filter((v) => v.item.length > 0);
+
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,
