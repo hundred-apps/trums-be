@@ -73,7 +73,7 @@ export class ServiceStokOpnameItem {
       this.unique_id = uid;
     }
     if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
-    if (JSON.parse(data.is_deleted) && existingData) {
+    if (data.is_deleted && existingData) {
       const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
       const hapus = await HelperDelete(tx, "stok_opname_item", hapusData, true);
 

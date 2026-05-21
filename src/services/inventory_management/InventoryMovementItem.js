@@ -116,7 +116,9 @@ export class ServicesInventoryMovementItem {
         // if (!data.cost) throw new Error(`inventory movement item error : cost harus di isi`);
       }
 
-      if (JSON.parse(data.is_deleted) && existingData) {
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && existingData) {
         const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
         const hapus = await HelperDelete(tx, "inventory_movement_item", hapusData, true);
 

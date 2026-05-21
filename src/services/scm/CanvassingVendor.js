@@ -164,7 +164,7 @@ export class ServicesCanvassingVendor {
 
     try {
       if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
-      if (JSON.parse(data.is_deleted) && existingData) {
+      if (data.is_deleted && existingData) {
         const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
         const hapus = await HelperDelete(tx, "canvassing_vendor", hapusData, true);
 
@@ -195,7 +195,6 @@ export class ServicesCanvassingVendor {
       if (data.selling_price) data.selling_price = +data.selling_price;
       if (data.warranty) data.warranty = +data.warranty;
       if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
-      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
       if (data.discount) data.discount = +data.discount;
       if (data.delivery_time) data.delivery_time = +data.delivery_time;
       if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;

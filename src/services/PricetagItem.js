@@ -136,7 +136,9 @@ export class ServicePricetagItem {
     data.version = +newVersion;
 
     try {
-      if (JSON.parse(data.is_deleted) && existingData) {
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && existingData) {
         const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
         const hapus = await HelperDelete(tx, "pricetag_item", hapusData, true);
 
@@ -160,7 +162,6 @@ export class ServicePricetagItem {
       if (data.unit_version) data.unit_version = +data.unit_version;
       if (data.price) data.price = +data.price;
       if (data.quantity) data.quantity = +data.quantity;
-      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
 
       const requiredFields = ["tag_id", "price"];
       for (const field of requiredFields) {

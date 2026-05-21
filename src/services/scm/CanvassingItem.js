@@ -119,7 +119,9 @@ export class ServicesCanvassingItem {
 
     savedFiles = files;
     try {
-      if (JSON.parse(data.is_deleted) && existingData) {
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && existingData) {
         const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
         const hapus = await HelperDelete(tx, "canvassing_item", hapusData, true);
 
@@ -139,7 +141,6 @@ export class ServicesCanvassingItem {
       if (data.item_request_trail_version) data.item_request_trail_version = +data.item_request_trail_version;
       if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
       if (data.total_selling_price) data.total_selling_price = +data.total_selling_price;
-      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
 
       if (!data.unique_id) {
         const uid = await GenerateString();
