@@ -429,15 +429,14 @@ CanvassingVendorControllers.post(`/item-vendor`, VerifyToken(), async (req, res)
     const total_page = Math.ceil(total / take);
     const paginatedResult = allResult.slice(skip, skip + take);
 
-    await BaseResponse(res, 200, req.result_token, {
+    const extra = {
+      current_page: Number(page),
+      total_page: total_page,
+      total_data: total,
       data: paginatedResult,
-      meta: {
-        total,
-        page: Number(page),
-        limit: take,
-        total_page,
-      },
-    });
+    };
+
+    await BaseResponse(res, 200, req.result_token, paginatedResult, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
