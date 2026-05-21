@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
@@ -38,6 +39,7 @@ export class ServicesCanvassingItem {
   reference_transaction = [];
   files = [];
   type_file = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -117,7 +119,19 @@ export class ServicesCanvassingItem {
 
     savedFiles = files;
     try {
-      // if (files && files.length > 1) throw new Error("file only 1");
+      if (JSON.parse(data.is_deleted) && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "canvassing_item", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
+      }
 
       if (data.quantity) data.quantity = +data.quantity;
       if (data.unit_selling_price) data.unit_selling_price = +data.unit_selling_price;
@@ -125,6 +139,7 @@ export class ServicesCanvassingItem {
       if (data.item_request_trail_version) data.item_request_trail_version = +data.item_request_trail_version;
       if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
       if (data.total_selling_price) data.total_selling_price = +data.total_selling_price;
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
 
       if (!data.unique_id) {
         const uid = await GenerateString();
@@ -257,7 +272,9 @@ export class ServicesCanvassingItem {
     this.#set(result);
   }
 
-  async delete() {
+  async delete(tx) {
+    const modelItem = tx ? tx.canvassing_item : model;
+
     const find = await this.get();
 
     if (!find) {
@@ -267,7 +284,7 @@ export class ServicesCanvassingItem {
       };
     }
 
-    const hapus = await model.delete({
+    const hapus = await modelItem.delete({
       where: {
         unique_id: this.unique_id,
       },

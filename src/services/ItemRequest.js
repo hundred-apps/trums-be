@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { HelperDelete } from "../helper/HelperDelete";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { CountStokItemRequest } from "../helper/HelperItemRequest";
 import cleanObject from "../libs/CleanObject";
@@ -38,6 +39,7 @@ export class ServicesItemRequest {
   remaining_qty = 0;
   files = [];
   type_file = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -123,6 +125,22 @@ export class ServicesItemRequest {
     savedFiles = files;
 
     try {
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "item_request", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
+      }
+
       // if (files && files.length > 1) throw new Error("file only 1");
 
       ["approved_qty", "request_qty", "rejected_qty", "quantity"].forEach((key) => {
@@ -355,7 +373,8 @@ export class ServicesItemRequest {
     this.#set(result);
   }
 
-  async delete() {
+  async delete(tx) {
+    const modelItem = tx ? tx.item_request : model;
     const find = await this.get();
 
     if (!find) {
@@ -365,7 +384,7 @@ export class ServicesItemRequest {
       };
     }
 
-    const hapus = await model.delete({
+    const hapus = await modelItem.delete({
       where: {
         unique_id: this.unique_id,
       },

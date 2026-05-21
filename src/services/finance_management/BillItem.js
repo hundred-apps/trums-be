@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDelete } from "../../helper/HelperDelete";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -19,6 +20,7 @@ export class ServiceBillItem {
   unit_price = 0;
   amount = 0;
   created_by = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -79,6 +81,22 @@ export class ServiceBillItem {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+    if (data.is_deleted && existingData) {
+      const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+      const hapus = await HelperDelete(tx, "bill_item", hapusData, true);
+
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
+    }
 
     if (this.quantity) this.quantity = +this.quantity;
     if (this.unit_price) this.unit_price = +this.unit_price;

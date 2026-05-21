@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../../helper/HelperUnits";
@@ -61,6 +62,7 @@ export class ServicesCanvassingVendor {
   location_id = ""; //kebutuhan pricetag
   files = [];
   type_file = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -161,6 +163,21 @@ export class ServicesCanvassingVendor {
     savedFiles = files;
 
     try {
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+      if (JSON.parse(data.is_deleted) && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "canvassing_vendor", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
+      }
+
       if (data.type_item) {
         const cekEnum = ["request", "equivalent", "quotation", "original"];
         await ValidateEnum(data.type_item, cekEnum, "type_item");
@@ -178,6 +195,7 @@ export class ServicesCanvassingVendor {
       if (data.selling_price) data.selling_price = +data.selling_price;
       if (data.warranty) data.warranty = +data.warranty;
       if (data.is_warranty) data.is_warranty = JSON.parse(data.is_warranty);
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
       if (data.discount) data.discount = +data.discount;
       if (data.delivery_time) data.delivery_time = +data.delivery_time;
       if (data.delivery_cost) data.delivery_cost = +data.delivery_cost;

@@ -1,3 +1,4 @@
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -22,6 +23,7 @@ export class ServiceTransactionItems {
   created_by = "";
   files = [];
   type_file = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -104,6 +106,22 @@ export class ServiceTransactionItems {
       const newVersion = await HandleVersion(existingData);
       const { files, type_file, ...data } = this;
       savedFiles = files;
+
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "transaction_items", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
+      }
 
       data.version = +newVersion;
 

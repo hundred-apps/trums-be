@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { HelperDelete } from "../helper/HelperDelete";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
@@ -26,6 +27,7 @@ export class ServicesItemRequestTrail {
   quantity = 0;
   status = "";
   created_by = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -89,7 +91,22 @@ export class ServicesItemRequestTrail {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
+    if (JSON.parse(this.is_deleted) && existingData) {
+      const hapusData = { unique_id: existingData.unique_id, created_by: this.created_by };
+      const hapus = await HelperDelete(tx, "item_request_trail", hapusData, true);
+
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
+    }
+
     if (this.quantity) this.quantity = +this.quantity;
+    if (this.is_deleted) this.is_deleted = JSON.parse(this.is_deleted);
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

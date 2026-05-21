@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { ReferenceMoveItem } from "../../helper/HelperInventoryMoveItem";
 import { HelperItemRequestTrail } from "../../helper/HelperItemRequestTrail";
@@ -45,6 +46,7 @@ export class ServicesInventoryMovementItem {
   item_request_trail = [];
   files = [];
   type_file = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -112,6 +114,20 @@ export class ServicesInventoryMovementItem {
       if (!existingData) {
         if (!data.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
         // if (!data.cost) throw new Error(`inventory movement item error : cost harus di isi`);
+      }
+
+      if (JSON.parse(data.is_deleted) && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "inventory_movement_item", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
       }
 
       if (data.quantity) data.quantity = +data.quantity;

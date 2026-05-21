@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDelete } from "../../helper/HelperDelete";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -19,6 +20,7 @@ export class ServicesPurchaseOrderItemTaxs {
   tax_amount = 0;
   include = false;
   created_by = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -82,6 +84,21 @@ export class ServicesPurchaseOrderItemTaxs {
 
     if (this.tax_amount) this.tax_amount = +this.tax_amount;
     if (this.include) this.include = JSON.parse(this.include);
+    if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+    if (data.is_deleted && read) {
+      const hapusData = { unique_id: read.unique_id, created_by: data.created_by };
+      const hapus = await HelperDelete(tx, "purchase_order_item_tax", hapusData, false);
+
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
+    }
 
     if (!this.unique_id) {
       const generateId = await GenerateString();

@@ -399,7 +399,7 @@ export class HandlePurchaseOrder {
       }
 
       e.order_id = orderId;
-      e.status = e.status || this.status;
+      e.status = e.status || this.status !== "approve" ? this.status : "";
       e.created_by = this.created_by;
 
       delete e.item_id;

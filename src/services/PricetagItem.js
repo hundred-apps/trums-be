@@ -1,5 +1,6 @@
 import TableConfig from "../config/TableConfig";
 import { HelperCatalogue } from "../helper/HelperCatalogues";
+import { HelperDelete } from "../helper/HelperDelete";
 import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
@@ -37,6 +38,8 @@ export class ServicePricetagItem {
   note = "";
   files = [];
   type_file = "";
+  is_deleted = false;
+  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -133,6 +136,20 @@ export class ServicePricetagItem {
     data.version = +newVersion;
 
     try {
+      if (JSON.parse(data.is_deleted) && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "pricetag_item", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
+      }
+
       if (!data.unique_id) {
         const generateId = await GenerateString();
         data.unique_id = generateId;
@@ -143,6 +160,7 @@ export class ServicePricetagItem {
       if (data.unit_version) data.unit_version = +data.unit_version;
       if (data.price) data.price = +data.price;
       if (data.quantity) data.quantity = +data.quantity;
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
 
       const requiredFields = ["tag_id", "price"];
       for (const field of requiredFields) {
@@ -230,7 +248,9 @@ export class ServicePricetagItem {
     this.#set(result);
   }
 
-  async delete() {
+  async delete(tx) {
+    const modelItem = tx ? tx.item_request : model;
+
     const find = await this.get();
     if (!find) return { success: false, message: "data tidak ditemukan" };
     const hapus = await model.delete({ where: { unique_id: this.unique_id } });

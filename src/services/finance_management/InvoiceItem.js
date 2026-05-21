@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperInvoiceItemRefence } from "../../helper/HelperInvoice";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
@@ -29,6 +30,7 @@ export class ServiceInvoiceItem {
   total_amount = 0;
   created_by = "";
   invoice_tax = {};
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -100,6 +102,22 @@ export class ServiceInvoiceItem {
     const newVersion = await HandleVersion(existingData);
     const { invoice_tax, ...data } = this;
     data.version = +newVersion;
+
+    if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+    if (data.is_deleted && existingData) {
+      const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+      const hapus = await HelperDelete(tx, "invoice_item", hapusData, true);
+
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
+    }
 
     if (data.invoice_version) data.invoice_version = +data.invoice_version;
     if (data.quantity) data.quantity = +data.quantity;

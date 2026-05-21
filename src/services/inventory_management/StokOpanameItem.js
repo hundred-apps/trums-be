@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDelete } from "../../helper/HelperDelete";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
@@ -17,6 +18,7 @@ export class ServiceStokOpnameItem {
   sistem_stok = 0;
   difference = 0;
   status = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -69,6 +71,20 @@ export class ServiceStokOpnameItem {
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = uid;
+    }
+    if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+    if (JSON.parse(data.is_deleted) && existingData) {
+      const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+      const hapus = await HelperDelete(tx, "stok_opname_item", hapusData, true);
+
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
     }
 
     const requiredFields = ["stok_opname_id", "inventory_id", "real_stok", "sistem_stok"];

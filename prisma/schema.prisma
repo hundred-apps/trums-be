@@ -494,8 +494,8 @@ model units {
 }
 
 model item_request {
-  id                Int     @id @default(autoincrement())
-  unique_id         String  @unique @db.VarChar(255)
+  id                Int      @id @default(autoincrement())
+  unique_id         String   @unique @db.VarChar(255)
   catalogue_id      String?
   catalogue_name    String?
   catalogue_version Int?
@@ -505,17 +505,18 @@ model item_request {
   unit_id           String?
   unit_name         String?
   unit_version      Int?
-  description       String? @db.Text
+  description       String?  @db.Text
   inquiry_id        String?
   inquiry_version   Int?
-  request_qty       Float?  @default(0) @db.Double
-  approved_qty      Float?  @default(0) @db.Double
-  rejected_qty      Float?  @default(0) @db.Double
-  remaining_qty     Float?  @default(0) @db.Double
+  request_qty       Float?   @default(0) @db.Double
+  approved_qty      Float?   @default(0) @db.Double
+  rejected_qty      Float?   @default(0) @db.Double
+  remaining_qty     Float?   @default(0) @db.Double
   created_at        Int
   created_by        String? //relasi ke people
   updated_at        Int
-  version           Int     @default(1)
+  version           Int      @default(1)
+  is_deleted        Boolean? @default(false)
 
   people             people?              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue          catalogues?          @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
@@ -540,7 +541,8 @@ model item_request_trail {
   created_at Int
   created_by String? //relasi ke people
   updated_at Int
-  version    Int     @default(1)
+  version    Int      @default(1)
+  is_deleted Boolean? @default(false)
 
   people                 people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   item_request           item_request?         @relation(fields: [item_request_id], references: [unique_id], onDelete: Cascade)
@@ -835,6 +837,7 @@ model pricetag_item {
   created_at        Int?
   created_by        String?
   updated_at        Int?
+  is_deleted        Boolean?                 @default(false)
 
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
 
@@ -908,6 +911,7 @@ model offers_item_vendor {
   created_at    Int
   created_by    String
   updated_at    Int
+  is_deleted    Boolean        @default(false)
 
   people                 people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   catalogue              catalogues?              @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
@@ -940,6 +944,7 @@ model offers_item_vendor_tax {
   created_at            Int
   created_by            String
   updated_at            Int
+  is_deleted            Boolean @default(false)
 
   people             people?             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   offers_item_vendor offers_item_vendor? @relation(fields: [offers_item_vendor_id], references: [unique_id], onDelete: Cascade)
@@ -1442,6 +1447,7 @@ model canvassing_item {
   created_by                 String
   updated_at                 Int
   version                    Int                   @default(1)
+  is_deleted                 Boolean?              @default(false)
 
   people                       people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing                   canvassing?         @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
@@ -1503,6 +1509,7 @@ model canvassing_vendor {
   created_by              String
   updated_at              Int
   version                 Int                       @default(1)
+  is_deleted              Boolean?                  @default(false)
 
   people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing_item canvassing_item? @relation(fields: [canvassing_item_id], references: [unique_id], onDelete: Cascade)
@@ -1699,6 +1706,7 @@ model purchase_order_item {
   created_at                    Int
   created_by                    String
   updated_at                    Int
+  is_deleted                    Boolean?            @default(false)
 
   purchase_order        purchase_order?     @relation(fields: [order_id], references: [unique_id], onDelete: Cascade)
   catalogue             catalogues?         @relation(fields: [catalogue_id], references: [unique_id], onDelete: Cascade)
@@ -1733,6 +1741,7 @@ model purchase_order_item_tax {
   created_by             String
   updated_at             Int
   version                Int      @default(1)
+  is_deleted             Boolean? @default(false)
 
   people              people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   purchase_order_item purchase_order_item? @relation(fields: [purchase_order_item_id], references: [unique_id], onDelete: Cascade)
@@ -1900,7 +1909,8 @@ model inventory_movement_item {
   created_at Int
   created_by String
   updated_at Int
-  version    Int    @default(1)
+  version    Int      @default(1)
+  is_deleted Boolean? @default(false)
 
   people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventory          inventories?        @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
@@ -1944,6 +1954,7 @@ model stok_opname_item {
   difference     Float?               @default(0) @db.Double
   status         status_stock_opname?
   version        Int                  @default(1)
+  is_deleted     Boolean?             @default(false)
 
   stock_opname stok_opname? @relation(fields: [stok_opname_id], references: [unique_id], onDelete: Cascade)
   inventories  inventories? @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
@@ -1977,8 +1988,8 @@ model inspections {
 }
 
 model inspection_item {
-  id            Int     @id @default(autoincrement())
-  unique_id     String? @unique @db.VarChar(255)
+  id            Int      @id @default(autoincrement())
+  unique_id     String?  @unique @db.VarChar(255)
   inspection_id String?
   inventory_id  String?
   pic_id        String?
@@ -1986,7 +1997,8 @@ model inspection_item {
   created_at    Int
   created_by    String
   updated_at    Int
-  version       Int     @default(1)
+  version       Int      @default(1)
+  is_deleted    Boolean? @default(false)
 
   people       people         @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   inspection   inspections?   @relation(fields: [inspection_id], references: [unique_id], onDelete: Cascade)
@@ -2053,7 +2065,8 @@ model maintenance_item {
   created_at Int
   created_by String
   updated_at Int
-  version    Int    @default(1)
+  version    Int      @default(1)
+  is_deleted Boolean? @default(false)
 
   people      people        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventory   inventories?  @relation(fields: [inventory_id], references: [unique_id], onDelete: Cascade)
@@ -2085,14 +2098,15 @@ model maintenance_team {
 }
 
 model maintenance_team_member {
-  id         Int     @id @default(autoincrement())
-  unique_id  String? @unique @db.VarChar(255)
+  id         Int      @id @default(autoincrement())
+  unique_id  String?  @unique @db.VarChar(255)
   team_id    String?
   pic_id     String?
   created_at Int
   created_by String
   updated_at Int
-  version    Int     @default(1)
+  version    Int      @default(1)
+  is_deleted Boolean? @default(false)
 
   people           people            @relation("people", fields: [created_by], references: [unique_id], onDelete: Cascade)
   people_pic       people?           @relation("people_pic", fields: [pic_id], references: [unique_id], onDelete: Cascade)
@@ -2234,6 +2248,7 @@ model transaction_items {
   created_by      String
   updated_at      Int
   version         Int                          @default(1)
+  is_deleted      Boolean?                     @default(false)
 
   people      people        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   transaction transactions? @relation(fields: [transaction_id], references: [unique_id], onDelete: Cascade)
@@ -2281,20 +2296,21 @@ model bills {
 }
 
 model bill_item {
-  id           Int     @id @default(autoincrement())
-  unique_id    String? @unique
-  unique_code  String? @unique
+  id           Int      @id @default(autoincrement())
+  unique_id    String?  @unique
+  unique_code  String?  @unique
   bill_id      String?
   item_id      String?
   item_name    String?
   item_version Int?
-  quantity     Float?  @default(0)
+  quantity     Float?   @default(0)
   unit_price   Float?
   amount       Float?
   created_at   Int
   created_by   String
   updated_at   Int
-  version      Int     @default(1)
+  version      Int      @default(1)
+  is_deleted   Boolean? @default(false)
 
   people              people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   purchase_order_item purchase_order_item? @relation(fields: [item_id], references: [unique_id], onDelete: Cascade)
@@ -2423,7 +2439,7 @@ model invoice_item {
   inventory_movement_item_id      String?
   inventory_movement_item_version Int?
 
-  quantity        Float?  @default(0)
+  quantity        Float?   @default(0)
   price           Float?
   total_amount    Float?
   invoice_id      String?
@@ -2431,7 +2447,8 @@ model invoice_item {
   created_at      Int
   created_by      String
   updated_at      Int
-  version         Int     @default(1)
+  version         Int      @default(1)
+  is_deleted      Boolean? @default(false)
 
   people                  people                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   unit                    units?                   @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)

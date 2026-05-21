@@ -5,6 +5,7 @@ import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
+import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
@@ -380,12 +381,20 @@ export class ServicesCanvassing {
       const insertLog = await new HandleLog(logData).create(tx.logs);
       if (!insertLog?.success) throw new Error(insertLog.message);
 
+      const find = await tx.canvassing.findUnique({
+        where: { unique_id: dataWithOutItem.unique_id },
+        include: config.includes,
+      });
+
+      // if (dataWithOutItem.status === "rab") {
+      //   const send = await sendWhatsappNotification("rab", find, "6281217333000");
+
+      //   console.log(send);
+      // }
+
       return {
         success: true,
-        message: await tx.canvassing.findUnique({
-          where: { unique_id: dataWithOutItem.unique_id },
-          include: config.includes,
-        }),
+        message: find,
         action: existingData ? "update" : "add",
       };
     } catch (error) {

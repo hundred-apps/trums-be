@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
@@ -31,6 +32,7 @@ export class ServiceMaintenanceItem {
   created_by = "";
   files = [];
   type_file = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -105,6 +107,22 @@ export class ServiceMaintenanceItem {
 
       if (!existingData) {
         if (!data.maintenance_id) throw new Error("maintenance_id is required");
+      }
+
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "maintenance_item", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
       }
 
       if (data.maintenance_version) data.maintenance_version = +data.maintenance_version;

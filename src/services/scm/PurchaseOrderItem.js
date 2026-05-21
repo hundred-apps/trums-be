@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { HelperDelete } from "../../helper/HelperDelete";
 import { getReferencePricetagItem } from "../../helper/HelperPricetagItem";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
@@ -56,6 +57,7 @@ export class HandlePurchaseOrderItem {
   reason = "";
   created_by = "";
   purchase_order_item_tax = [];
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -152,6 +154,22 @@ export class HandlePurchaseOrderItem {
       const newVersion = await HandleVersion(read);
       const { purchase_order_item_tax, ...data } = this;
       data.version = +newVersion;
+
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && read) {
+        const hapusData = { unique_id: read.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "purchase_order_item", hapusData, false);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
+      }
 
       if (data.order_version) data.order_version = +data.order_version;
       if (data.vendor_version) data.vendor_version = +data.vendor_version;

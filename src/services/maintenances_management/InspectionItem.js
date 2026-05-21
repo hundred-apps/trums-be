@@ -1,3 +1,4 @@
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -20,6 +21,7 @@ export class ServicesInspectionItem {
   created_by = "";
   files = [];
   type_file = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -79,6 +81,22 @@ export class ServicesInspectionItem {
         // if (!data.inventory_id) throw new Error(`inspection item error : inventory_id harus di isi`);
         // if (!data.pic_id) throw new Error(`inspection item error : pic harus di isi`);
         // if (!data.condition) throw new Error(`inspection item error : condition harus di isi`);
+      }
+
+      if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+
+      if (data.is_deleted && existingData) {
+        const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+        const hapus = await HelperDelete(tx, "inspection_item", hapusData, true);
+
+        if (hapus.success) {
+          return {
+            success: true,
+            message: hapus.message,
+          };
+        } else {
+          throw new Error(`error delete item : ${hapus.message}`);
+        }
       }
 
       if (!data.unique_id) {
