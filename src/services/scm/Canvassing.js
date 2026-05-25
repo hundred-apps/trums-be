@@ -387,7 +387,7 @@ export class ServicesCanvassing {
       });
 
       // if (dataWithOutItem.status === "rab") {
-      //   const send = await sendWhatsappNotification("rab", find, "6281217333000");
+      //   const send = await sendWhatsappNotification("rab", find);
 
       //   console.log(send);
       // }

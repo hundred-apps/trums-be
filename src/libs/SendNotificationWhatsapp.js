@@ -2,7 +2,7 @@ import axios from "axios";
 import { ServicesCanvassing } from "../services/scm/Canvassing";
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 
-export const sendWhatsappNotification = async (category, data, phone_number) => {
+export const sendWhatsappNotification = async (category, data) => {
   const message = await generateWhatsappMessage(category, data);
   var permission_name;
 
@@ -30,8 +30,8 @@ export const sendWhatsappNotification = async (category, data, phone_number) => 
 
   try {
     const response = await axios.post("http://192.168.1.96:5678/webhook-test/b7df501a-1590-4543-aecb-6ce1994f77d4", {
-      phone_number: phone_number,
-      message: message.message,
+      phone_number: "6281217333000",
+      message: message,
     });
 
     return {
@@ -60,25 +60,12 @@ export const generateWhatsappMessage = async (category, data) => {
 
       return `📌 *Approval Canvassing*
 
-Terdapat canvassing yang memerlukan approval.
+*No Document* : ${find.unique_code}
+*Customer* : ${find.address?.contact_name || "-"}
+*PIC* : ${find.source?.request_by?.name || "-"}
 
-*No Document*  
-${find.unique_code}
-
-*Customer*  
-${find.address?.contact_name || "-"}
-
-*PIC*  
-${find.source?.request_by?.name || "-"}
-
-*Dikirim ke*  
-${address || "-"}
-
-Silakan lakukan pengecekan dan approval melalui link berikut:
-
-https://erp.trumecs.com/sales/quotation/${find.unique_id}
-
-Terima kasih.`;
+Silahkan lakukan pengecekan dan approval melalui link berikut:
+https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
 
     case "purchase_order":
       return `📌 *Approval Purchase Order*

@@ -5,6 +5,9 @@ import { VerifyToken } from "../libs/jwt";
 import ps from "../models/PrismaModel";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
+import InvoicesModel from "../models/finance_management/InvoicesModel";
+import LogModel from "../models/LogModel";
+import { getInvoicePaymentDuration } from "../helper/HelperContact";
 
 const ContactControllers = express.Router();
 
@@ -55,11 +58,58 @@ ContactControllers.get(`/contact-read/:uid?`, VerifyToken(), async (req, res) =>
 
       if (!find) {
         return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
-
-        return;
       }
 
       result = find;
+    } else {
+      const find = await contact.getAll();
+      result = find;
+    }
+
+    await BaseResponse(res, 200, req.result_token, result);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// read
+ContactControllers.get(`/contact-paid-read/:uid?`, VerifyToken(), async (req, res) => {
+  try {
+    const { uid } = await req.params;
+    const { page = 1, limit = 10 } = req.query;
+    const filter = req.body;
+
+    const data = {
+      unique_id: uid,
+      page,
+      limit,
+      filter,
+    };
+
+    var result, AverageDuration;
+    const contact = await new ServiceContact(data);
+    const invoicesWithDuration = []; // tampung invoice + lama_bayar
+
+    if (uid) {
+      const find = await contact.get();
+
+      if (!find) {
+        return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
+      }
+
+      const paymentDuration = await getInvoicePaymentDuration(find);
+
+      find.average_payment_duration = paymentDuration.average_duration;
+
+      result = {
+        average_payment_duration: paymentDuration.average_duration,
+        total_invoices: paymentDuration.invoices.length,
+        total_paid_invoices: paymentDuration.total_paid_invoices,
+        data: paymentDuration.invoices,
+      };
     } else {
       const find = await contact.getAll();
       result = find;

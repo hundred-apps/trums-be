@@ -1,5 +1,5 @@
 import TableConfig from "../config/TableConfig";
-import { UpsertContactPic } from "../helper/HelperContact";
+import { getInvoicePaymentDuration, UpsertContactPic } from "../helper/HelperContact";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -61,6 +61,8 @@ export class ServiceContact {
     if (existingData) {
       existingData.position = existingData?.people_internal?.position?.name || null;
       delete existingData?.people_internal;
+
+      const paymentDuration = await getInvoicePaymentDuration(existingData);
     } else {
       return false;
     }
