@@ -17,6 +17,9 @@ export const getInvoicePaymentDuration = async (customer) => {
   const findInvoices = await InvoicesModel.findMany({
     where: {
       customer_id: customer.unique_id,
+      status: {
+        in: ["received", "paid"],
+      },
     },
   });
 
