@@ -128,7 +128,7 @@ export const getInvoicePaymentDuration = async (customer) => {
   const oldestUnpaidAgingDays = unpaidInvoices.length > 0 ? unpaidInvoices[0].aging_days : 0;
   const newestUnpaidAgingDays = unpaidInvoices.length > 0 ? unpaidInvoices[unpaidInvoices.length - 1].aging_days : 0;
 
-  const totalInvoiceNominal = invoicesWithDuration.reduce((sum, inv) => sum + (inv.total_amount ?? 0), 0);
+  const totalInvoiceNominal = findInvoices.reduce((sum, inv) => sum + (inv.total_amount ?? 0), 0);
   const totalPaidNominal = invoicesWithDuration
     .filter((inv) => inv.status === "paid")
     .reduce((sum, inv) => sum + (inv.total_amount ?? 0), 0);
