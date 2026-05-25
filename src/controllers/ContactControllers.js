@@ -105,11 +105,12 @@ ContactControllers.get(`/contact-paid-read/:uid?`, VerifyToken(), async (req, re
       const paymentDuration = await getInvoicePaymentDuration(find);
 
       result = {
-        total_invoices: paymentDuration.total_invoices,
+        total_invoices_nominal: paymentDuration.total_invoice_nominal,
         average_payment_duration: paymentDuration.average_duration,
         total_paid_nominal: paymentDuration.total_paid_invoices,
         total_unpaid_invoices: paymentDuration.total_unpaid_invoices,
         oldest_unpaid_aging_days: paymentDuration.oldest_unpaid_aging_days,
+        newest_unpaid_aging_days: paymentDuration.newest_unpaid_aging_days,
         total_unpaid_nominal: paymentDuration.total_unpaid_nominal,
         unpaid_invoices: paymentDuration.unpaid_invoices,
         data: paymentDuration.invoices,

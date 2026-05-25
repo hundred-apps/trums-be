@@ -1,4 +1,5 @@
 import InvoicesModel from "../models/finance_management/InvoicesModel";
+import TransactionItemsModel from "../models/finance_management/TransactionItemsModel";
 import LogModel from "../models/LogModel";
 import { ServiceContact } from "../services/Contact";
 
@@ -46,9 +47,24 @@ export const getInvoicePaymentDuration = async (customer) => {
         const diffMs = Math.abs(today - receivedAt);
         const agingDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
+        // Hitung total pembayaran yang sudah masuk dari TransactionItems
+        const transactionItems = await TransactionItemsModel.findMany({
+          where: {
+            reference: "invoice",
+            reference_id: invoice.unique_id,
+          },
+        });
+
+        const totalPaid = transactionItems.reduce((sum, item) => sum + (item.amount ?? 0), 0);
+        const remainingNominal = (invoice.total_amount ?? 0) - totalPaid;
+
         unpaidInvoices.push({
-          ...invoice,
-          aging_days: agingDays, // ← dihitung dari tanggal status jadi received di log
+          // ...invoice,
+          unique_id: invoice.unique_id,
+          unique_code: invoice.unique_code,
+          nominal: invoice.total_amount, // nominal invoice
+          aging_days: agingDays, // sudah berapa hari belum dibayar
+          remaining_nominal: remainingNominal, // sisa yang belum dibayar
         });
         continue;
       }
@@ -103,12 +119,16 @@ export const getInvoicePaymentDuration = async (customer) => {
   unpaidInvoices.sort((a, b) => b.aging_days - a.aging_days);
 
   // Total nominal semua invoice yang belum dibayar
-  const totalUnpaidNominal = unpaidInvoices.reduce((sum, inv) => sum + (inv.total_amount ?? 0), 0);
+  const totalUnpaidNominal = unpaidInvoices.reduce((sum, inv) => sum + (inv.nominal ?? 0), 0);
 
   // Ambil aging_days terlama dari unpaid invoices
   const oldestUnpaidAgingDays = unpaidInvoices.length > 0 ? unpaidInvoices[0].aging_days : 0;
+  const newestUnpaidAgingDays = unpaidInvoices.length > 0 ? unpaidInvoices[unpaidInvoices.length - 1].aging_days : 0;
 
-  const totalPaidNominal = invoicesWithDuration.reduce((sum, inv) => sum + (inv.total_amount ?? 0), 0);
+  const totalInvoiceNominal = invoicesWithDuration.reduce((sum, inv) => sum + (inv.total_amount ?? 0), 0);
+  const totalPaidNominal = invoicesWithDuration
+    .filter((inv) => inv.status === "paid")
+    .reduce((sum, inv) => sum + (inv.total_amount ?? 0), 0);
 
   customer.average_payment_duration = averageDuration;
   customer.total_paid_nominal = totalPaidNominal;
@@ -117,11 +137,13 @@ export const getInvoicePaymentDuration = async (customer) => {
 
   return {
     total_invoices: findInvoices.length,
+    total_invoice_nominal: totalInvoiceNominal,
     invoices: invoicesWithDuration,
     average_duration: averageDuration,
     total_paid_invoices: totalPaidNominal,
     unpaid_invoices: unpaidInvoices,
     total_unpaid_nominal: totalUnpaidNominal,
     oldest_unpaid_aging_days: oldestUnpaidAgingDays,
+    newest_unpaid_aging_days: newestUnpaidAgingDays,
   };
 };

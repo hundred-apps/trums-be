@@ -159,17 +159,14 @@ export class ServiceTransactionItems {
         }
 
         // total setelah pembayaran sekarang
-        const totalNow = totalBefore + (data.amount || 0);
+        const totalNow = Number(totalBefore) + Number(data.amount);
 
-        // cek apakah sudah lunas
-        if (Math.round(totalNow) >= Math.round(findInvoice.paid_amount)) {
-          const dataInvoice = {
+        if (totalNow >= Number(findInvoice.total_amount)) {
+          await new ServiceInvoices({
             unique_id: data.reference_id,
             status: "paid",
             created_by: data.created_by,
-          };
-
-          const updateInvoice = await new ServiceInvoices(dataInvoice).upsert();
+          }).upsert();
         }
       }
 
