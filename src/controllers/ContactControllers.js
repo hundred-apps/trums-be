@@ -94,7 +94,9 @@ ContactControllers.get(`/contact-paid-read/:uid?`, VerifyToken(), async (req, re
     const invoicesWithDuration = []; // tampung invoice + lama_bayar
 
     if (uid) {
-      const find = await contact.get();
+      const find = await ContactModel.findUnique({
+        where: { unique_id: uid },
+      });
 
       if (!find) {
         return await BaseResponse(res, 404, req.result_token, result, "data tidak ditemukan", false);
@@ -102,12 +104,14 @@ ContactControllers.get(`/contact-paid-read/:uid?`, VerifyToken(), async (req, re
 
       const paymentDuration = await getInvoicePaymentDuration(find);
 
-      find.average_payment_duration = paymentDuration.average_duration;
-
       result = {
+        total_invoices: paymentDuration.total_invoices,
         average_payment_duration: paymentDuration.average_duration,
-        total_invoices: paymentDuration.invoices.length,
         total_paid_invoices: paymentDuration.total_paid_invoices,
+        total_unpaid_invoices: paymentDuration.total_unpaid_invoices,
+        oldest_unpaid_aging_days: paymentDuration.oldest_unpaid_aging_days,
+        total_unpaid_nominal: paymentDuration.total_unpaid_nominal,
+        unpaid_invoices: paymentDuration.unpaid_invoices,
         data: paymentDuration.invoices,
       };
     } else {
