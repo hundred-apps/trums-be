@@ -107,7 +107,7 @@ ContactControllers.get(`/contact-paid-read/:uid?`, VerifyToken(), async (req, re
       result = {
         total_invoices: paymentDuration.total_invoices,
         average_payment_duration: paymentDuration.average_duration,
-        total_paid_invoices: paymentDuration.total_paid_invoices,
+        total_paid_nominal: paymentDuration.total_paid_invoices,
         total_unpaid_invoices: paymentDuration.total_unpaid_invoices,
         oldest_unpaid_aging_days: paymentDuration.oldest_unpaid_aging_days,
         total_unpaid_nominal: paymentDuration.total_unpaid_nominal,

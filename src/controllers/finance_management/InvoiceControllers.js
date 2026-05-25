@@ -7,6 +7,7 @@ import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import { HelperSetupFiles } from "../../helper/HelperFiles";
 
 const InvoiceControllers = express.Router();
 
@@ -21,41 +22,13 @@ InvoiceControllers.post(`/invoice-create`, UploadFile.any("files"), VerifyToken(
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    const rootFiles = []; // files[i]
-
-    for (const f of files) {
-      let m;
-
-      // files (tanpa index) → anggap index 0
-      if (f.fieldname === "files") {
-        const index = rootFiles.length;
-
-        rootFiles.push({
-          ...f,
-          type: req.body.files?.[index]?.type || null,
-        });
-
-        continue;
-      }
-
-      // files[0], files[1], dst
-      m = f.fieldname.match(/^files\[(\d+)\]$/);
-      if (m) {
-        const index = Number(m[1]);
-
-        rootFiles[index] = {
-          ...f,
-          type: req.body.files?.[index]?.type || null,
-        };
-
-        continue;
-      }
-
-      // (opsional) kalau nanti mau aktifin lagi
-      // inspection_item[i][files]
-    }
-
+    const { rootFiles, itemFilesMap } = await HelperSetupFiles(files, req.body, ["invoice_items"]);
     data.files = rootFiles;
+
+    data.invoice_items = (data.invoice_items || []).map((item, i) => ({
+      ...item,
+      files: itemFilesMap["invoice_items"]?.[i] || [],
+    }));
 
     const invoice = await new ServiceInvoices(data);
     const upsert = await invoice.upsert();
