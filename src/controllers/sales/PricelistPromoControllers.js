@@ -49,8 +49,7 @@ PricelistPromoControllers.get(`/pricelist-promo-read/:uid?`, VerifyToken(), asyn
       const find = await pricelistPromo.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

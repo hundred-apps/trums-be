@@ -10,6 +10,9 @@ export const sendWhatsappNotification = async (category, data) => {
     case "rab":
       permission_name = "canvassing approve";
       break;
+    case "purchase_order":
+      permission_name = "purchase order approve";
+      break;
 
     default:
       break;
@@ -70,14 +73,12 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
     case "purchase_order":
       return `📌 *Approval Purchase Order*
 
-Halo ${data.approver_name || "Team"},
-
 Terdapat Purchase Order yang memerlukan approval.
 
 No PO      : ${data.unique_code}
 Vendor     : ${data.vendor?.name || "-"}
-PIC        : ${data.created_by?.name || "-"}
-Total      : ${data.total || "-"}
+PIC        : ${data.pic?.name || "-"}
+Total      : ${data.total_price || "-"}
 
 Silakan lakukan pengecekan melalui link berikut:
 

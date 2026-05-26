@@ -90,8 +90,7 @@ CanvassingItemControllers.get(`/canvassing-item-read/:uid?`, VerifyToken(), asyn
       const find = await canvassing_item.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

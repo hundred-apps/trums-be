@@ -25,6 +25,7 @@ import { ServicePurchaseOrderBank } from "./PurchaseOrderBank";
 import { ServicesItemRequestTrail } from "../ItemRequestTrail";
 import { ServicePaymentTerms } from "../PaymentTerms";
 import { ServicesInquiries } from "../inventory_management/Inquiries";
+import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -326,6 +327,12 @@ export class HandlePurchaseOrder {
           created_by: data.created_by,
           version: +newVersion,
         });
+
+        // if (data.status === "approved") {
+        //   const send = await sendWhatsappNotification("purchase_order", find);
+
+        //   console.log(send);
+        // }
 
         return tx.purchase_order.findUnique({
           where: { unique_id: data.unique_id },

@@ -49,8 +49,7 @@ ItemRequestTrailControllers.get(`/item-request-trail-read/:uid?`, VerifyToken(),
       const find = await item_request.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

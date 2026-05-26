@@ -47,8 +47,7 @@ ContractsControllers.get(`/contracts-read/:uid?`, VerifyToken(), async (req, res
       const find = await contract.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

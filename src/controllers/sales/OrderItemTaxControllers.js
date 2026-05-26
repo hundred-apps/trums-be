@@ -47,8 +47,7 @@ OrderItemTaxControllers.get(`/order-item-tax-read/:uid?`, VerifyToken(), async (
       const find = await pricelist.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

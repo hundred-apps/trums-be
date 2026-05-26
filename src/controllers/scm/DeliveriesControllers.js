@@ -49,8 +49,7 @@ DeliveriesControllers.get(`/deliveries-read/:uid?`, VerifyToken(), async (req, r
       const find = await deliveries.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

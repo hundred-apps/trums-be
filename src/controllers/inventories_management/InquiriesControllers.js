@@ -81,7 +81,7 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
       const find = await inquiries.get(req.relation);
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

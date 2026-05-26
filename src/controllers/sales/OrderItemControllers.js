@@ -50,8 +50,7 @@ OrderItemControllers.get(`/order-item-read/:uid?`, VerifyToken(), async (req, re
       const find = await order_item.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

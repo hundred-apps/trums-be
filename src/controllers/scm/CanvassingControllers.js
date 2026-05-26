@@ -136,8 +136,7 @@ CanvassingControllers.get(`/canvassing-read/:uid?`, VerifyToken(), async (req, r
       const find = await canvassing.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

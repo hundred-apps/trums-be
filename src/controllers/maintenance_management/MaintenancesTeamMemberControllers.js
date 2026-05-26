@@ -39,8 +39,7 @@ MaintenancesTeamMemberControllers.get(`/maintenances-team-member-read/:uid?`, Ve
       const find = await maintenances_team_member.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

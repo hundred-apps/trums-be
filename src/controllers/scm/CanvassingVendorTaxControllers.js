@@ -49,8 +49,7 @@ CanvassingVendorTaxControllers.get(`/canvassing-vendor-tax-read/:uid?`, VerifyTo
       const find = await canvassing_vendor_tax.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

@@ -49,8 +49,7 @@ PricelistVariantControllers.get(`/pricelist-variant-read/:uid?`, VerifyToken(), 
       const find = await pricelist_variant.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

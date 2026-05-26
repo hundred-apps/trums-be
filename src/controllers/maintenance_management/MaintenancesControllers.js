@@ -68,8 +68,7 @@ MaintenancesControllers.get(`/maintenances-read/:uid?`, VerifyToken(), async (re
       const find = await maintenances.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

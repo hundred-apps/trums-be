@@ -68,8 +68,7 @@ InspectionItemControllers.get(`/inspection-item-read/:uid?`, VerifyToken(), asyn
       const find = await inspection.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

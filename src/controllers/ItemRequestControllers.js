@@ -92,8 +92,7 @@ ItemRequestControllers.get(`/item-request-read/:uid?`, VerifyToken(), async (req
       const find = await item_request.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

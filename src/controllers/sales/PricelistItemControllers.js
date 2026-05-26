@@ -49,8 +49,7 @@ PricelistItemControllers.get(`/pricelist-item-read/:uid?`, VerifyToken(), async 
       const find = await pricelistItem.get();
 
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

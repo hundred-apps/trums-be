@@ -45,8 +45,7 @@ PricelistContactControllers.post(`/pricelist-contact-read/:uid?`, VerifyToken(),
     if (uid) {
       const find = await pricelist.get();
       if (!find) {
-        await BaseResponse(res, 404, req.result_token, result, false);
-
+        await BaseResponse(res, 404, req.result_token, null, false);
         return;
       }
 

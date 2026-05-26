@@ -101,6 +101,10 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
     if (uid) {
       result = await new ServicePricetagItem({ unique_id: uid }).get();
 
+      if (!result) {
+        return await BaseResponse(res, 404, req.result_token, null, false);
+      }
+
       await BaseResponse(res, 200, req.result_token, result, "berhasil");
     } else {
       const cleanData = await cleanObject(data);
