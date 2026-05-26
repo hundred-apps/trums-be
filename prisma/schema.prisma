@@ -41,6 +41,7 @@ enum category_adj_tras {
 enum adjustment_type {
   percent
   amount
+  day
 }
 
 enum operator_type {
