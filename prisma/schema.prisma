@@ -80,6 +80,7 @@ model reference_transaction_adjustment {
 enum reference_trx_type {
   percent
   amount
+  day
 }
 
 model brands {
