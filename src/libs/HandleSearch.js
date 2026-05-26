@@ -153,7 +153,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     }
   }
 
-  // get relation
+  // get relations
   await HelperRelation(data, table, reference);
 
   var total;
