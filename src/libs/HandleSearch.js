@@ -147,9 +147,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
         },
       });
 
-      const merged = [...data, ...findColumn];
+      const merged = [...findColumn, ...data];
 
-      data = merged;
+      data = [...new Map(merged.map((item) => [item.id, item])).values()];
     }
   }
 
