@@ -1,7 +1,7 @@
 import { HelperInvoiceRefence } from "./HelperInvoice";
 import { HelperGetTrails, HelperRelationGetTrails, HelperTrailQuantity, VendorTrails } from "./HelperItemRequestTrail";
 import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } from "./HelperPricetag";
-import { GetRefTransaction } from "./HelperRefrenceTransaction";
+import { GetRefTransaction, HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 import { CanvassingRelation } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
 import { InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
@@ -97,9 +97,12 @@ export const HelperRelation = async (data, table, reference) => {
           e.pricetag.files = findFiles;
         }
 
-        if (e.pricetag.pricetag_condition)
+        if (e.pricetag.pricetag_condition) {
           e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+        }
+
         await getReferencePricetagItem(e);
+        await HelperGetTransactionRef("pricetag_item", e);
       }
     } else if (table === "inventories") {
       for (const e of data) {

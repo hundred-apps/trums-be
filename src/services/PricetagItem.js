@@ -5,6 +5,7 @@ import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
 import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import { getReferencePricetagItem } from "../helper/HelperPricetagItem";
+import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../helper/HelperRefrenceTransaction";
 import { HelperUnit } from "../helper/HelperUnits";
 // import { syncToElastic } from "../helper/SycnElasticSearch";
 import cleanObject from "../libs/CleanObject";
@@ -40,6 +41,7 @@ export class ServicePricetagItem {
   type_file = "";
   is_deleted = false;
   created_by = "";
+  reference_transaction = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -83,6 +85,8 @@ export class ServicePricetagItem {
 
       await getReferencePricetagItem(existingData);
 
+      await HelperGetTransactionRef("pricetag_item", existingData);
+
       return existingData;
     } else {
       return false;
@@ -114,6 +118,8 @@ export class ServicePricetagItem {
         }
 
         await getReferencePricetagItem(e);
+
+        await HelperGetTransactionRef("pricetag_item", e);
       }
     }
 
@@ -128,7 +134,7 @@ export class ServicePricetagItem {
   async upsert(tx) {
     let savedFiles = [];
     const generateDate = await GenerateDate();
-    const { files, type_file, ...data } = this;
+    const { files, type_file, reference_transaction, ...data } = this;
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
 
@@ -197,6 +203,9 @@ export class ServicePricetagItem {
       });
 
       if (!result) throw new Error(`Failed to upsert result`);
+
+      // handle reference_transaction
+      await HelperRefrenceTransaction(tx, reference_transaction, data, "pricetag_item");
 
       // console.log("lohh ", files, type_file);
 

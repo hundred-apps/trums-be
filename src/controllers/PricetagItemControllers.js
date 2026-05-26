@@ -16,6 +16,7 @@ import { ServicePriceTag } from "../services/Pricetag";
 import { handleImage } from "../helper/HelperExcel";
 import ExcelJS from "exceljs";
 import { getReferencePricetagItem } from "../helper/HelperPricetagItem";
+import { HelperGetTransactionRef } from "../helper/HelperRefrenceTransaction";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -215,6 +216,7 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       if (items.length > 0) {
         for (const e of items) {
           await getReferencePricetagItem(e);
+          await HelperGetTransactionRef("pricetag_item", e);
         }
       }
 
