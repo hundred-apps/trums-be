@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import PriceTagItemModel from "../models/PriceTagItemModel";
 import ps from "../models/PrismaModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import { CatalogueExample } from "../services/Catalogues";
@@ -12,19 +13,29 @@ const config = TableConfig["reference_transaction_adjustment"];
 
 export const PricetagRelation = async (existingData) => {
   existingData.total_price = 0;
-
   if (existingData.pricetag_condition)
     existingData.pricetag_condition = await HelperPricetagCondition(existingData.pricetag_condition);
 
-  if (existingData.pricetag_item && existingData.pricetag_item.length > 0) {
-    let totalPrice = 0;
+  const pricetagItems = await PriceTagItemModel.findMany({
+    where: {
+      tag_id: existingData.unique_id,
+    },
+    select: {
+      price: true,
+      quantity: true,
+    },
+  });
 
+  const totalItemPrice = pricetagItems.reduce((acc, item) => {
+    return acc + item.price * item.quantity;
+  }, 0);
+
+  existingData.total_price = totalItemPrice;
+
+  if (existingData.pricetag_item && existingData.pricetag_item.length > 0) {
     for (const e of existingData.pricetag_item) {
       const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
       e.files = findFiles;
-
-      // hitung total dari item
-      totalPrice += (e.price || 0) * (e.quantity || 0);
 
       if (e.catalogue) {
         const findFiles = await HelperGetFiles("catalogues", e.catalogue.unique_id);
@@ -33,8 +44,6 @@ export const PricetagRelation = async (existingData) => {
 
       await HelperRelationGetTrails(e);
     }
-
-    existingData.total_price = totalPrice;
   }
 
   await HelperRefrencePricetag(existingData);
