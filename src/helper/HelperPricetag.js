@@ -11,13 +11,20 @@ import { GetRefTransaction } from "./HelperRefrenceTransaction";
 const config = TableConfig["reference_transaction_adjustment"];
 
 export const PricetagRelation = async (existingData) => {
+  existingData.total_price = 0;
+
   if (existingData.pricetag_condition)
     existingData.pricetag_condition = await HelperPricetagCondition(existingData.pricetag_condition);
 
   if (existingData.pricetag_item && existingData.pricetag_item.length > 0) {
+    let totalPrice = 0;
+
     for (const e of existingData.pricetag_item) {
       const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
       e.files = findFiles;
+
+      // hitung total dari item
+      totalPrice += (e.price || 0) * (e.quantity || 0);
 
       if (e.catalogue) {
         const findFiles = await HelperGetFiles("catalogues", e.catalogue.unique_id);
@@ -26,6 +33,8 @@ export const PricetagRelation = async (existingData) => {
 
       await HelperRelationGetTrails(e);
     }
+
+    existingData.total_price = totalPrice;
   }
 
   await HelperRefrencePricetag(existingData);
