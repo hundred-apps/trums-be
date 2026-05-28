@@ -328,16 +328,18 @@ export class HandlePurchaseOrder {
           version: +newVersion,
         });
 
-        // if (data.status === "approved") {
+        const find = await tx.purchase_order.findUnique({
+          where: { unique_id: data.unique_id },
+          include: { purchase_order_item: true, vendor: true, pic: true },
+        });
+
+        // if (data.status === "waiting") {
         //   const send = await sendWhatsappNotification("purchase_order", find);
 
         //   console.log(send);
         // }
 
-        return tx.purchase_order.findUnique({
-          where: { unique_id: data.unique_id },
-          include: { purchase_order_item: true },
-        });
+        return find;
       });
 
       return { success: true, message: upsert, action: existingData ? "update" : "add" };
@@ -405,8 +407,13 @@ export class HandlePurchaseOrder {
         e.catalogue_version = e.item_version;
       }
 
+      if (e.status) {
+        e.status = e.status;
+      } else {
+        e.status = this.status !== "approve" ? this.status : "";
+      }
+
       e.order_id = orderId;
-      e.status = e.status || this.status !== "approve" ? this.status : "";
       e.created_by = this.created_by;
 
       delete e.item_id;
