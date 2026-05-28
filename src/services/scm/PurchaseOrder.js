@@ -333,7 +333,11 @@ export class HandlePurchaseOrder {
           include: { purchase_order_item: true, vendor: true, pic: true },
         });
 
-        // if (data.status === "waiting") {
+        // handle notif wa
+        // const isNewWaiting = !existingData && data.status === "waiting";
+        // const isDraftToWaiting = existingData && existingData.status === "draft" && data.status === "waiting";
+
+        // if (isNewWaiting || isDraftToWaiting) {
         //   const send = await sendWhatsappNotification("purchase_order", find);
 
         //   console.log(send);

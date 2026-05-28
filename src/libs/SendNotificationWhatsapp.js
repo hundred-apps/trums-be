@@ -75,13 +75,12 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
 
 Terdapat Purchase Order yang memerlukan approval.
 
-No PO      : ${data.unique_code}
-Vendor     : ${data.vendor?.name || "-"}
-PIC        : ${data.pic?.name || "-"}
-Total      : ${data.total_price || "-"}
+*No PO* : ${data.unique_code}
+*Vendor* : ${data.vendor?.name || "-"}
+*PIC* : ${data.pic?.name || "-"}
+*Total* : ${data.total_price || "-"}
 
 Silakan lakukan pengecekan melalui link berikut:
-
 https://erp.trumecs.com/purchase-order/${data.unique_id}
 
 Terima kasih.`;
@@ -99,7 +98,6 @@ Total      : ${data.total || "-"}
 Due Date   : ${data.due_date || "-"}
 
 Detail invoice dapat dilihat melalui link berikut:
-
 https://erp.trumecs.com/invoice/${data.unique_id}
 
 Terima kasih.`;

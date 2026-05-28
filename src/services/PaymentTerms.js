@@ -6,6 +6,7 @@ import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
 import { ValidateEnum } from "../libs/ValidateEnum";
 import { HelperRefPaymentTerms } from "../helper/HelperPaymentTerms";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const model = PaymentTermsModel;
 
@@ -21,6 +22,7 @@ export class ServicePaymentTerms {
   duration = 0;
   order = 0;
   created_by = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -91,6 +93,22 @@ export class ServicePaymentTerms {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
+
+    if (this.is_deleted) this.is_deleted = JSON.parse(this.is_deleted);
+
+    if (this.is_deleted && existingData) {
+      const hapusData = { unique_id: existingData.unique_id, created_by: this.created_by };
+      const hapus = await HelperDelete(tx, "payment_terms", hapusData, true);
+
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
+    }
 
     if (this.value) this.value = +this.value;
     if (this.duration) this.duration = +this.duration;

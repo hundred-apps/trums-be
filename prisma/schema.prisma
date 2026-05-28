@@ -619,6 +619,7 @@ model payment_terms {
   created_by      String? //relasi ke people
   updated_at      Int
   version         Int                      @default(1)
+  is_deleted      Boolean?                 @default(false)
 
   people   people?    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   bills    bills[]
