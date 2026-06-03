@@ -251,7 +251,7 @@ LaporanControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) 
     const reportByMonth = {};
 
     for (const trx of findTransaction) {
-      if (!isValidUnixTimestamp(trx.date)) continue; // skip jika tidak valid
+      if (!isValidUnixTimestamp(trx.date)) continue;
 
       const dateObj = new Date(trx.date * 1000);
       const monthKey = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
@@ -264,14 +264,20 @@ LaporanControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) 
       if (trx.type === "expense") reportByMonth[monthKey].expense += trx.amount;
     }
 
+    // Hitung running balance (akumulasi saldo dari bulan-bulan sebelumnya)
+    let runningBalance = 0;
     const query = Object.keys(reportByMonth)
       .sort()
-      .map((monthKey) => ({
-        month: monthKey,
-        income: reportByMonth[monthKey].income,
-        expense: reportByMonth[monthKey].expense,
-        saldo: reportByMonth[monthKey].income - reportByMonth[monthKey].expense,
-      }));
+      .map((monthKey) => {
+        const { income, expense } = reportByMonth[monthKey];
+        runningBalance += income - expense; // akumulasi saldo
+        return {
+          month: monthKey,
+          income,
+          expense,
+          saldo: runningBalance,
+        };
+      });
 
     await BaseResponse(res, 200, req.result_token, query, "berhasil", true);
   } catch (error) {
