@@ -568,6 +568,7 @@ const TableConfig = {
       "note",
       "owner_id",
       "to_id",
+      "owner.name",
     ],
     model: PriceTagModel,
     includes: {
