@@ -91,7 +91,9 @@ export class ServicesItemRequestTrail {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
-    if (JSON.parse(this.is_deleted) && existingData) {
+    if (this.is_deleted) this.is_deleted = JSON.parse(this.is_deleted);
+
+    if (this.is_deleted && existingData) {
       const hapusData = { unique_id: existingData.unique_id, created_by: this.created_by };
       const hapus = await HelperDelete(tx, "item_request_trail", hapusData, true);
 
@@ -106,7 +108,6 @@ export class ServicesItemRequestTrail {
     }
 
     if (this.quantity) this.quantity = +this.quantity;
-    if (this.is_deleted) this.is_deleted = JSON.parse(this.is_deleted);
 
     if (!this.unique_id) {
       const generateId = await GenerateString();
