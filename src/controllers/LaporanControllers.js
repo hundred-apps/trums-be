@@ -270,11 +270,13 @@ LaporanControllers.post(`/laporan-pengeluaran`, VerifyToken(), async (req, res) 
       .sort()
       .map((monthKey) => {
         const { income, expense } = reportByMonth[monthKey];
-        runningBalance += income - expense; // akumulasi saldo
+        const profit_loss = income - expense; // positif = profit, negatif = loss
+        runningBalance += profit_loss;
         return {
           month: monthKey,
           income,
           expense,
+          profit_loss,
           saldo: runningBalance,
         };
       });
