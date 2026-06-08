@@ -100,7 +100,7 @@ export class ServiceInvoiceItem {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { invoice_tax, ...data } = this;
+    const { invoice_tax, files, ...data } = this;
     data.version = +newVersion;
 
     if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
