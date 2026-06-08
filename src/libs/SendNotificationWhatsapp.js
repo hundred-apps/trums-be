@@ -5,9 +5,9 @@ import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 export const sendWhatsappNotification = async (category, data) => {
   const message = await generateWhatsappMessage(category, data);
   var permission_name;
-
+  var phone_number;
   switch (category) {
-    case "rab":
+    case "pending_approval":
       permission_name = "canvassing approve";
       break;
     case "purchase_order":
@@ -18,22 +18,29 @@ export const sendWhatsappNotification = async (category, data) => {
       break;
   }
 
-  const findPic = await ApprovalPermissionPic.findMany({
-    where: {
-      permission: {
-        permission_name: permission_name,
-      },
-    },
-    include: {
-      pic: true,
-    },
-  });
+  // const findPic = await ApprovalPermissionPic.findMany({
+  //   where: {
+  //     permission: {
+  //       permission_name: permission_name,
+  //     },
+  //   },
+  //   include: {
+  //     pic: true,
+  //   },
+  // });
 
-  const pic = [...new Set(findPic.map((item) => item.pic?.phone).filter(Boolean))];
+  // const pic = [...new Set(findPic.map((item) => item.pic?.phone).filter(Boolean))];
+
+  if (category === "pending_approval") {
+    phone_number = "6281218888797";
+    // phone_number = "6281217333000";
+  } else {
+    phone_number = "6281217333000";
+  }
 
   try {
-    const response = await axios.post("http://192.168.1.96:5678/webhook-test/b7df501a-1590-4543-aecb-6ce1994f77d4", {
-      phone_number: "6281217333000",
+    const response = await axios.post("https://wa.togu.co.id/webhook/b7df501a-1590-4543-aecb-6ce1994f77d4", {
+      phone_number: phone_number,
       message: message,
     });
 
@@ -52,7 +59,7 @@ export const sendWhatsappNotification = async (category, data) => {
 
 export const generateWhatsappMessage = async (category, data) => {
   switch (category) {
-    case "rab":
+    case "pending_approval":
       const find = await new ServicesCanvassing({
         unique_id: data.unique_id,
       }).get();
@@ -61,7 +68,7 @@ export const generateWhatsappMessage = async (category, data) => {
         .filter(Boolean)
         .join(", ");
 
-      return `📌 *Approval Canvassing*
+      return `📌 *Approval RAB*
 
 *No Document* : ${find.unique_code}
 *Customer* : ${find.address?.contact_name || "-"}

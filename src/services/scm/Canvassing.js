@@ -386,11 +386,9 @@ export class ServicesCanvassing {
         include: config.includes,
       });
 
-      // if (dataWithOutItem.status === "rab") {
-      //   const send = await sendWhatsappNotification("rab", find);
-
-      //   console.log(send);
-      // }
+      if (dataWithOutItem?.status === "pending_approval" && existingData?.status !== "pending_approval") {
+        await sendWhatsappNotification("pending_approval", find);
+      }
 
       return {
         success: true,

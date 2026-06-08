@@ -5,6 +5,7 @@ import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { ValidateEnum } from "../../libs/ValidateEnum";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
@@ -297,6 +298,10 @@ export class ServicesInquiries {
         where: { unique_id: result.unique_id },
         include: includes,
       });
+
+      // if (dataInquiries.status === "rab") {
+      //   const send = await sendWhatsappNotification("rab", find);
+      // }
 
       return {
         success: true,
