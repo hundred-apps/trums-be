@@ -427,6 +427,11 @@ export class ServicesCanvassing {
 
           await sendWhatsappNotification("create_canvassing", data);
         }
+      } else if (
+        dataWithOutItem?.status === "pending_approval_rab" &&
+        existingData?.status !== "pending_approval_rab"
+      ) {
+        await sendWhatsappNotification("pending_approval_rab", find);
       } else if (dataWithOutItem?.status === "pending_approval" && existingData?.status !== "pending_approval") {
         await sendWhatsappNotification("pending_approval", find);
       } else if (dataWithOutItem?.status === "done" && existingData?.status !== "done") {

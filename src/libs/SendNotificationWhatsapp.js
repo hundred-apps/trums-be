@@ -22,6 +22,10 @@ export const sendWhatsappNotification = async (category, data) => {
   let phone_number = [];
 
   switch (category) {
+    case "pending_approval_rab":
+      phone_number = [phone.pak_andrian];
+      break;
+
     case "pending_approval":
       phone_number = [phone.pak_chairil];
       break;
@@ -109,6 +113,21 @@ ${items}
 Silakan lakukan pengecekan detail inquiry melalui link berikut:
 
 https://erp.trumecs.com/sales/canvassing/${data.unique_id}?${queryItems}`;
+    }
+
+    case "pending_approval_rab": {
+      const find = await new ServicesCanvassing({
+        unique_id: data.unique_id,
+      }).get();
+
+      return `📌 *Approval Canvassing*
+
+*No Canvassing* : ${find.unique_code}
+*Customer* : ${find.source?.request_to?.name || "-"}
+*PIC* : ${find.source?.request_by?.name || "-"}
+
+Silahkan lakukan pengecekan dan approval melalui link berikut:
+https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
     }
 
     case "pending_approval": {
