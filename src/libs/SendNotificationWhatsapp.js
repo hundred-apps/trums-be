@@ -30,14 +30,18 @@ export const sendWhatsappNotification = async (category, data) => {
       phone_number = [phone.pak_bimo, phone.pak_andrian];
       break;
 
+    case "rab_cancel":
+      phone_number = [phone.pak_bimo, phone.pak_andrian];
+      break;
+
     case "create_inquiry":
-      // phone_number = [phone.sandy];
-      phone_number = Object.values(phone);
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy];
+      // phone_number = Object.values(phone);
       break;
 
     case "create_canvassing":
       phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo];
-      // phone_number = Object.values(phone);
+
       break;
 
     default:
@@ -144,6 +148,24 @@ RAB telah di-approve dan siap untuk diproses lebih lanjut:
 *PIC* : ${find.source?.request_by?.name || "-"}
 
 Silakan lakukan pengecekan detail dan tindak lanjut melalui link berikut:
+https://erp.trumecs.com/sales/quotation/${find.unique_id}
+
+Terima kasih.`;
+    }
+
+    case "rab_cancel": {
+      const find = await new ServicesCanvassing({
+        unique_id: data.unique_id,
+      }).get();
+
+      return `❌ *RAB Di Tolak*
+
+*No Document* : ${find.unique_code}
+*Customer* : ${find.address?.contact_name || "-"}
+*PIC* : ${find.source?.request_by?.name || "-"}
+*Alasan* : ${find.note || "-"}
+
+Silakan lakukan pengecekan detail RAB melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}
 
 Terima kasih.`;

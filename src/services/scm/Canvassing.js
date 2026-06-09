@@ -431,6 +431,8 @@ export class ServicesCanvassing {
         await sendWhatsappNotification("pending_approval", find);
       } else if (dataWithOutItem?.status === "done" && existingData?.status !== "done") {
         await sendWhatsappNotification("rab_done", find);
+      } else if (dataWithOutItem?.status === "cancel" && existingData?.status !== "cancel") {
+        await sendWhatsappNotification("rab_cancel", find);
       }
 
       return {
