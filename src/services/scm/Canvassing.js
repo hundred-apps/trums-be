@@ -401,7 +401,7 @@ export class ServicesCanvassing {
 
               const findVendor = await ContactModel.findUnique({
                 where: {
-                  unique_id: vendor.vendor_id,
+                  unique_id: vendor?.vendor_id,
                 },
               });
 
@@ -418,8 +418,8 @@ export class ServicesCanvassing {
           const data = {
             unique_id: find.unique_id,
             no_inquiry: find.source_document,
-            customer: find?.source?.request_to.name,
-            pic: find?.source?.request_by.name,
+            customer: find?.source?.request_to?.name,
+            pic: find?.source?.request_by?.name,
             items: result,
             created_by: find?.people?.name,
             action: existingData ? "update" : "add",
