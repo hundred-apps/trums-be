@@ -81,7 +81,7 @@ export const generateWhatsappMessage = async (category, data) => {
 
 Inquiry baru telah dibuat oleh ${data.people.name}.
 
-*No Document* : ${data.unique_code}
+*No Inquiry* : ${data.unique_code}
 *Customer* : ${data.address?.contact_name || "-"}
 *PIC* : ${data.request_by?.name || "-"}
 
@@ -122,7 +122,7 @@ https://erp.trumecs.com/sales/canvassing/${data.unique_id}?${queryItems}`;
 
       return `📌 *Approval RAB*
 
-*No Document* : ${find.unique_code}
+*No RAB* : ${find.unique_code}
 *Customer* : ${find.address?.contact_name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
 
@@ -143,7 +143,7 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
 
 RAB telah di-approve dan siap untuk diproses lebih lanjut:
 
-*No Document* : ${find.unique_code}
+*No RAB* : ${find.unique_code}
 *Customer* : ${find.address?.contact_name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
 
@@ -160,7 +160,7 @@ Terima kasih.`;
 
       return `❌ *RAB Di Tolak*
 
-*No Document* : ${find.unique_code}
+*No RAB* : ${find.unique_code}
 *Customer* : ${find.address?.contact_name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
 *Alasan* : ${find.note || "-"}
