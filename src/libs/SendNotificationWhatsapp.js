@@ -1,9 +1,9 @@
 import axios from "axios";
 import { ServicesCanvassing } from "../services/scm/Canvassing";
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
+import LoadEnv from "./LoadEnv";
 
-// const url = "http://192.168.1.96:5678";
-const url = "https://wa.togu.co.id";
+var url = "https://wa.togu.co.id";
 
 const phone = {
   agung: "6285183038602",
@@ -12,6 +12,9 @@ const phone = {
   pak_andrian: "6282119040648",
   sandy: "6281217333000",
 };
+
+LoadEnv();
+const ENV = process.env.NODE_ENV;
 
 export const sendWhatsappNotification = async (category, data) => {
   const message = await generateWhatsappMessage(category, data);
@@ -42,6 +45,11 @@ export const sendWhatsappNotification = async (category, data) => {
         status: false,
         message: "Unknown category",
       };
+  }
+
+  if (ENV === "development") {
+    phone_number = [phone.sandy];
+    url = "http://192.168.1.96:5678";
   }
 
   try {

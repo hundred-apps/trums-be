@@ -219,5 +219,5 @@ app.use("/api", ChecklistControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {
-  console.log(`SERVER RUNNING TO PORT ${PORT}`);
+  console.log(`SERVER RUNNING TO PORT ${PORT} - ${process.env.NODE_ENV}`);
 });

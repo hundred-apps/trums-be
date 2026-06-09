@@ -7,6 +7,7 @@ import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { validateEntity } from "../../libs/ValidityEntity";
+import ContactModel from "../../models/ContactModel";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
@@ -387,25 +388,28 @@ export class ServicesCanvassing {
       });
 
       // jika ada update item canvassing
-      if (find && !existingData) {
+      if (dataWithOutItem?.status === "canvassing") {
         if (canvassing_items && canvassing_items.length > 0) {
           const result = [];
 
           for (const item of canvassing_items) {
-            const existingItem = find.canvassing_item.find((x) => x.catalogue_name === item.catalogue_name);
-
-            if (!existingItem) continue;
-
             for (const vendor of item.canvassing_vendor) {
-              const existingVendor = existingItem.canvassing_vendor.find((v) => v.vendor_id === vendor.vendor_id);
-
-              if (existingVendor) {
-                result.push({
-                  item_id: existingVendor.catalogue_id,
-                  item_name: existingVendor.catalogue.name,
-                  vendor_name: existingVendor.vendor?.name || "",
-                });
+              // hanya data baru yang ditambahkan user
+              if (vendor.unique_id !== null) {
+                continue;
               }
+
+              const findVendor = await ContactModel.findUnique({
+                where: {
+                  unique_id: vendor.vendor_id,
+                },
+              });
+
+              result.push({
+                item_id: vendor.catalogue_id,
+                item_name: vendor.catalogue_name,
+                vendor_name: findVendor?.name || "",
+              });
             }
           }
 
@@ -418,12 +422,11 @@ export class ServicesCanvassing {
             pic: find?.source?.request_by.name,
             items: result,
             created_by: find?.people?.name,
+            action: existingData ? "update" : "add",
           };
 
           await sendWhatsappNotification("create_canvassing", data);
         }
-
-        // await sendWhatsappNotification("create_canvassing", find);
       } else if (dataWithOutItem?.status === "pending_approval" && existingData?.status !== "pending_approval") {
         await sendWhatsappNotification("pending_approval", find);
       } else if (dataWithOutItem?.status === "done" && existingData?.status !== "done") {
