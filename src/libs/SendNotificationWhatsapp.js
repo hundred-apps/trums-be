@@ -2,26 +2,39 @@ import axios from "axios";
 import { ServicesCanvassing } from "../services/scm/Canvassing";
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 
+// const url = "http://192.168.1.96:5678";
+const url = "https://wa.togu.co.id";
+
+const phone = {
+  agung: "6285183038602",
+  pak_chairil: "6281218888797",
+  pak_bimo: "6285729744121",
+  pak_andrian: "6282119040648",
+  sandy: "6281217333000",
+};
+
 export const sendWhatsappNotification = async (category, data) => {
   const message = await generateWhatsappMessage(category, data);
 
-  let permission_name;
   let phone_number = [];
 
   switch (category) {
     case "pending_approval":
-      permission_name = "canvassing approve";
-      phone_number = ["6281218888797"];
+      phone_number = [phone.pak_chairil];
       break;
 
     case "rab_done":
-      permission_name = "canvassing approve";
-      phone_number = ["6285729744121", "6282119040648"];
+      phone_number = [phone.pak_bimo, phone.pak_andrian];
       break;
 
-    case "purchase_order":
-      permission_name = "purchase order approve";
-      phone_number = ["6281217333000"];
+    case "create_inquiry":
+      // phone_number = [phone.sandy];
+      phone_number = Object.values(phone);
+      break;
+
+    case "create_canvassing":
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo];
+      // phone_number = Object.values(phone);
       break;
 
     default:
@@ -31,37 +44,61 @@ export const sendWhatsappNotification = async (category, data) => {
       };
   }
 
-  const results = [];
+  try {
+    const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
+      phone_number,
+      message,
+    });
 
-  for (const phone of phone_number) {
-    try {
-      const response = await axios.post("https://wa.togu.co.id/webhook/b7df501a-1590-4543-aecb-6ce1994f77d4", {
-        phone_number: phone,
-        message,
-      });
-
-      results.push({
-        phone,
-        status: true,
-        response: response.data,
-      });
-    } catch (error) {
-      results.push({
-        phone,
-        status: false,
-        response: error.response?.data || error.message,
-      });
-    }
+    return {
+      status: true,
+      response: response.data,
+    };
+  } catch (error) {
+    return {
+      status: false,
+      response: error.response?.data || error.message,
+    };
   }
-
-  return {
-    status: results.some((r) => r.status),
-    results,
-  };
 };
 
 export const generateWhatsappMessage = async (category, data) => {
   switch (category) {
+    case "create_inquiry": {
+      return `🎉 *Inquiry Baru*
+
+Inquiry baru telah dibuat oleh ${data.people.name}.
+
+*No Document* : ${data.unique_code}
+*Customer* : ${data.address?.contact_name || "-"}
+*PIC* : ${data.request_by?.name || "-"}
+
+Detail inquiry:
+https://erp.trumecs.com/sales/inquiry/${data.unique_id}`;
+    }
+
+    case "create_canvassing": {
+      const items = data.items.map((item, index) => `${index + 1}. ${item.item_name} - ${item.vendor_name}`).join("\n");
+
+      const queryItems = data.items.map((item) => `items=${encodeURIComponent(item.item_id)}`).join("&");
+
+      return `📦 *Barang Ditambahkan ke Inquiry*
+
+Beberapa barang telah ditambahkan ke inquiry berikut:
+
+*No Inquiry* : ${data.no_inquiry}
+*Customer* : ${data.customer || "-"}
+*PIC* : ${data.pic || "-"}
+*Ditambahkan Oleh* : ${data.created_by || "-"}
+
+*Daftar Barang & Vendor:*
+${items}
+
+Silakan lakukan pengecekan detail inquiry melalui link berikut:
+
+https://erp.trumecs.com/sales/canvassing/${data.unique_id}?${queryItems}`;
+    }
+
     case "pending_approval": {
       const find = await new ServicesCanvassing({
         unique_id: data.unique_id,

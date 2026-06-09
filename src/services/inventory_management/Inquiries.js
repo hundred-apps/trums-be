@@ -299,9 +299,9 @@ export class ServicesInquiries {
         include: includes,
       });
 
-      // if (dataInquiries.status === "rab") {
-      //   const send = await sendWhatsappNotification("rab", find);
-      // }
+      if (find && !existingData) {
+        const send = await sendWhatsappNotification("create_inquiry", find);
+      }
 
       return {
         success: true,

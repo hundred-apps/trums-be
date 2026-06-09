@@ -386,12 +386,48 @@ export class ServicesCanvassing {
         include: config.includes,
       });
 
-      if (dataWithOutItem?.status === "pending_approval" && existingData?.status !== "pending_approval") {
-        await sendWhatsappNotification("pending_approval", find);
-      } else {
-        if (dataWithOutItem?.status === "done" && existingData?.status !== "done") {
-          await sendWhatsappNotification("rab_done", find);
+      // jika ada update item canvassing
+      if (find && !existingData) {
+        if (canvassing_items && canvassing_items.length > 0) {
+          const result = [];
+
+          for (const item of canvassing_items) {
+            const existingItem = find.canvassing_item.find((x) => x.catalogue_name === item.catalogue_name);
+
+            if (!existingItem) continue;
+
+            for (const vendor of item.canvassing_vendor) {
+              const existingVendor = existingItem.canvassing_vendor.find((v) => v.vendor_id === vendor.vendor_id);
+
+              if (existingVendor) {
+                result.push({
+                  item_id: existingVendor.catalogue_id,
+                  item_name: existingVendor.catalogue.name,
+                  vendor_name: existingVendor.vendor?.name || "",
+                });
+              }
+            }
+          }
+
+          await GetInquirySource(find);
+
+          const data = {
+            unique_id: find.unique_id,
+            no_inquiry: find.source_document,
+            customer: find?.source?.request_to.name,
+            pic: find?.source?.request_by.name,
+            items: result,
+            created_by: find?.people?.name,
+          };
+
+          await sendWhatsappNotification("create_canvassing", data);
         }
+
+        // await sendWhatsappNotification("create_canvassing", find);
+      } else if (dataWithOutItem?.status === "pending_approval" && existingData?.status !== "pending_approval") {
+        await sendWhatsappNotification("pending_approval", find);
+      } else if (dataWithOutItem?.status === "done" && existingData?.status !== "done") {
+        await sendWhatsappNotification("rab_done", find);
       }
 
       return {
