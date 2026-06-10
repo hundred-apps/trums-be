@@ -120,11 +120,12 @@ https://erp.trumecs.com/sales/canvassing/${data.unique_id}?${queryItems}`;
         unique_id: data.unique_id,
       }).get();
 
-      return `📌 *Approval Canvassing*
+      return `📌 *Permintaan Approval Canvassing*
 
 *No Canvassing* : ${find.unique_code}
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
+*Diajukan Oleh* : ${find.people?.name || "-"}
 
 Silahkan lakukan pengecekan dan approval melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
@@ -139,11 +140,12 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
         .filter(Boolean)
         .join(", ");
 
-      return `📌 *Approval RAB*
+      return `📌 *Permintaan Approval RAB*
 
 *No RAB* : ${find.unique_code}
 *Customer* : ${find.address?.contact_name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
+*Diajukan Oleh* : ${find.people?.name || "-"}
 
 Silahkan lakukan pengecekan dan approval melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
@@ -191,7 +193,7 @@ Terima kasih.`;
     }
 
     case "purchase_order":
-      return `📌 *Approval Purchase Order*
+      return `📌 *Permintaan Approval Purchase Order*
 
 Terdapat Purchase Order yang memerlukan approval.
 
@@ -199,6 +201,7 @@ Terdapat Purchase Order yang memerlukan approval.
 *Vendor* : ${data.vendor?.name || "-"}
 *PIC* : ${data.pic?.name || "-"}
 *Total* : ${data.total_price || "-"}
+*Diajukan Oleh* : ${find.people?.name || "-"}
 
 Silakan lakukan pengecekan melalui link berikut:
 https://erp.trumecs.com/purchase-order/${data.unique_id}
