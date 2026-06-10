@@ -415,17 +415,9 @@ export class ServicesCanvassing {
 
           await GetInquirySource(find);
 
-          const data = {
-            unique_id: find.unique_id,
-            no_inquiry: find.source_document,
-            customer: find?.source?.request_to?.name,
-            pic: find?.source?.request_by?.name,
-            items: result,
-            created_by: find?.people?.name,
-            action: existingData ? "update" : "add",
-          };
+          find.items = await result;
 
-          await sendWhatsappNotification("create_canvassing", data);
+          await sendWhatsappNotification("create_canvassing", find);
         }
       } else if (
         dataWithOutItem?.status === "pending_approval_rab" &&

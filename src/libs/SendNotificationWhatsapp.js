@@ -23,19 +23,19 @@ export const sendWhatsappNotification = async (category, data) => {
 
   switch (category) {
     case "pending_approval_rab":
-      phone_number = [phone.pak_andrian];
+      phone_number = [phone.pak_andrian, phone.sandy];
       break;
 
     case "pending_approval":
-      phone_number = [phone.pak_chairil];
+      phone_number = [phone.pak_chairil, phone.sandy];
       break;
 
     case "rab_done":
-      phone_number = [phone.pak_bimo, phone.pak_andrian];
+      phone_number = [phone.pak_bimo, phone.pak_andrian, phone.sandy];
       break;
 
     case "rab_cancel":
-      phone_number = [phone.pak_bimo, phone.pak_andrian];
+      phone_number = [phone.pak_bimo, phone.pak_andrian, phone.sandy];
       break;
 
     case "create_inquiry":
@@ -44,7 +44,7 @@ export const sendWhatsappNotification = async (category, data) => {
       break;
 
     case "create_canvassing":
-      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo];
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy];
 
       break;
 
@@ -64,6 +64,7 @@ export const sendWhatsappNotification = async (category, data) => {
     const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
       phone_number,
       message,
+      requester: data.people,
     });
 
     return {
@@ -102,10 +103,10 @@ https://erp.trumecs.com/sales/inquiry/${data.unique_id}`;
 
 Beberapa barang telah ditambahkan ke inquiry berikut:
 
-*No Inquiry* : ${data.no_inquiry}
-*Customer* : ${data.customer || "-"}
-*PIC* : ${data.pic || "-"}
-*Ditambahkan Oleh* : ${data.created_by || "-"}
+*No Inquiry* : ${data.source_document}
+*Customer* : ${data?.source?.request_to?.name || "-"}
+*PIC* : ${data?.source?.request_by?.name || "-"}
+*Ditambahkan Oleh* : ${data.people?.name || "-"}
 
 *Daftar Barang & Vendor:*
 ${items}
