@@ -300,12 +300,6 @@ export class ServicesInquiries {
         include: includes,
       });
 
-      if (find && !existingData) {
-        find.requester = await dataInquiries.created_by;
-
-        const send = await sendWhatsappNotification("create_inquiry", find);
-      }
-
       return {
         success: true,
         message: find,

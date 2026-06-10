@@ -10,6 +10,9 @@ import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import { SendNotif } from "../../libs/handleNotification";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
+import { GetInquirySource } from "../../helper/HelperCanvassing";
+import ContactModel from "../../models/ContactModel";
 
 const CanvassingControllers = express.Router();
 
@@ -101,6 +104,57 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
     // }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
+
+    (async () => {
+      try {
+        if (upsert.success) {
+          upsert.message.requester = data.created_by;
+
+          if (data.status === "canvassing") {
+            if (data.canvassing_items && data.canvassing_items.length > 0) {
+              const result = [];
+
+              for (const item of data.canvassing_items) {
+                for (const vendor of item.canvassing_vendor) {
+                  // hanya data baru yang ditambahkan user
+                  // if (vendor.unique_id !== null) {
+                  //   continue;
+                  // }
+
+                  const findVendor = await ContactModel.findUnique({
+                    where: {
+                      unique_id: vendor?.vendor_id,
+                    },
+                  });
+
+                  result.push({
+                    item_id: vendor.catalogue_id,
+                    item_name: vendor.catalogue_name,
+                    vendor_name: findVendor?.name || "",
+                  });
+                }
+              }
+
+              await GetInquirySource(upsert.message);
+
+              upsert.message.items = await result;
+
+              await sendWhatsappNotification("create_canvassing", upsert.message);
+            }
+          } else if (data.status === "pending_approval_rab") {
+            await sendWhatsappNotification("pending_approval_rab", upsert.message);
+          } else if (data.status === "pending_approval") {
+            await sendWhatsappNotification("pending_approval", upsert.message);
+          } else if (data.status === "done") {
+            await sendWhatsappNotification("rab_done", upsert.message);
+          } else if (data.status === "cancel") {
+            await sendWhatsappNotification("rab_cancel", upsert.message);
+          }
+        }
+      } catch (err) {
+        // console.error(err);
+      }
+    })();
   } catch (error) {
     if (savedFiles && savedFiles?.length >= 1) {
       for (const filePath of savedFiles) {

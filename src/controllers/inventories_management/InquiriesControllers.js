@@ -7,6 +7,7 @@ import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { SendNotif } from "../../libs/handleNotification";
 import { HelperSetupFiles } from "../../helper/HelperFiles";
+import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 
 const InquiriesControllers = express.Router();
 
@@ -50,6 +51,12 @@ InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyTo
     // if (!Notif.success) {
     //   throw new Error(`error notification  ${Notif.message}`);
     // }
+
+    if (upsert.success) {
+      upsert.message.requester = data.created_by;
+
+      void sendWhatsappNotification("create_inquiry", upsert.message);
+    }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

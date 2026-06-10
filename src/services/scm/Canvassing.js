@@ -387,53 +387,6 @@ export class ServicesCanvassing {
         include: config.includes,
       });
 
-      find.requester = await dataWithOutItem.created_by;
-
-      // jika ada update item canvassing
-      if (dataWithOutItem?.status === "canvassing") {
-        if (canvassing_items && canvassing_items.length > 0) {
-          const result = [];
-
-          for (const item of canvassing_items) {
-            for (const vendor of item.canvassing_vendor) {
-              // hanya data baru yang ditambahkan user
-              if (vendor.unique_id !== null) {
-                continue;
-              }
-
-              const findVendor = await ContactModel.findUnique({
-                where: {
-                  unique_id: vendor?.vendor_id,
-                },
-              });
-
-              result.push({
-                item_id: vendor.catalogue_id,
-                item_name: vendor.catalogue_name,
-                vendor_name: findVendor?.name || "",
-              });
-            }
-          }
-
-          await GetInquirySource(find);
-
-          find.items = await result;
-
-          await sendWhatsappNotification("create_canvassing", find);
-        }
-      } else if (
-        dataWithOutItem?.status === "pending_approval_rab" &&
-        existingData?.status !== "pending_approval_rab"
-      ) {
-        await sendWhatsappNotification("pending_approval_rab", find);
-      } else if (dataWithOutItem?.status === "pending_approval" && existingData?.status !== "pending_approval") {
-        await sendWhatsappNotification("pending_approval", find);
-      } else if (dataWithOutItem?.status === "done" && existingData?.status !== "done") {
-        await sendWhatsappNotification("rab_done", find);
-      } else if (dataWithOutItem?.status === "cancel" && existingData?.status !== "cancel") {
-        await sendWhatsappNotification("rab_cancel", find);
-      }
-
       return {
         success: true,
         message: find,
