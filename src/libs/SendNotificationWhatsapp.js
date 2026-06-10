@@ -2,6 +2,7 @@ import axios from "axios";
 import { ServicesCanvassing } from "../services/scm/Canvassing";
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import LoadEnv from "./LoadEnv";
+import PeopleModel from "../models/PeopleModel";
 
 var url = "https://wa.togu.co.id";
 
@@ -17,6 +18,18 @@ LoadEnv();
 const ENV = process.env.NODE_ENV;
 
 export const sendWhatsappNotification = async (category, data) => {
+  const findRequester = await PeopleModel.findUnique({
+    where: {
+      unique_id: data.requester,
+    },
+    select: {
+      name: true,
+      phone: true,
+    },
+  });
+
+  data.requester = await findRequester;
+
   const message = await generateWhatsappMessage(category, data);
 
   let phone_number = [];
@@ -64,7 +77,7 @@ export const sendWhatsappNotification = async (category, data) => {
     const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
       phone_number,
       message,
-      requester: data.people,
+      requester: data.requester,
     });
 
     return {
@@ -126,7 +139,7 @@ https://erp.trumecs.com/sales/canvassing/${data.unique_id}?${queryItems}`;
 *No Canvassing* : ${find.unique_code}
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
-*Diajukan Oleh* : ${find.people?.name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"}
 
 Silahkan lakukan pengecekan dan approval melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}`;

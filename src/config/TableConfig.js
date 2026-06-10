@@ -146,6 +146,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -222,6 +223,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -237,6 +239,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -251,6 +254,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -265,6 +269,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -293,6 +298,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -316,6 +322,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -352,6 +359,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -379,6 +387,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -428,6 +437,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -444,6 +454,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -459,6 +470,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -473,6 +485,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -504,6 +517,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -542,6 +556,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -590,6 +605,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -644,6 +660,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -679,6 +696,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -697,6 +715,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -710,6 +729,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       bills: true,
@@ -726,6 +746,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       address: true,
@@ -740,6 +761,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       tax_item: true,
@@ -758,6 +780,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       tax: true,
@@ -773,6 +796,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -806,6 +830,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -823,6 +848,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -838,6 +864,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -851,6 +878,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       permission: true,
@@ -868,6 +896,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -897,6 +926,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       item_request: true,
@@ -944,6 +974,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       reference: {
@@ -974,6 +1005,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -999,6 +1031,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1022,6 +1055,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1111,6 +1145,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1124,6 +1159,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       position_permissions: true,
@@ -1138,6 +1174,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1151,6 +1188,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       file: true,
@@ -1185,6 +1223,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1202,6 +1241,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1235,6 +1275,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1260,6 +1301,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1275,6 +1317,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1290,6 +1333,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1306,6 +1350,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1326,6 +1371,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1340,6 +1386,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1355,6 +1402,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1369,6 +1417,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1398,6 +1447,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1456,6 +1506,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1489,6 +1540,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1522,6 +1574,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1537,6 +1590,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1552,6 +1606,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1584,6 +1639,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1621,6 +1677,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1636,6 +1693,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1650,6 +1708,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1684,6 +1743,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1699,6 +1759,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1717,6 +1778,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1738,6 +1800,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1752,6 +1815,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1766,6 +1830,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1792,6 +1857,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1816,6 +1882,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1830,6 +1897,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1845,6 +1913,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1860,6 +1929,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1880,6 +1950,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1910,6 +1981,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1925,6 +1997,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -1957,6 +2030,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       account: true,
@@ -1992,6 +2066,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -2007,6 +2082,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -2021,6 +2097,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -2034,6 +2111,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -2062,6 +2140,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
     },
@@ -2075,6 +2154,7 @@ const TableConfig = {
       people: {
         select: {
           name: true,
+          phone: true,
         },
       },
       transaction: true,

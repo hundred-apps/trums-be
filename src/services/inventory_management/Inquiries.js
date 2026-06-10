@@ -149,6 +149,7 @@ export class ServicesInquiries {
       const generateDate = await GenerateDate();
       const existingData = await this.get(relation);
       let { item_request, files, type_file, ...dataInquiries } = this;
+
       const newVersion = await HandleVersion(existingData);
       dataInquiries.version = +newVersion;
 
@@ -252,7 +253,7 @@ export class ServicesInquiries {
       // Upsert inquiries
       let result = await tx.inquiries.upsert({
         where: { unique_id: dataInquiries.unique_id },
-        update: { ...dataInquiries, updated_at: generateDate },
+        update: { ...dataInquiries, updated_at: generateDate, created_by: undefined },
         create: { ...dataInquiries, created_at: generateDate, updated_at: generateDate },
       });
 
@@ -300,6 +301,8 @@ export class ServicesInquiries {
       });
 
       if (find && !existingData) {
+        find.requester = await dataInquiries.created_by;
+
         const send = await sendWhatsappNotification("create_inquiry", find);
       }
 

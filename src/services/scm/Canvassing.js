@@ -161,7 +161,7 @@ export class ServicesCanvassing {
 
       const result = await tx.canvassing.upsert({
         where: { unique_id: dataWithOutItem.unique_id },
-        update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion },
+        update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion, created_by: undefined },
         create: { ...dataWithOutItem, created_at: generateDate, updated_at: generateDate, version: +newVersion },
         include: {
           canvassing_item: true,
@@ -386,6 +386,8 @@ export class ServicesCanvassing {
         where: { unique_id: dataWithOutItem.unique_id },
         include: config.includes,
       });
+
+      find.requester = await dataWithOutItem.created_by;
 
       // jika ada update item canvassing
       if (dataWithOutItem?.status === "canvassing") {
