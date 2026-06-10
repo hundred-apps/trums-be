@@ -388,7 +388,7 @@ export class HandlePurchaseOrder {
   async #upsertMainData(tx, data, version, timestamp) {
     return tx.purchase_order.upsert({
       where: { unique_id: data.unique_id },
-      update: { ...data, version, updated_at: timestamp },
+      update: { ...data, version, updated_at: timestamp, created_by: undefined },
       create: { ...data, version, created_at: timestamp, updated_at: timestamp },
       include: {
         purchase_order_item: true,

@@ -305,7 +305,7 @@ export class HandlePurchaseOrderItem {
         where: {
           unique_id: data.unique_id,
         },
-        update: { ...data, updated_at: timestamp },
+        update: { ...data, updated_at: timestamp, created_by: undefined },
         create: {
           ...data,
           created_at: timestamp,

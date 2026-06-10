@@ -80,6 +80,7 @@ export class ServiceCoordinates {
         lat: this.lat,
         lng: this.lng,
         updated_at: Math.floor(Date.now() / 1000), // UNIX timestamp
+        created_by: undefined,
       },
       create: {
         unique_id: this.unique_id,

@@ -107,6 +107,7 @@ export class ServicesContacts {
         update: {
           ...this,
           updated_at: generateDate,
+          created_by: undefined,
         },
         create: {
           ...this,

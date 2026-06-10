@@ -178,7 +178,7 @@ export class ServicesInspection {
         // Upsert inspections
         const result = await tx.inspections.upsert({
           where: { unique_id: dataWithOutInspectionItem.unique_id },
-          update: { ...dataWithOutInspectionItem, updated_at: generateDate },
+          update: { ...dataWithOutInspectionItem, updated_at: generateDate, created_by: undefined },
           create: { ...dataWithOutInspectionItem, created_at: generateDate, updated_at: generateDate },
         });
 

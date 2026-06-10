@@ -315,6 +315,7 @@ export class ServicesCanvassingVendor {
         update: {
           ...data,
           updated_at: generateDate,
+          created_by: undefined,
         },
         create: {
           ...data,

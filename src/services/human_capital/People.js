@@ -304,7 +304,7 @@ export class ServicesPeople {
       // Upsert people
       const result = await tx.people.upsert({
         where: whereCondition,
-        update: { ...dataWithoutPhoto, updated_at: generateDate },
+        update: { ...dataWithoutPhoto, updated_at: generateDate, created_by: undefined },
         create: {
           ...dataWithoutPhoto,
           created_at: generateDate,

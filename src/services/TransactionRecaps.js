@@ -79,7 +79,7 @@ export class ServiceTransactionRecaps {
 
       const result = await tx.transaction_recaps.upsert({
         where: { unique_id: dataRecaps.unique_id },
-        update: { ...dataRecaps, updated_at: generateDate },
+        update: { ...dataRecaps, updated_at: generateDate, created_by: undefined },
         create: { ...dataRecaps, created_at: generateDate, updated_at: generateDate },
       });
       if (!result) throw new Error(`Failed to upsert result`);

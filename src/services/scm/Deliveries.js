@@ -147,6 +147,7 @@ export class ServicesDeliveries {
       update: {
         ...dataWithoutItem,
         updated_at: generateDate,
+        created_by: undefined,
       },
       create: {
         ...dataWithoutItem,

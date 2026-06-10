@@ -117,6 +117,7 @@ export class ServiceBrands {
       update: {
         ...this,
         updated_at: generateDate,
+        created_by: undefined,
       },
       create: {
         ...this,

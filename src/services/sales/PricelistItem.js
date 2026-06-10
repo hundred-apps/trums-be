@@ -112,7 +112,7 @@ export class ServicePricelistItem {
 
     const result = await tx.pricelist_item.upsert({
       where: { unique_id: dataItem.unique_id },
-      update: { ...dataItem, updated_at: generateDate },
+      update: { ...dataItem, updated_at: generateDate, created_by: undefined },
       create: { ...dataItem, created_at: generateDate, updated_at: generateDate },
     });
     if (!result) throw new Error(`Failed to upsert result`);

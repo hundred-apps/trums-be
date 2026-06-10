@@ -97,6 +97,7 @@ export class ServiceInvoiceTax {
       update: {
         ...this,
         updated_at: generateDate,
+        created_by: undefined,
       },
       create: {
         ...this,

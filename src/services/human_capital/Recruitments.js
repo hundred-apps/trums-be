@@ -106,6 +106,7 @@ export class ServiceRecuirtments {
           update: {
             ...dataWithoutFile,
             updated_at: generateDate,
+            created_by: undefined,
           },
           create: {
             ...dataWithoutFile,

@@ -267,6 +267,7 @@ export class CatalogueExample {
         ...dataWithoutFiles,
         version: newVersion,
         updated_at: generateDate,
+        created_by: undefined,
       },
       create: {
         ...dataWithoutFiles,

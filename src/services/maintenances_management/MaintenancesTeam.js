@@ -77,6 +77,7 @@ export class ServicesMaintenancesTeam {
         update: {
           ...dataTeam,
           updated_at: generateDate,
+          created_by: undefined,
         },
         create: {
           ...dataTeam,

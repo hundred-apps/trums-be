@@ -101,6 +101,7 @@ export class ServicesPricelistVariantType {
         update: {
           ...dataVariantType,
           updated_at: generateDate,
+          created_by: undefined,
         },
         create: {
           ...dataVariantType,

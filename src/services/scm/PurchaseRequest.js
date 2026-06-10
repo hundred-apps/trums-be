@@ -139,6 +139,7 @@ export class ServicePurchaseRequest {
           ...data,
           updated_at: generateDate,
           version: newVersion,
+          created_by: undefined,
         },
         create: {
           ...data,

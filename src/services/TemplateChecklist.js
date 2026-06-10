@@ -101,7 +101,7 @@ export class ServiceTemplateChecklist {
     const upsert = await ps.$transaction(async (tx) => {
       const result = await tx.template_checklist.upsert({
         where: { unique_id: data.unique_id },
-        update: { ...data, updated_at: generateDate },
+        update: { ...data, updated_at: generateDate, created_by: undefined },
         create: { ...data, created_at: generateDate, updated_at: generateDate },
       });
       if (!result) throw new Error(`Failed to upsert result`);

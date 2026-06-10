@@ -86,7 +86,7 @@ export class ServicesPricelistContact {
 
     const result = await tx.pricelist_contact.upsert({
       where: { unique_id: this.unique_id },
-      update: { ...this, updated_at: generateDate },
+      update: { ...this, updated_at: generateDate, created_by: undefined },
       create: { ...this, created_at: generateDate, updated_at: generateDate },
     });
     if (!result) throw new Error(`Failed to upsert result`);

@@ -211,6 +211,7 @@ export class ServicesMaintenances {
           update: {
             ...dataMaintenances,
             updated_at: generateDate,
+            created_by: undefined,
           },
           create: {
             ...dataMaintenances,

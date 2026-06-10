@@ -158,6 +158,7 @@ export class ServiceOffers {
         update: {
           ...dataOffers,
           updated_at: generateDate,
+          created_by: undefined,
         },
         create: {
           ...dataOffers,

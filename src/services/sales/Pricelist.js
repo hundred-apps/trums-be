@@ -292,6 +292,7 @@ export class ServicesPricelist {
         ...pricelist,
         updated_at: generateDate,
         version: +newVersion,
+        created_by: undefined,
       },
       create: {
         ...pricelist,

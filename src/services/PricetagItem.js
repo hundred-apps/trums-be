@@ -197,7 +197,7 @@ export class ServicePricetagItem {
 
       const result = await tx.pricetag_item.upsert({
         where: { unique_id: data.unique_id },
-        update: { ...data, updated_at: generateDate },
+        update: { ...data, updated_at: generateDate, created_by: undefined },
         create: { ...data, created_at: generateDate, updated_at: generateDate },
         include: config.includes,
       });

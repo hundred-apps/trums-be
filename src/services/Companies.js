@@ -102,6 +102,7 @@ export class ServiceCompanies {
           ...this,
           updated_at: generateDate,
           version: newVersion,
+          created_by: undefined,
         },
         create: {
           ...this,

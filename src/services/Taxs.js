@@ -94,6 +94,7 @@ export class ServiceTaxs {
       update: {
         ...data,
         updated_at: generateDate,
+        created_by: undefined,
       },
       create: {
         ...data,
