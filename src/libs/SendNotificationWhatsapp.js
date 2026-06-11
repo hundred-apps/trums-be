@@ -108,7 +108,7 @@ export const generateWhatsappMessage = async (category, data) => {
 *No Inquiry* : ${data.unique_code}
 *Customer* : ${data.request_to?.name || "-"}
 *PIC* : ${data.request_by?.name || "-"}
-*Ditambahkan Oleh* : ${data.requester?.name || "-"}
+*Ditambahkan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Detail inquiry:
 https://erp.trumecs.com/sales/inquiry/${data.unique_id}`;
@@ -120,7 +120,7 @@ https://erp.trumecs.com/sales/inquiry/${data.unique_id}`;
 *No Inquiry* : ${data.unique_code}
 *Customer* : ${data.request_to?.name || "-"}
 *PIC* : ${data.request_by?.name || "-"}
-*Diperbarui Oleh* : ${data.requester?.name || "-"}
+*Diperbarui Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silakan lakukan pengecekan terhadap perubahan yang telah dilakukan melalui link berikut:
 https://erp.trumecs.com/sales/inquiry/${data.unique_id}
@@ -139,7 +139,7 @@ Beberapa barang telah ditambahkan ke inquiry berikut:
 *No Inquiry* : ${data.source_document}
 *Customer* : ${data?.source?.request_to?.name || "-"}
 *PIC* : ${data?.source?.request_by?.name || "-"}
-*Ditambahkan Oleh* : ${data.requester?.name || "-"}
+*Ditambahkan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 *Daftar Barang & Vendor:*
 ${items}
@@ -154,7 +154,7 @@ https://erp.trumecs.com/sales/canvassing/${data.unique_id}?${queryItems}`;
 *No Inquiry* : ${data.source_document}
 *Customer* : ${data?.source?.request_to?.name || "-"}
 *PIC* : ${data?.source?.request_by?.name || "-"}
-*Diperbarui Oleh* : ${data.requester?.name || "-"}
+*Diperbarui Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silakan lakukan pengecekan detail perubahan melalui link berikut:
 https://erp.trumecs.com/sales/canvassing/${data.unique_id}
@@ -171,7 +171,7 @@ https://erp.trumecs.com/sales/canvassing/${data.unique_id}
 *No Canvassing* : ${find.unique_code}
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
-*Diajukan Oleh* : ${data.requester?.name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silahkan lakukan pengecekan dan approval melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
@@ -187,7 +187,7 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
 *No RAB* : ${find.unique_code}
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
-*Diajukan Oleh* : ${data.requester?.name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silahkan lakukan pengecekan dan approval melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
@@ -205,7 +205,7 @@ RAB telah di-approve dan siap untuk diproses lebih lanjut:
 *No RAB* : ${find.unique_code}
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
-*Diapprove Oleh* : ${data.requester?.name || "-"}
+*Diapprove Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 
 Silakan lakukan pengecekan detail dan tindak lanjut melalui link berikut:
@@ -224,7 +224,7 @@ Terima kasih.`;
 *No RAB* : ${find.unique_code}
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
-*Ditolak Oleh* : ${data.requester?.name || "-"}
+*Ditolak Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 *Alasan* : ${find.note || "-"}
 
 Silakan lakukan pengecekan detail RAB melalui link berikut:
@@ -242,7 +242,7 @@ Terdapat Purchase Order yang memerlukan approval.
 *Vendor* : ${data.vendor?.name || "-"}
 *PIC* : ${data.pic?.name || "-"}
 *Total* : ${data.total_price || "-"}
-*Diajukan Oleh* : ${data.requester?.name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silakan lakukan pengecekan melalui link berikut:
 https://erp.trumecs.com/purchase-order/${data.unique_id}
