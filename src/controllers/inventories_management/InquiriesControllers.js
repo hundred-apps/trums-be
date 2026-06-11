@@ -55,7 +55,11 @@ InquiriesControllers.post(`/inquiries-create`, UploadFile.any("files"), VerifyTo
     if (upsert.success) {
       upsert.message.requester = data.created_by;
 
-      void sendWhatsappNotification("create_inquiry", upsert.message);
+      if (upsert.action === "add") {
+        void sendWhatsappNotification("create_inquiry", upsert.message);
+      } else if (upsert.action === "update") {
+        void sendWhatsappNotification("edit_inquiry", upsert.message);
+      }
     }
 
     await BaseResponse(res, 201, req.result_token, upsert.message);

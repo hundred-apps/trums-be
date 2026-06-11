@@ -56,9 +56,17 @@ export const sendWhatsappNotification = async (category, data) => {
       // phone_number = Object.values(phone);
       break;
 
+    case "edit_inquiry":
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy];
+      // phone_number = Object.values(phone);
+      break;
+
     case "create_canvassing":
       phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy];
+      break;
 
+    case "edit_canvassing":
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy];
       break;
 
     default:
@@ -97,14 +105,26 @@ export const generateWhatsappMessage = async (category, data) => {
     case "create_inquiry": {
       return `🎉 *Inquiry Baru*
 
-Inquiry baru telah dibuat oleh ${data.people.name}.
-
 *No Inquiry* : ${data.unique_code}
-*Customer* : ${data.address?.contact_name || "-"}
+*Customer* : ${data.request_to?.name || "-"}
 *PIC* : ${data.request_by?.name || "-"}
+*Ditambahkan Oleh* : ${data.requester?.name || "-"}
 
 Detail inquiry:
 https://erp.trumecs.com/sales/inquiry/${data.unique_id}`;
+    }
+
+    case "edit_inquiry": {
+      return `✏️ *Inquiry Diperbarui*
+
+*No Inquiry* : ${data.unique_code}
+*Customer* : ${data.request_to?.name || "-"}
+*PIC* : ${data.request_by?.name || "-"}
+*Diperbarui Oleh* : ${data.requester?.name || "-"}
+
+Silakan lakukan pengecekan terhadap perubahan yang telah dilakukan melalui link berikut:
+https://erp.trumecs.com/sales/inquiry/${data.unique_id}
+`;
     }
 
     case "create_canvassing": {
@@ -119,14 +139,26 @@ Beberapa barang telah ditambahkan ke inquiry berikut:
 *No Inquiry* : ${data.source_document}
 *Customer* : ${data?.source?.request_to?.name || "-"}
 *PIC* : ${data?.source?.request_by?.name || "-"}
-*Ditambahkan Oleh* : ${data.people?.name || "-"}
+*Ditambahkan Oleh* : ${data.requester?.name || "-"}
 
 *Daftar Barang & Vendor:*
 ${items}
 
 Silakan lakukan pengecekan detail inquiry melalui link berikut:
-
 https://erp.trumecs.com/sales/canvassing/${data.unique_id}?${queryItems}`;
+    }
+
+    case "edit_canvassing": {
+      return `✏️ *Canvassing Diperbarui*
+
+*No Inquiry* : ${data.source_document}
+*Customer* : ${data?.source?.request_to?.name || "-"}
+*PIC* : ${data?.source?.request_by?.name || "-"}
+*Diperbarui Oleh* : ${data.requester?.name || "-"}
+
+Silakan lakukan pengecekan detail perubahan melalui link berikut:
+https://erp.trumecs.com/sales/canvassing/${data.unique_id}
+`;
     }
 
     case "pending_approval_rab": {
@@ -150,16 +182,12 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
         unique_id: data.unique_id,
       }).get();
 
-      const address = [find.address?.street, find.address?.village, find.address?.regency, find.address?.province]
-        .filter(Boolean)
-        .join(", ");
-
       return `📌 *Permintaan Approval RAB*
 
 *No RAB* : ${find.unique_code}
-*Customer* : ${find.address?.contact_name || "-"}
+*Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
-*Diajukan Oleh* : ${find.people?.name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"}
 
 Silahkan lakukan pengecekan dan approval melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
@@ -170,17 +198,15 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
         unique_id: data.unique_id,
       }).get();
 
-      const address = [find.address?.street, find.address?.village, find.address?.regency, find.address?.province]
-        .filter(Boolean)
-        .join(", ");
-
       return `🟢 *RAB Telah Disetujui*
 
 RAB telah di-approve dan siap untuk diproses lebih lanjut:
 
 *No RAB* : ${find.unique_code}
-*Customer* : ${find.address?.contact_name || "-"}
+*Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
+*Diapprove Oleh* : ${data.requester?.name || "-"}
+
 
 Silakan lakukan pengecekan detail dan tindak lanjut melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}
@@ -196,8 +222,9 @@ Terima kasih.`;
       return `❌ *RAB Di Tolak*
 
 *No RAB* : ${find.unique_code}
-*Customer* : ${find.address?.contact_name || "-"}
+*Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
+*Ditolak Oleh* : ${data.requester?.name || "-"}
 *Alasan* : ${find.note || "-"}
 
 Silakan lakukan pengecekan detail RAB melalui link berikut:
@@ -215,7 +242,7 @@ Terdapat Purchase Order yang memerlukan approval.
 *Vendor* : ${data.vendor?.name || "-"}
 *PIC* : ${data.pic?.name || "-"}
 *Total* : ${data.total_price || "-"}
-*Diajukan Oleh* : ${find.people?.name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"}
 
 Silakan lakukan pengecekan melalui link berikut:
 https://erp.trumecs.com/purchase-order/${data.unique_id}

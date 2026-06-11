@@ -117,29 +117,34 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
               for (const item of data.canvassing_items) {
                 for (const vendor of item.canvassing_vendor) {
                   // hanya data baru yang ditambahkan user
-                  // if (vendor.unique_id !== null) {
-                  //   continue;
-                  // }
 
-                  const findVendor = await ContactModel.findUnique({
-                    where: {
-                      unique_id: vendor?.vendor_id,
-                    },
-                  });
+                  if (vendor.unique_id === "null") {
+                    const findVendor = await ContactModel.findUnique({
+                      where: {
+                        unique_id: vendor?.vendor_id,
+                      },
+                    });
 
-                  result.push({
-                    item_id: vendor.catalogue_id,
-                    item_name: vendor.catalogue_name,
-                    vendor_name: findVendor?.name || "",
-                  });
+                    result.push({
+                      item_id: vendor.catalogue_id,
+                      item_name: vendor.catalogue_name,
+                      vendor_name: findVendor?.name || "",
+                    });
+                  }
                 }
               }
 
               await GetInquirySource(upsert.message);
 
-              upsert.message.items = await result;
+              if (result.length > 0) {
+                upsert.message.items = await result;
 
-              await sendWhatsappNotification("create_canvassing", upsert.message);
+                await sendWhatsappNotification("create_canvassing", upsert.message);
+              } else {
+                if (upsert.action === "update") {
+                  await sendWhatsappNotification("edit_canvassing", upsert.message);
+                }
+              }
             }
           } else if (data.status === "pending_approval_rab") {
             await sendWhatsappNotification("pending_approval_rab", upsert.message);
