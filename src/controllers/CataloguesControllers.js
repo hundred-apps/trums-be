@@ -27,36 +27,36 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
-    if (!data.unique_id && data.name) {
-      const name = data.name.trim();
-      const sn = data.sn?.trim();
+    // if (!data.unique_id && data.name) {
+    //   const name = data.name.trim();
+    //   const sn = data.sn?.trim();
 
-      let whereCondition = {
-        name: {
-          equals: name,
-        },
-      };
+    //   let whereCondition = {
+    //     name: {
+    //       equals: name,
+    //     },
+    //   };
 
-      // kalau SN ada → cek name + sn
-      if (sn) {
-        whereCondition.sn = sn;
-      } else {
-        // kalau SN kosong → cek yang SN nya juga kosong/null
-        whereCondition.sn = null;
-      }
+    //   // kalau SN ada → cek name + sn
+    //   if (sn) {
+    //     whereCondition.sn = sn;
+    //   } else {
+    //     // kalau SN kosong → cek yang SN nya juga kosong/null
+    //     whereCondition.sn = null;
+    //   }
 
-      const cekData = await CataloguesModel.findFirst({
-        where: whereCondition,
-      });
+    //   const cekData = await CataloguesModel.findFirst({
+    //     where: whereCondition,
+    //   });
 
-      if (cekData) {
-        await BaseResponse(res, 200, req.result_token, cekData, "berhasil");
-        return;
-      }
+    //   if (cekData) {
+    //     await BaseResponse(res, 200, req.result_token, cekData, "berhasil");
+    //     return;
+    //   }
 
-      const generateId = await GenerateString();
-      data = { ...data, unique_id: generateId };
-    }
+    //   const generateId = await GenerateString();
+    //   data = { ...data, unique_id: generateId };
+    // }
 
     const rootFiles = []; // files[i]
     // const itemFiles = []; // files[i]
