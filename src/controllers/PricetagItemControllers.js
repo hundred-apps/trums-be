@@ -196,7 +196,11 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
           // ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
           // pricetag: pricetagConditions,
           // ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
-
+          pricetag: {
+            type: {
+              in: ["in"],
+            },
+          },
           catalogue: {
             OR: [
               {
