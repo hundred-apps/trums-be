@@ -128,29 +128,27 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
-  if (table === "address") {
-    if (keyword) {
-      findColumn = await config.model.findMany({
-        where: {
-          OR: [
-            {
-              address_name: {
-                contains: keyword,
-              },
+  if (table === "address" && keyword) {
+    findColumn = await config.model.findMany({
+      where: {
+        OR: [
+          {
+            address_name: {
+              contains: keyword,
             },
-            {
-              street: {
-                contains: keyword,
-              },
+          },
+          {
+            street: {
+              contains: keyword,
             },
-          ],
-        },
-      });
+          },
+        ],
+      },
+    });
 
-      const merged = [...findColumn, ...data];
+    const merged = [...findColumn, ...data];
 
-      data = [...new Map(merged.map((item) => [item.id, item])).values()];
-    }
+    data = [...new Map(merged.map((item) => [item.id, item])).values()];
   }
 
   // get relations
@@ -166,7 +164,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
         ...(queryOptions.where && { where: queryOptions.where }),
       })
     ).length;
-  } else if (table === "address") {
+  } else if (table === "address" && keyword) {
     total = data.length;
   } else {
     total = await config.model.count({
