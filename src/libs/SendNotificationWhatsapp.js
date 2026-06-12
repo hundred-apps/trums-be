@@ -28,7 +28,15 @@ export const sendWhatsappNotification = async (category, data) => {
     },
   });
 
-  data.requester = await findRequester;
+  if (findRequester?.phone) {
+    findRequester.phone = findRequester.phone.replace(/^\+/, "");
+
+    if (findRequester.phone.startsWith("0")) {
+      findRequester.phone = "62" + findRequester.phone.slice(1);
+    }
+  }
+
+  data.requester = findRequester;
 
   const message = await generateWhatsappMessage(category, data);
 
@@ -206,7 +214,6 @@ RAB telah di-approve dan siap untuk diproses lebih lanjut:
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
 *Diapprove Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
-
 
 Silakan lakukan pengecekan detail dan tindak lanjut melalui link berikut:
 https://erp.trumecs.com/sales/quotation/${find.unique_id}
