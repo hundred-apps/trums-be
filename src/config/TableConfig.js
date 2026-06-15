@@ -1661,7 +1661,13 @@ const TableConfig = {
     ],
     model: PurchaseOrderItemModel,
     includes: {
-      purchase_order: true,
+      purchase_order: {
+        include: {
+          address: true,
+          vendor: true,
+          pic: true,
+        },
+      },
       catalogue: true,
       unit: true,
       vendor: true,
