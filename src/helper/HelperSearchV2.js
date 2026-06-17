@@ -33,8 +33,9 @@ export const SEARCH_QUERIES = {
       match: {
         name: {
           query: q,
-          boost: 10,
-          operator: "and",
+          fuzziness: "AUTO",
+          prefix_length: 2,
+          boost: 6,
         },
       },
     },
@@ -60,6 +61,7 @@ export const SEARCH_QUERIES = {
         query: q,
         fields: ["name^4", "unique_code^3", "phone^2", "email^2", "website", "title"],
         fuzziness: "AUTO",
+        prefix_length: 2,
         operator: "and",
         boost: 3,
       },
