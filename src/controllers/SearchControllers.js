@@ -16,8 +16,9 @@ import { StatisticInvoices } from "../statistic/StatisticInvoices";
 import { StatisticTransactions } from "../statistic/StatisticTransactions";
 import { StatisticInventories } from "../statistic/StatisticInventories";
 import { StatisticPenjualan } from "../statistic/StatisticPenjualan";
-// import { buildSearchV2Query } from "../helper/HelperSearchV2";
-// import Elastic from "../config/ElasticSearch";
+import { buildSearchV2Query, SEARCH_QUERIES } from "../helper/HelperSearchV2";
+import Elastic from "../config/ElasticSearch";
+import { SearchWithElastic } from "../libs/ElasticSearch.service";
 
 const SearchControllers = express.Router();
 
@@ -44,14 +45,30 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
       return;
     }
 
+    let combinedData = HandleSearch.data || [];
+    let totalData = HandleSearch.total || 0;
+
+    if (keyword) {
+      const HandleSearchElastic = await SearchWithElastic({ table, q: keyword, page: offset, limit });
+
+      if (HandleSearchElastic?.data?.length) {
+        const existingIds = new Set(combinedData.map((item) => item.unique_id));
+
+        const uniqueElasticData = HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id));
+
+        combinedData = [...combinedData, ...uniqueElasticData];
+        totalData += uniqueElasticData.length;
+      }
+    }
+
     const extra = {
       current_page: +offset,
-      total_page: Math.ceil(HandleSearch.total / +limit),
-      total_data: HandleSearch.total,
-      data: HandleSearch.data,
+      total_page: Math.ceil(totalData / +limit),
+      total_data: totalData,
+      data: combinedData,
     };
 
-    await BaseResponse(res, 200, req.result_token, HandleSearch.data, "berhasil", true, extra);
+    await BaseResponse(res, 200, req.result_token, combinedData, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -276,84 +293,130 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
   }
 });
 
-// SearchControllers.post("/search-v2", async (req, res) => {
-//   try {
-//     let { q, page = 1, limit = 10, table } = await req.body;
-//     // let ProducTrumecs = [];
-//     // const FindProductTrumecs = await GetAllProductTrumecs(q, page, limit);
+SearchControllers.post("/search-v2", async (req, res) => {
+  try {
+    let { q, page = 1, limit = 10, table } = await req.body;
 
-//     // if (FindProductTrumecs.data.length > 0) {
-//     //   for (const e of FindProductTrumecs.data) {
-//     //     ProducTrumecs.push({
-//     //       name: e.tittle,
-//     //       sn: e.partnumber,
-//     //       price: e.price,
-//     //       unit: e.unit,
-//     //       brand: e.brand !== "other" ? e.brand : null,
-//     //       store: e.store,
-//     //     });
-//     //   }
-//     // }
+    page = Number(page);
+    limit = Number(limit);
 
-//     page = Number(page);
-//     limit = Number(limit);
+    if (!table) {
+      return res.status(404).json({
+        success: false,
+        message: "table harus di isi",
+      });
+    }
 
-//     console.log(table);
+    const from = (page - 1) * limit;
 
-//     if (!table) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "table harus di isi",
-//       });
-//     }
+    const query = buildSearchV2Query({
+      table,
+      q,
+    });
 
-//     const from = (page - 1) * limit;
+    if (!query.success) {
+      return res.status(404).json({
+        success: false,
+        message: query.message,
+      });
+    }
 
-//     const query = buildSearchV2Query({
-//       table,
-//       q,
-//     });
+    const result = await Elastic.search({
+      index: table,
+      from,
+      size: limit,
+      query: query.message,
+    });
 
-//     if (!query.success) {
-//       return res.status(404).json({
-//         success: false,
-//         message: query.message,
-//       });
-//     }
+    const data = result.hits.hits.map((item) => ({
+      id: item._id,
+      score: item._score,
+      ...item._source,
+    }));
 
-//     const result = await Elastic.search({
-//       index: table,
-//       from,
-//       size: limit,
-//       query: query.message,
-//     });
+    const total = result.hits.total.value;
 
-//     console.log(result);
+    return res.status(200).json({
+      success: true,
+      message: "Berhasil ambil data",
+      pagination: {
+        page,
+        limit,
+        total,
+        total_page: Math.ceil(total / limit),
+      },
+      data,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
 
-//     const data = result.hits.hits.map((item) => ({
-//       id: item._id,
-//       score: item._score,
-//       ...item._source,
-//     }));
+// satu query
+SearchControllers.post("/global-search", async (req, res) => {
+  try {
+    let { q, limit = 5 } = req.body;
 
-//     const total = result.hits.total.value;
+    limit = Number(limit);
 
-//     return res.status(200).json({
-//       success: true,
-//       message: "Berhasil ambil data",
-//       pagination: {
-//         page,
-//         limit,
-//         total,
-//         total_page: Math.ceil(total / limit),
-//       },
-//       data,
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message,
-//     });
-//   }
-// });
+    if (!q?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "keyword harap di isi",
+      });
+    }
+    const indexes = Object.keys(SEARCH_QUERIES);
+
+    const built = indexes.map((table) => ({
+      table,
+      query: buildSearchV2Query({ table, q }),
+    }));
+
+    const valid = built.filter((b) => b.query.success);
+
+    if (valid.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "Berhasil ambil data",
+        total_module: 0,
+        data: [],
+      });
+    }
+
+    const body = valid.flatMap(({ table, query }) => [{ index: table }, { size: limit, query: query.message }]);
+
+    const { responses } = await Elastic.msearch({ body });
+
+    const data = valid
+      .map(({ table }, i) => {
+        const hits = responses[i]?.hits?.hits ?? [];
+        if (hits.length === 0) return null;
+        return {
+          table,
+          total: hits.length,
+          data: hits.map((item) => ({
+            id: item._id,
+            score: item._score,
+            ...item._source,
+          })),
+        };
+      })
+      .filter(Boolean);
+
+    return res.status(200).json({
+      success: true,
+      message: "Berhasil ambil data",
+      total_module: data.length,
+      data,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
 export default SearchControllers;

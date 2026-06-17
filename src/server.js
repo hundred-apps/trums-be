@@ -100,6 +100,7 @@ import CataloguesSubtitutionsControllers from "./controllers/CataloguesSubtituti
 import DocumentControllers from "./controllers/DocumentControllers";
 import SubstitutionNameControllers from "./controllers/SubstitutionNameControllers";
 import ChecklistControllers from "./controllers/ChecklistControllers";
+import ElasticSearchControllers from "./controllers/ElasticSearchControllers";
 
 LoadEnv();
 export const app = express();
@@ -216,6 +217,7 @@ app.use("/api", DocumentControllers);
 app.use("/api", LogsControllers);
 app.use("/api", SubstitutionNameControllers);
 app.use("/api", ChecklistControllers);
+app.use("/api", ElasticSearchControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {
