@@ -19,12 +19,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check perubahan file
-        id: changes
-        run: |
-          echo "CHECK_PACKAGE=$(git diff --name-only HEAD^ HEAD | grep -E 'package.json|package-lock.json' || true)" >> $GITHUB_ENV
-          echo "CHECK_PRISMA=$(git diff --name-only HEAD^ HEAD | grep 'schema.prisma' || true)" >> $GITHUB_ENV
-
       - name: Create .env for build
         run: |
           cat > .env.development << 'EOF'

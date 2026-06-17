@@ -209,44 +209,6 @@ export class CatalogueExample {
       const findFiles = await HelperGetFiles("catalogues", upsertResult.unique_id, prisma);
       upsertResult.files = findFiles;
 
-      // sync to elastic
-      // const sync = await syncToElastic({
-      //   tx: prisma,
-      //   index: "catalogues",
-      //   action: cekData ? "update" : "create",
-      //   id: upsertResult.unique_id,
-      //   data: {
-      //     id: upsertResult.id,
-      //     unique_id: upsertResult.unique_id,
-      //     unique_code: upsertResult.unique_code ?? null,
-      //     name: upsertResult.name ?? null,
-      //     brand_name: upsertResult.brand_id ? upsertResult.brand.name : null,
-      //     year: upsertResult.year ?? null,
-      //     sn: upsertResult.sn ?? null,
-      //     description: upsertResult.description ?? null,
-      //     berat: upsertResult.berat ?? null,
-      //     length: upsertResult.length ?? null,
-      //     width: upsertResult.width ?? null,
-      //     height: upsertResult.height ?? null,
-      //     volume: upsertResult.volume ?? null,
-      //     is_asset: upsertResult.is_asset ?? null,
-      //     type: upsertResult.type ?? null,
-      //     created_by: upsertResult.people.name ?? null,
-      //     created_at: upsertResult.created_at ?? null,
-      //     updated_at: upsertResult.updated_at ?? null,
-      //     files: upsertResult.files.map((file) => ({
-      //       filename: file.filename,
-      //       filename_original: file.filename_original,
-      //       mime_type: file.mime_type,
-      //       image_path: file.image_path,
-      //     })),
-      //   },
-      // });
-
-      // if (!sync.success) {
-      //   throw new Error("sync error ", sync.data);
-      // }
-
       return { success: true, message: upsertResult };
     } catch (error) {
       if (files) {
