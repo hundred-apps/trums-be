@@ -1528,7 +1528,19 @@ const TableConfig = {
       catalogue: true,
       unit: true,
       canvassing: true,
-      canvassing_vendor: true,
+      canvassing_vendor: {
+        include: {
+          vendor: {
+            select: {
+              unique_id: true,
+              name: true,
+              email: true,
+              phone: true,
+              tags: true,
+            },
+          },
+        },
+      },
       item_request_trail: {
         include: {
           item_request: true,
