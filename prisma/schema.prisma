@@ -839,7 +839,7 @@ model pricetag_item {
   quantity          Float?                    @default(0) @db.Double
   note              String?                   @db.Text
   status_item       status_pricetag_item?
-  pengiriman        pengiriman_pricetag_item?
+  delivery          pengiriman_pricetag_item?
   version           Int?                      @default(1)
   created_at        Int?
   created_by        String?

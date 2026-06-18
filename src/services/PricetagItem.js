@@ -38,7 +38,7 @@ export class ServicePricetagItem {
   quantity = 0;
   note = "";
   status_item = "";
-  pengiriman = "";
+  delivery = "";
   files = [];
   type_file = "";
   is_deleted = false;
