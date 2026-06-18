@@ -823,7 +823,7 @@ enum category_pricetag {
 }
 
 model pricetag_item {
-  unique_id         String                   @id @unique
+  unique_id         String                    @id @unique
   tag_id            String?
   catalogue_id      String?
   catalogue_version Int?
@@ -835,13 +835,15 @@ model pricetag_item {
   reference         reference_pricetag_item?
   reference_id      String?
   price             Int?
-  quantity          Float?                   @default(0) @db.Double
-  note              String?                  @db.Text
-  version           Int?                     @default(1)
+  quantity          Float?                    @default(0) @db.Double
+  note              String?                   @db.Text
+  status_item       status_pricetag_item?
+  pengiriman        pengiriman_pricetag_item?
+  version           Int?                      @default(1)
   created_at        Int?
   created_by        String?
   updated_at        Int?
-  is_deleted        Boolean?                 @default(false)
+  is_deleted        Boolean?                  @default(false)
 
   people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
 
@@ -851,6 +853,16 @@ model pricetag_item {
   unit               units?                @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   canvassing_vendor  canvassing_vendor[]
   purchaseOrderItems purchase_order_item[]
+}
+
+enum status_pricetag_item {
+  ready
+  custom
+}
+
+enum pengiriman_pricetag_item {
+  pickup
+  dikirim
 }
 
 enum reference_pricetag_item {
@@ -1403,7 +1415,8 @@ model canvassing {
   tempo_value  Int?
   tempo_unit   tempo_unit_canvassing?
 
-  note String? @db.Text
+  note          String? @db.Text
+  expired_price Int?
 
   version    Int?   @default(1)
   created_at Int
@@ -1500,6 +1513,7 @@ model canvassing_vendor {
   delivery_cost           Float?
   sourcing_document       String?
   addtional_information   String?                   @db.Text
+  expected_delivery       String?
   status                  status_canvassing_vendor?
   profit                  Float?                    @db.Double
   profit_unit             profit_canvassing_vendor?
@@ -1507,13 +1521,19 @@ model canvassing_vendor {
   fee_unit                profit_canvassing_vendor?
   ongkir                  Float?                    @db.Double
   ongkir_unit             profit_canvassing_vendor?
-  type_item               type_item_canvassing?
-  equivalent_id           String?
-  created_at              Int
-  created_by              String
-  updated_at              Int
-  version                 Int                       @default(1)
-  is_deleted              Boolean?                  @default(false)
+
+  profit_nominal Float? @db.Double
+  profit_percent Float? @db.Double
+  fee_nominal    Float? @db.Double
+  fee_percent    Float? @db.Double
+
+  type_item     type_item_canvassing?
+  equivalent_id String?
+  created_at    Int
+  created_by    String
+  updated_at    Int
+  version       Int                   @default(1)
+  is_deleted    Boolean?              @default(false)
 
   people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing_item canvassing_item? @relation(fields: [canvassing_item_id], references: [unique_id], onDelete: Cascade)

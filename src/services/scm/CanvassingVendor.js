@@ -54,6 +54,13 @@ export class ServicesCanvassingVendor {
   fee_unit = "";
   ongkir = 0;
   ongkir_unit = "";
+
+  profit_nominal = 0;
+  profit_percent = 0;
+  fee_nominal = 0;
+  fee_percent = 0;
+  expected_delivery = 0;
+
   type_item = "";
   equivalent_id = "";
   created_by = "";
@@ -204,6 +211,10 @@ export class ServicesCanvassingVendor {
       if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
       if (data.unit_version) data.unit_version = +data.unit_version;
       if (data.total_selling_price) data.total_selling_price = +data.total_selling_price;
+      if (data.profit_nominal) data.profit_nominal = +data.profit_nominal;
+      if (data.profit_percent) data.profit_percent = +data.profit_percent;
+      if (data.fee_nominal) data.fee_nominal = +data.fee_nominal;
+      if (data.fee_percent) data.fee_percent = +data.fee_percent;
 
       if (!existingData) {
         if (!data.unique_id) {
