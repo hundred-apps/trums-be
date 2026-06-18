@@ -31,9 +31,11 @@ InvoiceControllers.post(`/invoice-create`, UploadFile.any("files"), VerifyToken(
     }));
 
     const invoice = await new ServiceInvoices(data);
-    const upsert = await invoice.upsert();
+    const upsert = await ps.$transaction(async (tx) => {
+      return await invoice.upsert(tx);
+    });
 
-    await BaseResponse(res, 201, req.result_token, upsert.message);
+    await BaseResponse(res, 201, req.result_token, invoice.message);
   } catch (error) {
     if (savedFiles && savedFiles?.length >= 1) {
       for (const filePath of savedFiles) {

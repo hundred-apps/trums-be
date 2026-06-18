@@ -27,7 +27,6 @@ export const SEARCH_QUERIES = {
       },
     },
   ],
-
   contacts: (q) => [
     {
       match: {
@@ -67,7 +66,6 @@ export const SEARCH_QUERIES = {
       },
     },
   ],
-
   inquiries: (q) => [
     // Nomor inquiry exact
     {
@@ -155,7 +153,6 @@ export const SEARCH_QUERIES = {
       },
     },
   ],
-
   address: (q) => [
     // Nama perusahaan
     {
@@ -276,7 +273,6 @@ export const SEARCH_QUERIES = {
       },
     },
   ],
-
   item_request: (q) => [
     // Nama barang exact
     {
@@ -1245,7 +1241,7 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Nomor inquiry source
+    // Nomor inquiry exact
     {
       term: {
         "canvassing.source_document.keyword": {
@@ -1255,7 +1251,39 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Nama vendor
+    // Nomor inquiry prefix
+    {
+      match_phrase_prefix: {
+        "canvassing.source_document": {
+          query: q,
+          boost: 12,
+        },
+      },
+    },
+
+    // Customer
+    {
+      match: {
+        "canvassing.source.request_to.name": {
+          query: q,
+          operator: "and",
+          boost: 12,
+        },
+      },
+    },
+
+    // PIC Customer
+    {
+      match: {
+        "canvassing.source.request_by.name": {
+          query: q,
+          operator: "and",
+          boost: 10,
+        },
+      },
+    },
+
+    // Vendor
     {
       match: {
         "canvassing_vendor.vendor.name": {
@@ -1266,17 +1294,7 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Nomor telepon vendor
-    {
-      match: {
-        "canvassing_vendor.vendor.phone": {
-          query: q,
-          boost: 8,
-        },
-      },
-    },
-
-    // Status canvassing
+    // Status Canvassing
     {
       term: {
         "canvassing.status.keyword": {
@@ -1291,17 +1309,7 @@ export const SEARCH_QUERIES = {
       match: {
         unit_name: {
           query: q,
-          boost: 4,
-        },
-      },
-    },
-
-    // Type item
-    {
-      term: {
-        "type_item.keyword": {
-          value: q,
-          boost: 4,
+          boost: 3,
         },
       },
     },
@@ -1314,11 +1322,11 @@ export const SEARCH_QUERIES = {
           "catalogue_name^10",
           "canvassing.unique_code^9",
           "canvassing.source_document^8",
-          "canvassing_vendor.vendor.name^7",
-          "canvassing_vendor.vendor.phone^6",
-          "canvassing.status^5",
-          "unit_name^3",
-          "type_item^2",
+          "canvassing.source.request_to.name^7",
+          "canvassing.source.request_by.name^6",
+          "canvassing_vendor.vendor.name^6",
+          "canvassing.status^4",
+          "unit_name^2",
         ],
         fuzziness: "AUTO",
         boost: 2,

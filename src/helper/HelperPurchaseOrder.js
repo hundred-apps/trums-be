@@ -1,5 +1,4 @@
 import InvoicesModel from "../models/finance_management/InvoicesModel";
-import { ServiceInvoices } from "../services/finance_management/Invoices";
 import { HelperGetFiles } from "./HelperFiles";
 import { HelperGetTrails } from "./HelperItemRequestTrail";
 import { GetPaymentTerms } from "./HelperPaymentTerms";

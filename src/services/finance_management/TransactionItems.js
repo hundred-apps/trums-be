@@ -166,7 +166,7 @@ export class ServiceTransactionItems {
             unique_id: data.reference_id,
             status: "paid",
             created_by: data.created_by,
-          }).upsert();
+          }).upsert(tx);
         }
       }
 
