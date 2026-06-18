@@ -1622,7 +1622,7 @@ model purchase_order {
   discount                 Float?
   discount_unit            discount_unit?
   delivery_cost            Float?
-  additional_information   String?
+  additional_information   String?               @db.Text()
   status                   status_po             @default(draft)
   is_tempo                 Boolean?
   term_payment_value       Int?
