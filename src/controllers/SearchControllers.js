@@ -49,15 +49,25 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     let totalData = HandleSearch.total || 0;
 
     if (keyword) {
-      const HandleSearchElastic = await SearchWithElastic({ table, q: keyword, page: offset, limit });
+      try {
+        const HandleSearchElastic = await SearchWithElastic({
+          table,
+          q: keyword,
+          page: offset,
+          limit,
+        });
 
-      if (HandleSearchElastic?.data?.length) {
-        const existingIds = new Set(combinedData.map((item) => item.unique_id));
+        if (HandleSearchElastic?.data?.length) {
+          const existingIds = new Set(combinedData.map((item) => item.unique_id));
 
-        const uniqueElasticData = HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id));
-
-        combinedData = [...combinedData, ...uniqueElasticData];
-        totalData += uniqueElasticData.length;
+          combinedData.push(...HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id)));
+        }
+      } catch (error) {
+        // console.error("[ELASTIC]", {
+        //   message: error.message,
+        //   table,
+        //   keyword,
+        // });
       }
     }
 

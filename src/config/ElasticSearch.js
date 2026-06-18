@@ -9,7 +9,7 @@ let node = "";
 if (ENV === "production") {
   node = "https://ess.togu.co.id";
 } else {
-  node = "http://192.168.1.96:9200";
+  node = "http://192.168.1.96:9300";
 }
 
 const Elastic = new Client({
