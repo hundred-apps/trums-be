@@ -56,7 +56,7 @@ model reference_transaction_adjustment {
   adjustment_id      String?             @db.VarChar(64)
   adjustment_version Int?
   value              Decimal?            @db.Decimal(18, 2)
-  amount             Decimal             @db.Decimal(18, 2)
+  amount             Decimal?            @db.Decimal(18, 2)
   party_type         String?
   party_id           String?             @db.VarChar(64) // relasi tapi dynamic seperti refrence
   version            Int?                @default(1)
