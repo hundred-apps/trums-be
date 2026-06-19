@@ -61,6 +61,10 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
           const existingIds = new Set(combinedData.map((item) => item.unique_id));
 
           combinedData.push(...HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id)));
+
+          if (totalData.length === 0) {
+            totalData += HandleSearchElastic.total || 0;
+          }
         }
       } catch (error) {
         // console.error("[ELASTIC]", {

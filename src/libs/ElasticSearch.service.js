@@ -39,7 +39,8 @@ export const SearchWithElastic = async ({ table, q, page = 1, limit = 10 }) => {
   const total = result.hits.total.value;
 
   return {
-    success: false,
     data,
+    total,
+    total_page: Math.ceil(total / limit),
   };
 };
