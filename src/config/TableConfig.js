@@ -1492,6 +1492,7 @@ const TableConfig = {
               vendor: true,
               catalogue: true,
               unit: true,
+              pricetag_item: true,
             },
           },
           item_request_trail: {
