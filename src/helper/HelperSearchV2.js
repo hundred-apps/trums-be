@@ -34,6 +34,7 @@ export const SEARCH_QUERIES = {
           query: q,
           fuzziness: "AUTO",
           prefix_length: 2,
+          operator: "and", // ⬅️ tambah ini
           boost: 6,
         },
       },
@@ -51,6 +52,7 @@ export const SEARCH_QUERIES = {
         name: {
           query: q,
           fuzziness: "AUTO",
+          operator: "and", // ⬅️ tambah ini
           boost: 6,
         },
       },
