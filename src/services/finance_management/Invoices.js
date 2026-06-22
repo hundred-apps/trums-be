@@ -368,7 +368,7 @@ export class ServiceInvoices {
       if (
         !["release", "done"].includes(existingData.status) &&
         ["release", "done"].includes(this.status) &&
-        upsert.type === "out"
+        this.type === "out"
       ) {
         notification = true;
       }
