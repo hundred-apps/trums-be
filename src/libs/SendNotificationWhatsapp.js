@@ -53,7 +53,7 @@ export const sendWhatsappNotification = async (category, data) => {
       break;
 
     case "pending_approval":
-      phone_number = [phone.pak_chairil, phone.bu_nina, phone.bu_nella, phone.sandy];
+      phone_number = [phone.pak_chairil, phone.bu_nina, phone.sandy];
       break;
 
     case "rab_done":
@@ -102,6 +102,8 @@ export const sendWhatsappNotification = async (category, data) => {
     url = "http://192.168.1.96:5678";
   }
 
+  console.log(message);
+
   try {
     const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
       phone_number,
@@ -124,12 +126,18 @@ export const sendWhatsappNotification = async (category, data) => {
 export const generateWhatsappMessage = async (category, data) => {
   switch (category) {
     case "create_inquiry": {
+      const itemNames = data.item_request?.map((item) => `• ${item.catalogue_name}`).join("\n") || "-";
+
       return `🎉 *Inquiry Baru*
 
 *No Inquiry* : ${data.unique_code}
 *Customer* : ${data.request_to?.name || "-"}
 *PIC* : ${data.request_by?.name || "-"}
+*Total Item* : ${data.item_request?.length || 0}
 *Ditambahkan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
+
+*Daftar Item* :
+${itemNames}
 
 Detail inquiry:
 https://erp.trumecs.com/sales/inquiry/${data.unique_id}`;
