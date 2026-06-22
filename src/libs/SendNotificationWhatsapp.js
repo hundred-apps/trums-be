@@ -15,7 +15,7 @@ const phone = {
   sandy: "6281217333000",
   bu_nina: "6285117078792",
   bu_shientia: "6281517928516",
-  bu_nella: "628986400669",
+  // bu_nella: "628986400669",
   pak_remond: "6283115559495",
 };
 
@@ -126,7 +126,8 @@ export const sendWhatsappNotification = async (category, data) => {
 export const generateWhatsappMessage = async (category, data) => {
   switch (category) {
     case "create_inquiry": {
-      const itemNames = data.item_request?.map((item) => `• ${item.catalogue_name}`).join("\n") || "-";
+      const itemNames =
+        data.item_request?.map((item, index) => `${index + 1}. ${item.catalogue_name}`).join("\n") || "-";
 
       return `🎉 *Inquiry Baru*
 
