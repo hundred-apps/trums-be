@@ -47,8 +47,6 @@ export const sendWhatsappNotification = async (category, data) => {
 
   let phone_number = [];
 
-  console.log(category);
-
   switch (category) {
     case "pending_approval_rab":
       phone_number = [phone.pak_andrian, phone.sandy];
