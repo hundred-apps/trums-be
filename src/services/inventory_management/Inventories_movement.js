@@ -368,9 +368,16 @@ export class ServicesInventoryMovement {
         },
       );
 
+      var notification = false;
+
+      if (existingData.status !== "done" && this.status === "done" && upsert.type === "out") {
+        notification = true;
+      }
+
       return {
         success: true,
         message: upsert,
+        notification,
       };
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {

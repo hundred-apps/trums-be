@@ -3,6 +3,7 @@ import { ServicesCanvassing } from "../services/scm/Canvassing";
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import LoadEnv from "./LoadEnv";
 import PeopleModel from "../models/PeopleModel";
+import { RelationInventoryMovement } from "../helper/HelperInventoryMovement";
 
 var url = "https://wa.togu.co.id";
 
@@ -12,6 +13,10 @@ const phone = {
   pak_bimo: "6285729744121",
   pak_andrian: "6282119040648",
   sandy: "6281217333000",
+  bu_nina: "6285117078792",
+  bu_shientia: "6281517928516",
+  bu_nella: "628986400669",
+  pak_remond: "6283115559495",
 };
 
 LoadEnv();
@@ -48,7 +53,7 @@ export const sendWhatsappNotification = async (category, data) => {
       break;
 
     case "pending_approval":
-      phone_number = [phone.pak_chairil, phone.sandy];
+      phone_number = [phone.pak_chairil, phone.bu_nina, phone.bu_nella, phone.sandy];
       break;
 
     case "rab_done":
@@ -77,6 +82,14 @@ export const sendWhatsappNotification = async (category, data) => {
       phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy];
       break;
 
+    case "upload_faktur":
+      phone_number = [phone.pak_remond, phone.sandy];
+      break;
+
+    case "request_invoice":
+      phone_number = [phone.bu_shientia, phone.sandy];
+      break;
+
     default:
       return {
         status: false,
@@ -88,6 +101,8 @@ export const sendWhatsappNotification = async (category, data) => {
     phone_number = [phone.sandy];
     url = "http://192.168.1.96:5678";
   }
+
+  console.log(message);
 
   try {
     const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
@@ -240,38 +255,71 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}
 Terima kasih.`;
     }
 
-    case "purchase_order":
+    case "upload_faktur": {
+      return `📄 *Permintaan Upload Faktur Pajak*
+
+*No Invoice* : ${data.invoice_number || "-"}
+*Customer* : ${data.source?.request_to?.name || "-"}
+*PIC* : ${data.source?.request_by?.name || "-"}
+*Dibuat Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
+
+Mohon bantuan untuk melakukan upload faktur pajak atas invoice tersebut.
+
+Silahkan lakukan pengecekan dan upload melalui link berikut:
+https://erp.trumecs.com/accounting/invoice/${data.unique_id}
+`;
+    }
+
+    case "purchase_order": {
       return `📌 *Permintaan Approval Purchase Order*
 
-Terdapat Purchase Order yang memerlukan approval.
+    Terdapat Purchase Order yang memerlukan approval.
 
-*No PO* : ${data.unique_code}
-*Vendor* : ${data.vendor?.name || "-"}
-*PIC* : ${data.pic?.name || "-"}
-*Total* : ${data.total_price || "-"}
+    *No PO* : ${data.unique_code}
+    *Vendor* : ${data.vendor?.name || "-"}
+    *PIC* : ${data.pic?.name || "-"}
+    *Total* : ${data.total_price || "-"}
+    *Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
+
+    Silakan lakukan pengecekan melalui link berikut:
+    https://erp.trumecs.com/purchase-order/${data.unique_id}
+
+    Terima kasih.`;
+    }
+
+    case "request_invoice": {
+      await RelationInventoryMovement(data);
+
+      return `📄 *Permintaan Pembuatan Invoice*
+
+*No Inquiry* : ${data.data_reference?.unique_code || "-"}
+*Customer* : ${data.to_name || "-"}
 *Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
-Silakan lakukan pengecekan melalui link berikut:
-https://erp.trumecs.com/purchase-order/${data.unique_id}
+Mohon bantuan untuk melakukan pembuatan invoice atas transaksi tersebut.
 
-Terima kasih.`;
+Silahkan lakukan pengecekan dan proses pembuatan invoice melalui link berikut:
+https://erp.trumecs.com/inventory-management/checkin/${data.unique_id}
+`;
+    }
 
-    case "invoice":
+    case "invoice": {
       return `📌 *Invoice Notification*
 
-Halo ${data.approver_name || "Team"},
+    Halo ${data.approver_name || "Team"},
 
-Invoice baru telah dibuat.
+    Invoice baru telah dibuat.
 
-No Invoice : ${data.unique_code}
-Customer   : ${data.customer?.name || "-"}
-Total      : ${data.total || "-"}
-Due Date   : ${data.due_date || "-"}
+    No Invoice : ${data.unique_code}
+    Customer   : ${data.customer?.name || "-"}
+    Total      : ${data.total || "-"}
+    Due Date   : ${data.due_date || "-"}
 
-Detail invoice dapat dilihat melalui link berikut:
-https://erp.trumecs.com/invoice/${data.unique_id}
+    Detail invoice dapat dilihat melalui link berikut:
+    https://erp.trumecs.com/invoice/${data.unique_id}
 
-Terima kasih.`;
+    Terima kasih.`;
+    }
 
     default:
       return `📢 Ada notifikasi baru dari sistem.`;

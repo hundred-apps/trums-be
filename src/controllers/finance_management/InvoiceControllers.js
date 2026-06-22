@@ -8,6 +8,7 @@ import { HelperDelete } from "../../helper/HelperDelete";
 import ps from "../../models/PrismaModel";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { HelperSetupFiles } from "../../helper/HelperFiles";
+import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 
 const InvoiceControllers = express.Router();
 
@@ -34,6 +35,12 @@ InvoiceControllers.post(`/invoice-create`, UploadFile.any("files"), VerifyToken(
     const upsert = await ps.$transaction(async (tx) => {
       return await invoice.upsert(tx);
     });
+
+    if (upsert.success && upsert.notification) {
+      upsert.message.requester = data.created_by;
+
+      void sendWhatsappNotification("upload_faktur", upsert.message);
+    }
 
     await BaseResponse(res, 201, req.result_token, invoice.message);
   } catch (error) {

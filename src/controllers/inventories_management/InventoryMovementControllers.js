@@ -13,6 +13,7 @@ import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { RelationInventoryMovement } from "../../helper/HelperInventoryMovement";
 import TableConfig from "../../config/TableConfig";
 import { HelperSetupFiles } from "../../helper/HelperFiles";
+import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 
 const InventoryMovementControllers = express.Router();
 
@@ -41,6 +42,12 @@ InventoryMovementControllers.post(
 
       const inventory_movement = new ServicesInventoryMovement(data);
       const upsert = await inventory_movement.upsert();
+
+      if (upsert.success && upsert.notification) {
+        upsert.message.requester = data.created_by;
+
+        void sendWhatsappNotification("request_invoice", upsert.message);
+      }
 
       await BaseResponse(res, 201, req.result_token, upsert, "berhasil");
     } catch (error) {

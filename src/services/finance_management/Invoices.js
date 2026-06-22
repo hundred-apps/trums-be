@@ -363,10 +363,20 @@ export class ServiceInvoices {
       const find = await tx.invoices.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
 
       // });
+      var notification = false;
+
+      if (
+        !["release", "done"].includes(existingData.status) &&
+        ["release", "done"].includes(this.status) &&
+        upsert.type === "out"
+      ) {
+        notification = true;
+      }
 
       return {
         success: true,
         message: find,
+        notification,
       };
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {
