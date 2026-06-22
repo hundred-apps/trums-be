@@ -921,7 +921,7 @@ export const SEARCH_QUERIES = {
     },
   ],
   pricetag: (q) => [
-    // Nomor quotation exact
+    // 🔥 Exact quotation number
     {
       term: {
         "unique_code.keyword": {
@@ -931,7 +931,7 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Nomor quotation prefix
+    // 🔥 Prefix quotation number
     {
       match_phrase_prefix: {
         unique_code: {
@@ -941,18 +941,7 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Nama supplier
-    {
-      match: {
-        "owner.name": {
-          query: q,
-          operator: "and",
-          boost: 12,
-        },
-      },
-    },
-
-    // Nama customer
+    // 🔥 Customer
     {
       match: {
         "to.name": {
@@ -963,93 +952,96 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // PIC quotation
+    // 🔥 Owner
+    {
+      match: {
+        "owner.name": {
+          query: q,
+          operator: "and",
+          boost: 11,
+        },
+      },
+    },
+
+    // 🔥 Item catalogue
+    {
+      match: {
+        "pricetag_item.catalogue.name": {
+          query: q,
+          operator: "and",
+          boost: 10,
+        },
+      },
+    },
+
+    // 🔥 PIC
     {
       match: {
         pic_name: {
           query: q,
           operator: "and",
-          boost: 10,
+          boost: 8,
         },
       },
     },
 
-    // Contact person
+    // 🔥 Creator
     {
       match: {
         "people.name": {
           query: q,
           operator: "and",
-          boost: 10,
+          boost: 7,
         },
       },
     },
 
-    // Nomor telepon
+    // 🔥 Category
     {
       match: {
-        "people.phone": {
+        category: {
           query: q,
-          boost: 8,
-        },
-      },
-    },
-
-    // Category
-    {
-      term: {
-        "category.keyword": {
-          value: q,
-          boost: 8,
-        },
-      },
-    },
-
-    // Reference
-    {
-      term: {
-        "reference.keyword": {
-          value: q,
           boost: 6,
         },
       },
     },
 
-    // Type
+    // 🔥 Subject
     {
-      term: {
-        "type.keyword": {
-          value: q,
+      match: {
+        subject: {
+          query: q,
+          operator: "and",
           boost: 5,
         },
       },
     },
 
-    // Note
+    // 🔥 Note
     {
       match: {
         note: {
           query: q,
+          operator: "and",
           boost: 4,
         },
       },
     },
 
-    // Fuzzy Search
+    // 🔥 Flexible search
     {
       multi_match: {
         query: q,
         fields: [
-          "unique_code^10",
-          "owner.name^9",
-          "to.name^9",
-          "pic_name^8",
-          "people.name^8",
-          "people.phone^7",
-          "note^4",
-          "category^3",
-          "reference^2",
-          "type^2",
+          "unique_code^8",
+          "to.name^7",
+          "owner.name^7",
+          "pricetag_item.catalogue.name^6",
+          "pic_name^5",
+          "people.name^5",
+          "category^4",
+          "subject^3",
+          "note^2",
         ],
         fuzziness: "AUTO",
         boost: 2,
