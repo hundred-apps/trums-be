@@ -16,6 +16,10 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     return user.user_permissions.some((e) =>
       ["catalogues-read", "inventory-read"].some((perm) => e.permission.slug.includes(perm)),
     );
+  } else if (resource === "pricetag-item" && action === "read") {
+    return user.user_permissions.some((e) => ["pricetag"].some((perm) => e.permission.slug.includes(perm)));
+  } else if (resource === "canvassing-item" && action === "read") {
+    return user.user_permissions.some((e) => ["canvassing"].some((perm) => e.permission.slug.includes(perm)));
   }
 
   const fixedResource = resourceMap[resource] || resource;
