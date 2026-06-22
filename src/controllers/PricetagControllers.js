@@ -6,6 +6,7 @@ import UploadFile from "../libs/HandleUpload";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
 import { HelperSetupFiles } from "../helper/HelperFiles";
+import { syncToElastic } from "../helper/SycnElasticSearch";
 
 const PricetagControllers = express.Router();
 
@@ -43,6 +44,10 @@ PricetagControllers.post(`/pricetag-create`, UploadFile.any("files"), VerifyToke
         maxWait: 200000,
       },
     );
+
+    void syncToElastic("pricetag", "update", upsert.message, {
+      relatedItems: "pricetag_item",
+    });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {

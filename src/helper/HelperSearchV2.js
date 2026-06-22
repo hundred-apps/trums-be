@@ -572,7 +572,6 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Fuzzy Search
     {
       multi_match: {
         query: q,
@@ -588,6 +587,8 @@ export const SEARCH_QUERIES = {
           "note",
         ],
         fuzziness: "AUTO",
+        prefix_length: 2, // ⬅️ huruf awal harus persis, kurangi fuzzy liar
+        operator: "and", // ⬅️ wajib semua token match (di salah satu field gabungan)
         boost: 2,
       },
     },

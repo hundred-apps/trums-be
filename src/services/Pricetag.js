@@ -255,7 +255,31 @@ export class ServicePriceTag {
 
       const find = await tx.pricetag.findUnique({
         where: { unique_id: result.unique_id },
-        include: { pricetag_item: true, pricetag_condition: true, location: true, owner: true, to: true },
+        include: {
+          pricetag_item: {
+            include: {
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          pricetag_condition: true,
+          location: true,
+          owner: true,
+          to: true,
+          people: {
+            select: {
+              name: true,
+              phone: true,
+            },
+          },
+        },
       });
 
       return { success: true, message: find };

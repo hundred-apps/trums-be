@@ -13,6 +13,7 @@ import { DeleteFiles } from "../../libs/DeleteFiles";
 import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { GetInquirySource } from "../../helper/HelperCanvassing";
 import ContactModel from "../../models/ContactModel";
+import { syncToElastic } from "../../helper/SycnElasticSearch";
 
 const CanvassingControllers = express.Router();
 
@@ -155,6 +156,10 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
           } else if (data.status === "cancel") {
             await sendWhatsappNotification("rab_cancel", upsert.message);
           }
+
+          void syncToElastic("canvassing", upsert.action, upsert.message, {
+            relatedItems: "canvassing_item",
+          });
         }
       } catch (err) {
         // console.error(err);

@@ -1,7 +1,4 @@
 import Elastic from "../config/ElasticSearch";
-import CataloguesModel from "../models/CataloguesModel";
-import PriceTagItemModel from "../models/PriceTagItemModel";
-import ps from "../models/PrismaModel";
 
 const ENTITY_REGISTRY = {
   inquiries: {
@@ -52,7 +49,7 @@ const ENTITY_REGISTRY = {
 
   item_request: {
     idField: "id",
-    transform: (data) => ({
+    transform: (data, context) => ({
       unique_id: data.unique_id,
       catalogue_id: data.catalogue_id,
       catalogue_name: data.catalogue_name,
@@ -74,38 +71,41 @@ const ENTITY_REGISTRY = {
       created_by: data.created_by,
       updated_at: data.updated_at,
       version: data.version,
-      inquiry: data.inquiry
+      // catalogue & inventory nested object dari Prisma sengaja TIDAK
+      // disimpan ke ES — sudah cukup terwakili oleh catalogue_id/catalogue_name
+      // dan inventory_id di atas.
+      inquiry: context
         ? {
-            unique_id: data.inquiry.unique_id,
-            unique_code: data.inquiry.unique_code,
-            date: data.inquiry.date,
-            description: data.inquiry.description ?? null,
-            status: data.inquiry.status,
-            priority: data.inquiry.priority,
-            type: data.inquiry.type,
-            request_to_id: data.inquiry.request_to_id ?? null,
-            address_id: data.inquiry.address_id ?? null,
-            created_at: data.inquiry.created_at,
-            created_by: data.inquiry.created_by,
-            updated_at: data.inquiry.updated_at,
-            version: data.inquiry.version,
-            request_to: data.inquiry.request_to
+            unique_id: context.unique_id,
+            unique_code: context.unique_code,
+            date: context.date,
+            description: context.description ?? null,
+            status: context.status,
+            priority: context.priority,
+            type: context.type,
+            request_to_id: context.request_to_id ?? null,
+            address_id: context.address_id ?? null,
+            created_at: context.created_at,
+            created_by: context.created_by,
+            updated_at: context.updated_at,
+            version: context.version,
+            request_to: context.request_to
               ? {
-                  unique_id: data.inquiry.request_to.unique_id,
-                  unique_code: data.inquiry.request_to.unique_code,
-                  name: data.inquiry.request_to.name ?? null,
-                  email: data.inquiry.request_to.email ?? null,
-                  phone: data.inquiry.request_to.phone ?? null,
-                  website: data.inquiry.request_to.website ?? null,
+                  unique_id: context.request_to.unique_id,
+                  unique_code: context.request_to.unique_code,
+                  name: context.request_to.name ?? null,
+                  email: context.request_to.email ?? null,
+                  phone: context.request_to.phone ?? null,
+                  website: context.request_to.website ?? null,
                 }
               : null,
-            request_by: data.inquiry.request_by ?? null,
+            request_by: context.request_by ?? null,
           }
         : null,
-      people: data.people
+      people: context?.people
         ? {
-            name: data.people.name ?? null,
-            phone: data.people.phone ?? null,
+            name: context.people.name ?? null,
+            phone: context.people.phone ?? null,
           }
         : null,
     }),
@@ -162,7 +162,7 @@ const ENTITY_REGISTRY = {
 
   canvassing_item: {
     idField: "id",
-    transform: (data) => ({
+    transform: (data, context) => ({
       id: data.id,
       unique_id: data.unique_id,
       catalogue_id: data.catalogue_id,
@@ -176,12 +176,12 @@ const ENTITY_REGISTRY = {
       unit_selling_price: data.unit_selling_price,
       total_selling_price: data.total_selling_price,
 
-      canvassing: data.canvassing
+      canvassing: context
         ? {
-            unique_id: data.canvassing.unique_id,
-            unique_code: data.canvassing.unique_code,
-            source_document: data.canvassing.source_document,
-            status: data.canvassing.status,
+            unique_id: context.unique_id,
+            unique_code: context.unique_code,
+            source_document: context.source_document,
+            status: context.status,
           }
         : null,
 
@@ -198,7 +198,6 @@ const ENTITY_REGISTRY = {
           total_selling_price: vendor.total_selling_price,
           selling_price: vendor.selling_price,
           status: vendor.status,
-
           vendor: vendor.vendor
             ? {
                 unique_id: vendor.vendor.unique_id,
@@ -209,6 +208,159 @@ const ENTITY_REGISTRY = {
               }
             : null,
         })) ?? [],
+    }),
+  },
+
+  contacts: {
+    idField: "id",
+    transform: (data) => ({
+      id: data.id,
+      unique_id: data.unique_id,
+      unique_code: data.unique_code,
+      parent_id: data.parent_id,
+      parent_version: data.parent_version,
+      ownership: data.ownership,
+      is_personal: data.is_personal,
+      is_company: data.is_company,
+      internal_id: data.internal_id,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      tax_id: data.tax_id,
+      website: data.website,
+      title: data.title,
+      tags: data.tags,
+      created_at: data.created_at,
+      created_by: data.created_by,
+      updated_at: data.updated_at,
+      version: data.version,
+      people_internal: data.people_internal,
+    }),
+  },
+
+  pricetag: {
+    idField: "unique_id",
+    transform: (data) => ({
+      unique_id: data.unique_id,
+      unique_code: data.unique_code,
+      type: data.type,
+      name: data.name,
+      subject: data.subject,
+      location_id: data.location_id,
+      reference: data.reference,
+      reference_id: data.reference_id,
+      reference_version: data.reference_version,
+      start_date: data.start_date,
+      end_date: data.end_date,
+      owner_id: data.owner_id,
+      note: data.note,
+      category: data.category,
+      to_id: data.to_id,
+      to_version: data.to_version,
+      pic_id: data.pic_id,
+      pic_name: data.pic_name,
+      pic_version: data.pic_version,
+      version: data.version,
+      created_at: data.created_at,
+      created_by: data.created_by,
+      updated_at: data.updated_at,
+
+      owner: data.owner
+        ? {
+            unique_id: data.owner.unique_id,
+            unique_code: data.owner.unique_code,
+            name: data.owner.name,
+          }
+        : null,
+
+      to: data.to
+        ? {
+            unique_id: data.to.unique_id,
+            unique_code: data.to.unique_code,
+            name: data.to.name,
+          }
+        : null,
+
+      people: data.people
+        ? {
+            name: data.people.name,
+            phone: data.people.phone,
+          }
+        : null,
+    }),
+  },
+
+  pricetag_item: {
+    idField: "unique_id",
+    transform: (data, context) => ({
+      unique_id: data.unique_id,
+      tag_id: data.tag_id,
+      catalogue_id: data.catalogue_id,
+      catalogue_version: data.catalogue_version,
+      unit_id: data.unit_id,
+      unit_name: data.unit_name,
+      reference: data.reference ?? null,
+      reference_id: data.reference_id ?? null,
+      price: data.price,
+      quantity: data.quantity,
+      note: data.note ?? null,
+      created_at: data.created_at,
+      created_by: data.created_by,
+      updated_at: data.updated_at,
+      version: data.version,
+      catalogue: data.catalogue
+        ? {
+            unique_id: data.catalogue.unique_id,
+            unique_code: data.catalogue.unique_code,
+            name: data.catalogue.name,
+            description: data.catalogue.description ?? null,
+            type: data.catalogue.type,
+            is_asset: data.catalogue.is_asset,
+            brand: data.catalogue.brand
+              ? {
+                  name: data.catalogue.brand.name,
+                }
+              : null,
+          }
+        : null,
+      pricetag: context
+        ? {
+            unique_id: context.unique_id,
+            unique_code: context.unique_code,
+            reference: context.reference,
+            category: context.category,
+            type: context.type,
+            name: context.name,
+            subject: context.subject,
+            note: context.note,
+            pic_name: context.pic_name,
+            start_date: context.start_date,
+            end_date: context.end_date,
+
+            owner: context.owner
+              ? {
+                  unique_id: context.owner.unique_id,
+                  unique_code: context.owner.unique_code,
+                  name: context.owner.name,
+                }
+              : null,
+
+            to: context.to
+              ? {
+                  unique_id: context.to.unique_id,
+                  unique_code: context.to.unique_code,
+                  name: context.to.name,
+                }
+              : null,
+          }
+        : null,
+
+      people: data?.people
+        ? {
+            name: data.people.name ?? null,
+            phone: data.people.phone ?? null,
+          }
+        : null,
     }),
   },
 };
@@ -231,11 +383,10 @@ async function syncSingleDocument(index, action, data, context) {
 
   try {
     if (action === "add" || action === "update") {
-      // Digabung: baik "add" maupun "update" cukup pakai update + doc_as_upsert.
-      // Document ID selalu tersedia (id / unique_id) jadi ES bisa auto-create
-      // kalau belum ada, atau merge kalau sudah ada — tanpa perlu bedakan
-      // logic add vs update di level Elasticsearch.
       const document = entity.transform(data, context);
+
+      // console.log(document);
+
       await Elastic.update({
         index,
         id: documentId,

@@ -83,11 +83,11 @@ export const sendWhatsappNotification = async (category, data) => {
       break;
 
     case "upload_faktur":
-      phone_number = [phone.pak_remond, phone.sandy];
+      phone_number = [phone.sandy]; // phone.pak_remond
       break;
 
     case "request_invoice":
-      phone_number = [phone.bu_shientia, phone.sandy];
+      phone_number = [phone.sandy]; // phone.bu_shientia
       break;
 
     default:

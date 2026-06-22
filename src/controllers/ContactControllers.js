@@ -8,6 +8,7 @@ import { HelperDelete } from "../helper/HelperDelete";
 import InvoicesModel from "../models/finance_management/InvoicesModel";
 import LogModel from "../models/LogModel";
 import { getInvoicePaymentDuration } from "../helper/HelperContact";
+import { syncToElastic } from "../helper/SycnElasticSearch";
 
 const ContactControllers = express.Router();
 
@@ -26,6 +27,8 @@ ContactControllers.post(`/contact-create`, VerifyToken(), async (req, res) => {
     const upsert = await ps.$transaction(async (tx) => {
       return await contact.upsert(tx);
     });
+
+    void syncToElastic("contacts", "add", upsert.message);
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
@@ -138,6 +141,7 @@ ContactControllers.post(`/contact-delete`, VerifyToken(), async (req, res) => {
     const upsert = await ps.$transaction(async (tx) => {
       for (const e of data) {
         const hapusData = { unique_id: e, created_by: result_token?.unique_id };
+
         const hapus = await HelperDelete(tx, "contacts", hapusData);
       }
     });
