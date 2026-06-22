@@ -42,7 +42,7 @@ InvoiceControllers.post(`/invoice-create`, UploadFile.any("files"), VerifyToken(
       void sendWhatsappNotification("upload_faktur", upsert.message);
     }
 
-    await BaseResponse(res, 201, req.result_token, invoice.message);
+    await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
     if (savedFiles && savedFiles?.length >= 1) {
       for (const filePath of savedFiles) {

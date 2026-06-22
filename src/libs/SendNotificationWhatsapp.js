@@ -47,6 +47,8 @@ export const sendWhatsappNotification = async (category, data) => {
 
   let phone_number = [];
 
+  console.log(category);
+
   switch (category) {
     case "pending_approval_rab":
       phone_number = [phone.pak_andrian, phone.sandy];
@@ -258,15 +260,16 @@ Terima kasih.`;
     case "upload_faktur": {
       return `📄 *Permintaan Upload Faktur Pajak*
 
-*No Invoice* : ${data.invoice_number || "-"}
-*Customer* : ${data.source?.request_to?.name || "-"}
-*PIC* : ${data.source?.request_by?.name || "-"}
+*No Invoice* : ${data.unique_code || "-"}
+*Customer* : ${data.customer?.name || "-"}
+*Total Invoice* : ${data.total_amount || 0}
 *Dibuat Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Mohon bantuan untuk melakukan upload faktur pajak atas invoice tersebut.
 
 Silahkan lakukan pengecekan dan upload melalui link berikut:
-https://erp.trumecs.com/accounting/invoice/${data.unique_id}
+https://erp.trumecs.com/finance-management/invoice/${data.unique_id}
+
 `;
     }
 

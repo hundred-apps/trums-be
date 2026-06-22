@@ -66,8 +66,6 @@ ElasticSearchControllers.post(`/sync-elastic-pricetag-item`, VerifyToken(), asyn
     var data = await req.body;
     const { result_token } = await req;
 
-    console.log(data);
-
     const sync = await syncToElastic({
       index: "pricetag_item",
       action: "upsert",
