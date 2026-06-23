@@ -1643,6 +1643,7 @@ const TableConfig = {
               pricetag: true,
             },
           },
+          pr_item_request_trail: true,
         },
       },
       address: true,
