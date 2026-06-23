@@ -264,7 +264,6 @@ const ENTITY_REGISTRY = {
       created_at: data.created_at,
       created_by: data.created_by,
       updated_at: data.updated_at,
-
       owner: data.owner
         ? {
             unique_id: data.owner.unique_id,
@@ -280,7 +279,24 @@ const ENTITY_REGISTRY = {
             name: data.to.name,
           }
         : null,
-
+      pricetag_item:
+        data.pricetag_item?.map((item) => ({
+          catalogue_id: item.catalogue_id,
+          catalogue_name: item.catalogue_name,
+          sn: item.sn,
+          unit_id: item.unit_id,
+          unit_name: item.unit_name,
+          unit_version: item.unit_version,
+          quantity: item.quantity,
+          price: item.price,
+          catalogue: item.catalogue
+            ? {
+                unique_id: item.catalogue.unique_id,
+                unique_code: item.catalogue.unique_code,
+                name: item.catalogue.name,
+              }
+            : null,
+        })) ?? null,
       people: data.people
         ? {
             name: data.people.name,
