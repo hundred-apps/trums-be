@@ -1,5 +1,7 @@
 import { HandleLog } from "../services/Log";
 import { HelperDeleteFiles } from "./HelperFiles";
+import { syncToElastic } from "./SycnElasticSearch";
+// import { syncToElastic } from "./SycnElasticSearch";
 
 export const HelperDelete = async (tx, table, data, include = []) => {
   var includeOptions = {};
@@ -14,6 +16,7 @@ export const HelperDelete = async (tx, table, data, include = []) => {
     where: {
       unique_id: data.unique_id,
     },
+    include: { ...includeOptions },
   });
 
   if (!find) {
@@ -26,6 +29,33 @@ export const HelperDelete = async (tx, table, data, include = []) => {
     },
     include: { ...includeOptions },
   });
+
+  // if (table === "pricetag") {
+  //   if (find.pricetag_item && find.pricetag_item.length > 0) {
+  //     for (const e of find.pricetag_item) {
+  //       const sync = await syncToElastic({
+  //         tx: tx,
+  //         index: "pricetag_item",
+  //         action: "delete",
+  //         id: e.unique_id,
+  //       });
+  //     }
+  //   }
+  // } else if (table === "pricetag_item") {
+  //   const sync = await syncToElastic({
+  //     tx: tx,
+  //     index: "pricetag_item",
+  //     action: "delete",
+  //     id: find.unique_id,
+  //   });
+  // } else if (table === "catalogues") {
+  //   const sync = await syncToElastic({
+  //     tx: tx,
+  //     index: "catalogues",
+  //     action: "delete",
+  //     id: find.unique_id,
+  //   });
+  // }
 
   const DeleteFiles = await HelperDeleteFiles(table, find.unique_id);
 
@@ -42,6 +72,25 @@ export const HelperDelete = async (tx, table, data, include = []) => {
 
   if (!insertLog.success) {
     throw new Error(insertLog.message);
+  }
+
+  const elasticTables = new Set([
+    "catalogues",
+    "contacts",
+    "inquiries",
+    "item_request",
+    "address",
+    "canvassing",
+    "canvassing_item",
+    "canvassing_vendor",
+    "pricetag",
+    "pricetag_item",
+    "purchase_order",
+    "purchase_order_item",
+  ]);
+
+  if (elasticTables.has(table)) {
+    void syncToElastic(table, "delete", hapus);
   }
 
   return {
