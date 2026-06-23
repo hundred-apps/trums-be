@@ -97,18 +97,39 @@ const processValue = (value) => {
 };
 
 // build
-const buildCondition = (key, value, isRelation = false) => {
+const buildCondition = (key, value, isRelation = false, oneToMany = false) => {
   value = processValue(value);
 
   // Handle explicit "not null" keyword
   if (value === "not null") {
-    return { [key]: { not: null } };
+    if (oneToMany) {
+      return {
+        [key]: {
+          some: {},
+        },
+      };
+    }
+
+    return {
+      [key]: {
+        not: null,
+      },
+    };
   }
 
-  if (value === null) return null;
+  if (value === null) {
+    if (oneToMany) {
+      return {
+        [key]: {
+          none: {},
+        },
+      };
+    }
+
+    return null;
+  }
 
   if (Array.isArray(value)) {
-    // Process all values and filter out empty strings and whitespace
     const processed = value
       .filter((v) => {
         if (typeof v === "string") {
@@ -121,32 +142,62 @@ const buildCondition = (key, value, isRelation = false) => {
         if (typeof v === "string") {
           v = v.trim();
         }
+
         return processValue(v);
       });
 
     const hasNull = value.includes("null");
     const hasNotNull = value.includes("not null");
 
-    const nonNullValues = processed.filter((v) => v !== null);
+    const nonNullValues = processed.filter((v) => v !== null && v !== "not null");
 
     if (processed.length === 0) return null;
 
     const conditions = [];
 
     if (hasNotNull) {
-      conditions.push({ [key]: { not: null } });
+      if (oneToMany) {
+        conditions.push({
+          [key]: {
+            some: {},
+          },
+        });
+      } else {
+        conditions.push({
+          [key]: {
+            not: null,
+          },
+        });
+      }
     }
 
     if (hasNull) {
-      conditions.push({ [key]: null });
+      if (oneToMany) {
+        conditions.push({
+          [key]: {
+            none: {},
+          },
+        });
+      } else {
+        conditions.push({
+          [key]: null,
+        });
+      }
     }
 
-    if (nonNullValues.length > 0 && !hasNotNull && !hasNull) {
-      conditions.push({ [key]: { in: nonNullValues } });
+    if (nonNullValues.length > 0 && !hasNull && !hasNotNull) {
+      conditions.push({
+        [key]: {
+          in: nonNullValues,
+        },
+      });
     }
 
     if (conditions.length === 1) return conditions[0];
-    return { OR: conditions };
+
+    return {
+      OR: conditions,
+    };
   }
 
   return isRelation ? value : { [key]: { equals: value } };

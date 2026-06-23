@@ -102,8 +102,6 @@ export const sendWhatsappNotification = async (category, data) => {
     url = "http://192.168.1.96:5678";
   }
 
-  console.log(message);
-
   try {
     const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
       phone_number,
