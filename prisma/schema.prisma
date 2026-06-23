@@ -1726,6 +1726,7 @@ model purchase_order_item {
   sourcing_document             String?
   additional_information        String?
   status                        status_po_item?
+  delivery                      String?             @db.Text
   reason                        String?             @db.Text
   version                       Int                 @default(1)
   created_at                    Int
