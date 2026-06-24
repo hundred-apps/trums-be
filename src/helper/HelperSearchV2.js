@@ -670,48 +670,48 @@ export const SEARCH_QUERIES = {
     },
 
     // Jalan
-    {
-      match: {
-        "address.street": {
-          query: q,
-          operator: "and",
-          boost: 6,
-        },
-      },
-    },
+    // {
+    //   match: {
+    //     "address.street": {
+    //       query: q,
+    //       operator: "and",
+    //       boost: 6,
+    //     },
+    //   },
+    // },
 
     // Kota
-    {
-      match: {
-        "address.city": {
-          query: q,
-          operator: "and",
-          boost: 5,
-        },
-      },
-    },
+    // {
+    //   match: {
+    //     "address.city": {
+    //       query: q,
+    //       operator: "and",
+    //       boost: 5,
+    //     },
+    //   },
+    // },
 
     // Kabupaten
-    {
-      match: {
-        "address.regency": {
-          query: q,
-          operator: "and",
-          boost: 5,
-        },
-      },
-    },
+    // {
+    //   match: {
+    //     "address.regency": {
+    //       query: q,
+    //       operator: "and",
+    //       boost: 5,
+    //     },
+    //   },
+    // },
 
     // Provinsi
-    {
-      match: {
-        "address.province": {
-          query: q,
-          operator: "and",
-          boost: 5,
-        },
-      },
-    },
+    // {
+    //   match: {
+    //     "address.province": {
+    //       query: q,
+    //       operator: "and",
+    //       boost: 5,
+    //     },
+    //   },
+    // },
 
     // Fuzzy Search
     {
@@ -726,11 +726,11 @@ export const SEARCH_QUERIES = {
           "vendor.phone^6",
           "pic.phone^6",
           "address.address_name^5",
-          "address.street^4",
-          "address.village^3",
-          "address.city^3",
-          "address.regency^3",
-          "address.province^3",
+          // "address.street^4",
+          // "address.village^3",
+          // "address.city^3",
+          // "address.regency^3",
+          // "address.province^3",
         ],
         fuzziness: "AUTO",
         boost: 2,

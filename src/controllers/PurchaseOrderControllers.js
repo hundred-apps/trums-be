@@ -9,6 +9,7 @@ import { HelperDelete } from "../helper/HelperDelete";
 import ps from "../models/PrismaModel";
 import { SendNotif } from "../libs/handleNotification";
 import { DeleteFiles } from "../libs/DeleteFiles";
+import { syncToElastic } from "../helper/SycnElasticSearch";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -75,6 +76,10 @@ PurchaseOrderControllers.post(`/purchase-order-create`, UploadFile.any("files"),
     // if (!Notif.success) {
     //   throw new Error(`error notification  ${Notif.message}`);
     // }
+
+    void syncToElastic("purchase_order", "update", upsert.message, {
+      relatedItems: "purchase_order_item",
+    });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
@@ -213,7 +218,7 @@ PurchaseOrderControllers.post(`/purchase-order-delete`, VerifyToken(), async (re
     const upsert = await ps.$transaction(async (tx) => {
       for (const e of data) {
         const hapusData = { unique_id: e, created_by: result_token?.unique_id };
-        const hapus = await HelperDelete(tx, "purchase_order", hapusData, true);
+        const hapus = await HelperDelete(tx, "purchase_order", hapusData, ["purchase_order_item"]);
       }
     });
 

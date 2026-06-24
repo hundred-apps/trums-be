@@ -30,33 +30,6 @@ export const HelperDelete = async (tx, table, data, include = []) => {
     include: { ...includeOptions },
   });
 
-  // if (table === "pricetag") {
-  //   if (find.pricetag_item && find.pricetag_item.length > 0) {
-  //     for (const e of find.pricetag_item) {
-  //       const sync = await syncToElastic({
-  //         tx: tx,
-  //         index: "pricetag_item",
-  //         action: "delete",
-  //         id: e.unique_id,
-  //       });
-  //     }
-  //   }
-  // } else if (table === "pricetag_item") {
-  //   const sync = await syncToElastic({
-  //     tx: tx,
-  //     index: "pricetag_item",
-  //     action: "delete",
-  //     id: find.unique_id,
-  //   });
-  // } else if (table === "catalogues") {
-  //   const sync = await syncToElastic({
-  //     tx: tx,
-  //     index: "catalogues",
-  //     action: "delete",
-  //     id: find.unique_id,
-  //   });
-  // }
-
   const DeleteFiles = await HelperDeleteFiles(table, find.unique_id);
 
   // insert log
@@ -89,7 +62,26 @@ export const HelperDelete = async (tx, table, data, include = []) => {
   ]);
 
   if (elasticTables.has(table)) {
-    void syncToElastic(table, "delete", hapus);
+    var related = {};
+    if (table === "purchase_order") {
+      related = {
+        relatedItems: "purchase_order_item",
+      };
+    } else if (table === "pricetag") {
+      related = {
+        relatedItems: "pricetag_item",
+      };
+    } else if (table === "canvassing") {
+      related = {
+        relatedItems: "canvassing_item",
+      };
+    } else if (table === "inquiries") {
+      related = {
+        relatedItems: "item_request",
+      };
+    }
+
+    void syncToElastic(table, "delete", hapus, related);
   }
 
   return {

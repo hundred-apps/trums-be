@@ -330,7 +330,7 @@ export class HandlePurchaseOrder {
 
         const find = await tx.purchase_order.findUnique({
           where: { unique_id: data.unique_id },
-          include: { purchase_order_item: true, vendor: true, pic: true },
+          include: { purchase_order_item: true, vendor: true, pic: true, address: true },
         });
 
         // handle notif wa
