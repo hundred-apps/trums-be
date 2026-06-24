@@ -15,7 +15,7 @@ const phone = {
   sandy: "6281217333000",
   bu_nina: "6285117078792",
   bu_shientia: "6281517928516",
-  // bu_nella: "628986400669",
+  bu_denia: "6281286312173",
   pak_remond: "6283115559495",
 };
 
@@ -53,7 +53,7 @@ export const sendWhatsappNotification = async (category, data) => {
       break;
 
     case "pending_approval":
-      phone_number = [phone.pak_chairil, phone.bu_nina, phone.sandy];
+      phone_number = [phone.pak_chairil, phone.bu_nina, phone.bu_denia, phone.sandy];
       break;
 
     case "rab_done":
