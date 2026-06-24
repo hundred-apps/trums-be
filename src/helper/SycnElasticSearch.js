@@ -1,6 +1,72 @@
 import Elastic from "../config/ElasticSearch";
 
 const ENTITY_REGISTRY = {
+  catalogues: {
+    idField: "id",
+    transform: (data) => ({
+      id: data.id,
+      score: data.score,
+      unique_id: data.unique_id,
+      unique_code: data.unique_code,
+      name: data.name,
+      brand_id: data.brand_id,
+      year: data.year,
+      sn: data.sn,
+      description: data.description,
+      berat: data.berat,
+      length: data.length,
+      width: data.width,
+      height: data.height,
+      volume: data.volume,
+      is_asset: data.is_asset,
+      type: data.type,
+      version: data.version,
+      created_at: data.created_at,
+      updated_at: data.updated_at,
+      created_by: data.created_by,
+
+      brand: data.brand
+        ? {
+            name: data.brand.name,
+          }
+        : null,
+
+      people: data.people
+        ? {
+            name: data.people.name ?? null,
+            phone: data.people.phone ?? null,
+          }
+        : null,
+    }),
+  },
+
+  contacts: {
+    idField: "id",
+    transform: (data) => ({
+      id: data.id,
+      unique_id: data.unique_id,
+      unique_code: data.unique_code,
+      parent_id: data.parent_id,
+      parent_version: data.parent_version,
+      ownership: data.ownership,
+      is_personal: data.is_personal,
+      is_company: data.is_company,
+      internal_id: data.internal_id,
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      tax_id: data.tax_id,
+      website: data.website,
+      title: data.title,
+      tags: data.tags,
+      created_at: data.created_at,
+      created_by: data.created_by,
+      updated_at: data.updated_at,
+      version: data.version,
+      people_internal: data.people_internal,
+    }),
+  },
+
   inquiries: {
     idField: "id",
     transform: (data) => ({
@@ -111,6 +177,69 @@ const ENTITY_REGISTRY = {
     }),
   },
 
+  address: {
+    idField: "id",
+    transform: (data) => ({
+      id: data.id,
+      score: data.score,
+      unique_id: data.unique_id,
+      contact_id: data.contact_id,
+      contact_name: data.contact_name,
+      address_name: data.address_name,
+      phone: data.phone,
+      street: data.street,
+      village_id: data.village_id,
+      village: data.village,
+      city: data.city,
+      regency: data.regency,
+      province: data.province,
+      country: data.country,
+      codepos: data.codepos,
+      created_by: data.created_by,
+      updated_at: data.updated_at,
+      version: data.version,
+
+      people: data.people
+        ? {
+            name: data.people.name ?? null,
+            phone: data.people.phone ?? null,
+          }
+        : null,
+
+      villages: data.villages
+        ? {
+            id: data.villages.id,
+            district_id: data.villages.district_id,
+            name: data.villages.name,
+
+            districts: data.villages.districts
+              ? {
+                  id: data.villages.districts.id,
+                  regency_id: data.villages.districts.regency_id,
+                  name: data.villages.districts.name,
+                  kode_jne: data.villages.districts.kode_jne,
+
+                  regencies: data.villages.districts.regencies
+                    ? {
+                        id: data.villages.districts.regencies.id,
+                        province_id: data.villages.districts.regencies.province_id,
+                        name: data.villages.districts.regencies.name,
+
+                        province: data.villages.districts.regencies.province
+                          ? {
+                              id: data.villages.districts.regencies.province.id,
+                              name: data.villages.districts.regencies.province.name,
+                            }
+                          : null,
+                      }
+                    : null,
+                }
+              : null,
+          }
+        : null,
+    }),
+  },
+
   canvassing: {
     idField: "id",
     transform: (data) => ({
@@ -208,33 +337,6 @@ const ENTITY_REGISTRY = {
               }
             : null,
         })) ?? [],
-    }),
-  },
-
-  contacts: {
-    idField: "id",
-    transform: (data) => ({
-      id: data.id,
-      unique_id: data.unique_id,
-      unique_code: data.unique_code,
-      parent_id: data.parent_id,
-      parent_version: data.parent_version,
-      ownership: data.ownership,
-      is_personal: data.is_personal,
-      is_company: data.is_company,
-      internal_id: data.internal_id,
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      tax_id: data.tax_id,
-      website: data.website,
-      title: data.title,
-      tags: data.tags,
-      created_at: data.created_at,
-      created_by: data.created_by,
-      updated_at: data.updated_at,
-      version: data.version,
-      people_internal: data.people_internal,
     }),
   },
 
@@ -372,6 +474,143 @@ const ENTITY_REGISTRY = {
         : null,
 
       people: data?.people
+        ? {
+            name: data.people.name ?? null,
+            phone: data.people.phone ?? null,
+          }
+        : null,
+    }),
+  },
+  purchase_order: {
+    idField: "id",
+    transform: (data) => ({
+      id: data.id,
+      score: data.score,
+      unique_id: data.unique_id,
+      unique_code: data.unique_code,
+      type: data.type,
+      vendor_id: data.vendor_id,
+      vendor_name: data.vendor_name,
+      pic_id: data.pic_id,
+      pic_name: data.pic_name,
+      total_price: data.total_price,
+      expected_arrival: data.expected_arrival,
+      date: data.date,
+      created_at: data.created_at,
+      created_by: data.created_by,
+      updated_at: data.updated_at,
+      version: data.version,
+      address: data.address
+        ? {
+            unique_id: data.address.unique_id,
+            contact_name: data.address.contact_name,
+            address_name: data.address.address_name,
+            street: data.address.street,
+            village: data.address.village,
+            city: data.address.city,
+            regency: data.address.regency,
+            province: data.address.province,
+            country: data.address.country,
+            codepos: data.address.codepos,
+          }
+        : null,
+      vendor: data.vendor
+        ? {
+            unique_id: data.vendor.unique_id,
+            unique_code: data.vendor.unique_code,
+            name: data.vendor.name,
+            phone: data.vendor.phone,
+            is_company: data.vendor.is_company,
+          }
+        : null,
+
+      pic: data.pic
+        ? {
+            unique_id: data.pic.unique_id,
+            unique_code: data.pic.unique_code,
+            name: data.pic.name,
+            phone: data.pic.phone,
+          }
+        : null,
+
+      people: data.people
+        ? {
+            name: data.people.name,
+            phone: data.people.phone,
+          }
+        : null,
+    }),
+  },
+
+  purchase_order_item: {
+    idField: "id",
+    transform: (data, context) => ({
+      id: data.id,
+      score: data.score,
+      unique_id: data.unique_id,
+      catalogue_id: data.catalogue_id,
+      catalogue_name: data.catalogue_name,
+      unit_name: data.unit_name,
+      quantity: data.quantity,
+      unit_price: data.unit_price,
+      po_unit_price: data.po_unit_price,
+      total_price: data.total_price,
+      status: data.status,
+      warranty: data.warranty,
+      warranty_unit: data.warranty_unit,
+
+      purchase_order: context
+        ? {
+            unique_id: context.unique_id,
+            unique_code: context.unique_code,
+            type: context.type,
+            vendor_id: context.vendor_id,
+            vendor_name: context.vendor_name,
+            pic_id: context.pic_id,
+            pic_name: context.pic_name,
+            sourcing_document: context.sourcing_document,
+            status: context.status,
+            date: context.date,
+            expected_arrival: context.expected_arrival,
+            total_price: context.total_price,
+
+            address: context.address
+              ? {
+                  unique_id: context.address.unique_id,
+                  contact_name: context.address.contact_name,
+                  address_name: context.address.address_name,
+                  street: context.address.street,
+                  village: context.address.village,
+                  city: context.address.city,
+                  regency: context.address.regency,
+                  province: context.address.province,
+                  country: context.address.country,
+                  codepos: context.address.codepos,
+                }
+              : null,
+
+            vendor: context.vendor
+              ? {
+                  unique_id: context.vendor.unique_id,
+                  unique_code: context.vendor.unique_code,
+                  name: context.vendor.name,
+                  phone: context.vendor.phone,
+                  is_company: context.vendor.is_company,
+                }
+              : null,
+
+            pic: context.pic
+              ? {
+                  unique_id: context.pic.unique_id,
+                  unique_code: context.pic.unique_code,
+                  name: context.pic.name,
+                  phone: context.pic.phone,
+                }
+              : null,
+          }
+        : null,
+
+      people: data.people
         ? {
             name: data.people.name ?? null,
             phone: data.people.phone ?? null,

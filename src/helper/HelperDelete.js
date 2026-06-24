@@ -82,7 +82,6 @@ export const HelperDelete = async (tx, table, data, include = []) => {
     "address",
     "canvassing",
     "canvassing_item",
-    "canvassing_vendor",
     "pricetag",
     "pricetag_item",
     "purchase_order",
