@@ -92,6 +92,7 @@ import ProvinceModel from "../models/ProvinceModel";
 import DistrictModel from "../models/DistrictsModel";
 import RegencyModel from "../models/RegencyModel";
 import VillageModel from "../models/VillageModel";
+import CommentsModel from "../models/CommentsModel";
 
 const TableConfig = {
   catalogues: {
@@ -228,6 +229,21 @@ const TableConfig = {
       },
     },
   },
+  comments: {
+    oneToMany: [""],
+    oneToOne: ["people"],
+    searchFields: ["comment", "people.name"],
+    model: CommentsModel,
+    includes: {
+      people: {
+        select: {
+          name: true,
+          phone: true,
+        },
+      },
+    },
+  },
+
   units: {
     oneToMany: ["inventories", "item_request"],
     oneToOne: ["people"],

@@ -361,6 +361,7 @@ enum reference_files {
   inventories
   inventory_movement_item
   transaction_items
+  comments
 }
 
 model documents {
@@ -1105,6 +1106,7 @@ model people {
   pricetagItems                    pricetag_item[]
   documents                        documents[]
   checklists                       checklist[]
+  comments                         comments[]
 }
 
 model departements {
@@ -2805,6 +2807,24 @@ model villages {
 
   districts districts? @relation(fields: [district_id], references: [id], onDelete: Cascade)
   address   address[]
+}
+
+model comments {
+  unique_id         String             @id
+  comment           String?            @db.Text
+  reference         ReferenceComments?
+  reference_id      String?
+  reference_version Int?
+  created_by        String
+  created_at        Int
+  updated_at        Int
+  version           Int?               @default(1)
+
+  people people @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+}
+
+enum ReferenceComments {
+  canvassing
 }
 
 enum reference_receives {

@@ -74,6 +74,7 @@ export const HelperDeleteFiles = async (reference, reference_id) => {
     "maintenances",
     "inventories",
     "inventory_movement_item",
+    "comments",
   ];
 
   if (allowedEnums.includes(reference)) {
