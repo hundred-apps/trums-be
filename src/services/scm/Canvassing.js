@@ -328,6 +328,9 @@ export class ServicesCanvassing {
               unit_name: vendorDetail.unit_name,
               unit_version: vendorDetail.unit_version,
 
+              reference: "canvassing_item",
+              reference_id: item.unique_id,
+
               price: vendorDetail.selling_price,
               quantity: vendorDetail.quantity,
             });
