@@ -15,8 +15,9 @@ import { HelperDelete } from "../helper/HelperDelete";
 import { ServicePriceTag } from "../services/Pricetag";
 import { handleImage } from "../helper/HelperExcel";
 import ExcelJS from "exceljs";
-import { getReferencePricetagItem } from "../helper/HelperPricetagItem";
+import { getReferencePricetagItem, searchPricetagItemFromElastic } from "../helper/HelperPricetagItem";
 import { HelperGetTransactionRef } from "../helper/HelperRefrenceTransaction";
+import Elastic from "../config/ElasticSearch";
 
 const PricetagItemControllers = express.Router();
 const config = TableConfig["pricetag_item"];
@@ -107,9 +108,9 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
       await BaseResponse(res, 200, req.result_token, result, "berhasil");
     } else {
+      // ─── Main handler ──────────────────────────────────────────────────────
       const cleanData = await cleanObject(data);
 
-      // Convert to numbers and validate
       const pageNumber = parseInt(offset, 10);
       const limitNumber = parseInt(limit, 10);
       const skip = (offset - 1) * limit;
@@ -128,34 +129,29 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
 
       let pricetagConditions = {};
 
-      // Owner ID
       if (cleanData.owner_id && cleanData.owner_id.length > 0) {
         pricetagConditions.owner_id = Array.isArray(cleanData.owner_id)
           ? { in: cleanData.owner_id }
           : cleanData.owner_id;
       }
 
-      // category pricetag
       if (cleanData.category && cleanData.category.length > 0) {
         pricetagConditions.category = Array.isArray(cleanData.category)
           ? { in: cleanData.category }
           : cleanData.category;
       }
 
-      // pricetag_type (type in or out)
       if (cleanData.pricetag_type && cleanData.pricetag_type.length > 0) {
         pricetagConditions.type = Array.isArray(cleanData.pricetag_type)
           ? { in: cleanData.pricetag_type }
           : cleanData.pricetag_type;
       }
 
-      // Date range
       if (cleanData.date) {
         pricetagConditions.start_date = { lte: cleanData.date };
         pricetagConditions.end_date = { gte: cleanData.date };
       }
 
-      // Location + Contact conditions
       if (allValues.length > 0) {
         pricetagConditions.pricetag_condition = {
           some: {
@@ -191,69 +187,87 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         orConditions = keyword;
       }
 
-      const items = await PriceTagItemModel.findMany({
-        where: {
-          // ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
-          // pricetag: pricetagConditions,
-          // ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
-          pricetag: {
-            type: {
-              in: ["in"],
+      // ─── Search: ES dulu, fallback Prisma ─────────────────────────────────
+      let items = [];
+      let totalData = 0;
+      let usedElastic = false;
+
+      try {
+        const { items: esItems, total: esTotal } = await searchPricetagItemFromElastic(
+          Elastic,
+          data.keyword,
+          limitNumber,
+          parseInt(skip),
+        );
+
+        // console.log(esItems);
+
+        if (esItems.length > 0) {
+          items = esItems;
+          totalData = esTotal;
+          usedElastic = true;
+        }
+      } catch (err) {
+        console.error("[ES] pricetag_item search failed, falling back to Prisma:", err.message);
+      }
+
+      if (!usedElastic) {
+        items = await PriceTagItemModel.findMany({
+          where: {
+            pricetag: {
+              type: {
+                in: ["in"],
+              },
+            },
+            catalogue: {
+              OR: [
+                {
+                  name: {
+                    contains: data.keyword,
+                  },
+                },
+                {
+                  sn: {
+                    contains: data.keyword,
+                  },
+                },
+              ],
             },
           },
-          catalogue: {
-            OR: [
-              {
-                name: {
-                  contains: data.keyword,
-                },
-              },
-              {
-                sn: {
-                  contains: data.keyword,
-                },
-              },
-            ],
-          },
-        },
-        include: config.includes,
-        take: limitNumber,
-        skip: parseInt(skip),
-      });
+          include: config.includes,
+          take: limitNumber,
+          skip: parseInt(skip),
+        });
 
-      if (items.length > 0) {
+        totalData = await PriceTagItemModel.count({
+          where: {
+            catalogue: {
+              OR: [
+                {
+                  name: {
+                    contains: data.keyword,
+                  },
+                },
+                {
+                  sn: {
+                    contains: data.keyword,
+                  },
+                },
+              ],
+            },
+          },
+        });
+      }
+
+      // Enrich hanya kalau dari Prisma (ES sudah denormalized)
+      if (!usedElastic && items.length > 0) {
         for (const e of items) {
           await getReferencePricetagItem(e);
           await HelperGetTransactionRef("pricetag_item", e);
         }
       }
 
-      const totalData = await PriceTagItemModel.count({
-        where: {
-          // ...(cleanData.catalogue_id && { catalogue_id: data.catalogue_id }),
-          // pricetag: pricetagConditions,
-          // ...(orConditions.length > 0 && { OR: orConditions }), // masukkan OR kalau ada keyword
-
-          catalogue: {
-            OR: [
-              {
-                name: {
-                  contains: data.keyword,
-                },
-              },
-              {
-                sn: {
-                  contains: data.keyword,
-                },
-              },
-            ],
-          },
-        },
-      });
-
-      delete cleanData.catalogue_id;
-
-      // Operator functions
+      // ─── Best match logic ──────────────────────────────────────────────────
       const operatorFunctions = {
         is_equal: (a, b) => a == b,
         greater_than: (a, b) => a >= b,
@@ -264,13 +278,12 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let bestMatch = [];
 
       for (const item of items) {
-        const conditions = item.pricetag.pricetag_condition;
+        // ES: pricetag_condition ada di dalam pricetag, Prisma: langsung di item
+        const conditions = item.pricetag?.pricetag_condition ?? [];
 
-        // Cek apakah cleanData hanya memiliki quantity
         const onlyHasQuantity = cleanData.quantity && !cleanData.location && !cleanData.contact;
 
         if (onlyHasQuantity) {
-          // Hanya cek kondisi quantity saja
           const quantityCondition = conditions.find((cond) => cond.variable_pricetag?.name === "item_quantity");
 
           if (quantityCondition) {
@@ -284,11 +297,13 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
               bestMatch.push({ item, trueCount: 1 });
             }
           } else {
-            // Jika tidak ada kondisi quantity, masukkan semua
+            // Tidak ada kondisi quantity → masukkan semua
             bestMatch.push({ item, trueCount: 0 });
           }
+        } else if (conditions.length === 0 && allValues.length === 0) {
+          // ES result tanpa pricetag_condition di-index, dan tidak ada filter location/contact
+          bestMatch.push({ item, trueCount: 0 });
         } else {
-          // Logika normal untuk data yang lengkap
           let trueConditionCount = 0;
           let skipItem = false;
 
@@ -331,85 +346,65 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         }
       }
 
-      // Pilih best match
+      // ─── Pilih hasil ───────────────────────────────────────────────────────
       let result = [];
       if (bestMatch.length > 0) {
-        if (type === "single") {
-          // Ambil hanya yang terbaik
+        if (cleanData.type === "single") {
           bestMatch.sort((a, b) => b.trueCount - a.trueCount);
           result = bestMatch[0].item;
         } else {
-          // Ambil semua hasil yang cocok
           result = bestMatch.map((match) => match.item);
         }
       } else {
         result = [];
       }
 
-      // Cek apakah semua allValues ada di pricetag_condition
+      // ─── Validasi allValues ada di pricetag_condition ──────────────────────
       const checkValuesExist = (data, valueArray) => {
         if (!data) return false;
 
         if (Array.isArray(data)) {
-          // Kalau data array (multi)
           return data.some((item) => {
-            const pricetagValues = item?.pricetag?.pricetag_condition.map((c) => c.value) || [];
+            const pricetagValues = item?.pricetag?.pricetag_condition?.map((c) => c.value) || [];
             return valueArray.every((val) => pricetagValues.includes(val));
           });
         } else {
-          // Kalau data object tunggal (single)
-          const pricetagValues = data?.pricetag?.pricetag_condition.map((c) => c.value) || [];
+          const pricetagValues = data?.pricetag?.pricetag_condition?.map((c) => c.value) || [];
           return valueArray.every((val) => pricetagValues.includes(val));
         }
       };
 
-      if (!result || (Array.isArray(result) && result.length === 0) || !checkValuesExist(result, allValues)) {
+      // Skip validasi allValues kalau dari ES dan pricetag_condition tidak di-index
+      const skipValueCheck = usedElastic && allValues.length === 0;
+
+      if (
+        !skipValueCheck &&
+        (!result || (Array.isArray(result) && result.length === 0) || !checkValuesExist(result, allValues))
+      ) {
         return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
       }
 
-      // Apply pagination only for multi type
+      // Kalau result kosong dari ES tapi tidak ada allValues filter, tetap 404
+      if (!result || (Array.isArray(result) && result.length === 0)) {
+        return await BaseResponse(res, 404, req.result_token, false, "Data tidak ditemukan", false);
+      }
+
+      // ─── Pagination (multi only) ───────────────────────────────────────────
       let paginatedResult = result;
       let paginationInfo = {};
 
       if (cleanData.type === "multi" && Array.isArray(result)) {
-        // const totalItems = result.length;
         const totalPages = Math.ceil(totalData / limitNumber);
-        // const startIndex = (pageNumber - 1) * limitNumber;
-        // const endIndex = startIndex + limitNumber;
-
-        // for (const e of result) {
-        //   const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
-        //   e.files = findFiles;
-
-        //   if (e.pricetag) {
-        //     const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
-        //     e.pricetag.files = findFiles;
-        //   }
-        // }
-
-        // paginatedResult = result.slice(startIndex, endIndex);
 
         paginationInfo = {
           current_page: pageNumber,
           total_page: totalPages,
           total_data: totalData,
         };
-      } else {
-        if (paginatedResult) {
-          // for (const e of paginatedResult) {
-          // const findFiles = await HelperGetFiles("pricetag_item", paginatedResult.unique_id);
-          // paginatedResult.files = findFiles;
-          // // }
-          // if (paginatedResult.pricetag) {
-          //   const findFiles = await HelperGetFiles("pricetag", paginatedResult.pricetag.unique_id);
-          //   paginatedResult.pricetag.files = findFiles;
-          // }
-        }
       }
 
       const extra = {
         ...(cleanData.type === "multi" && paginationInfo),
-        // data: paginatedResult,
       };
 
       return await BaseResponse(res, 200, req.result_token, paginatedResult, "berhasil", true, extra);

@@ -27,3 +27,39 @@ export const getReferencePricetagItem = async (existingData) => {
     }
   }
 };
+
+// ─── Elasticsearch search ──────────────────────────────────────────────
+export const searchPricetagItemFromElastic = async (esClient, keyword, limit, skip) => {
+  const mustClauses = [{ term: { "pricetag.type": "in" } }];
+
+  if (keyword) {
+    mustClauses.push({
+      multi_match: {
+        query: keyword,
+        fields: ["catalogue.name", "catalogue.brand.name"],
+        type: "best_fields",
+        fuzziness: "AUTO",
+        prefix_length: 2,
+        operator: "or",
+      },
+    });
+  }
+
+  const response = await esClient.search({
+    index: "pricetag_item",
+    body: {
+      from: skip,
+      size: limit,
+      query: { bool: { must: mustClauses } },
+      track_total_hits: true,
+    },
+  });
+
+  const hits = response.hits.hits;
+  const total = response.hits.total.value;
+
+  return {
+    items: hits.map((h) => h._source),
+    total,
+  };
+};
