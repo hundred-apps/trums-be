@@ -237,7 +237,7 @@ export class ServicePriceTag {
           term.order = i + 1; // urutan mulai dari 1
 
           const servicePaymentTerms = new ServicePaymentTerms(term);
-          await servicePaymentTerms.upsert(tx);
+          const payment = await servicePaymentTerms.upsert(tx);
         }
       }
 

@@ -287,7 +287,8 @@ export class ServicesCanvassing {
           reference: "canvassing",
           reference_id: result.unique_id,
           reference_version: result.version,
-          start_date: generateDate,
+          // start_date: generateDate,
+          end_date: existingData.expired_price,
 
           owner_id: findTiyasa.unique_id,
 
@@ -308,63 +309,50 @@ export class ServicesCanvassing {
         const pricetag_item = [];
 
         for (const item of canvassing_items) {
-          let finalItem = item;
+          for (const vendor of item.canvassing_vendor) {
+            if (vendor.status !== "selected") continue;
 
-          // jika catalogue_id kosong
-          if (!item.catalogue_id) {
-            const findItem = await tx.canvassing_item.findFirst({
-              where: {
-                unique_id: item.unique_id,
-              },
+            const vendorDetail = await tx.canvassing_vendor.findUnique({
+              where: { unique_id: vendor.unique_id },
+              include: { catalogue: true },
             });
 
-            if (findItem) {
-              finalItem = {
-                ...item,
+            if (!vendorDetail?.catalogue_id) continue;
 
-                catalogue_id: findItem.catalogue_id,
-                catalogue_name: findItem.catalogue_name,
-                catalogue_version: findItem.catalogue_version,
+            pricetag_item.push({
+              catalogue_id: vendorDetail.catalogue_id,
+              catalogue_name: vendorDetail.catalogue.name,
+              catalogue_version: vendorDetail.catalogue_version,
 
-                unit_id: findItem.unit_id,
-                unit_name: findItem.unit_name,
-                unit_version: findItem.unit_version,
+              unit_id: vendorDetail.unit_id,
+              unit_name: vendorDetail.unit_name,
+              unit_version: vendorDetail.unit_version,
 
-                price: findItem.unit_selling_price,
-                quantity: findItem.quantity,
-              };
-            }
+              price: vendorDetail.selling_price,
+              quantity: vendorDetail.quantity,
+            });
           }
-
-          // skip jika masih tidak ada catalogue_id
-          if (!finalItem.catalogue_id) continue;
-
-          // cek apakah ada vendor selected
-          const selectedVendor = finalItem.canvassing_vendor?.find((vendor) => vendor.status === "selected");
-
-          // skip jika tidak ada vendor selected
-          if (!selectedVendor) continue;
-
-          pricetag_item.push({
-            catalogue_id: finalItem.catalogue_id,
-            catalogue_name: finalItem.catalogue_name,
-            catalogue_version: finalItem.catalogue_version,
-
-            unit_id: finalItem.unit_id,
-            unit_name: finalItem.unit_name,
-            unit_version: finalItem.unit_version,
-
-            reference: "canvassing_item",
-
-            // pakai unique_id canvassing_item
-            reference_id: finalItem.unique_id,
-
-            price: finalItem.price ?? finalItem.unit_selling_price,
-            quantity: finalItem.quantity,
-          });
         }
 
         DataPricetag.pricetag_item = pricetag_item;
+
+        if (existingData.payment_terms && existingData.payment_terms.length > 0) {
+          let paymentTerm = [];
+          for (const payment of existingData.payment_terms) {
+            const dataPayment = {
+              name: payment?.name,
+              value: payment?.value,
+              unit: payment?.unit,
+              term_of_payment: payment?.term_of_payment,
+              duration: payment?.duration,
+              order: payment.order,
+            };
+
+            paymentTerm.push(dataPayment);
+          }
+
+          DataPricetag.payment_terms = paymentTerm;
+        }
 
         const UpsertPricetag = await new ServicePriceTag(DataPricetag).upsert(tx);
 
