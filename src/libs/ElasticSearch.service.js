@@ -45,7 +45,7 @@ import { buildSearchV2Query } from "../helper/HelperSearchV2";
 //   };
 // };
 
-export const SearchWithElastic = async ({ table, q, page = 1, limit = 10 }) => {
+export const SearchWithElastic = async ({ table, q, page = 1, limit = 10, column }) => {
   page = Number(page);
   limit = Number(limit);
 
@@ -78,7 +78,7 @@ export const SearchWithElastic = async ({ table, q, page = 1, limit = 10 }) => {
   }
 
   // Query utama ke index purchase_order
-  const mainQuery = buildSearchV2Query({ table, q });
+  const mainQuery = buildSearchV2Query({ table, q, column });
   if (!mainQuery.success) return { success: false, message: mainQuery.message };
 
   const result = await Elastic.search({

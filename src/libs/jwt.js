@@ -57,7 +57,7 @@ export const VerifyToken = () => async (req, res, next) => {
     const param = req.query;
     const authHeader = headers.authorization;
     const cleanUrl = parseUrl(url);
-    let resource = cleanUrl.resource.replace(/-/g, "_");
+    let resource = cleanUrl.resource?.replace(/-/g, "_");
 
     const flag =
       body.flag === "form" ||

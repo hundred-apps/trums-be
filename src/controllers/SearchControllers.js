@@ -55,6 +55,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
           q: keyword,
           page: offset,
           limit,
+          column: HandleSearch.column,
         });
 
         if (HandleSearchElastic?.data?.length) {

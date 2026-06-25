@@ -488,36 +488,6 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Kode barang exact
-    {
-      term: {
-        "catalogue.unique_code.keyword": {
-          value: q,
-          boost: 18,
-        },
-      },
-    },
-
-    // Nomor quotation exact
-    {
-      term: {
-        "pricetag.unique_code.keyword": {
-          value: q,
-          boost: 20,
-        },
-      },
-    },
-
-    // Nomor quotation prefix
-    {
-      match_phrase_prefix: {
-        "pricetag.unique_code": {
-          query: q,
-          boost: 15,
-        },
-      },
-    },
-
     // Supplier / Owner
     {
       match: {
@@ -577,8 +547,6 @@ export const SEARCH_QUERIES = {
         query: q,
         fields: [
           "catalogue.name^10",
-          "catalogue.unique_code^9",
-          "pricetag.unique_code^8",
           "pricetag.owner.name^7",
           "pricetag.to.name^7",
           "pricetag.pic_name^6",
@@ -1463,7 +1431,7 @@ export const SEARCH_INDICES = [
   // tambah index baru di sini saja
 ];
 
-export const buildSearchV2Query = ({ table, q }) => {
+export const buildSearchV2Query = ({ table, q, column }) => {
   const base = {
     bool: {
       should: [],
@@ -1504,6 +1472,27 @@ export const buildSearchV2Query = ({ table, q }) => {
   }
 
   base.bool.should = queries;
+
+  // tambah ini setelahnya
+  if (column?.length) {
+    const filters = [];
+
+    for (const colObj of column) {
+      for (const [field, condition] of Object.entries(colObj)) {
+        if (condition.in?.length) {
+          filters.push({ terms: { [field]: condition.in } });
+        } else if (condition.eq !== undefined) {
+          filters.push({ term: { [field]: condition.eq } });
+        } else if (condition.range) {
+          filters.push({ range: { [field]: condition.range } });
+        }
+      }
+    }
+
+    if (filters.length) {
+      base.bool.filter = filters;
+    }
+  }
 
   return {
     success: true,

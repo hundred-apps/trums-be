@@ -213,5 +213,6 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     data,
     total,
     total_page: Math.ceil(total / +limit),
+    column: dataColumn,
   };
 };
