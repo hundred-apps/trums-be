@@ -96,15 +96,15 @@ export class ServicesPeople {
 
     const existingData = await model.findUnique({
       where: where,
-      include: {
-        catalogues: true,
-        inventories: true,
-        inventory_movement: {
-          include: {
-            inventory_movement_item: true,
-          },
-        },
-      },
+      // include: {
+      //   catalogues: true,
+      //   inventories: true,
+      //   inventory_movement: {
+      //     include: {
+      //       inventory_movement_item: true,
+      //     },
+      //   },
+      // },
     });
 
     if (!existingData) {
