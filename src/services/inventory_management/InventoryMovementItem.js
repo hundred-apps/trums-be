@@ -67,10 +67,10 @@ export class ServicesInventoryMovementItem {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
-    if (!existingData) {
-      if (!this.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
-      if (!this.cost) throw new Error(`inventory movement item error : cost harus di isi`);
-    }
+    // if (!existingData) {
+    //   if (!this.movement_id) throw new Error(`inventory movement item error : movement_id harus di isi`);
+    //   if (!this.cost) throw new Error(`inventory movement item error : cost harus di isi`);
+    // }
 
     if (this.quantity) this.quantity = +this.quantity;
     if (this.cost) this.cost = +this.cost;
@@ -106,6 +106,16 @@ export class ServicesInventoryMovementItem {
       delete this.location_id;
 
       this.inventory_id = createInventories.message.unique_id;
+    }
+
+    if (this.inventory_id) {
+      const findInven = await tx.inventories.findUnique({
+        where: { unique_id: this.inventory_id },
+      });
+
+      if (!findInven) {
+        throw new Error("inventory not found");
+      }
     }
 
     // insert invetories
