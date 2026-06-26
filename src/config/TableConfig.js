@@ -94,19 +94,6 @@ import RegencyModel from "../models/RegencyModel";
 import VillageModel from "../models/VillageModel";
 import CommentsModel from "../models/CommentsModel";
 
-ItemRequestModel.findMany({
-  include: {
-    catalogue: {
-      include: {
-        brand: {
-          select: {
-            name: true,
-          },
-        },
-      },
-    },
-  },
-});
 const TableConfig = {
   catalogues: {
     oneToMany: [

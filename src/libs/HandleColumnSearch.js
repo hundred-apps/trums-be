@@ -97,33 +97,32 @@ const processValue = (value) => {
 };
 
 // build
-const buildCondition = (key, value, isRelation = false, oneToMany = false) => {
+const buildCondition = (key, value, isRelation = false, oneToMany = [], oneToOne = []) => {
   value = processValue(value);
+
+  const isOneToMany = Array.isArray(oneToMany) && oneToMany.includes(key);
+  const isOneToOne = Array.isArray(oneToOne) && oneToOne.includes(key);
 
   // Handle explicit "not null" keyword
   if (value === "not null") {
-    if (oneToMany) {
-      return {
-        [key]: {
-          some: {},
-        },
-      };
+    if (isOneToMany) {
+      return { [key]: { some: {} } };
     }
 
-    return {
-      [key]: {
-        not: null,
-      },
-    };
+    if (isOneToOne) {
+      return { [key]: { isNot: null } };
+    }
+
+    return { [key]: { not: null } };
   }
 
   if (value === null) {
-    if (oneToMany) {
-      return {
-        [key]: {
-          none: {},
-        },
-      };
+    if (isOneToMany) {
+      return { [key]: { none: {} } };
+    }
+
+    if (isOneToOne) {
+      return { [key]: null };
     }
 
     return null;
@@ -132,23 +131,16 @@ const buildCondition = (key, value, isRelation = false, oneToMany = false) => {
   if (Array.isArray(value)) {
     const processed = value
       .filter((v) => {
-        if (typeof v === "string") {
-          return v.trim() !== "";
-        }
-
+        if (typeof v === "string") return v.trim() !== "";
         return v !== null && v !== undefined;
       })
       .map((v) => {
-        if (typeof v === "string") {
-          v = v.trim();
-        }
-
+        if (typeof v === "string") v = v.trim();
         return processValue(v);
       });
 
     const hasNull = value.includes("null");
     const hasNotNull = value.includes("not null");
-
     const nonNullValues = processed.filter((v) => v !== null && v !== "not null");
 
     if (processed.length === 0) return null;
@@ -156,48 +148,32 @@ const buildCondition = (key, value, isRelation = false, oneToMany = false) => {
     const conditions = [];
 
     if (hasNotNull) {
-      if (oneToMany) {
-        conditions.push({
-          [key]: {
-            some: {},
-          },
-        });
+      if (isOneToMany) {
+        conditions.push({ [key]: { some: {} } });
+      } else if (isOneToOne) {
+        conditions.push({ [key]: { isNot: null } });
       } else {
-        conditions.push({
-          [key]: {
-            not: null,
-          },
-        });
+        conditions.push({ [key]: { not: null } });
       }
     }
 
     if (hasNull) {
-      if (oneToMany) {
-        conditions.push({
-          [key]: {
-            none: {},
-          },
-        });
+      if (isOneToMany) {
+        conditions.push({ [key]: { none: {} } });
+      } else if (isOneToOne) {
+        conditions.push({ [key]: null });
       } else {
-        conditions.push({
-          [key]: null,
-        });
+        conditions.push({ [key]: null });
       }
     }
 
     if (nonNullValues.length > 0 && !hasNull && !hasNotNull) {
-      conditions.push({
-        [key]: {
-          in: nonNullValues,
-        },
-      });
+      conditions.push({ [key]: { in: nonNullValues } });
     }
 
     if (conditions.length === 1) return conditions[0];
 
-    return {
-      OR: conditions,
-    };
+    return { OR: conditions };
   }
 
   return isRelation ? value : { [key]: { equals: value } };
