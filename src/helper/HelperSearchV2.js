@@ -60,7 +60,7 @@ export const SEARCH_QUERIES = {
     {
       multi_match: {
         query: q,
-        fields: ["name^4", "unique_code^3", "phone^2", "email^2", "website", "title"],
+        fields: ["name^4", "phone^2", "email^2", "website", "title"],
         fuzziness: "AUTO",
         prefix_length: 2,
         operator: "and",
@@ -1038,35 +1038,35 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Kode barang exact
-    {
-      term: {
-        "catalogue.unique_code.keyword": {
-          value: q,
-          boost: 18,
-        },
-      },
-    },
+    // // Kode barang exact
+    // {
+    //   term: {
+    //     "catalogue.unique_code.keyword": {
+    //       value: q,
+    //       boost: 18,
+    //     },
+    //   },
+    // },
 
-    // Nomor quotation exact
-    {
-      term: {
-        "pricetag.unique_code.keyword": {
-          value: q,
-          boost: 20,
-        },
-      },
-    },
+    // // Nomor quotation exact
+    // {
+    //   term: {
+    //     "pricetag.unique_code.keyword": {
+    //       value: q,
+    //       boost: 20,
+    //     },
+    //   },
+    // },
 
-    // Nomor quotation prefix
-    {
-      match_phrase_prefix: {
-        "pricetag.unique_code": {
-          query: q,
-          boost: 15,
-        },
-      },
-    },
+    // // Nomor quotation prefix
+    // {
+    //   match_phrase_prefix: {
+    //     "pricetag.unique_code": {
+    //       query: q,
+    //       boost: 15,
+    //     },
+    //   },
+    // },
 
     // Supplier
     {
@@ -1148,9 +1148,7 @@ export const SEARCH_QUERIES = {
         query: q,
         fields: [
           "catalogue.name^10",
-          "catalogue.unique_code^9",
           "catalogue.brand.name^8",
-          "pricetag.unique_code^8",
           "pricetag.owner.name^7",
           "pricetag.to.name^7",
           "pricetag.pic_name^6",
