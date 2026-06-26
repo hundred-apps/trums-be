@@ -73,7 +73,15 @@ export const HelperGetTrails = async (reference, existingData) => {
     include: {
       item_request: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           inventory: true,
           inquiry: true,
         },

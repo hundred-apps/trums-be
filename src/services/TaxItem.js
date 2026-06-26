@@ -43,7 +43,15 @@ export class ServiceTaxsItem {
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: {
-        catalogue: true,
+        catalogue: {
+          include: {
+            brand: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
         tax: true,
       },
     });
@@ -65,7 +73,15 @@ export class ServiceTaxsItem {
       skip: parseInt(skip),
       take: parseInt(limit),
       include: {
-        catalogue: true,
+        catalogue: {
+          include: {
+            brand: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
         tax: true,
       },
     });

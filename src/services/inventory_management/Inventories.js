@@ -306,7 +306,15 @@ export class ServicesInventories {
           updated_at: generateDate,
         },
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           unit: true,
           location: true,
         },
@@ -407,7 +415,15 @@ export class ServicesInventories {
         updated_at: generateDate,
       },
       include: {
-        catalogue: true,
+        catalogue: {
+          include: {
+            brand: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
         unit: true,
         location: true,
       },

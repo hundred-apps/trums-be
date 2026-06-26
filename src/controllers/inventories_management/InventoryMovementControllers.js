@@ -252,7 +252,15 @@ InventoryMovementControllers.post(`/inventory-movement`, VerifyToken(), async (r
           include: {
             inventory: {
               include: {
-                catalogue: true,
+                catalogue: {
+                  include: {
+                    brand: {
+                      select: {
+                        name: true,
+                      },
+                    },
+                  },
+                },
                 location: true,
               },
             },

@@ -12,7 +12,15 @@ export const getReferencePricetagItem = async (existingData) => {
           include: {
             canvassing_vendor: {
               include: {
-                catalogue: true,
+                catalogue: {
+                  include: {
+                    brand: {
+                      select: {
+                        name: true,
+                      },
+                    },
+                  },
+                },
                 vendor: true,
               },
             },

@@ -172,7 +172,15 @@ CanvassingVendorControllers.put(`/canvassing-vendor-update-status`, VerifyToken(
 //             reference_id: item.canvassing_item.unique_id,
 //           },
 //           include: {
-//             catalogue: true,
+//              catalogue:{
+//  include:{
+//   brand:{
+//     select:{
+//       name:true
+//     }
+//   }
+//  }
+// }
 //           },
 //         });
 
@@ -330,7 +338,17 @@ CanvassingVendorControllers.post(`/item-vendor`, VerifyToken(), async (req, res)
         reference: "canvassing_item",
         reference_id: { in: canvassingItemIds },
       },
-      include: { catalogue: true },
+      include: {
+        catalogue: {
+          include: {
+            brand: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     // kalau hasil priceTagItems kosong setelah filter catalogue, return empty

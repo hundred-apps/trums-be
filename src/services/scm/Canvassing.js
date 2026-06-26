@@ -314,7 +314,17 @@ export class ServicesCanvassing {
 
             const vendorDetail = await tx.canvassing_vendor.findUnique({
               where: { unique_id: vendor.unique_id },
-              include: { catalogue: true },
+              include: {
+                catalogue: {
+                  include: {
+                    brand: {
+                      select: {
+                        name: true,
+                      },
+                    },
+                  },
+                },
+              },
             });
 
             if (!vendorDetail?.catalogue_id) continue;

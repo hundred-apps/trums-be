@@ -94,6 +94,19 @@ import RegencyModel from "../models/RegencyModel";
 import VillageModel from "../models/VillageModel";
 import CommentsModel from "../models/CommentsModel";
 
+ItemRequestModel.findMany({
+  include: {
+    catalogue: {
+      include: {
+        brand: {
+          select: {
+            name: true,
+          },
+        },
+      },
+    },
+  },
+});
 const TableConfig = {
   catalogues: {
     oneToMany: [
@@ -129,7 +142,15 @@ const TableConfig = {
       },
       inventories_location: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       pricelist: true,
@@ -206,7 +227,15 @@ const TableConfig = {
         include: {
           purchase_order_item: {
             include: {
-              catalogue: true,
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -296,12 +325,28 @@ const TableConfig = {
     searchFields: ["unique_id", "catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
     model: ItemRequestModel,
     includes: {
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       unit: true,
       item_request_trail: true,
       inventory: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       inquiry: {
@@ -327,7 +372,15 @@ const TableConfig = {
     includes: {
       item_request: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           inventory: true,
           inquiry: true,
         },
@@ -416,7 +469,15 @@ const TableConfig = {
     includes: {
       inventory: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       inventory_movement: true,
@@ -445,7 +506,15 @@ const TableConfig = {
     includes: {
       offers_item_vendor: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       contact: true,
@@ -466,7 +535,15 @@ const TableConfig = {
     includes: {
       offer: true,
       offers_item_vendor_tax: true,
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       people: {
         select: {
           name: true,
@@ -525,7 +602,15 @@ const TableConfig = {
         include: {
           inventory: {
             include: {
-              catalogue: true,
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -608,7 +693,15 @@ const TableConfig = {
       location: true,
       pricetag_item: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           inventory: true,
         },
       },
@@ -800,7 +893,15 @@ const TableConfig = {
         },
       },
       tax: true,
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
     },
   },
   companies: {
@@ -934,7 +1035,15 @@ const TableConfig = {
     searchFields: ["unique_id", "unique_code", "unit_name", "unit.name", "catalogue.name", "location.name"],
     model: InventoriesModel,
     includes: {
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       unit: true,
       inspection_item: true,
       inventory_movement_item: true,
@@ -976,7 +1085,15 @@ const TableConfig = {
       item_request: {
         include: {
           inventory: true,
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           item_request_trail: {
             orderBy: {
               created_at: "desc",
@@ -1012,7 +1129,15 @@ const TableConfig = {
         include: {
           inventory: {
             include: {
-              catalogue: true,
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -1041,7 +1166,15 @@ const TableConfig = {
       inventory_movement: true,
       inventory: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       people: {
@@ -1062,7 +1195,15 @@ const TableConfig = {
         include: {
           inventories: {
             include: {
-              catalogue: true,
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -1084,7 +1225,15 @@ const TableConfig = {
     includes: {
       inventories: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       stock_opname: true,
@@ -1223,7 +1372,15 @@ const TableConfig = {
         include: {
           inventories: {
             include: {
-              catalogue: true,
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
               location: true,
             },
           },
@@ -1232,7 +1389,15 @@ const TableConfig = {
       },
       inventory: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       responsible: true,
@@ -1271,7 +1436,15 @@ const TableConfig = {
       responsible: true,
       inventory: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       },
       location: true,
@@ -1312,7 +1485,15 @@ const TableConfig = {
     model: MaintenanceItemModel,
     includes: {
       inventory: true,
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       unit: true,
       people: {
         select: {
@@ -1448,7 +1629,15 @@ const TableConfig = {
       //   include: {
       //     item_request: {
       //       include: {
-      //         catalogue: true,
+      //          catalogue:{
+      //  include:{
+      //   brand:{
+      //     select:{
+      //       name:true
+      //     }
+      //   }
+      //  }
+      // },
       //       },
       //     },
       //     unit: true,
@@ -1456,7 +1645,15 @@ const TableConfig = {
       // },
       // item_request: {
       //   include: {
-      //     catalogue: true,
+      //      catalogue:{
+      //  include:{
+      //   brand:{
+      //     select:{
+      //       name:true
+      //     }
+      //   }
+      //  }
+      // },
       //   },
       // },
       requester: true,
@@ -1485,7 +1682,15 @@ const TableConfig = {
   //   includes: {
   //     item_request: {
   //       include: {
-  //         catalogue: true,
+  //          catalogue:{
+  //  include:{
+  //   brand:{
+  //     select:{
+  //       name:true
+  //     }
+  //   }
+  //  }
+  // },
   //       },
   //     },
   //     purchase_request: true,
@@ -1502,11 +1707,27 @@ const TableConfig = {
       address: true,
       canvassing_item: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           canvassing_vendor: {
             include: {
               vendor: true,
-              catalogue: true,
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
               unit: true,
               pricetag_item: true,
             },
@@ -1542,7 +1763,15 @@ const TableConfig = {
     ],
     model: CanvassingItemModel,
     includes: {
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       unit: true,
       canvassing: true,
       canvassing_vendor: {
@@ -1596,7 +1825,15 @@ const TableConfig = {
       },
       canvassing_vendor_tax: true,
       vendor: true,
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       unit: true,
       pricetag_item: true,
       equivalent: true,
@@ -1648,7 +1885,15 @@ const TableConfig = {
     includes: {
       purchase_order_item: {
         include: {
-          catalogue: true,
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
           item_request_trail: {
             include: {
               item_request: true,
@@ -1698,7 +1943,15 @@ const TableConfig = {
           pic: true,
         },
       },
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       unit: true,
       vendor: true,
       item_request_trail: true,
@@ -1770,7 +2023,15 @@ const TableConfig = {
         include: {
           inventories: {
             include: {
-              catalogue: true,
+              catalogue: {
+                include: {
+                  brand: {
+                    select: {
+                      name: true,
+                    },
+                  },
+                },
+              },
             },
           },
         },
@@ -1912,7 +2173,15 @@ const TableConfig = {
     ],
     model: OrderItemModel,
     includes: {
-      catalogue: true,
+      catalogue: {
+        include: {
+          brand: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
       orders: true,
       pricelist_item: true,
       people: {

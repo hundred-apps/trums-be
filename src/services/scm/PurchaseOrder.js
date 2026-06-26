@@ -467,7 +467,15 @@ export class HandlePurchaseOrder {
       include: {
         purchase_order_item: {
           include: {
-            catalogue: true,
+            catalogue: {
+              include: {
+                brand: {
+                  select: {
+                    name: true,
+                  },
+                },
+              },
+            },
           },
         },
       },
