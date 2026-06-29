@@ -33,54 +33,109 @@ export const HelperRefrenceTransaction = async (tx, reference_transaction, data,
   return result;
 };
 
+// export const HelperGetTransactionRef = async (reference, existingData) => {
+//   const trails = await ReferenceTransactionAdjustmentModel.findMany({
+//     where: { reference, reference_id: existingData.unique_id },
+//     orderBy: { version: "desc" },
+//     include: config.includes,
+//   });
+
+//   for (const item of trails) {
+//     await GetRefTransaction(item);
+//   }
+
+//   existingData.reference_transaction = trails ?? null;
+
+//   if (existingData.canvassing_item && existingData.canvassing_item.length > 0) {
+//     for (const e of existingData.canvassing_item) {
+//       if (e.canvassing_vendor && e.canvassing_vendor.length > 0) {
+//         for (const v of e.canvassing_vendor) {
+//           const trails = await ReferenceTransactionAdjustmentModel.findMany({
+//             where: { reference: "canvassing_vendor", reference_id: v?.unique_id },
+//             orderBy: { version: "desc" },
+//             include: config.includes,
+//           });
+
+//           for (const item of trails) {
+//             await GetRefTransaction(item);
+//           }
+
+//           v.reference_transaction = trails ?? [];
+//         }
+//       }
+//     }
+//   } else if (existingData.canvassing_vendor && existingData.canvassing_vendor.length > 0) {
+//     for (const v of existingData.canvassing_vendor) {
+//       const trails = await ReferenceTransactionAdjustmentModel.findMany({
+//         where: { reference: "canvassing_vendor", reference_id: v?.unique_id },
+//         orderBy: { version: "desc" },
+//         include: config.includes,
+//       });
+
+//       for (const item of trails) {
+//         await GetRefTransaction(item);
+//       }
+
+//       v.reference_transaction = trails ?? [];
+//     }
+//   }
+
+//   return trails;
+// };
+
 export const HelperGetTransactionRef = async (reference, existingData) => {
-  const trails = await ReferenceTransactionAdjustmentModel.findMany({
-    where: { reference, reference_id: existingData.unique_id },
-    orderBy: { version: "desc" },
-    include: config.includes,
-  });
+  // --- 1. Kumpulkan semua vendor unique_id ---
+  const vendorIds = [];
 
-  for (const item of trails) {
-    await GetRefTransaction(item);
+  const canvassingVendors =
+    existingData.canvassing_item?.length > 0
+      ? existingData.canvassing_item.flatMap((e) => e.canvassing_vendor ?? [])
+      : (existingData.canvassing_vendor ?? []);
+
+  for (const v of canvassingVendors) {
+    if (v?.unique_id) vendorIds.push(v.unique_id);
   }
 
-  existingData.reference_transaction = trails ?? null;
+  // --- 2. Parallel: fetch main trails + semua vendor trails sekaligus ---
+  const [mainTrails, vendorTrails] = await Promise.all([
+    ReferenceTransactionAdjustmentModel.findMany({
+      where: { reference, reference_id: existingData.unique_id },
+      orderBy: { version: "desc" },
+      include: config.includes,
+    }),
+    vendorIds.length > 0
+      ? ReferenceTransactionAdjustmentModel.findMany({
+          where: {
+            reference: "canvassing_vendor",
+            reference_id: { in: vendorIds },
+          },
+          orderBy: { version: "desc" },
+          include: config.includes,
+        })
+      : Promise.resolve([]),
+  ]);
 
-  if (existingData.canvassing_item && existingData.canvassing_item.length > 0) {
-    for (const e of existingData.canvassing_item) {
-      if (e.canvassing_vendor && e.canvassing_vendor.length > 0) {
-        for (const v of e.canvassing_vendor) {
-          const trails = await ReferenceTransactionAdjustmentModel.findMany({
-            where: { reference: "canvassing_vendor", reference_id: v?.unique_id },
-            orderBy: { version: "desc" },
-            include: config.includes,
-          });
+  // --- 3. Parallel: GetRefTransaction untuk semua item sekaligus ---
+  await Promise.all([
+    ...mainTrails.map((item) => GetRefTransaction(item)),
+    ...vendorTrails.map((item) => GetRefTransaction(item)),
+  ]);
 
-          for (const item of trails) {
-            await GetRefTransaction(item);
-          }
+  // --- 4. Group vendor trails by reference_id ---
+  const vendorTrailsMap = vendorTrails.reduce((acc, trail) => {
+    if (!acc[trail.reference_id]) acc[trail.reference_id] = [];
+    acc[trail.reference_id].push(trail);
+    return acc;
+  }, {});
 
-          v.reference_transaction = trails ?? [];
-        }
-      }
-    }
-  } else if (existingData.canvassing_vendor && existingData.canvassing_vendor.length > 0) {
-    for (const v of existingData.canvassing_vendor) {
-      const trails = await ReferenceTransactionAdjustmentModel.findMany({
-        where: { reference: "canvassing_vendor", reference_id: v?.unique_id },
-        orderBy: { version: "desc" },
-        include: config.includes,
-      });
-
-      for (const item of trails) {
-        await GetRefTransaction(item);
-      }
-
-      v.reference_transaction = trails ?? [];
-    }
+  // --- 5. Assign ke masing-masing vendor ---
+  for (const v of canvassingVendors) {
+    v.reference_transaction = vendorTrailsMap[v?.unique_id] ?? [];
   }
 
-  return trails;
+  existingData.reference_transaction = mainTrails ?? null;
+
+  return mainTrails;
 };
 
 export const GetRefTransaction = async (existingData) => {
