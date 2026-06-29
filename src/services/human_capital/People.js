@@ -223,7 +223,7 @@ export class ServicesPeople {
 
     if (!this.unique_code && !existingData.unique_code) {
       const Ucode = await generatePricetagCode(tx.people, `PEOPLE/TMP`.toUpperCase());
-      this.unique_code = Ucode;
+      dataWithoutPhoto.unique_code = Ucode;
     }
 
     if (this.password) {
