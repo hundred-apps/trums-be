@@ -74,3 +74,11 @@ export const generatePricetagCode = async (model, reference = "QUO") => {
 
   return `${prefix}${String(nextNumber).padStart(4, "0")}`;
 };
+
+export const generateAccountRoleCode = async (tx) => {
+  const last = await tx.account_roles.findFirst({
+    orderBy: { unique_code: "desc" },
+  });
+  const next = last ? parseInt(last.unique_code, 10) + 1 : 1;
+  return String(next).padStart(3, "0");
+};

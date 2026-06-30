@@ -102,6 +102,8 @@ import SubstitutionNameControllers from "./controllers/SubstitutionNameControlle
 import ChecklistControllers from "./controllers/ChecklistControllers";
 import ElasticSearchControllers from "./controllers/ElasticSearchControllers";
 import CommentControllers from "./controllers/CommentControllers";
+import AccountRoleControllers from "./controllers/AccountRoleControllers";
+import AccountMappingControllers from "./controllers/AccountMappingControllers";
 
 LoadEnv();
 export const app = express();
@@ -220,6 +222,8 @@ app.use("/api", SubstitutionNameControllers);
 app.use("/api", ChecklistControllers);
 app.use("/api", ElasticSearchControllers);
 app.use("/api", CommentControllers);
+app.use("/api", AccountRoleControllers);
+app.use("/api", AccountMappingControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

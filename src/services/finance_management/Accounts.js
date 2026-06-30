@@ -1,8 +1,10 @@
 import TableConfig from "../../config/TableConfig";
+import { findReferenceAccountMapping } from "../../helper/HelperAccountMapping";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import AccountsModel from "../../models/finance_management/AccountsModel";
+import { ServiceAccountMapping } from "../AccountMapping";
 import { HandleLog } from "../Log";
 
 const model = AccountsModel;
@@ -18,6 +20,8 @@ export class ServiceAccounts {
   created_by = "";
   updated_at = 0;
   version = 1;
+  is_postable = true;
+  account_mappings = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -45,6 +49,12 @@ export class ServiceAccounts {
       where: { unique_id: this.unique_id },
       include: config.includes,
     });
+
+    if (existingData.account_mappings) {
+      for (const account_mapping of existingData.account_mappings) {
+        await findReferenceAccountMapping(account_mapping);
+      }
+    }
 
     return !existingData ? false : existingData;
   }
@@ -77,25 +87,40 @@ export class ServiceAccounts {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { account_mappings, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (data.is_postable) data.is_postable = JSON.parse(data.is_postable);
+
+    if (data.code) {
+      const findCode = await AccountsModel.findFirst({
+        where: {
+          code: data.code,
+        },
+      });
+
+      if (findCode) {
+        throw new Error("code sudah digunakan");
+      }
+    }
+
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
     }
 
     // upsert
     const result = await tx.accounts.upsert({
       where: {
-        unique_id: this.unique_id,
+        unique_id: data.unique_id,
       },
       update: {
-        ...this,
+        ...data,
         updated_at: generateDate,
         created_by: undefined,
       },
       create: {
-        ...this,
+        ...data,
         created_at: generateDate,
         updated_at: generateDate,
       },
@@ -105,13 +130,22 @@ export class ServiceAccounts {
       throw new Error(`Failed to upsert  ${result}`);
     }
 
+    if (account_mappings?.length > 0) {
+      for (const mapping of account_mappings) {
+        mapping.created_by = data.created_by;
+        mapping.account_id = result.unique_id;
+
+        await new ServiceAccountMapping(mapping).upsert(tx);
+      }
+    }
+
     // insert log
     const dataLog = {
-      dataLog: this,
+      dataLog: data,
       reference: "accounts",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: data.created_by,
       version: +newVersion,
     };
 

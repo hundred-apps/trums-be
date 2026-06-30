@@ -48,14 +48,14 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     let combinedData = HandleSearch.data || [];
     let totalData = HandleSearch.total || 0;
 
-    if (keyword) {
+    if (keyword || HandleSearch?.data?.length === 0) {
       try {
         const HandleSearchElastic = await SearchWithElastic({
           table,
           q: keyword,
           page: offset,
           limit,
-          column: HandleSearch.column,
+          column: HandleSearch.column ?? column,
         });
 
         if (HandleSearchElastic?.data?.length) {
@@ -63,7 +63,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
 
           combinedData.push(...HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id)));
 
-          if (totalData.length === 0) {
+          if (totalData === 0) {
             totalData += HandleSearchElastic.total || 0;
           }
         }

@@ -15,6 +15,7 @@ import { TotalCanvassingVendor } from "./HelperItemRequest";
 import PriceTagModel from "../models/PricetagModel";
 import { GetManyReferenceChecklist } from "./HelperChecklist";
 import { getReferencePricetagItem } from "./HelperPricetagItem";
+import { findReferenceAccountMapping } from "./HelperAccountMapping";
 
 const file = [
   "people",
@@ -183,6 +184,18 @@ export const HelperRelation = async (data, table, reference) => {
     } else if (table === "maintenances") {
       for (const item of data) {
         await GetManyReferenceChecklist("maintenances", item);
+      }
+    } else if (table === "account_mappings") {
+      for (const item of data) {
+        await findReferenceAccountMapping(item);
+      }
+    } else if (table === "accounts") {
+      for (const item of data) {
+        if (item.account_mappings) {
+          for (const account_mapping of item.account_mappings) {
+            await findReferenceAccountMapping(account_mapping);
+          }
+        }
       }
     }
   }

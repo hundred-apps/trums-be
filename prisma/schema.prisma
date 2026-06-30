@@ -13,6 +13,41 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model account_roles {
+  unique_id   String  @id
+  unique_code String?
+  name        String?
+
+  version    Int?    @default(1)
+  created_by String?
+  created_at Int?
+  updated_at Int?
+
+  people           people?            @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  account_mappings account_mappings[]
+}
+
+model account_mappings {
+  unique_id       String                     @id
+  reference       account_mapping_reference?
+  reference_id    String?
+  account_role_id String?
+  account_id      String?
+  version         Int?                       @default(1)
+  created_by      String?
+  created_at      Int?
+  updated_at      Int?
+
+  people       people?        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  account_role account_roles? @relation(fields: [account_role_id], references: [unique_id], onDelete: Cascade)
+  account      accounts?      @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum account_mapping_reference {
+  adjustments_transaction
+  catalogues
+}
+
 model adjustments_transaction {
   unique_id     String             @id @db.VarChar(64)
   unique_code   String?            @db.VarChar(50)
@@ -1107,6 +1142,8 @@ model people {
   documents                        documents[]
   checklists                       checklist[]
   comments                         comments[]
+  account_role                     account_roles[]
+  account_mapping                  account_mappings[]
 }
 
 model departements {
@@ -2172,22 +2209,24 @@ enum status_maintenance_jobs {
 
 // finance_management
 model accounts {
-  unique_id  String                 @id @unique
-  parent_id  String?
-  code       String?                @unique
-  name       String?
-  type       type_accounts_finance?
-  created_at Int
-  created_by String
-  updated_at Int
-  version    Int                    @default(1)
+  unique_id   String                 @id @unique
+  parent_id   String?
+  code        String?                @unique
+  name        String?
+  type        type_accounts_finance?
+  is_postable Boolean?
+  created_at  Int
+  created_by  String
+  updated_at  Int
+  version     Int                    @default(1)
 
-  people       people         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  parent       accounts?      @relation("account-parent", fields: [parent_id], references: [unique_id], onDelete: Cascade)
-  children     accounts[]     @relation("account-parent")
-  transction   transactions[]
-  invoices     invoices[]
-  transactions transactions[] @relation("accounts_to")
+  people           people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  parent           accounts?          @relation("account-parent", fields: [parent_id], references: [unique_id], onDelete: Cascade)
+  children         accounts[]         @relation("account-parent")
+  transction       transactions[]
+  invoices         invoices[]
+  transactions     transactions[]     @relation("accounts_to")
+  account_mappings account_mappings[]
 }
 
 enum type_accounts_finance {

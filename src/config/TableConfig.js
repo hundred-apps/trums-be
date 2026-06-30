@@ -93,6 +93,8 @@ import DistrictModel from "../models/DistrictsModel";
 import RegencyModel from "../models/RegencyModel";
 import VillageModel from "../models/VillageModel";
 import CommentsModel from "../models/CommentsModel";
+import AccountRoleModel from "../models/AccountRoleModel";
+import AccountMappingModel from "../models/AccountMappingModel";
 
 const TableConfig = {
   catalogues: {
@@ -152,6 +154,39 @@ const TableConfig = {
       maintenances: true,
       maintenance_item: true,
       files: true,
+      people: {
+        select: {
+          name: true,
+          phone: true,
+        },
+      },
+    },
+  },
+
+  account_roles: {
+    oneToMany: ["account_mappings"],
+    oneToOne: ["people"],
+    searchFields: ["name"],
+    model: AccountRoleModel,
+    includes: {
+      account_mappings: true,
+      people: {
+        select: {
+          name: true,
+          phone: true,
+        },
+      },
+    },
+  },
+
+  account_mappings: {
+    oneToMany: [],
+    oneToOne: ["people", "account_role", "account"],
+    searchFields: ["reference_id", "account_id"],
+    model: AccountMappingModel,
+    includes: {
+      account_role: true,
+      account: true,
       people: {
         select: {
           name: true,
@@ -2230,11 +2265,16 @@ const TableConfig = {
 
   // FINANCE
   accounts: {
-    oneToMany: ["children", "transaction"],
+    oneToMany: ["children", "transaction", "account_mappings"],
     oneToOne: ["parent"],
     searchFields: ["unique_id", "parent_id", "code", "name"],
     model: AccountsModel,
     includes: {
+      account_mappings: {
+        include: {
+          account_role: true,
+        },
+      },
       invoices: true,
       transction: true,
       parent: true,

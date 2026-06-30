@@ -1444,7 +1444,7 @@ export const buildSearchV2Query = ({ table, q, column }) => {
     };
   }
 
-  if (!q?.trim()) {
+  if (!q?.trim() && column?.length === 0) {
     return {
       success: true,
       message: {
@@ -1454,35 +1454,45 @@ export const buildSearchV2Query = ({ table, q, column }) => {
   }
 
   // ambil query dari function
-  const queries = SEARCH_QUERIES[table](q);
+  if (q) {
+    const queries = SEARCH_QUERIES[table](q);
 
-  const isNumeric = /^\d+$/.test(q);
+    const isNumeric = /^\d+$/.test(q);
 
-  if (isNumeric && table === "address") {
-    queries.push({
-      term: {
-        codepos: {
-          value: Number(q),
-          boost: 3,
+    if (isNumeric && table === "address") {
+      queries.push({
+        term: {
+          codepos: {
+            value: Number(q),
+            boost: 3,
+          },
         },
-      },
-    });
+      });
+    }
+
+    base.bool.should = queries;
   }
 
-  base.bool.should = queries;
-
-  // tambah ini setelahnya
-  if (column?.length) {
+  if (column?.length > 0) {
     const filters = [];
 
     for (const colObj of column) {
-      for (const [field, condition] of Object.entries(colObj)) {
-        if (condition.in?.length) {
-          filters.push({ terms: { [field]: condition.in } });
-        } else if (condition.eq !== undefined) {
-          filters.push({ term: { [field]: condition.eq } });
-        } else if (condition.range) {
-          filters.push({ range: { [field]: condition.range } });
+      for (const [field, value] of Object.entries(colObj)) {
+        if (Array.isArray(value)) {
+          // field biasa, value-nya array -> pakai terms
+          if (value.length) {
+            filters.push({ terms: { [field]: value } });
+          }
+        } else if (value && typeof value === "object") {
+          // khusus canvassing: field "inquiries" di-mapping jadi "source"
+          const mappedField = table === "canvassing" && field === "inquiries" ? "source" : field;
+
+          // field relasi (nested object), masing-masing sub-field arraynya juga
+          for (const [subField, subValue] of Object.entries(value)) {
+            if (Array.isArray(subValue) && subValue.length) {
+              filters.push({ terms: { [`${mappedField}.${subField}`]: subValue } });
+            }
+          }
         }
       }
     }
@@ -1491,6 +1501,8 @@ export const buildSearchV2Query = ({ table, q, column }) => {
       base.bool.filter = filters;
     }
   }
+
+  // console.log(JSON.stringify(base, null, 2));
 
   return {
     success: true,
