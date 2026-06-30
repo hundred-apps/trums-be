@@ -2,6 +2,7 @@ import { SKIP_KEYS_BY_TABLE } from "../config/SkipKeysTables";
 import TableConfig from "../config/TableConfig";
 import { buildOrderBy, dynamicSortForManual, HelperFilter, HelperRelation, Sanitize } from "../helper/HelperSearch";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import { BlockColumnSearch } from "./BlockColumnSearch";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
 export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter, relation) => {
@@ -36,15 +37,22 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     if (table === "canvassing" && dataColumn.some((d) => d.inquiries)) {
       for (const col of dataColumn) {
         if (col.inquiries) {
+          const orConditions = Object.entries(col.inquiries).map(([key, value]) => ({
+            [key]: value,
+          }));
+
           const findInquiry = await InquiriesModel.findMany({
-            where: col.inquiries,
+            where: { OR: orConditions },
             select: { unique_code: true },
           });
+
           InquiryCanvassing.push(...findInquiry.map((f) => f.unique_code));
           delete col.inquiries;
         }
       }
     }
+
+    // console.log(JSON.stringify(searchConditions, null, 2));
 
     searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
 
