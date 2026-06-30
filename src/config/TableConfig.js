@@ -95,6 +95,7 @@ import VillageModel from "../models/VillageModel";
 import CommentsModel from "../models/CommentsModel";
 import AccountRoleModel from "../models/AccountRoleModel";
 import AccountMappingModel from "../models/AccountMappingModel";
+import TransactionItemReferenceModel from "../models/TransactionItemReferenceModel";
 
 const TableConfig = {
   catalogues: {
@@ -2492,6 +2493,23 @@ const TableConfig = {
       transaction: true,
     },
   },
+
+  transaction_item_reference: {
+    oneToMany: [],
+    oneToOne: ["people", "transaction_item"],
+    searchFields: [],
+    model: TransactionItemReferenceModel,
+    includes: {
+      transaction_item: true,
+      people: {
+        select: {
+          name: true,
+          phone: true,
+        },
+      },
+    },
+  },
+
   // END FINANCE
 
   districts: {

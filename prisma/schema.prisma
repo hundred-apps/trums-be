@@ -1144,6 +1144,7 @@ model people {
   comments                         comments[]
   account_role                     account_roles[]
   account_mapping                  account_mappings[]
+  transactionItemReferences        transaction_item_reference[]
 }
 
 model departements {
@@ -2220,13 +2221,14 @@ model accounts {
   updated_at  Int
   version     Int                    @default(1)
 
-  people           people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  parent           accounts?          @relation("account-parent", fields: [parent_id], references: [unique_id], onDelete: Cascade)
-  children         accounts[]         @relation("account-parent")
-  transction       transactions[]
-  invoices         invoices[]
-  transactions     transactions[]     @relation("accounts_to")
-  account_mappings account_mappings[]
+  people            people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  parent            accounts?           @relation("account-parent", fields: [parent_id], references: [unique_id], onDelete: Cascade)
+  children          accounts[]          @relation("account-parent")
+  transction        transactions[]
+  invoices          invoices[]
+  transactions      transactions[]      @relation("accounts_to")
+  account_mappings  account_mappings[]
+  transaction_items transaction_items[]
 }
 
 enum type_accounts_finance {
@@ -2307,22 +2309,54 @@ model transaction_items {
   reference       reference_transaction_items?
   reference_id    String?
   reference_value String?
-  description     String?                      @db.Text
-  quantity        Float?                       @db.Double
-  price_per_unit  Float?                       @db.Double
-  amount          Float?                       @db.Double
-  created_at      Int
-  created_by      String
-  updated_at      Int
-  version         Int                          @default(1)
-  is_deleted      Boolean?                     @default(false)
 
-  people      people        @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  transaction transactions? @relation(fields: [transaction_id], references: [unique_id], onDelete: Cascade)
+  party      party_transaction_items?
+  party_id   String?
+  account_id String?
+
+  description    String?  @db.Text
+  quantity       Float?   @db.Double
+  price_per_unit Float?   @db.Double
+  amount         Float?   @db.Double
+  created_at     Int
+  created_by     String
+  updated_at     Int
+  version        Int      @default(1)
+  is_deleted     Boolean? @default(false)
+
+  people                      people                       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  transaction                 transactions?                @relation(fields: [transaction_id], references: [unique_id], onDelete: Cascade)
+  account                     accounts?                    @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
+  transaction_item_references transaction_item_reference[]
 }
 
 enum reference_transaction_items {
   bill
+  invoice
+}
+
+enum party_transaction_items {
+  contacts
+}
+
+model transaction_item_reference {
+  unique_id           String                          @id @unique
+  transaction_item_id String?
+  reference           ref_transaction_item_reference?
+  reference_id        String?
+  amount              Float?                          @db.Double
+
+  created_at Int
+  created_by String
+  updated_at Int
+  version    Int    @default(1)
+
+  people           people             @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  transaction_item transaction_items? @relation(fields: [transaction_item_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum ref_transaction_item_reference {
+  po
   invoice
 }
 

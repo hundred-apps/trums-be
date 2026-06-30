@@ -1,11 +1,14 @@
 import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
+import { RelationTransactionItem } from "../../helper/HelperTransactionItem";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
+import { validateEntity } from "../../libs/ValidityEntity";
 import TransactionItemsModel from "../../models/finance_management/TransactionItemsModel";
 import { HandleLog } from "../Log";
+import { ServiceTransactionItemReference } from "../TransactionItemReference";
 import { ServiceInvoices } from "./Invoices";
 
 const model = TransactionItemsModel;
@@ -20,10 +23,15 @@ export class ServiceTransactionItems {
   quantity = 0;
   price_per_unit = 0;
   amount = 0;
+  party = "";
+  party_id = "";
+  account_id = "";
+
   created_by = "";
   files = [];
   type_file = "";
   is_deleted = false;
+  transaction_item_reference = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -57,6 +65,8 @@ export class ServiceTransactionItems {
     if (!existingData) {
       return false;
     }
+
+    await RelationTransactionItem(existingData);
 
     const findFiles = await HelperGetFiles("transaction_items", existingData.unique_id);
     existingData.files = findFiles;
@@ -104,7 +114,7 @@ export class ServiceTransactionItems {
       const generateDate = await GenerateDate();
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
-      const { files, type_file, ...data } = this;
+      const { files, transaction_item_reference, type_file, ...data } = this;
       savedFiles = files;
 
       if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
@@ -170,6 +180,14 @@ export class ServiceTransactionItems {
         }
       }
 
+      if (data.party) {
+        const findParty = await validateEntity(tx, "contacts", data.party_id, "party ");
+      }
+
+      if (data.account_id) {
+        const findAccount = await validateEntity(tx, "accounts", data.party_id, "account ");
+      }
+
       // upsert
       const result = await tx.transaction_items.upsert({
         where: {
@@ -189,6 +207,15 @@ export class ServiceTransactionItems {
 
       if (!result) {
         throw new Error(`Failed to upsert  ${result}`);
+      }
+
+      if (transaction_item_reference?.length > 0) {
+        for (const element of transaction_item_reference) {
+          element.transaction_item_id = await result.unique_id;
+          element.created_by = await data.created_by;
+
+          await new ServiceTransactionItemReference(element).upsert(tx);
+        }
       }
 
       // handle file

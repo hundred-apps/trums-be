@@ -104,6 +104,7 @@ import ElasticSearchControllers from "./controllers/ElasticSearchControllers";
 import CommentControllers from "./controllers/CommentControllers";
 import AccountRoleControllers from "./controllers/AccountRoleControllers";
 import AccountMappingControllers from "./controllers/AccountMappingControllers";
+import TransactionItemReferenceControllers from "./controllers/TransactionItemReferenceControllers";
 
 LoadEnv();
 export const app = express();
@@ -224,6 +225,7 @@ app.use("/api", ElasticSearchControllers);
 app.use("/api", CommentControllers);
 app.use("/api", AccountRoleControllers);
 app.use("/api", AccountMappingControllers);
+app.use("/api", TransactionItemReferenceControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

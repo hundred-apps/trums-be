@@ -16,6 +16,8 @@ import PriceTagModel from "../models/PricetagModel";
 import { GetManyReferenceChecklist } from "./HelperChecklist";
 import { getReferencePricetagItem } from "./HelperPricetagItem";
 import { findReferenceAccountMapping } from "./HelperAccountMapping";
+import { findReferenceTransactionItemReference } from "./HelperTransactionItemReference";
+import { RelationTransactionItem } from "./HelperTransactionItem";
 
 const file = [
   "people",
@@ -196,6 +198,14 @@ export const HelperRelation = async (data, table, reference) => {
             await findReferenceAccountMapping(account_mapping);
           }
         }
+      }
+    } else if (table === "transaction_item_reference") {
+      for (const item of data) {
+        await findReferenceTransactionItemReference(item);
+      }
+    } else if (table === "transaction_items") {
+      for (const item of data) {
+        await RelationTransactionItem(item);
       }
     }
   }
