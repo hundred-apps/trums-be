@@ -2486,7 +2486,17 @@ const TableConfig = {
   transaction_items: {
     oneToMany: [],
     oneToOne: ["people", "transaction"],
-    searchFields: ["unique_id", "transaction_id", "reference_id", "reference_value", "description"],
+    searchFields: [
+      "unique_id",
+      "transaction_id",
+      "reference_id",
+      "reference_value",
+      "description",
+      "transaction.account_bank_name",
+      "transaction.account_bank_to_name",
+      "account.code",
+      "account.name",
+    ],
     model: TransactionItemsModel,
     includes: {
       transaction: true,
