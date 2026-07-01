@@ -48,25 +48,33 @@ const file = [
 export const HelperFilter = async (input) => {
   const output = {};
 
+  const castValue = (val) => {
+    if (typeof val === "string" && val !== "" && !isNaN(val)) {
+      return Number(val);
+    }
+    return val;
+  };
+
   for (const key in input) {
     const value = input[key];
 
     if (typeof value === "object" && value !== null) {
-      const result = {};
+      const hasMin = "min" in value;
+      const hasMax = "max" in value;
 
-      if ("min" in value) {
-        result.gte = value.min;
+      if (hasMin || hasMax) {
+        const result = {};
+        if (hasMin) result.gte = castValue(value.min);
+        if (hasMax) result.lte = castValue(value.max);
+
+        if (hasMin && hasMax && result.gte > result.lte) {
+          throw new Error(`min lebih besar dari max`);
+        }
+
+        output[key] = result;
+      } else {
+        output[key] = await HelperFilter(value);
       }
-
-      if ("max" in value) {
-        result.lte = value.max;
-      }
-
-      if ("min" in value && "max" in value && value.min > value.max) {
-        throw new Error(`min lebih besar dari max`);
-      }
-
-      output[key] = Object.keys(result).length > 0 ? result : value;
     } else {
       output[key] = value;
     }
