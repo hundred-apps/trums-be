@@ -79,7 +79,7 @@ AccountsControllers.get(`/account-list`, VerifyToken(), async (req, res) => {
     const find = await model.findMany();
 
     const map = new Map();
-    find.forEach((item) => map.set(item.unique_id, { ...item, child: [] }));
+    find.forEach((item) => map.set(item.unique_id, { ...item, children: [] }));
 
     const tree = [];
     map.forEach((item) => {
