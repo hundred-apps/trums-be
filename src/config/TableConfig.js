@@ -2466,8 +2466,10 @@ const TableConfig = {
     includes: {
       account: true,
       transaction_items: {
-        transaction_item_references: true,
-        account: true,
+        include: {
+          transaction_item_references: true,
+          account: true,
+        },
       },
       bank_account: true,
       account_to: true,
