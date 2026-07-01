@@ -1,4 +1,5 @@
 import TableConfig from "../config/TableConfig";
+import { findReferenceAccountMapping } from "../helper/HelperAccountMapping";
 import cleanObject from "../libs/CleanObject";
 import { generateAccountRoleCode, GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
@@ -51,6 +52,12 @@ export class ServiceAccountRole {
 
     if (!existingData) {
       return false;
+    }
+
+    if (existingData.account_mappings.length > 0) {
+      for (const mapping of existingData.account_mappings) {
+        await findReferenceAccountMapping(mapping);
+      }
     }
 
     return existingData;

@@ -207,6 +207,14 @@ export const HelperRelation = async (data, table, reference) => {
       for (const item of data) {
         await RelationTransactionItem(item);
       }
+    } else if (table === "account_roles") {
+      for (const item of data) {
+        if (item.account_mappings.length > 0) {
+          for (const mapping of item.account_mappings) {
+            await findReferenceAccountMapping(mapping);
+          }
+        }
+      }
     }
   }
 };

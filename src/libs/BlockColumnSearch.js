@@ -21,7 +21,6 @@ export const BlockColumnSearch = (columns, blockedFields = BLOCKED_FIELDS) => {
       }
     }
 
-    console.log("NEW ", newCol);
     return newCol;
   });
 };
