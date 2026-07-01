@@ -111,6 +111,8 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
         if (upsert.success) {
           upsert.message.requester = data.created_by;
 
+          await GetInquirySource(upsert.message);
+
           if (data.status === "canvassing") {
             if (data.canvassing_items && data.canvassing_items.length > 0) {
               const result = [];
@@ -134,8 +136,6 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
                   }
                 }
               }
-
-              await GetInquirySource(upsert.message);
 
               if (result.length > 0) {
                 upsert.message.items = await result;
