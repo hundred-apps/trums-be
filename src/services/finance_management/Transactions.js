@@ -1,6 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
+import { RelationTransactionItem } from "../../helper/HelperTransactionItem";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
@@ -86,6 +87,12 @@ export class ServiceTransactions {
     if (existingData) {
       const findFiles = await HelperGetFiles("transactions", existingData.unique_id);
       existingData.files = findFiles;
+
+      if (existingData.transaction_items.length > 0) {
+        for (const item of existingData.transaction_items) {
+          await RelationTransactionItem(item);
+        }
+      }
       return existingData;
     } else {
       return false;
