@@ -86,7 +86,7 @@ AccountsControllers.get(`/account-list`, VerifyToken(), async (req, res) => {
       if (item.parent_id) {
         const parent = map.get(item.parent_id);
         if (parent) {
-          parent.child.push(item);
+          parent.children.push(item);
         } else {
           tree.push(item); // parent_id ada tapi parent-nya gak ketemu, biar gak hilang
         }
