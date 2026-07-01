@@ -23,6 +23,14 @@ export const RelationTransactionItem = async (existingData) => {
       });
 
       existingData.reference_data = await FindInvoice;
+    } else if (existingData.reference === "po" || existingData.reference === "so") {
+      const FindPoSo = await PurchaseOrder.findUnique({
+        where: {
+          unique_id: existingData.reference_id,
+        },
+      });
+
+      existingData.reference_data = await FindPoSo;
     }
   }
 
