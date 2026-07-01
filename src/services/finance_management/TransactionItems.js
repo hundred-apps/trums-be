@@ -1,3 +1,4 @@
+import TableConfig from "../../config/TableConfig";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { RelationTransactionItem } from "../../helper/HelperTransactionItem";
@@ -12,6 +13,7 @@ import { ServiceTransactionItemReference } from "../TransactionItemReference";
 import { ServiceInvoices } from "./Invoices";
 
 const model = TransactionItemsModel;
+const config = TableConfig["transaction_items"];
 
 export class ServiceTransactionItems {
   unique_id = "";
@@ -57,9 +59,7 @@ export class ServiceTransactionItems {
 
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
-      include: {
-        transaction: true,
-      },
+      include: config.includes,
     });
 
     if (!existingData) {
@@ -87,9 +87,7 @@ export class ServiceTransactionItems {
       where: filter,
       skip: parseInt(skip),
       take: parseInt(limit),
-      include: {
-        transaction: true,
-      },
+      include: config.includes,
     });
 
     if (get.length > 0) {
@@ -185,7 +183,7 @@ export class ServiceTransactionItems {
       }
 
       if (data.account_id) {
-        const findAccount = await validateEntity(tx, "accounts", data.party_id, "account ");
+        const findAccount = await validateEntity(tx, "accounts", data.account_id, "account ");
       }
 
       // upsert

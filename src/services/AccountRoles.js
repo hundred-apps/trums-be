@@ -79,12 +79,6 @@ export class ServiceAccountRole {
       include: config.includes,
     });
 
-    // if (get?.length >= 1) {
-    //   for (const e of get) {
-
-    //   }
-    // }
-
     return {
       current_page: parseInt(page),
       total_page: Math.ceil(totalData / limit), // Gunakan total data
@@ -102,7 +96,7 @@ export class ServiceAccountRole {
     if (!existingData) {
       if (!this.name) throw new Error(`name harus di isi`);
 
-      this.unique_code = await generateAccountRoleCode(tx);
+      if (!this.unique_code) this.unique_code = await generateAccountRoleCode(tx);
     }
 
     if (!this.unique_id) {

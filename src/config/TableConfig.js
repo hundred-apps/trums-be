@@ -2484,13 +2484,14 @@ const TableConfig = {
     searchFields: ["unique_id", "transaction_id", "reference_id", "reference_value", "description"],
     model: TransactionItemsModel,
     includes: {
+      transaction: true,
+      transaction_item_references: true,
       people: {
         select: {
           name: true,
           phone: true,
         },
       },
-      transaction: true,
     },
   },
 
