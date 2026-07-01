@@ -2465,7 +2465,10 @@ const TableConfig = {
     model: TransactionsModel,
     includes: {
       account: true,
-      transaction_items: true,
+      transaction_items: {
+        transaction_item_references: true,
+        account: true,
+      },
       bank_account: true,
       account_to: true,
       bank_account_to: true,
@@ -2486,6 +2489,7 @@ const TableConfig = {
     includes: {
       transaction: true,
       transaction_item_references: true,
+      account: true,
       people: {
         select: {
           name: true,
