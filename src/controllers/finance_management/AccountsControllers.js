@@ -73,6 +73,37 @@ AccountsControllers.get(`/account-read/:uid?`, VerifyToken(), async (req, res) =
   }
 });
 
+// list
+AccountsControllers.get(`/account-list`, VerifyToken(), async (req, res) => {
+  try {
+    const find = await model.findMany();
+
+    const map = new Map();
+    find.forEach((item) => map.set(item.unique_id, { ...item, child: [] }));
+
+    const tree = [];
+    map.forEach((item) => {
+      if (item.parent_id) {
+        const parent = map.get(item.parent_id);
+        if (parent) {
+          parent.child.push(item);
+        } else {
+          tree.push(item); // parent_id ada tapi parent-nya gak ketemu, biar gak hilang
+        }
+      } else {
+        tree.push(item);
+      }
+    });
+
+    await BaseResponse(res, 201, req.result_token, tree);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
 // delete
 AccountsControllers.post(`/account-delete`, VerifyToken(), async (req, res) => {
   try {
