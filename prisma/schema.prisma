@@ -2333,6 +2333,8 @@ model transaction_items {
 enum reference_transaction_items {
   bill
   invoice
+  po
+  so
 }
 
 enum party_transaction_items {

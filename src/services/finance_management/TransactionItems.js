@@ -142,39 +142,45 @@ export class ServiceTransactionItems {
       if (data.price_per_unit) data.price_per_unit = +data.price_per_unit;
       if (data.amount) data.amount = +data.amount;
 
-      if (data.reference_id) {
-        // cek invoice sekarang
-        const findInvoice = await tx.invoices.findUnique({
-          where: { unique_id: data.reference_id },
-        });
+      if (data.reference) {
+        if (data.reference === "invoice") {
+          if (data.reference_id) {
+            // cek invoice sekarang
+            const findInvoice = await tx.invoices.findUnique({
+              where: { unique_id: data.reference_id },
+            });
 
-        if (!findInvoice) {
-          throw new Error("Invoice tidak ditemukan");
-        }
+            if (!findInvoice) {
+              throw new Error("Invoice tidak ditemukan");
+            }
 
-        // track pembayaran invoice apakah pernah ada bayar
-        const PaymentInvoiceBefore = await tx.transaction_items.findMany({
-          where: { reference_id: data.reference_id },
-        });
+            // track pembayaran invoice apakah pernah ada bayar
+            const PaymentInvoiceBefore = await tx.transaction_items.findMany({
+              where: { reference_id: data.reference_id },
+            });
 
-        // jumlahkan pembayaran sebelumnya
-        let totalBefore = 0;
+            // jumlahkan pembayaran sebelumnya
+            let totalBefore = 0;
 
-        if (PaymentInvoiceBefore.length > 0) {
-          totalBefore = PaymentInvoiceBefore.reduce((acc, item) => {
-            return acc + (item.amount || 0);
-          }, 0);
-        }
+            if (PaymentInvoiceBefore.length > 0) {
+              totalBefore = PaymentInvoiceBefore.reduce((acc, item) => {
+                return acc + (item.amount || 0);
+              }, 0);
+            }
 
-        // total setelah pembayaran sekarang
-        const totalNow = Number(totalBefore) + Number(data.amount);
+            // total setelah pembayaran sekarang
+            const totalNow = Number(totalBefore) + Number(data.amount);
 
-        if (totalNow >= Number(findInvoice.total_amount)) {
-          await new ServiceInvoices({
-            unique_id: data.reference_id,
-            status: "paid",
-            created_by: data.created_by,
-          }).upsert(tx);
+            if (totalNow >= Number(findInvoice.total_amount)) {
+              await new ServiceInvoices({
+                unique_id: data.reference_id,
+                status: "paid",
+                created_by: data.created_by,
+              }).upsert(tx);
+            }
+          }
+        } else if (data.reference === "po" || data.reference === "so") {
+          const findParty = await validateEntity(tx, "purchase_order", data.reference_id, `${data.reference}`);
         }
       }
 
