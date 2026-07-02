@@ -161,14 +161,19 @@ export class ServiceTransactions {
         data.unique_id = uid;
       }
 
-      if (!data.unique_code && !existingData.unique_code) {
-        const Cektype = data.type ?? existingData.type;
+      const oldType = existingData.type;
+      const newType = data.type ?? existingData.type;
+      const typeChanged = data.type && data.type !== oldType;
+
+      const noCodeYet = !data.unique_code && !existingData.unique_code;
+
+      if (noCodeYet || typeChanged) {
         let type;
-        if (Cektype === "income") {
+        if (newType === "income") {
           type = "IN";
-        } else if (Cektype === "expense") {
+        } else if (newType === "expense") {
           type = "OUT";
-        } else if (Cektype === "transfer") {
+        } else if (newType === "transfer") {
           type = "TF";
         }
 
