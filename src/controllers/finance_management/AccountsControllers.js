@@ -74,28 +74,40 @@ AccountsControllers.get(`/account-read/:uid?`, VerifyToken(), async (req, res) =
 });
 
 // list
-AccountsControllers.get(`/account-list`, VerifyToken(), async (req, res) => {
+AccountsControllers.post(`/account-list`, VerifyToken(), async (req, res) => {
   try {
-    const find = await model.findMany();
+    const { offset = 1, limit = 10 } = req.body;
 
-    const map = new Map();
-    find.forEach((item) => map.set(item.unique_id, { ...item, children: [] }));
+    const skip = (offset - 1) * limit;
+    const take = Number(limit);
 
-    const tree = [];
-    map.forEach((item) => {
-      if (item.parent_id) {
-        const parent = map.get(item.parent_id);
-        if (parent) {
-          parent.children.push(item);
-        } else {
-          tree.push(item); // parent_id ada tapi parent-nya gak ketemu, biar gak hilang
-        }
-      } else {
-        tree.push(item);
-      }
-    });
+    const [find, totalData] = await Promise.all([
+      model.findMany({
+        where: {
+          parent_id: null,
+        },
+        include: {
+          children: true,
+        },
+        skip,
+        take,
+      }),
+      model.count({
+        where: {
+          parent_id: null,
+        },
+      }),
+    ]);
 
-    await BaseResponse(res, 201, req.result_token, tree);
+    const totalPage = Math.ceil(totalData / limit);
+
+    const extra = {
+      current_page: +offset,
+      total_page: Math.ceil(totalData / +limit),
+      total_data: totalData,
+    };
+
+    await BaseResponse(res, 201, req.result_token, find, "berhasil", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,

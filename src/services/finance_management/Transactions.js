@@ -162,7 +162,17 @@ export class ServiceTransactions {
       }
 
       if (!data.unique_code && !existingData.unique_code) {
-        const Ucode = await generatePricetagCode(tx.transactions, `TRANSACTIONS/TMP`.toUpperCase());
+        const Cektype = data.type ?? existingData.type;
+        let type;
+        if (Cektype === "income") {
+          type = "IN";
+        } else if (Cektype === "expense") {
+          type = "OUT";
+        } else if (Cektype === "transfer") {
+          type = "TF";
+        }
+
+        const Ucode = await generatePricetagCode(tx.transactions, `VT/${type}/TMP`.toUpperCase());
         data.unique_code = Ucode;
       }
 
