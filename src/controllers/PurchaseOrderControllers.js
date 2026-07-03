@@ -177,6 +177,18 @@ PurchaseOrderControllers.get(`/purchase-order-read-sync/:uid?`, VerifyToken(), a
 // total pembelian dan penjualan po
 PurchaseOrderControllers.get(`/purchase-orders-summary`, VerifyToken(), async (req, res) => {
   try {
+    const { start_date, end_date } = req.query;
+
+    const createdAtFilter = {};
+
+    if (start_date) {
+      createdAtFilter.gte = Number(start_date);
+    }
+
+    if (end_date) {
+      createdAtFilter.lte = Number(end_date);
+    }
+
     const data = await PurchaseOrder.groupBy({
       by: ["type"],
       where: {
@@ -184,6 +196,9 @@ PurchaseOrderControllers.get(`/purchase-orders-summary`, VerifyToken(), async (r
         type: {
           in: ["po", "so"],
         },
+        ...(Object.keys(createdAtFilter).length > 0 && {
+          created_at: createdAtFilter,
+        }),
       },
       _sum: {
         total_price: true,
