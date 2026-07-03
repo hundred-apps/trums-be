@@ -14,7 +14,6 @@ import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { GetInquirySource } from "../../helper/HelperCanvassing";
 import ContactModel from "../../models/ContactModel";
 import { syncToElastic } from "../../helper/SycnElasticSearch";
-import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 
 const CanvassingControllers = express.Router();
 
@@ -272,65 +271,6 @@ CanvassingControllers.get(`/canvassing-pending-approval`, VerifyToken(), async (
     res.status(500).json({
       success: false,
       message: error.message,
-    });
-  }
-});
-
-CanvassingControllers.get("/canvassing-progress", VerifyToken(), async (req, res) => {
-  try {
-    const inquiries = await InquiriesModel.findMany({
-      where: {
-        type: "sales_inquiry",
-      },
-      include: {
-        item_request: true,
-      },
-    });
-
-    const canvassings = await CanvassingModel.findMany({
-      include: {
-        canvassing_item: {
-          include: {
-            canvassing_vendor: true,
-          },
-        },
-      },
-    });
-
-    const result = inquiries.map((inq) => {
-      // Cari canvassing berdasarkan source_document = unique_code inquiry
-      const canvassing = canvassings.find((c) => c.source_document === inq.unique_code);
-
-      const totalItem = inq.item_request.length;
-      let completedItem = 0;
-
-      if (canvassing) {
-        completedItem = inq.item_request.filter((item) => {
-          const canvassingItem = canvassing.canvassing_item.find((ci) => ci.catalogue_id === item.catalogue_id);
-
-          return canvassingItem && canvassingItem.canvassing_vendor && canvassingItem.canvassing_vendor.length > 0;
-        }).length;
-      }
-
-      return {
-        unique_id: inq.unique_id,
-        unique_code: inq.unique_code,
-        status: inq.status,
-
-        ref_code: canvassing?.unique_code ?? null,
-        ref_id: canvassing?.unique_id ?? null,
-
-        total_item: totalItem,
-        completed_item: completedItem,
-        progress: totalItem > 0 ? Number(((completedItem / totalItem) * 100).toFixed(2)) : 0,
-      };
-    });
-
-    await BaseResponse(res, 200, req.result_token, result, "Berhasil mengambil progress canvassing");
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
     });
   }
 });
