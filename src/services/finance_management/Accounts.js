@@ -104,6 +104,20 @@ export class ServiceAccounts {
       }
     }
 
+    if (data.parent_id) {
+      const findParent = await AccountsModel.findFirst({
+        where: {
+          code: data.parent_id,
+        },
+      });
+
+      if (!findParent) {
+        throw new Error("parent tidak ditemukan");
+      }
+
+      data.parent_id = findParent.unique_id;
+    }
+
     if (!data.unique_id) {
       const uid = await GenerateString();
       data.unique_id = uid;
