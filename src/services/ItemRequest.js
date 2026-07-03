@@ -126,6 +126,15 @@ export class ServicesItemRequest {
 
     try {
       if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+      if (data.catalogue_version) data.catalogue_version = +data.catalogue_version;
+      if (data.inventory_version) data.inventory_version = +data.inventory_version;
+      if (data.unit_version) data.unit_version = +data.unit_version;
+      if (data.inquiry_version) data.inquiry_version = +data.inquiry_version;
+      if (data.quantity) data.quantity = +data.quantity;
+      if (data.request_qty) data.request_qty = +data.request_qty;
+      if (data.approved_qty) data.approved_qty = +data.approved_qty;
+      if (data.rejected_qty) data.rejected_qty = +data.rejected_qty;
+      if (data.remaining_qty) data.remaining_qty = +data.remaining_qty;
 
       if (data.is_deleted && existingData) {
         const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
@@ -196,7 +205,7 @@ export class ServicesItemRequest {
 
         data.catalogue_id = data.catalogue_id || (await create.unique_id);
         data.catalogue_name = data.catalogue_name || (await create.name);
-        data.catalogue_version = +data.catalogue_version || (await create.version);
+        data.catalogue_version = +data.catalogue_version || (await +create.version);
       }
 
       // Handle unit insertion
