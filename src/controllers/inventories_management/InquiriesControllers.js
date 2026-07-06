@@ -312,6 +312,8 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
 
         const unit = row.getCell(headerMap["Unit"]).value;
 
+        const brand = row.getCell(headerMap["Brand"]).value;
+
         const description = row.getCell(headerMap["Deskripsi"]).value
           ? String(row.getCell(headerMap["Deskripsi"]).value).trim()
           : null;
@@ -361,6 +363,7 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
         result.push({
           catalogue_name: namaItem || null,
           sn: SerianNumber || null,
+          brand_name: brand || null,
           catalogue_description: description || null,
           request_qty: quantity || 0,
           remaining_qty: quantity || 0,
@@ -388,8 +391,6 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
         maxWait: 200000,
       },
     );
-
-    // throw new Error("stop");
 
     if (!upsert.success) throw new Error(upsert.message);
 

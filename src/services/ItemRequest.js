@@ -23,6 +23,8 @@ export class ServicesItemRequest {
   catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 0;
+  brand_name = "";
+  catalogue_description = "";
   inventory_id = "";
   inventory_version = 0;
   unit_id = "";
@@ -199,6 +201,7 @@ export class ServicesItemRequest {
           data.catalogue_id,
           data.catalogue_name,
           data.sn,
+          data.brand_name,
           data.catalogue_description,
           data.created_by,
           "item",
@@ -206,6 +209,7 @@ export class ServicesItemRequest {
         );
 
         delete data.catalogue_description;
+        delete data.brand_name;
 
         data.catalogue_id = data.catalogue_id || (await create.unique_id);
         data.catalogue_name = data.catalogue_name || (await create.name);
@@ -284,7 +288,7 @@ export class ServicesItemRequest {
   }
 
   // handle catalogue
-  async handleCatalogue(uid, catalogueName, sn, description, createdBy, type = "item", tx) {
+  async handleCatalogue(uid, catalogueName, sn, brand_name, description, createdBy, type = "item", tx) {
     var unique_id;
     if (uid) {
       unique_id = uid;
@@ -341,6 +345,10 @@ export class ServicesItemRequest {
 
     if (description) {
       dataCatalogue = { ...dataCatalogue, description };
+    }
+
+    if (brand_name) {
+      dataCatalogue = { ...dataCatalogue, brand_name };
     }
 
     const catalogue = new CatalogueExample(dataCatalogue);
