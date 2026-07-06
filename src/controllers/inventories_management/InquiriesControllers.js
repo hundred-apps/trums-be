@@ -115,14 +115,29 @@ InquiriesControllers.get(`/inquiries-read/:uid?`, VerifyToken(), async (req, res
 
 InquiriesControllers.get("/inquiries-progress", VerifyToken(), async (req, res) => {
   try {
-    const inquiries = await InquiriesModel.findMany({
-      where: {
-        type: "sales_inquiry",
-      },
-      include: {
-        item_request: true,
-      },
-    });
+    const offset = parseInt(req.query.offset) || 0;
+    const limit = parseInt(req.query.limit) || 10;
+
+    const [inquiries, totalCount] = await Promise.all([
+      InquiriesModel.findMany({
+        where: {
+          type: "sales_inquiry",
+        },
+        include: {
+          item_request: true,
+        },
+        skip: offset,
+        take: limit,
+        orderBy: {
+          created_at: "desc",
+        },
+      }),
+      InquiriesModel.count({
+        where: {
+          type: "sales_inquiry",
+        },
+      }),
+    ]);
 
     const canvassings = await CanvassingModel.findMany({
       include: {
@@ -163,7 +178,13 @@ InquiriesControllers.get("/inquiries-progress", VerifyToken(), async (req, res) 
       };
     });
 
-    await BaseResponse(res, 200, req.result_token, result, "Berhasil mengambil progress canvassing");
+    const extra = {
+      current_page: +offset,
+      total_page: Math.ceil(totalCount / limit),
+      total_data: totalCount,
+    };
+
+    await BaseResponse(res, 200, req.result_token, result, "Berhasil mengambil progress canvassing", true, extra);
   } catch (error) {
     res.status(500).json({
       success: false,
