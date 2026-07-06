@@ -7,6 +7,7 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
+import CataloguesModel from "../models/CataloguesModel";
 import ItemRequestModel from "../models/ItemRequestModel";
 import UnitsModel from "../models/UnitsModel";
 import { CatalogueExample } from "./Catalogues";
@@ -198,10 +199,13 @@ export class ServicesItemRequest {
           data.catalogue_id,
           data.catalogue_name,
           data.sn,
+          data.catalogue_description,
           data.created_by,
           "item",
           tx,
         );
+
+        delete data.catalogue_description;
 
         data.catalogue_id = data.catalogue_id || (await create.unique_id);
         data.catalogue_name = data.catalogue_name || (await create.name);
@@ -280,7 +284,7 @@ export class ServicesItemRequest {
   }
 
   // handle catalogue
-  async handleCatalogue(uid, catalogueName, sn, createdBy, type = "item", tx) {
+  async handleCatalogue(uid, catalogueName, sn, description, createdBy, type = "item", tx) {
     var unique_id;
     if (uid) {
       unique_id = uid;
@@ -297,6 +301,46 @@ export class ServicesItemRequest {
 
     if (sn) {
       dataCatalogue = { ...dataCatalogue, sn };
+
+      if (catalogueName) {
+        const findItem = await CataloguesModel.findFirst({
+          where: {
+            AND: [
+              {
+                name: catalogueName,
+              },
+              {
+                sn: sn,
+              },
+            ],
+          },
+        });
+
+        if (findItem) {
+          return findItem;
+        }
+      }
+    } else {
+      const findItem = await CataloguesModel.findFirst({
+        where: {
+          AND: [
+            {
+              name: catalogueName,
+            },
+            {
+              sn: null,
+            },
+          ],
+        },
+      });
+
+      if (findItem) {
+        return findItem;
+      }
+    }
+
+    if (description) {
+      dataCatalogue = { ...dataCatalogue, description };
     }
 
     const catalogue = new CatalogueExample(dataCatalogue);

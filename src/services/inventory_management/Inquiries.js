@@ -260,20 +260,13 @@ export class ServicesInquiries {
       if (!result) throw new Error(`Failed to upsert ${result}`);
 
       // handle item request
-      if (item_request?.length >= 1) {
-        for (const e of this.item_request) {
-          e.inquiry_id = dataInquiries.unique_id;
-          e.created_by = this.created_by;
-
-          if (e.catalogue_name) {
-            e.catalogue_name = e.catalogue_name;
-          }
-
-          if (e.unit_name) {
-            e.unit_name = e.unit_name;
-          }
-
-          await new ServicesItemRequest(e).upsert(tx);
+      if (this.item_request?.length) {
+        for (const item of this.item_request) {
+          await new ServicesItemRequest({
+            ...item,
+            inquiry_id: dataInquiries.unique_id,
+            created_by: this.created_by,
+          }).upsert(tx);
         }
       }
 

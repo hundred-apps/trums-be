@@ -11,6 +11,9 @@ import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { syncToElastic } from "../../helper/SycnElasticSearch";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
+import { DeleteFiles } from "../../libs/DeleteFiles";
+import path from "path";
+import ExcelJS from "exceljs";
 
 const InquiriesControllers = express.Router();
 
@@ -189,13 +192,6 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
   // =========================
   // Default value
   // =========================
-  if (!data.category) {
-    data.category = "penawaran";
-  }
-
-  if (!data.type) {
-    data.type = "in";
-  }
 
   // Inject ke data
   data = {
@@ -213,7 +209,7 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
       throw new Error("No file uploaded");
     }
 
-    const filePath = path.join(__dirname, "../../public/files/", excel.filename);
+    const filePath = path.join(__dirname, "../../../public/files/", excel.filename);
 
     const requiredHeaders = ["Item", "Serial Number", "Deskripsi", "Quantity", "Unit"];
 
@@ -275,21 +271,9 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
           continue;
         }
 
-        const partNumber = row.getCell(headerMap["Serial Number"]).value
+        const SerianNumber = row.getCell(headerMap["Serial Number"]).value
           ? String(row.getCell(headerMap["Serial Number"]).value).trim()
           : null;
-
-        if (!partNumber || String(partNumber).trim() === "") {
-          throw new Error(`Serial Number wajib di isi di ${worksheet.name}`);
-        }
-
-        const merk = row.getCell(headerMap["Deskripsi"]).value
-          ? String(row.getCell(headerMap["Deskripsi"]).value).trim()
-          : null;
-
-        if (!merk || String(merk).trim() === "") {
-          throw new Error(`merk wajib di isi di ${worksheet.name}`);
-        }
 
         const item = String(itemCell).trim();
 
@@ -300,14 +284,12 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
         const quantity = row.getCell(headerMap["Quantity"]).value
           ? String(row.getCell(headerMap["Quantity"]).value).trim()
           : null;
+
         if (!quantity || String(quantity).trim() === "") {
           throw new Error(`Quantity wajib di isi di ${worksheet.name}`);
         }
 
         const unit = row.getCell(headerMap["Unit"]).value;
-        if (!unit || String(unit).trim() === "") {
-          throw new Error(`Unit wajib di isi di ${worksheet.name}`);
-        }
 
         const description = row.getCell(headerMap["Deskripsi"]).value
           ? String(row.getCell(headerMap["Deskripsi"]).value).trim()
@@ -356,12 +338,11 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
         }
 
         result.push({
-          catalogue_brand_name: merk || null,
           catalogue_name: namaItem || null,
-          catalogue_sn: partNumber || null,
+          sn: SerianNumber || null,
           catalogue_description: description || null,
-          price: unit || null,
-          quantity: quantity || 0,
+          request_qty: quantity || 0,
+          remaining_qty: quantity || 0,
           unit_name: unit || null,
           ...(filesData.length && { files: filesData }),
         });
@@ -369,25 +350,25 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
     }
 
     if (result.length > 0) {
-      data = { ...data, pricetag_item: result };
+      data = { ...data, item_request: result };
     } else {
       throw new Error("Tidak ada data valid untuk diproses");
     }
 
-    console.log(JSON.stringify(data, null, 2));
+    // console.log(JSON.stringify(data, null, 2));
 
-    throw new Error("stop");
-
-    const Pricetag = await new ServicePriceTag(data);
+    const inquiries = new ServicesInquiries(data);
     const upsert = await ps.$transaction(
       async (tx) => {
-        return await Pricetag.upsert(tx);
+        return await inquiries.upsert(tx);
       },
       {
         timeout: 180000, // 3 menit
         maxWait: 200000,
       },
     );
+
+    // throw new Error("stop");
 
     if (!upsert.success) throw new Error(upsert.message);
 
