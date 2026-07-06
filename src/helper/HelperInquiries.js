@@ -127,6 +127,7 @@ export const RelationInquiries = async (existingData, reference) => {
     }
   }
 
+  // progress
   const canvassing = await getCanvassingBySourceDocument(existingData.unique_code);
   const {
     unique_id: _uid,

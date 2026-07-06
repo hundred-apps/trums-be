@@ -2,14 +2,24 @@ import CanvassingModel from "../models/scm/CanvassingModel";
 
 // Hitung progress 1 inquiry berdasarkan canvassing yang match
 export const calculateInquiryProgress = (inq, canvassing) => {
-  const totalItem = inq.item_request.length;
+  const itemRequests = inq?.item_request || [];
+  const totalItem = itemRequests.length;
   let completedItem = 0;
 
-  if (canvassing) {
-    completedItem = inq.item_request.filter((item) => {
-      const canvassingItem = canvassing.canvassing_item.find((ci) => ci.catalogue_id === item.catalogue_id);
-      return canvassingItem && canvassingItem.canvassing_vendor && canvassingItem.canvassing_vendor.length > 0;
-    }).length;
+  if (canvassing && totalItem > 0) {
+    // Bangun Set berisi catalogue_id yang sudah punya vendor (sekali saja, O(m))
+    const completedCatalogueIds = new Set(
+      canvassing.canvassing_item
+        .filter((ci) => ci.canvassing_vendor && ci.canvassing_vendor.length > 0)
+        .map((ci) => ci.catalogue_id),
+    );
+
+    // Loop sekali, lookup O(1) via Set (O(n))
+    for (const item of itemRequests) {
+      if (completedCatalogueIds.has(item.catalogue_id)) {
+        completedItem++;
+      }
+    }
   }
 
   return {
@@ -32,10 +42,16 @@ export const getCanvassingsBySourceDocuments = async (sourceDocuments) => {
     where: {
       source_document: { in: sourceDocuments },
     },
-    include: {
+    select: {
+      unique_id: true,
+      unique_code: true,
+      source_document: true,
       canvassing_item: {
-        include: {
-          canvassing_vendor: true,
+        select: {
+          catalogue_id: true,
+          canvassing_vendor: {
+            select: { id: true }, // cukup buat cek length > 0
+          },
         },
       },
     },
@@ -48,10 +64,16 @@ export const getCanvassingBySourceDocument = async (sourceDocument) => {
     where: {
       source_document: sourceDocument,
     },
-    include: {
+    select: {
+      unique_id: true,
+      unique_code: true,
+      source_document: true,
       canvassing_item: {
-        include: {
-          canvassing_vendor: true,
+        select: {
+          catalogue_id: true,
+          canvassing_vendor: {
+            select: { id: true },
+          },
         },
       },
     },
