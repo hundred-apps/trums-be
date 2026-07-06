@@ -1,9 +1,5 @@
 import TableConfig from "../config/TableConfig";
-import {
-  calculateInquiryProgress,
-  getCanvassingBySourceDocument,
-  getReferenceForInquiry,
-} from "../libs/ProgressInquiry";
+import { calculateInquiryProgress, getCanvassingBySourceDocument } from "../libs/ProgressInquiry";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import ItemRequestModel from "../models/ItemRequestModel";
 import ItemRequestTrailModel from "../models/ItemRequestTrailModel";
@@ -132,13 +128,13 @@ export const RelationInquiries = async (existingData, reference) => {
   }
 
   // progress
-  const refData = await getReferenceForInquiry(existingData);
+  const canvassing = await getCanvassingBySourceDocument(existingData.unique_code);
   const {
     unique_id: _uid,
     unique_code: _uc,
     status: _s,
     ...progressFields
-  } = calculateInquiryProgress(existingData, refData);
+  } = await calculateInquiryProgress(existingData, canvassing);
   // progressFields cuma berisi: ref_code, ref_id, total_item, completed_item, progress
 
   existingData.ref_code = progressFields.ref_code;
