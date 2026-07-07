@@ -355,6 +355,7 @@ export const SEARCH_QUERIES = {
       },
     },
   ],
+
   canvassing: (q) => [
     // Nomor canvassing exact
     {
@@ -396,14 +397,28 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Nama customer
+    // Nama customer - exact phrase prefix (biar "PT Bion" juga match cepat)
     {
-      match: {
-        "source.request_to.name": {
-          query: q,
-          operator: "and",
-          boost: 10,
-        },
+      bool: {
+        should: [
+          {
+            match: {
+              "source.request_to.name": {
+                query: q,
+                operator: "and",
+                boost: 10,
+              },
+            },
+          },
+          {
+            match_phrase_prefix: {
+              "source.request_to.name": {
+                query: q,
+                boost: 11,
+              },
+            },
+          },
+        ],
       },
     },
 
@@ -448,7 +463,7 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Fuzzy Search
+    // Fuzzy Search - HANYA dipakai kalau clause di atas semua tidak dapat cukup hasil
     {
       multi_match: {
         query: q,
@@ -462,10 +477,11 @@ export const SEARCH_QUERIES = {
           "description^2",
         ],
         fuzziness: "AUTO",
-        boost: 2,
+        boost: 1, // turunkan biar tidak dominan
       },
     },
   ],
+
   pricetag_item: (q) => [
     // Nama barang exact
     {
