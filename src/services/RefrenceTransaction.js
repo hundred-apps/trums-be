@@ -25,10 +25,8 @@ export class ServiceRefrenceTransaction {
   type = "";
   description = "";
   include = false;
-  allow_party = false;
   version = 0;
   created_by = "";
-  account_mappings = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -100,7 +98,7 @@ export class ServiceRefrenceTransaction {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { account_mappings, ...data } = this;
+    const { ...data } = this;
 
     data.version = +newVersion;
 
@@ -144,16 +142,6 @@ export class ServiceRefrenceTransaction {
 
     if (!result) {
       throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    if (account_mappings?.length > 0) {
-      for (const mapping of account_mappings) {
-        mapping.created_by = data.created_by;
-        mapping.reference = "adjustments_transaction";
-        mapping.reference_id = result.unique_id;
-
-        await new ServiceAccountMapping(mapping).upsert(tx);
-      }
     }
 
     // insert log

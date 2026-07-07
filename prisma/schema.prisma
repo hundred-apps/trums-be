@@ -97,7 +97,6 @@ model reference_transaction_adjustment {
   version            Int?                @default(1)
   type               reference_trx_type?
   include            Boolean?            @default(false)
-  allow_party        Boolean?            @default(false)
   description        String?             @db.Text()
   created_by         String?
   created_at         Int?

@@ -6,6 +6,7 @@ import cleanObject from "../libs/CleanObject";
 import AdjustmentsTransactionModel from "../models/AdjustmentsTransactionModel";
 import TableConfig from "../config/TableConfig";
 import { ServiceRefrenceTransaction } from "./RefrenceTransaction";
+import { ServiceAccountMapping } from "./AccountMapping";
 
 const model = AdjustmentsTransactionModel;
 const config = TableConfig["adjustments_transaction"];
@@ -22,6 +23,7 @@ export class ServiceAdjustmentsTransaction {
   version = 0;
   created_by = "";
   reference_transaction = [];
+  account_mappings = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -81,8 +83,11 @@ export class ServiceAdjustmentsTransaction {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { reference_transaction, ...data } = this;
+    const { reference_transaction, account_mappings, ...data } = this;
     data.version = +newVersion;
+
+    if (data.default_value) data.default_value = +data.default_value;
+    if (data.allow_party) data.allow_party = JSON.parse(data.allow_party);
 
     if (!data.unique_id) {
       const uid = await GenerateString();
@@ -120,6 +125,16 @@ export class ServiceAdjustmentsTransaction {
 
     if (!result) {
       throw new Error(`Failed to upsert  ${result}`);
+    }
+
+    if (account_mappings?.length > 0) {
+      for (const mapping of account_mappings) {
+        mapping.created_by = data.created_by;
+        mapping.reference = "adjustments_transaction";
+        mapping.reference_id = result.unique_id;
+
+        await new ServiceAccountMapping(mapping).upsert(tx);
+      }
     }
 
     if (reference_transaction && reference_transaction.length >= 1) {
