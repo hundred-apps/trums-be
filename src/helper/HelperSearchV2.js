@@ -357,72 +357,20 @@ export const SEARCH_QUERIES = {
   ],
 
   canvassing: (q) => [
-    // Nomor canvassing exact
-    {
-      term: {
-        "unique_code.keyword": {
-          value: q,
-          boost: 20,
-        },
-      },
-    },
+    { term: { "unique_code.keyword": { value: q, boost: 20 } } },
+    { match_phrase_prefix: { unique_code: { query: q, boost: 15 } } },
+    { term: { "source_document.keyword": { value: q, boost: 18 } } },
+    { match_phrase_prefix: { source_document: { query: q, boost: 12 } } },
 
-    // Nomor canvassing prefix
     {
-      match_phrase_prefix: {
-        unique_code: {
+      match: {
+        "source.request_to.name": {
           query: q,
-          boost: 15,
+          operator: "and",
+          boost: 10,
         },
       },
     },
-
-    // Source document exact
-    {
-      term: {
-        "source_document.keyword": {
-          value: q,
-          boost: 18,
-        },
-      },
-    },
-
-    // Source document prefix
-    {
-      match_phrase_prefix: {
-        source_document: {
-          query: q,
-          boost: 12,
-        },
-      },
-    },
-
-    // Nama customer - exact phrase prefix (biar "PT Bion" juga match cepat)
-    {
-      bool: {
-        should: [
-          {
-            match: {
-              "source.request_to.name": {
-                query: q,
-                operator: "and",
-                boost: 10,
-              },
-            },
-          },
-          {
-            match_phrase_prefix: {
-              "source.request_to.name": {
-                query: q,
-                boost: 11,
-              },
-            },
-          },
-        ],
-      },
-    },
-
-    // PIC / Request By
     {
       match: {
         "source.request_by.name": {
@@ -432,38 +380,27 @@ export const SEARCH_QUERIES = {
         },
       },
     },
-
-    // Nomor telepon customer
     {
       match: {
         "source.request_to.phone": {
           query: q,
+          operator: "and", // biar gak kepecah token juga
           boost: 7,
         },
       },
     },
+    { term: { "status.keyword": { value: q, boost: 6 } } },
 
-    // Status
-    {
-      term: {
-        "status.keyword": {
-          value: q,
-          boost: 6,
-        },
-      },
-    },
-
-    // Description
     {
       match: {
         description: {
           query: q,
+          operator: "and", // <-- FIX #1
           boost: 3,
         },
       },
     },
 
-    // Fuzzy Search - HANYA dipakai kalau clause di atas semua tidak dapat cukup hasil
     {
       multi_match: {
         query: q,
@@ -477,7 +414,8 @@ export const SEARCH_QUERIES = {
           "description^2",
         ],
         fuzziness: "AUTO",
-        boost: 1, // turunkan biar tidak dominan
+        operator: "and", // <-- FIX #2
+        boost: 2,
       },
     },
   ],
