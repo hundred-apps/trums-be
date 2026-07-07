@@ -24,7 +24,8 @@ export class ServiceRefrenceTransaction {
   party_id = ""; // relasi tapi dynamic seperti refrence
   type = "";
   description = "";
-  include = true;
+  include = false;
+  allow_party = false;
   version = 0;
   created_by = "";
   account_mappings = [];
