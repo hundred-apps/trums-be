@@ -23,7 +23,7 @@ export const calculateInquiryProgress = (inq, canvassing, pricetag) => {
 
   const isQuotation = inq?.status === "quotation";
   // Kalau quotation & pricetag ketemu, pakai ref dari pricetag. Selain itu, dari canvassing.
-  const refSource = isQuotation && pricetag ? pricetag : canvassing;
+  const refSource = isQuotation ? pricetag : canvassing;
 
   return {
     unique_id: inq.unique_id,
