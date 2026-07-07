@@ -100,12 +100,12 @@ export class ServiceAccountMapping {
       if (this.reference === "catalogues") {
         const findCatalogue = await validateEntity(tx, "catalogues", this.reference_id, "catalogue");
       } else if (this.reference === "adjustments_transaction") {
-        const findCatalogue = await validateEntity(
-          tx,
-          "adjustments_transaction",
-          this.reference_id,
-          "adjustments_transaction",
-        );
+        // const findCatalogue = await validateEntity(
+        //   tx,
+        //   "adjustments_transaction",
+        //   this.reference_id,
+        //   "adjustments_transaction",
+        // );
       }
     }
 

@@ -146,6 +146,8 @@ export const RelationInquiries = async (existingData, reference) => {
   existingData.total_item = progressFields.total_item;
   existingData.completed_item = progressFields.completed_item;
   existingData.progress = progressFields.progress;
+
+  await StatusInquiries(existingData);
 };
 
 export const GetCanvassingInquiries = async (existingData, reference) => {

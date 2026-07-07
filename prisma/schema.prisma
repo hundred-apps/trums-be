@@ -625,6 +625,7 @@ model bank_accounts {
   unique_id      String? @unique @db.VarChar(255)
   bank_id        String?
   bank_name      String?
+  account_id     String?
   account_name   String?
   account_number String?
   created_at     Int
@@ -634,6 +635,7 @@ model bank_accounts {
 
   people              people?               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   banks               banks?                @relation(fields: [bank_id], references: [unique_id], onDelete: Cascade)
+  account             accounts?             @relation(fields: [account_id], references: [unique_id], onDelete: Cascade)
   payment             payment[]
   invoices            invoices[]
   transactions        transactions[]
@@ -2229,6 +2231,7 @@ model accounts {
   transactions      transactions[]      @relation("accounts_to")
   account_mappings  account_mappings[]
   transaction_items transaction_items[]
+  bank_accounts     bank_accounts[]
 }
 
 enum type_accounts_finance {

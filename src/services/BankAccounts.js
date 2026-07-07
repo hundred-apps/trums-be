@@ -14,6 +14,7 @@ export class ServiceBankAccounts {
   unique_id = "";
   bank_id = "";
   bank_name = "";
+  account_id = "";
   account_name = "";
   account_number = "";
   created_by = "";
@@ -85,6 +86,15 @@ export class ServiceBankAccounts {
     if (!this.unique_id) {
       const uid = await GenerateString();
       this.unique_id = uid;
+    }
+
+    if (!existingData) {
+      if (this.account_id) {
+        const findAccount = await validateEntity(tx, "accounts", this.account_id, "account ");
+
+        this.account_name = this.account_name ? this.account_name : findAccount.name;
+        this.account_number = this.account_number ? this.account_number : findAccount.code;
+      }
     }
 
     // Handle banks insertion

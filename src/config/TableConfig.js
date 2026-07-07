@@ -840,6 +840,7 @@ const TableConfig = {
     model: BankAccountsModel,
     includes: {
       banks: true,
+      account: true,
       payment: true,
       invoices: true,
       transactions: true,
@@ -2278,6 +2279,7 @@ const TableConfig = {
       },
       invoices: true,
       transction: true,
+      bank_accounts: true,
       parent: true,
       children: true,
       people: {
