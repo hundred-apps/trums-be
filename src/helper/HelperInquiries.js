@@ -132,14 +132,14 @@ export const RelationInquiries = async (existingData, reference) => {
   }
 
   // progress
-  const refData = await getReferenceForInquiry(existingData);
+  const { canvassing, pricetag } = await getReferenceForInquiry(existingData);
+
   const {
     unique_id: _uid,
     unique_code: _uc,
     status: _s,
     ...progressFields
-  } = calculateInquiryProgress(existingData, refData);
-  // progressFields cuma berisi: ref_code, ref_id, total_item, completed_item, progress
+  } = calculateInquiryProgress(existingData, canvassing, pricetag);
 
   existingData.ref_code = progressFields.ref_code;
   existingData.ref_id = progressFields.ref_id;

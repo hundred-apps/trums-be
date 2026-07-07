@@ -1,18 +1,17 @@
 import PriceTagModel from "../models/PricetagModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 
-// Hitung progress 1 inquiry berdasarkan canvassing ATAU pricetag (tergantung status)
-export const calculateInquiryProgress = (inq, refData) => {
+// Hitung progress 1 inquiry — progress selalu dari canvassing, ref_code/ref_id bisa dari pricetag kalau quotation
+export const calculateInquiryProgress = (inq, canvassing, pricetag) => {
   const itemRequests = inq?.item_request || [];
   const totalItem = itemRequests.length;
   let completedItem = 0;
 
-  const isQuotation = inq?.status === "quotation";
-  const refItems = isQuotation ? refData?.pricetag_item : refData?.canvassing_item;
-
-  if (refData && refItems && totalItem > 0) {
+  if (canvassing && totalItem > 0) {
     const completedCatalogueIds = new Set(
-      refItems.filter((ri) => ri.canvassing_vendor && ri.canvassing_vendor.length > 0).map((ri) => ri.catalogue_id),
+      canvassing.canvassing_item
+        .filter((ci) => ci.canvassing_vendor && ci.canvassing_vendor.length > 0)
+        .map((ci) => ci.catalogue_id),
     );
 
     for (const item of itemRequests) {
@@ -22,13 +21,17 @@ export const calculateInquiryProgress = (inq, refData) => {
     }
   }
 
+  const isQuotation = inq?.status === "quotation";
+  // Kalau quotation & pricetag ketemu, pakai ref dari pricetag. Selain itu, dari canvassing.
+  const refSource = isQuotation && pricetag ? pricetag : canvassing;
+
   return {
     unique_id: inq.unique_id,
     unique_code: inq.unique_code,
     status: inq.status,
 
-    ref_code: refData?.unique_code ?? null,
-    ref_id: refData?.unique_id ?? null,
+    ref_code: refSource?.unique_code ?? null,
+    ref_id: refSource?.unique_id ?? null,
 
     total_item: totalItem,
     completed_item: completedItem,
@@ -36,92 +39,60 @@ export const calculateInquiryProgress = (inq, refData) => {
   };
 };
 
-// Fetch reference data (canvassing atau pricetag) untuk banyak inquiry sekaligus
+// Fetch canvassing + pricetag untuk banyak inquiry sekaligus (list/pagination)
 export const getReferencesForInquiries = async (inquiries) => {
-  const quotationInquiries = inquiries.filter((inq) => inq.status === "quotation");
-  const otherInquiries = inquiries.filter((inq) => inq.status !== "quotation");
+  const sourceDocuments = inquiries.map((inq) => inq.unique_code);
 
-  const sourceDocuments = otherInquiries.map((inq) => inq.unique_code);
-  const referenceIds = quotationInquiries.map((inq) => inq.unique_id);
+  const canvassings = await CanvassingModel.findMany({
+    where: {
+      source_document: { in: sourceDocuments },
+    },
+    select: {
+      unique_id: true,
+      unique_code: true,
+      source_document: true,
+      canvassing_item: {
+        select: {
+          catalogue_id: true,
+          canvassing_vendor: {
+            select: { id: true },
+          },
+        },
+      },
+    },
+  });
 
-  const [canvassings, pricetags] = await Promise.all([
-    sourceDocuments.length > 0
-      ? CanvassingModel.findMany({
+  // Ambil pricetag berdasarkan reference_id = canvassing.unique_id (bukan inquiry.unique_id)
+  const canvassingIds = canvassings.map((c) => c.unique_id);
+
+  const pricetags =
+    canvassingIds.length > 0
+      ? await PriceTagModel.findMany({
           where: {
-            source_document: { in: sourceDocuments },
-          },
-          select: {
-            unique_id: true,
-            unique_code: true,
-            source_document: true,
-            canvassing_item: {
-              select: {
-                catalogue_id: true,
-                canvassing_vendor: {
-                  select: { id: true },
-                },
-              },
-            },
-          },
-        })
-      : [],
-    referenceIds.length > 0
-      ? PriceTagModel.findMany({
-          where: {
-            reference_id: { in: referenceIds },
+            reference_id: { in: canvassingIds },
           },
           select: {
             unique_id: true,
             unique_code: true,
             reference_id: true,
-            pricetag_item: {
-              select: {
-                catalogue_id: true,
-                canvassing_vendor: {
-                  select: { id: true },
-                },
-              },
-            },
           },
         })
-      : [],
-  ]);
+      : [];
 
   return { canvassings, pricetags };
 };
 
-// Ambil reference yang cocok untuk 1 inquiry, dari kumpulan canvassings & pricetags
-export const findReferenceForInquiry = (inq, canvassings, pricetags) => {
-  if (inq.status === "quotation") {
-    return pricetags.find((p) => p.reference_id === inq.unique_id) ?? null;
-  }
-  return canvassings.find((c) => c.source_document === inq.unique_code) ?? null;
+// Ambil canvassing & pricetag yang cocok untuk 1 inquiry
+export const findReferencesForInquiry = (inq, canvassings, pricetags) => {
+  const canvassing = canvassings.find((c) => c.source_document === inq.unique_code) ?? null;
+  const pricetag = canvassing ? (pricetags.find((p) => p.reference_id === canvassing.unique_id) ?? null) : null;
+
+  return { canvassing, pricetag };
 };
 
-// Fetch reference untuk 1 inquiry saja (dipakai di detail, lebih ringan)
+// Fetch canvassing + pricetag untuk 1 inquiry saja (dipakai di detail)
 export const getReferenceForInquiry = async (inq) => {
-  if (inq.status === "quotation") {
-    return PriceTagModel.findFirst({
-      where: {
-        reference_id: inq.unique_id,
-      },
-      select: {
-        unique_id: true,
-        unique_code: true,
-        reference_id: true,
-        pricetag_item: {
-          select: {
-            catalogue_id: true,
-            canvassing_vendor: {
-              select: { id: true },
-            },
-          },
-        },
-      },
-    });
-  }
-
-  return CanvassingModel.findFirst({
+  const canvassing = await CanvassingModel.findFirst({
     where: {
       source_document: inq.unique_code,
     },
@@ -139,4 +110,20 @@ export const getReferenceForInquiry = async (inq) => {
       },
     },
   });
+
+  let pricetag = null;
+  if (inq.status === "quotation" && canvassing) {
+    pricetag = await PriceTagModel.findFirst({
+      where: {
+        reference_id: canvassing.unique_id,
+      },
+      select: {
+        unique_id: true,
+        unique_code: true,
+        reference_id: true,
+      },
+    });
+  }
+
+  return { canvassing, pricetag };
 };
