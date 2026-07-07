@@ -1484,10 +1484,17 @@ export const buildSearchV2Query = ({ table, q, column }) => {
             filters.push({ terms: { [field]: value } });
           }
         } else if (value && typeof value === "object") {
-          // khusus canvassing: field "inquiries" di-mapping jadi "source"
           const mappedField = table === "canvassing" && field === "inquiries" ? "source" : field;
 
-          // field relasi (nested object), masing-masing sub-field arraynya juga
+          // operator style: { in: [...] }
+          if (Array.isArray(value.in)) {
+            if (value.in.length) {
+              filters.push({ terms: { [mappedField]: value.in } });
+            }
+            continue; // atau lanjut ke iterasi berikutnya
+          }
+
+          // nested relation style: { source: [...] }
           for (const [subField, subValue] of Object.entries(value)) {
             if (Array.isArray(subValue) && subValue.length) {
               filters.push({ terms: { [`${mappedField}.${subField}`]: subValue } });
