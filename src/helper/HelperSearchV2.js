@@ -357,11 +357,47 @@ export const SEARCH_QUERIES = {
   ],
 
   canvassing: (q) => [
-    { term: { "unique_code.keyword": { value: q, boost: 20 } } },
-    { match_phrase_prefix: { unique_code: { query: q, boost: 15 } } },
-    { term: { "source_document.keyword": { value: q, boost: 18 } } },
-    { match_phrase_prefix: { source_document: { query: q, boost: 12 } } },
+    // Nomor canvassing exact
+    {
+      term: {
+        "unique_code.keyword": {
+          value: q,
+          boost: 20,
+        },
+      },
+    },
 
+    // Nomor canvassing prefix
+    {
+      match_phrase_prefix: {
+        unique_code: {
+          query: q,
+          boost: 15,
+        },
+      },
+    },
+
+    // Source document exact
+    {
+      term: {
+        "source_document.keyword": {
+          value: q,
+          boost: 18,
+        },
+      },
+    },
+
+    // Source document prefix
+    {
+      match_phrase_prefix: {
+        source_document: {
+          query: q,
+          boost: 12,
+        },
+      },
+    },
+
+    // Nama customer - exact/whole-word match
     {
       match: {
         "source.request_to.name": {
@@ -371,6 +407,18 @@ export const SEARCH_QUERIES = {
         },
       },
     },
+
+    // Nama customer - prefix match (biar "bio" nemu "Bionesia")
+    {
+      match_phrase_prefix: {
+        "source.request_to.name": {
+          query: q,
+          boost: 9,
+        },
+      },
+    },
+
+    // PIC / Request By - exact/whole-word match
     {
       match: {
         "source.request_by.name": {
@@ -380,27 +428,50 @@ export const SEARCH_QUERIES = {
         },
       },
     },
+
+    // PIC / Request By - prefix match
     {
-      match: {
-        "source.request_to.phone": {
+      match_phrase_prefix: {
+        "source.request_by.name": {
           query: q,
-          operator: "and", // biar gak kepecah token juga
           boost: 7,
         },
       },
     },
-    { term: { "status.keyword": { value: q, boost: 6 } } },
 
+    // Nomor telepon customer
+    {
+      match: {
+        "source.request_to.phone": {
+          query: q,
+          operator: "and",
+          boost: 7,
+        },
+      },
+    },
+
+    // Status
+    {
+      term: {
+        "status.keyword": {
+          value: q,
+          boost: 6,
+        },
+      },
+    },
+
+    // Description
     {
       match: {
         description: {
           query: q,
-          operator: "and", // <-- FIX #1
+          operator: "and",
           boost: 3,
         },
       },
     },
 
+    // Fuzzy Search
     {
       multi_match: {
         query: q,
@@ -414,7 +485,7 @@ export const SEARCH_QUERIES = {
           "description^2",
         ],
         fuzziness: "AUTO",
-        operator: "and", // <-- FIX #2
+        operator: "and",
         boost: 2,
       },
     },
