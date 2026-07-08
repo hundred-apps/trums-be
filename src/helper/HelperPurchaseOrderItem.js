@@ -78,18 +78,18 @@ export const getPurchaseOrderItemStatus = async (item) => {
   const movementItemsIn = movementItemIds.length
     ? await InventoriyMovementItemModel.findMany({
         where: { unique_id: { in: movementItemIds } },
-        include: { movement: true },
+        include: { inventory_movement: true },
       })
     : [];
 
-  const inMovements = movementItemsIn.filter((mi) => mi.movement?.type === "in");
+  const inMovements = movementItemsIn.filter((mi) => mi.inventory_movement?.type === "in");
 
   if (inMovements.length === 0) {
     item.status = "Menunggu Barang Diterima Dari Vendor";
     return item;
   }
 
-  const maxStatusDone = inMovements.some((mi) => mi.movement.status === "done");
+  const maxStatusDone = inMovements.some((mi) => mi.inventory_movement.status === "done");
   const maxCheckinQty = Math.max(0, ...inMovements.map((mi) => mi.quantity ?? 0));
   const maxRequestQty = Math.max(0, ...checkinItemRequests.map((ir) => ir.request_qty ?? 0));
 
@@ -98,7 +98,7 @@ export const getPurchaseOrderItemStatus = async (item) => {
     return item;
   }
 
-  // 7. Delivery (barang keluar) dari item_request awal
+  // 7. Delivery (barang keluar) dari item_request awal (yg match SO + catalogue)
   const itemRequestIds = itemRequests.map((ir) => ir.unique_id);
 
   const deliveryTrails = itemRequestIds.length
@@ -113,13 +113,13 @@ export const getPurchaseOrderItemStatus = async (item) => {
   const deliveryMovementItemIds = deliveryTrails.map((t) => t.reference_id);
 
   const deliveryMovementItems = deliveryMovementItemIds.length
-    ? await InventoryMovementItemModel.findMany({
+    ? await InventoriyMovementItemModel.findMany({
         where: { unique_id: { in: deliveryMovementItemIds } },
-        include: { movement: true },
+        include: { inventory_movement: true },
       })
     : [];
 
-  const outMovements = deliveryMovementItems.filter((mi) => mi.movement?.type === "out");
+  const outMovements = deliveryMovementItems.filter((mi) => mi.inventory_movement?.type === "out");
 
   const qtyDelivery = outMovements.reduce((sum, mi) => sum + (mi.quantity ?? 0), 0);
 
