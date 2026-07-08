@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { getReferencePricetagItem } from "../../helper/HelperPricetagItem";
+import { getPurchaseOrderItemStatus } from "../../helper/HelperPurchaseOrderItem";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
@@ -88,6 +89,8 @@ export class HandlePurchaseOrderItem {
       return existingData;
     }
 
+    const cekStatus = await getPurchaseOrderItemStatus(existingData);
+
     if (existingData?.pricetag_item?.reference_id) {
       await getReferencePricetagItem(existingData.pricetag_item);
     }
@@ -110,6 +113,12 @@ export class HandlePurchaseOrderItem {
       take: parseInt(limit),
       include: config.includes,
     });
+
+    if (get && get.length > 0) {
+      for (const existingData of get) {
+        const cekStatus = await getPurchaseOrderItemStatus(existingData);
+      }
+    }
 
     return {
       current_page: parseInt(page),
