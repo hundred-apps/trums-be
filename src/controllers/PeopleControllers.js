@@ -56,7 +56,7 @@ PeopleControllers.post(`/people-create`, UploadFile.any("photo"), async (req, re
       // if (m) {
       //   (itemFiles[m[1]] ??= []).push(f);
 
-      //   continue;
+      //   continue
       // }
     }
 

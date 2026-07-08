@@ -319,6 +319,7 @@ export class ServicesPeople {
         include: config.includes,
       });
 
+      // photo ttd
       if (photo) {
         for (const e of photo) {
           if (e.type !== null) {

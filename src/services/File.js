@@ -19,6 +19,7 @@ export class FileHandler {
   async upload(tx, reference) {
     if (!this.file) return null;
 
+    // data
     const data = {
       reference: reference,
       reference_id: this.createdBy,
