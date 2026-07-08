@@ -112,8 +112,9 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
           upsert.message.requester = data.created_by;
 
           await GetInquirySource(upsert.message);
+          const status = data.status.trim();
 
-          if (data.status === "canvassing") {
+          if (status === "canvassing") {
             if (data.canvassing_items && data.canvassing_items.length > 0) {
               const result = [];
 
@@ -147,13 +148,13 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
                 }
               }
             }
-          } else if (data.status === "pending_approval_rab") {
+          } else if (status === "pending_approval_rab") {
             await sendWhatsappNotification("pending_approval_rab", upsert.message);
-          } else if (data.status === "pending_approval") {
+          } else if (status === "pending_approval") {
             await sendWhatsappNotification("pending_approval", upsert.message);
-          } else if (data.status === "done") {
+          } else if (status === "done") {
             await sendWhatsappNotification("rab_done", upsert.message);
-          } else if (data.status === "cancel") {
+          } else if (status === "cancel") {
             await sendWhatsappNotification("rab_cancel", upsert.message);
           }
 
