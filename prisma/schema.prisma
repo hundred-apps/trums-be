@@ -511,13 +511,14 @@ model contacts {
 }
 
 model units {
-  id         Int     @id @default(autoincrement())
-  unique_id  String  @unique @db.VarChar(255)
+  id         Int      @id @default(autoincrement())
+  unique_id  String   @unique @db.VarChar(255)
   name       String?
+  is_active  Boolean? @default(false)
   created_at Int
   created_by String? //relasi ke people
   updated_at Int
-  version    Int     @default(1)
+  version    Int      @default(1)
 
   people                   people?                   @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventories              inventories[]

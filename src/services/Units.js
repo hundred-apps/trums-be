@@ -10,7 +10,7 @@ const config = TableConfig["units"];
 
 export class ServicesUnits {
   unique_id = "";
-  date = 0;
+  is_active = false;
   name = "";
   created_by = "";
 
@@ -76,22 +76,23 @@ export class ServicesUnits {
 
     if (!existingData) {
       if (!this.name) throw new Error(`unit error : name harus di isi`);
+      if (!this.is_active) this.is_active = true;
     }
 
-    if (this.name) {
-      const findFirst = await tx.units.findFirst({
-        where: {
-          name: this.name,
-        },
-      });
+    // if (this.name) {
+    //   const findFirst = await tx.units.findFirst({
+    //     where: {
+    //       name: this.name,
+    //     },
+    //   });
 
-      if (findFirst) {
-        return {
-          success: true,
-          message: findFirst,
-        };
-      }
-    }
+    //   if (findFirst) {
+    //     return {
+    //       success: true,
+    //       message: findFirst,
+    //     };
+    //   }
+    // }
 
     if (this.name) this.name = this.name.toLowerCase();
 
