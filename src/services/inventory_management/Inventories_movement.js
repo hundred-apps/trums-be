@@ -280,7 +280,11 @@ export class ServicesInventoryMovement {
                 findMoveItem,
               });
 
-              inventoryData.quantity = quantityAdjustment;
+              if (data.status === "delivery" && data.type === "out") {
+                inventoryData.quantity = quantityAdjustment;
+              } else if (data.status === "done" && data.type === "in") {
+                inventoryData.quantity = quantityAdjustment;
+              }
 
               const Inventories = await new ServicesInventories(inventoryData);
 
