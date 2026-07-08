@@ -1,5 +1,5 @@
 import TableConfig from "../../config/TableConfig";
-import { HelperDeleteFiles } from "../../helper/HelperFiles";
+import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { menuPeople } from "../../helper/HelperPeople";
 import { InsertPeopleDevices } from "../../helper/HelperPeopleDevices";
 import cleanObject from "../../libs/CleanObject";
@@ -253,20 +253,25 @@ export class ServicesPeople {
     try {
       // Upload file jika ada
       if (photo) {
-        const previousData = await this.getGid();
+        for (const e of photo) {
+          if (e.type === null) {
+            const previousData = await this.getGid();
 
-        const fileHandler = new FileHandler({ file: photo, createdBy: previousData.unique_id });
+            const fileHandler = new FileHandler({ file: e, createdBy: previousData.unique_id });
 
-        // Upload file baru
-        const newFile = await fileHandler.upload(tx, "people");
-        uploadedFileId = newFile; // simpan untuk rollback jika gagal
+            // Upload file baru
+            const newFile = await fileHandler.upload(tx, "people");
+            uploadedFileId = newFile; // simpan untuk rollback jika gagal
 
-        // Hapus file lama
-        await fileHandler.deletePreviousFile(tx, previousData);
+            // Hapus file lama
+            await fileHandler.deletePreviousFile(tx, previousData);
 
-        dataWithoutPhoto.file_id = newFile.unique_id;
-        this.file_id = newFile.unique_id;
-        delete this.photo;
+            dataWithoutPhoto.file_id = newFile.unique_id;
+            this.file_id = newFile.unique_id;
+          }
+        }
+
+        // delete this.photo;
       }
 
       if (!existingData.unique_id && !dataWithoutPhoto.unique_id) {
@@ -313,6 +318,14 @@ export class ServicesPeople {
         },
         include: config.includes,
       });
+
+      if (photo) {
+        for (const e of photo) {
+          if (e.type !== null) {
+            const createFiles = await HelperInsertFiles(tx, [e], result, "people", e.type);
+          }
+        }
+      }
 
       // handle contact
       if (contacts) {

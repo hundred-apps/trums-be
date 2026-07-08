@@ -23,8 +23,8 @@ export class FileHandler {
       reference: reference,
       reference_id: this.createdBy,
       filename: this.file.filename,
-      filename_original: this.file.filename_original,
-      mime_type: this.file.mime_type,
+      filename_original: this.file.originalname,
+      mime_type: this.file.mimetype,
       image_path: "/files",
     };
 
@@ -43,7 +43,9 @@ export class FileHandler {
     }
 
     const deleteImage = await tx.files.delete({
-      where: { unique_id: previousFile.file_id },
+      where: {
+        unique_id: find.unique_id,
+      },
     });
 
     if (!deleteImage) throw new Error("Error deleting files");

@@ -17,26 +17,50 @@ import ContactModel from "../models/ContactModel";
 const PeopleControllers = express.Router();
 
 // create
-PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req, res) => {
-  const file = await req.file;
+PeopleControllers.post(`/people-create`, UploadFile.any("photo"), async (req, res) => {
+  const files = await req.files;
+
+  let savedFiles = files;
 
   try {
     var data = await req.body;
 
-    if (file) {
-      const generateDate = await GenerateDate();
+    const rootFiles = []; // files[i]
+    // const itemFiles = []; // files[i]
+    for (const f of files) {
+      const index = rootFiles.length;
 
-      const dataPhoto = {
-        unique_id: file.filename.split(".")[0],
-        filename: file.filename,
-        filename_original: file.originalname,
-        mime_type: file.mimetype,
-        image_path: "/files",
-        created_at: generateDate,
-      };
+      let m;
 
-      data = { ...data, photo: dataPhoto };
+      if (f.fieldname === "photo") {
+        rootFiles.push({
+          ...f,
+          type: req.body.photo?.[index]?.type || null,
+        });
+        continue;
+      }
+
+      m = f.fieldname.match(/^photo\[(\d+)\]$/);
+      if (m) {
+        const index = Number(m[1]);
+
+        rootFiles[index] = {
+          ...f,
+          type: req.body.photo?.[index]?.type || null,
+        };
+        continue;
+      }
+
+      // ✅ inspection_item[i][files]
+      // m = f.fieldname.match(/^inspection_item\[(\d+)\]\[files\]$/);
+      // if (m) {
+      //   (itemFiles[m[1]] ??= []).push(f);
+
+      //   continue;
+      // }
     }
+
+    data.photo = rootFiles;
 
     const result = await ps.$transaction(async (tx) => {
       const create = await new ServicesPeople(data).upsert(tx);
@@ -94,9 +118,12 @@ PeopleControllers.post(`/people-create`, UploadFile.single("photo"), async (req,
       token: result.token,
     });
   } catch (error) {
-    if (file) {
-      await DeleteFiles(file.filename);
+    if (savedFiles && savedFiles?.length >= 1) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
     }
+
     res.status(500).json({
       success: false,
       message: error.message,

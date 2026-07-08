@@ -1047,7 +1047,7 @@ model people {
 
   user_permissions                 user_permissions[]
   // created_menu                     user_permissions[]                 @relation("created_menu")
-  photo                            files?                             @relation(fields: [file_id], references: [unique_id], onDelete: Cascade)
+  photo                            files?                             @relation(fields: [file_id], references: [unique_id], onDelete: SetNull)
   position                         positions?                         @relation(fields: [position_id], references: [unique_id], onDelete: Cascade)
   departement                      departements?                      @relation("departement_people", fields: [departement_id], references: [unique_id], onDelete: Cascade)
   parent_people                    people?                            @relation("parent_menu", fields: [created_by], references: [unique_id], onDelete: Cascade)
