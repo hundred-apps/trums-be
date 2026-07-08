@@ -107,6 +107,7 @@ PeopleControllers.post(`/people-create`, UploadFile.any("photo"), async (req, re
       create.message.contact = contact;
 
       delete create.message.contacts;
+      delete create.message.user_permissions;
 
       return create;
     });
