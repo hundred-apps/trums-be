@@ -1,6 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
-import { menuPeople } from "../../helper/HelperPeople";
+import { FindFilesPeople, menuPeople } from "../../helper/HelperPeople";
 import { InsertPeopleDevices } from "../../helper/HelperPeopleDevices";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -83,6 +83,8 @@ export class ServicesPeople {
     });
 
     for (const element of data) {
+      await FindFilesPeople(element);
+
       this.processData(element);
     }
 
@@ -120,6 +122,8 @@ export class ServicesPeople {
     if (!existingData) {
       return false;
     }
+
+    await FindFilesPeople(existingData);
 
     return this.processData(existingData, false);
   }

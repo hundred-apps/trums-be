@@ -18,6 +18,7 @@ import { getReferencePricetagItem } from "./HelperPricetagItem";
 import { findReferenceAccountMapping } from "./HelperAccountMapping";
 import { findReferenceTransactionItemReference } from "./HelperTransactionItemReference";
 import { RelationTransactionItem } from "./HelperTransactionItem";
+import { FindFilesPeople } from "./HelperPeople";
 
 const file = [
   "people",
@@ -224,6 +225,13 @@ export const HelperRelation = async (data, table, reference) => {
         }
       }
     }
+    // else if (table === "people") {
+    //   for (const item of data) {
+    //     for (const existingData of item) {
+    //       await FindFilesPeople(existingData);
+    //     }
+    //   }
+    // }
   }
 };
 

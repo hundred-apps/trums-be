@@ -1,3 +1,4 @@
+import FilesModel from "../models/FilesModel";
 import MenuModel from "../models/MenuModel";
 
 function buildMenuTree(data) {
@@ -44,7 +45,7 @@ export const menuPeople = async (existingData) => {
 
   // 1️⃣ Cek apakah user punya permission "superuser"
   const hasMasterPermission = existingData.user_permissions?.some(
-    (perm) => perm.permission?.permission_name === "superuser"
+    (perm) => perm.permission?.permission_name === "superuser",
   );
 
   if (hasMasterPermission) {
@@ -118,4 +119,22 @@ export const menuPeople = async (existingData) => {
       return orderA - orderB;
     });
   }
+};
+
+export const FindFilesPeople = async (existingData) => {
+  let files = [];
+
+  const findFiles = await FilesModel.findMany({
+    where: {
+      reference: "people",
+      reference_id: existingData.unique_id,
+      type: {
+        not: null,
+      },
+    },
+  });
+
+  if (findFiles?.length > 0) files = findFiles;
+
+  existingData.files = await files;
 };
