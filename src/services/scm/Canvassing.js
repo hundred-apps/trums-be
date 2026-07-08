@@ -1,6 +1,7 @@
 import TableConfig from "../../config/TableConfig";
 import { CanvassingRelation, GetInquirySource } from "../../helper/HelperCanvassing";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
+import { FindFilesPeople } from "../../helper/HelperPeople";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -9,6 +10,7 @@ import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { validateEntity } from "../../libs/ValidityEntity";
 import ContactModel from "../../models/ContactModel";
 import InquiriesModel from "../../models/inventory_management/InquiriesModel";
+import LogModel from "../../models/LogModel";
 import ps from "../../models/PrismaModel";
 import CanvassingModel from "../../models/scm/CanvassingModel";
 import { ServicesInquiries } from "../inventory_management/Inquiries";
@@ -71,6 +73,27 @@ export class ServicesCanvassing {
 
     if (existingData) {
       await CanvassingRelation(existingData);
+
+      existingData.approved_by = null;
+      if (existingData.status === "done") {
+        const findApproved = await LogModel.findFirst({
+          where: {
+            reference: "canvassing",
+            reference_id: existingData.unique_id,
+            key: "status",
+            value: "done",
+          },
+          include: {
+            people: true,
+          },
+        });
+
+        if (findApproved && findApproved?.people) {
+          const FilesPeople = await FindFilesPeople(findApproved.people);
+
+          existingData.approved_by = findApproved.people;
+        }
+      }
 
       return existingData;
     } else {
