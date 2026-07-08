@@ -79,20 +79,20 @@ export class ServicesUnits {
       if (!this.is_active) this.is_active = true;
     }
 
-    // if (this.name) {
-    //   const findFirst = await tx.units.findFirst({
-    //     where: {
-    //       name: this.name,
-    //     },
-    //   });
+    if (this.name) {
+      const findFirst = await tx.units.findFirst({
+        where: {
+          name: this.name,
+        },
+      });
 
-    //   if (findFirst) {
-    //     return {
-    //       success: true,
-    //       message: findFirst,
-    //     };
-    //   }
-    // }
+      if (findFirst) {
+        return {
+          success: true,
+          message: findFirst,
+        };
+      }
+    }
 
     if (this.name) this.name = this.name.toLowerCase();
 
