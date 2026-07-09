@@ -111,7 +111,10 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   if (table === "units") {
     queryOptions.distinct = ["name"];
-    queryOptions.where.AND = { ...queryOptions.where.AND, is_active: true };
+    queryOptions.where = {
+      ...queryOptions.where,
+      is_active: true,
+    };
 
     delete queryOptions.include;
   }
