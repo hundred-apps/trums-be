@@ -832,6 +832,7 @@ model pricetag {
   owner_id          String?
   type              type_invoice?       @default(in)
   note              String?             @db.Text
+  raw_payload       Json?
   category          category_pricetag?
   to_id             String?
   to_version        Int?                @default(1)

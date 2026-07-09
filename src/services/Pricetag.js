@@ -30,6 +30,7 @@ export class ServicePriceTag {
   owner_id = "";
   type = "";
   note = "";
+  raw_payload = {};
   category = "";
   to_id = "";
   to_version = 0;
@@ -123,6 +124,7 @@ export class ServicePriceTag {
     if (data.reference_version) data.reference_version = +data.reference_version;
     if (data.to_version) data.to_version = +data.to_version;
     if (data.pic_version) data.pic_version = +data.pic_version;
+    if (data.raw_payload) data.raw_payload = JSON.parse(data.raw_payload);
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
