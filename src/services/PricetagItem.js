@@ -24,6 +24,8 @@ const config = TableConfig["pricetag_item"];
 export class ServicePricetagItem {
   unique_id = "";
   tag_id = "";
+  name = "";
+  type = "";
   catalogue_id = "";
   catalogue_name = "";
   catalogue_version = 0;
@@ -170,6 +172,7 @@ export class ServicePricetagItem {
       if (data.unit_version) data.unit_version = +data.unit_version;
       if (data.price) data.price = +data.price;
       if (data.quantity) data.quantity = +data.quantity;
+      if (data.type) data.type = JSON.parse(data.type);
 
       const requiredFields = ["tag_id", "price"];
       for (const field of requiredFields) {

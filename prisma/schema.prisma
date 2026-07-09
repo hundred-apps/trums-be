@@ -865,6 +865,8 @@ enum category_pricetag {
 model pricetag_item {
   unique_id         String                    @id @unique
   tag_id            String?
+  name              String?
+  type              tipe_pricetag_item?       @default(item)
   catalogue_id      String?
   catalogue_version Int?
   inventory_id      String?
@@ -893,6 +895,11 @@ model pricetag_item {
   unit               units?                @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   canvassing_vendor  canvassing_vendor[]
   purchaseOrderItems purchase_order_item[]
+}
+
+enum tipe_pricetag_item {
+  item
+  label
 }
 
 enum status_pricetag_item {
