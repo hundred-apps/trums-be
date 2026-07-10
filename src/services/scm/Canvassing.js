@@ -75,6 +75,35 @@ export class ServicesCanvassing {
       await CanvassingRelation(existingData);
 
       existingData.approved_by = null;
+      existingData.request_by = null;
+
+      // request_by: siapa yang mengubah status ke "pending_approval"
+      if (
+        existingData.status === "pending_approval" ||
+        existingData.status === "done"
+        // tambahkan status lain di sini kalau ada stage setelah pending_approval
+        // yang tetap butuh menampilkan siapa yang request, misal "revised", "rejected", dll
+      ) {
+        const findRequested = await LogModel.findFirst({
+          where: {
+            reference: "canvassing",
+            reference_id: existingData.unique_id,
+            key: "status",
+            value: "pending_approval",
+          },
+          orderBy: {
+            created_at: "desc", // ambil log paling baru kalau status pernah di-reset & di-request ulang
+          },
+          include: {
+            people: true,
+          },
+        });
+
+        if (findRequested && findRequested?.people) {
+          existingData.request_by = findRequested.people;
+        }
+      }
+
       if (existingData.status === "done") {
         const findApproved = await LogModel.findFirst({
           where: {
@@ -84,7 +113,11 @@ export class ServicesCanvassing {
             value: "done",
           },
           include: {
-            people: true,
+            people: {
+              include: {
+                departement: true,
+              },
+            },
           },
         });
 
