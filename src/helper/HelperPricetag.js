@@ -4,6 +4,7 @@ import ps from "../models/PrismaModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
+import { FindRequestRab } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
 import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
 import { GetPaymentTerms } from "./HelperPaymentTerms";
@@ -130,8 +131,9 @@ export const HelperRefrencePricetag = async (existingData) => {
     if (existingData.reference === "canvassing" && existingData.reference_id) {
       const findCanvassing = await ps.canvassing.findUnique({
         where: { unique_id: existingData.reference_id },
-        include: { address: true },
       });
+
+      await FindRequestRab(findCanvassing);
 
       existingData.reference_data = findCanvassing || null;
     } else if (existingData.reference === "document" && existingData.reference_id) {

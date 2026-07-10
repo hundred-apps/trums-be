@@ -1,7 +1,9 @@
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import LogModel from "../models/LogModel";
 import PaymentTermsModel from "../models/PaymentTerms";
 import { HelperGetFiles } from "./HelperFiles";
 import { GetPaymentTerms } from "./HelperPaymentTerms";
+import { FindFilesPeople } from "./HelperPeople";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
 export const CanvassingRelation = async (existingData) => {
@@ -48,4 +50,65 @@ export const GetInquirySource = async (data) => {
   }
 
   return data;
+};
+
+export const FindRequestRab = async (existingData) => {
+  existingData.request_by = null;
+
+  // request_by: siapa yang mengubah status ke "pending_approval"
+  if (
+    existingData.status === "pending_approval" ||
+    existingData.status === "done"
+    // tambahkan status lain di sini kalau ada stage setelah pending_approval
+    // yang tetap butuh menampilkan siapa yang request, misal "revised", "rejected", dll
+  ) {
+    const findRequested = await LogModel.findFirst({
+      where: {
+        reference: "canvassing",
+        reference_id: existingData.unique_id,
+        key: "status",
+        value: "pending_approval",
+      },
+      orderBy: {
+        created_at: "desc", // ambil log paling baru kalau status pernah di-reset & di-request ulang
+      },
+      include: {
+        people: true,
+      },
+    });
+
+    if (findRequested && findRequested?.people) {
+      const FilesPeople = await FindFilesPeople(findRequested.people);
+
+      existingData.request_by = findRequested.people;
+    }
+  }
+};
+
+export const FindApprovedRab = async (existingData) => {
+  existingData.approved_by = null;
+
+  if (existingData.status === "done") {
+    const findApproved = await LogModel.findFirst({
+      where: {
+        reference: "canvassing",
+        reference_id: existingData.unique_id,
+        key: "status",
+        value: "done",
+      },
+      include: {
+        people: {
+          include: {
+            departement: true,
+          },
+        },
+      },
+    });
+
+    if (findApproved && findApproved?.people) {
+      const FilesPeople = await FindFilesPeople(findApproved.people);
+
+      existingData.approved_by = findApproved.people;
+    }
+  }
 };
