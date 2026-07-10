@@ -100,6 +100,8 @@ export class ServicesCanvassing {
         });
 
         if (findRequested && findRequested?.people) {
+          const FilesPeople = await FindFilesPeople(findRequested.people);
+
           existingData.request_by = findRequested.people;
         }
       }
