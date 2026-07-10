@@ -25,8 +25,8 @@ const configPricetag = TableConfig["pricetag"];
 const configPo = TableConfig["purchase_order"];
 
 export const RelationInquiries = async (existingData, reference) => {
-  if (existingData.item_request && existingData.item_request.length > 0) {
-    for (const item of existingData.item_request) {
+  if (existingData?.item_request && existingData?.item_request.length > 0) {
+    for (const item of existingData?.item_request) {
       const findFiles = await HelperGetFiles("item_request", item.unique_id);
       item.files = findFiles;
 
@@ -35,7 +35,7 @@ export const RelationInquiries = async (existingData, reference) => {
         item.catalogue.files = findFiles;
       }
 
-      for (const element of item.item_request_trail) {
+      for (const element of item?.item_request_trail) {
         await HelperRelationGetTrails(element);
 
         const InqPo = await ItemRequestModel.findFirst({
@@ -56,13 +56,13 @@ export const RelationInquiries = async (existingData, reference) => {
           });
 
           if (findTrail) {
-            item.item_request_trail.push(findTrail);
+            item?.item_request_trail.push(findTrail);
           }
         }
       }
 
       // urutkan created_at terbaru ke terlama
-      item.item_request_trail.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      item?.item_request_trail.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
   }
 
@@ -71,14 +71,14 @@ export const RelationInquiries = async (existingData, reference) => {
 
   await GetCanvassingInquiries(existingData, reference);
 
-  if (existingData.item_request && existingData.item_request.length > 0) {
-    for (const value of existingData.item_request) {
+  if (existingData?.item_request && existingData?.item_request.length > 0) {
+    for (const value of existingData?.item_request) {
       await CountStokItemRequest(value);
     }
   }
 
-  if (existingData?.item_request.length > 0) {
-    for (const element of existingData.item_request) {
+  if (existingData.item_request && existingData?.item_request.length > 0) {
+    for (const element of existingData?.item_request) {
       element.vendor = [];
 
       // vendor

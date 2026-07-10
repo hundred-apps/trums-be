@@ -98,6 +98,8 @@ export class ServicesInquiries {
     //   take: parseInt(limit),
     // };
 
+    delete include.item_request;
+
     const existingData = await model.findUnique({
       where: { unique_id: this.unique_id },
       include: include,
