@@ -109,6 +109,8 @@ export const HelperRelation = async (data, table, reference) => {
         if (e.pricetag) {
           const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
           e.pricetag.files = findFiles;
+
+          await HelperRefrencePricetag(e.pricetag);
         }
 
         if (e.pricetag.pricetag_condition) {
@@ -138,14 +140,6 @@ export const HelperRelation = async (data, table, reference) => {
     } else if (table === "invoices") {
       for (const item of data) {
         const enrichedData = await HelperInvoiceRefence(item);
-      }
-    } else if (table === "pricetag_item") {
-      for (const item of data) {
-        if (item.pricetag_item && item.pricetag_item.length > 0) {
-          for (const v of item.pricetag_item) {
-            await HelperRelationGetTrails(v);
-          }
-        }
       }
     } else if (table === "canvassing") {
       for (const item of data) {
