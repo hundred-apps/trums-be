@@ -51,7 +51,7 @@ export const sendWhatsappNotification = async (category, data) => {
   switch (category) {
     case "pending_approval_rab":
       phone_number = [phone.pak_andrian, phone.sandy];
-      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
+      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678311/CANVASSING_pieyxl.mp4";
       break;
 
     case "pending_approval":
