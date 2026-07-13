@@ -110,22 +110,21 @@ export class ServicesInventories {
       dataWithoutFiles.quantity = 1;
     }
 
-      const catalogue = await this.handleCatalogue(
-        tx,
-        dataWithoutFiles.catalogue_name,
-        dataWithoutFiles.created_by,
-        "item"
-      );
-      dataWithoutFiles.catalogue_id = await catalogue.unique_id;
+    const catalogue = await this.handleCatalogue(
+      tx,
+      dataWithoutFiles.catalogue_name,
+      dataWithoutFiles.created_by,
+      "item",
+    );
+    dataWithoutFiles.catalogue_id = await catalogue.unique_id;
 
-      const location = await this.handleCatalogue(
-        tx,
-        dataWithoutFiles.location_name,
-        dataWithoutFiles.created_by,
-        "place"
-      );
-      dataWithoutFiles.location_id = await location.unique_id;
-    
+    const location = await this.handleCatalogue(
+      tx,
+      dataWithoutFiles.location_name,
+      dataWithoutFiles.created_by,
+      "place",
+    );
+    dataWithoutFiles.location_id = await location.unique_id;
 
     delete dataWithoutFiles.catalogue_name;
     delete dataWithoutFiles.location_name;
@@ -199,7 +198,7 @@ export class ServicesInventories {
           image_path: "files",
           created_at: timestamp,
         };
-      })
+      }),
     );
 
     const create = await prisma.createMany({ data: fileCatalogue });
@@ -239,17 +238,15 @@ export class ServicesInventories {
       newQuantity = +existingData.quantity + +this.quantity;
     } else if (type === "out") {
       // type === "out" validation
-      if (+existingData.quantity === 0) {
-        throw new Error("Stok kosong");
-      }
-
-      if (+existingData.quantity < +this.quantity) {
-        throw new Error(
-          `Stok tidak mencukupi: diminta ${+this.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`
-        );
-      }
-
-      newQuantity = +existingData.quantity - +this.quantity;
+      // if (+existingData.quantity === 0) {
+      //   throw new Error("Stok kosong");
+      // }
+      // if (+existingData.quantity < +this.quantity) {
+      //   throw new Error(
+      //     `Stok tidak mencukupi: diminta ${+this.quantity} unit, tetapi hanya tersedia ${+existingData.quantity} unit.`
+      //   );
+      // }
+      // newQuantity = +existingData.quantity - +this.quantity;
     } else {
       throw new Error(`type must in or out`);
     }
