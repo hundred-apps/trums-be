@@ -51,34 +51,34 @@ export const sendWhatsappNotification = async (category, data) => {
   switch (category) {
     case "pending_approval_rab":
       phone_number = [phone.pak_andrian, phone.sandy];
-      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678223/RAB_hhnvwb.mp4";
+      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
       break;
 
     case "pending_approval":
       phone_number = [phone.pak_chairil, phone.bu_nina, phone.bu_denia, phone.sandy];
-      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678223/RAB_hhnvwb.mp4";
+      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
       break;
 
     case "rab_done":
       phone_number = [phone.pak_bimo, phone.pak_andrian, phone.bu_nina, phone.bu_denia, phone.sandy];
-      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678223/RAB_hhnvwb.mp4";
+      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
       break;
 
     case "rab_cancel":
       phone_number = [phone.pak_bimo, phone.pak_andrian, phone.sandy];
-      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678223/RAB_hhnvwb.mp4";
+      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
       break;
 
     case "create_inquiry":
       phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy];
       // phone_number = Object.values(phone);
-      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678312/INQUIRY_m0pwv4.mp4";
+      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/INQUIRY_tbfzw5.mp4";
       break;
 
     case "edit_inquiry":
       phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy];
       // phone_number = Object.values(phone);
-      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678312/INQUIRY_m0pwv4.mp4";
+      media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/INQUIRY_tbfzw5.mp4";
 
       break;
 
