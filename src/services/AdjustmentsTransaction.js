@@ -89,6 +89,21 @@ export class ServiceAdjustmentsTransaction {
     if (data.default_value) data.default_value = +data.default_value;
     if (data.allow_party) data.allow_party = JSON.parse(data.allow_party);
 
+    if (data.name) {
+      const findName = await tx.adjustments_transaction.findFirst({
+        where: {
+          name: data.name,
+        },
+      });
+
+      if (findName) {
+        return {
+          success: true,
+          message: findName,
+        };
+      }
+    }
+
     if (!data.unique_id) {
       const uid = await GenerateString();
       data.unique_id = await uid;
