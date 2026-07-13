@@ -6,7 +6,7 @@ import { CanvassingRelation } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
 import { InquiriesGetRelation, RelationInquiries } from "./HelperInquiries";
 import { ReferenceMoveItem } from "./HelperInventoryMoveItem";
-import { HelperRefPaymentTerms } from "./HelperPaymentTerms";
+import { GetPaymentTerms, HelperRefPaymentTerms } from "./HelperPaymentTerms";
 import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
@@ -111,6 +111,7 @@ export const HelperRelation = async (data, table, reference) => {
           e.pricetag.files = findFiles;
 
           await HelperRefrencePricetag(e.pricetag);
+          await GetPaymentTerms(e.pricetag, "offer");
         }
 
         if (e.pricetag.pricetag_condition) {
