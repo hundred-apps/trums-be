@@ -468,7 +468,7 @@ model contacts {
 
   is_vendor_new   Boolean?
   is_customer_new Boolean?
-  buyer_note      String?  @db.Text
+  vendor_note     String?  @db.Text
   customer_note   String?  @db.Text
 
   internal_id String?

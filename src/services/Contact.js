@@ -22,7 +22,7 @@ export class ServiceContact {
 
   is_vendor_new = false;
   is_customer_new = false;
-  buyer_note = "";
+  vendor_note = "";
   customer_note = "";
 
   name = "";
