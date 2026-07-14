@@ -834,8 +834,8 @@ const TableConfig = {
     },
   },
   bank_accounts: {
-    oneToMany: ["payment"],
-    oneToOne: ["people", "banks"],
+    oneToMany: ["payment", "invoices", "transactions", "purchase_order_bank", "transactions_to"],
+    oneToOne: ["people", "banks", "account"],
     searchFields: ["unique_id", "bank_name", "bank_id", "account_name", "account_number"],
     model: BankAccountsModel,
     includes: {
@@ -844,7 +844,8 @@ const TableConfig = {
       payment: true,
       invoices: true,
       transactions: true,
-      purchase_order: true,
+      transactions_to: true,
+      purchase_order_bank: true,
       people: {
         select: {
           name: true,
