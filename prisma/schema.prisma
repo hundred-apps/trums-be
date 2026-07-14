@@ -466,7 +466,7 @@ model contacts {
   is_personal    Boolean?
   is_company     Boolean?
 
-  is_buyer_new    Boolean?
+  is_vendor_new   Boolean?
   is_customer_new Boolean?
   buyer_note      String?  @db.Text
   customer_note   String?  @db.Text

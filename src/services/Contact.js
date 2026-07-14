@@ -20,7 +20,7 @@ export class ServiceContact {
   is_company = false;
   internal_id = "";
 
-  is_buyer_new = false;
+  is_vendor_new = false;
   is_customer_new = false;
   buyer_note = "";
   customer_note = "";
@@ -122,7 +122,7 @@ export class ServiceContact {
     if (data.ownership) data.ownership = JSON.parse(data.ownership);
     if (data.is_personal) data.is_personal = JSON.parse(data.is_personal);
     if (data.is_company) data.is_company = JSON.parse(data.is_company);
-    if (data.is_buyer_new) data.is_buyer_new = JSON.parse(data.is_buyer_new);
+    if (data.is_vendor_new) data.is_vendor_new = JSON.parse(data.is_vendor_new);
     if (data.is_customer_new) data.is_customer_new = JSON.parse(data.is_customer_new);
     if (data.parent_version) data.parent_version = +data.parent_version;
 
