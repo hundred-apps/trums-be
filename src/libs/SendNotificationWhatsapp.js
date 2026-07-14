@@ -4,6 +4,7 @@ import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import LoadEnv from "./LoadEnv";
 import PeopleModel from "../models/PeopleModel";
 import { RelationInventoryMovement } from "../helper/HelperInventoryMovement";
+import PermissionModel from "../models/PermissionModel";
 
 var url = "https://wa.togu.co.id";
 
@@ -23,6 +24,33 @@ LoadEnv();
 const ENV = process.env.NODE_ENV;
 
 export const sendWhatsappNotification = async (category, data) => {
+  let checker = [];
+  if (category === "pending_approval") {
+    const findPermission = await PermissionModel.findFirst({
+      where: {
+        slug: "checker-rab",
+      },
+      include: {
+        approval_permission_pic: {
+          include: {
+            pic: true,
+          },
+        },
+      },
+    });
+
+    if (findPermission?.approval_permission_pic) {
+      for (const element of findPermission.approval_permission_pic) {
+        element.pic.phone = element.pic.phone.replace(/^\+/, "");
+
+        if (element.pic.phone.startsWith("0")) {
+          element.pic.phone = "62" + element.pic.phone.slice(1);
+        }
+        checker.push(element.pic.phone);
+      }
+    }
+  }
+
   const findRequester = await PeopleModel.findUnique({
     where: {
       unique_id: data.requester,
@@ -113,6 +141,7 @@ export const sendWhatsappNotification = async (category, data) => {
   }
 
   try {
+    // Pesan 1: pesan utama (approval, dsb) - selalu terkirim ke phone_number
     const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
       phone_number,
       message,
@@ -120,9 +149,30 @@ export const sendWhatsappNotification = async (category, data) => {
       media,
     });
 
+    let checkerResponse = null;
+
+    // Pesan 2: khusus checker RAB, dikirim terpisah dengan teks berbeda
+    if (category === "pending_approval" && checker.length > 0) {
+      let checkerPhoneNumber = checker;
+
+      if (ENV === "development") {
+        checkerPhoneNumber = [phone.sandy];
+      }
+
+      const checkerMessage = await generateWhatsappMessage(category, data, true);
+
+      checkerResponse = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
+        phone_number: checkerPhoneNumber,
+        message: checkerMessage,
+        requester: data.requester,
+        media,
+      });
+    }
+
     return {
       status: true,
       response: response.data,
+      checkerResponse: checkerResponse?.data || null,
     };
   } catch (error) {
     return {
@@ -132,7 +182,7 @@ export const sendWhatsappNotification = async (category, data) => {
   }
 };
 
-export const generateWhatsappMessage = async (category, data) => {
+export const generateWhatsappMessage = async (category, data, isChecker = false) => {
   switch (category) {
     case "create_inquiry": {
       const itemNames =
@@ -220,6 +270,19 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
       const find = await new ServicesCanvassing({
         unique_id: data.unique_id,
       }).get();
+
+      // Pesan khusus buat checker RAB - beda teks, tanpa kata "approval"
+      if (isChecker) {
+        return `🔍 *Permintaan Checking RAB*
+
+*No RAB* : ${find.unique_code}
+*Customer* : ${find.source?.request_to?.name || "-"}
+*PIC* : ${find.source?.request_by?.name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
+
+Mohon bantuan untuk melakukan pengecekan RAB berikut sebelum diproses lebih lanjut:
+https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
+      }
 
       return `📌 *Permintaan Approval RAB*
 
