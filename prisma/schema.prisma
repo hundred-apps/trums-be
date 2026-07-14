@@ -1469,7 +1469,7 @@ model canvassing {
   status          status_canvassing?       @default(draft)
   address_id      String?
   address_version Int?
-  status_cek      status_cek_canvassing?
+  status_cek      status_cek_canvassing?   @default(pending)
   checked_at      Int?
   checked_by      String?
   payment_term    payemnt_term_canvassing?
