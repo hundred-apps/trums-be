@@ -19,6 +19,12 @@ export class ServiceContact {
   is_personal = false;
   is_company = false;
   internal_id = "";
+
+  is_buyer_new = false;
+  is_customer_new = false;
+  buyer_note = "";
+  customer_note = "";
+
   name = "";
   email = "";
   phone = "";
@@ -112,6 +118,13 @@ export class ServiceContact {
       const uid = await GenerateString();
       data.unique_id = uid;
     }
+
+    if (data.ownership) data.ownership = JSON.parse(data.ownership);
+    if (data.is_personal) data.is_personal = JSON.parse(data.is_personal);
+    if (data.is_company) data.is_company = JSON.parse(data.is_company);
+    if (data.is_buyer_new) data.is_buyer_new = JSON.parse(data.is_buyer_new);
+    if (data.is_customer_new) data.is_customer_new = JSON.parse(data.is_customer_new);
+    if (data.parent_version) data.parent_version = +data.parent_version;
 
     // if (!data.unique_code && !existingData.unique_code) {
     //   const Ucode = await generatePricetagCode(tx.contacts, `CNT/TMP`.toUpperCase());

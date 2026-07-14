@@ -465,18 +465,24 @@ model contacts {
   ownership      Boolean? @default(false)
   is_personal    Boolean?
   is_company     Boolean?
-  internal_id    String?
-  name           String?
-  email          String?
-  phone          String?
-  tax_id         String?
-  website        String?
-  title          String?
-  tags           String?
-  created_at     Int
-  created_by     String? //relasi ke people
-  updated_at     Int
-  version        Int      @default(1)
+
+  is_buyer_new    Boolean?
+  is_customer_new Boolean?
+  buyer_note      String?  @db.Text
+  customer_note   String?  @db.Text
+
+  internal_id String?
+  name        String?
+  email       String?
+  phone       String?
+  tax_id      String?
+  website     String?
+  title       String?
+  tags        String?
+  created_at  Int
+  created_by  String? //relasi ke people
+  updated_at  Int
+  version     Int     @default(1)
 
   people                        people?                         @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   people_internal               people?                         @relation("internal", fields: [internal_id], references: [unique_id], onDelete: Cascade)
@@ -1156,6 +1162,7 @@ model people {
   account_role                     account_roles[]
   account_mapping                  account_mappings[]
   transactionItemReferences        transaction_item_reference[]
+  canvassing_checked               canvassing[]                       @relation("checked")
 }
 
 model departements {
@@ -1454,31 +1461,38 @@ enum status_purchase_request {
 // }
 
 model canvassing {
-  id              Int                @id @default(autoincrement())
-  unique_id       String             @unique @db.VarChar(255)
-  unique_code     String?            @unique @db.VarChar(255)
+  id              Int                      @id @default(autoincrement())
+  unique_id       String                   @unique @db.VarChar(255)
+  unique_code     String?                  @unique @db.VarChar(255)
   source_document String?
-  description     String?            @db.Text
-  status          status_canvassing? @default(draft)
+  description     String?                  @db.Text
+  status          status_canvassing?       @default(draft)
   address_id      String?
   address_version Int?
-
-  payment_term payemnt_term_canvassing?
-  tempo_value  Int?
-  tempo_unit   tempo_unit_canvassing?
-
-  note          String? @db.Text
-  expired_price Int?
-
-  version    Int?   @default(1)
-  created_at Int
-  created_by String
-  updated_at Int
+  status_cek      status_cek_canvassing?
+  checked_at      Int?
+  checked_by      String?
+  payment_term    payemnt_term_canvassing?
+  tempo_value     Int?
+  tempo_unit      tempo_unit_canvassing?
+  note            String?                  @db.Text
+  expired_price   Int?
+  version         Int?                     @default(1)
+  created_at      Int
+  created_by      String
+  updated_at      Int
 
   people                        people                          @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  checked                       people?                         @relation("checked", fields: [checked_by], references: [unique_id], onDelete: Cascade)
   address                       address?                        @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
   canvassing_item               canvassing_item[]
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
+}
+
+enum status_cek_canvassing {
+  pending
+  progress
+  completed
 }
 
 enum payemnt_term_canvassing {

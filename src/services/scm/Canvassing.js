@@ -34,6 +34,9 @@ export class ServicesCanvassing {
   tempo_unit = "";
   address_id = "";
   address_version = 0;
+  status_cek = "";
+  checked_at = 0;
+  checked_by = "";
   expired_price = 0;
   note = "";
   version = 0;
@@ -147,6 +150,7 @@ export class ServicesCanvassing {
     if (dataWithOutItem.tempo_value) dataWithOutItem.tempo_value = +dataWithOutItem.tempo_value;
     if (dataWithOutItem.address_version) dataWithOutItem.address_version = +dataWithOutItem.address_version;
     if (dataWithOutItem.expired_price) dataWithOutItem.expired_price = +dataWithOutItem.expired_price;
+    if (dataWithOutItem.checked_at) dataWithOutItem.checked_at = +dataWithOutItem.checked_at;
 
     // transaction
     // return ps.$transaction(async (tx) => {
