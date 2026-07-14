@@ -51,7 +51,7 @@ export class ServicesInventories {
     }
 
     const existingData = await model.findUnique({
-      where: { unique_id: this.unique_id },
+      where: { unique_id: this.unique_id, is_deleted: false },
       include: config.includes,
     });
 
@@ -64,11 +64,11 @@ export class ServicesInventories {
 
     // Dapatkan total data yang memenuhi filter
     const totalData = await model.count({
-      where: filter,
+      where: { ...filter, is_deleted: false },
     });
 
     const get = await model.findMany({
-      where: filter,
+      where: { ...filter, is_deleted: false },
       skip: parseInt(skip),
       take: parseInt(limit),
       include: config.includes,
@@ -356,7 +356,7 @@ export class ServicesInventories {
     this.#set(result);
   }
 
-  async delete() {
+  async delete(hard = false) {
     const find = await this.get();
 
     if (!find) {

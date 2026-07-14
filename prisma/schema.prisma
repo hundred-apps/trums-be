@@ -74,6 +74,7 @@ model inventories {
   quantity      Float?   @db.Double
   cost          Float?   @db.Double
   selling_price Float?   @default(0) @db.Double
+  is_deleted    Boolean? @default(false)
   created_at    Int
   created_by    String
   updated_at    Int

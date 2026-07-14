@@ -3,6 +3,7 @@ import { ServicesInventories } from "../../services/inventory_management/Invento
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
 import UploadFile from "../../libs/HandleUpload";
+import { HelperDelete } from "../../libs/HelperDelete";
 
 const InventoriesControllers = express.Router();
 
@@ -88,12 +89,32 @@ InventoriesControllers.get(`/inventories-read/:uid?`, VerifyToken(), async (req,
 InventoriesControllers.post(`/inventories-delete`, VerifyToken(), async (req, res) => {
   try {
     const data = await req.body;
+    const query = await req.query;
+    const hard = (await query.hard) ? query.hard : false;
+    const { result_token } = await req;
 
-    for (const e of data) {
-      const inventories = new ServicesInventories({ unique_id: e });
+    const upsert = await ps.$transaction(async (tx) => {
+      for (const e of data) {
+        if (hard) {
+          const hapusData = { unique_id: e };
 
-      const hapus = await inventories.delete();
-    }
+          const hapus = await HelperDelete(tx, "inventories", hapusData, ["inventory_movement_item", "files"]);
+        } else {
+          const inventory = new ServicesInventories({
+            unique_id: e,
+            is_deleted: true,
+            created_by: result_token?.unique_id,
+          });
+          const updatedInven = await inventory.upsert(tx);
+        }
+      }
+    });
+
+    // for (const e of data) {
+    //   const inventories = new ServicesInventories({ unique_id: e });
+
+    //   const hapus = await inventories.delete(hard);
+    // }
 
     res.status(200).json({
       success: true,

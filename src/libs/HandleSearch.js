@@ -122,7 +122,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       if (keyword) {
         orConditions = handleKeyword(
           ["name", "inventories.some.unit_name", "item_request.some.catalogue_name"],
-          keyword
+          keyword,
         );
       }
 
@@ -157,7 +157,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       if (keyword) {
         orConditions = handleKeyword(
           ["catalogue_name", "unit_name", "description", "catalogue.name", "unit.name"],
-          keyword
+          keyword,
         );
       }
 
@@ -200,7 +200,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       if (keyword) {
         orConditions = handleKeyword(
           ["contact_name", "address_name", "street", "village", "city", "regency", "province", "country"],
-          keyword
+          keyword,
         );
       }
 
@@ -246,7 +246,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       if (keyword) {
         orConditions = handleKeyword(
           ["contact_name", "transaction_recaps_item.some.location_name", "transaction_recaps_item.some.inventory_name"],
-          keyword
+          keyword,
         );
       }
 
@@ -287,7 +287,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       if (keyword) {
         orConditions = handleKeyword(
           ["inventory_name", "location_name", "inventory.contact_name", "inventory.unit_name"],
-          keyword
+          keyword,
         );
       }
 
@@ -328,7 +328,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       if (keyword) {
         orConditions = handleKeyword(
           ["unique_code", "unit_name", "unit.name", "catalogue.name", "location.name"],
-          keyword
+          keyword,
         );
       }
 
@@ -452,7 +452,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
             "inventory_movement.to_name",
             "inventory_movement.address.some.address_name",
           ],
-          keyword
+          keyword,
         );
       }
 
@@ -494,7 +494,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
       if (keyword) {
         orConditions = handleKeyword(
           ["name", "email", "phone", "position.name", "address.some.address_name", "departement.name"],
-          keyword
+          keyword,
         );
       }
 
@@ -707,7 +707,7 @@ export const search = async (table, keyword = "", column = null, sort, skip, lim
             // "pricelist_item.some.inventories.catalogue.name",
             // "pricelist_item.some.inventories.catalogue.brand.name",
           ],
-          keyword
+          keyword,
         );
       }
 
@@ -793,7 +793,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     orConditions = handleKeyword(config.searchFields, keyword);
   }
 
-  const searchConditions = {
+  let searchConditions = {
     AND: [...(orConditions.length ? [{ OR: orConditions }] : [])],
   };
   if (dataColumn) searchConditions.AND.push(dataColumn);
@@ -801,6 +801,13 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   if (filter) {
     const newFilter = HandleFilter(filter);
     searchConditions.AND.push(newFilter);
+  }
+
+  if (table === "inventories") {
+    searchConditions = {
+      ...searchConditions,
+      is_deleted: false,
+    };
   }
 
   const result = await config.model.findMany({
