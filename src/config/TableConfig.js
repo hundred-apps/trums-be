@@ -1725,7 +1725,7 @@ const TableConfig = {
   // },
   canvassing: {
     oneToMany: ["canvassing_item", "canvasing_item_vendor_summery"],
-    oneToOne: ["people", "address"],
+    oneToOne: ["people", "address", "checked"],
     searchFields: ["unique_id", "unique_code", "source_document", "description"],
     model: CanvassingModel,
     includes: {
@@ -1764,8 +1764,8 @@ const TableConfig = {
           },
         },
       },
-
       canvasing_item_vendor_summery: true,
+      checked: true,
       people: {
         select: {
           name: true,
