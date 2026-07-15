@@ -178,7 +178,7 @@ export const VerifyToken = () => async (req, res, next) => {
 
         let AllowChecker = false;
         if (body?.status_cek) {
-          const ceker = user.user_permissions.some((e) =>
+          const ceker = await cekUser.user_permissions.some((e) =>
             ["canvassing-rab-checker"].some((perm) => e.permission.slug.includes(perm)),
           );
 
