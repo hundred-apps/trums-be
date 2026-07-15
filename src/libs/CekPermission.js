@@ -31,6 +31,21 @@ export const CekPermissions = async (user, resource, action, body, reference_id 
     return user.user_permissions.some((e) => ["inquiries-read"].some((perm) => e.permission.slug.includes(perm)));
   }
 
+  if (resource === "statistic") {
+    return user.user_permissions.some((e) =>
+      [
+        "brands-read",
+        "inventories-read",
+        "inventory-movement-read",
+        "canvassing-read",
+        "inquiries-read",
+        "pricetag-read",
+        "purchase-order-read",
+        "invoices-read",
+      ].some((perm) => e.permission.slug.includes(perm)),
+    );
+  }
+
   const fixedResource = resourceMap[resource] || resource;
 
   // Helper function untuk mengurangi duplikasi
