@@ -157,8 +157,6 @@ export class ServicesCanvassing {
       if (!dataWithOutItem.checked_by) dataWithOutItem.checked_by = await dataWithOutItem.created_by;
     }
 
-    // throw new Error("");
-
     // transaction
     // return ps.$transaction(async (tx) => {
     try {
