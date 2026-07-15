@@ -26,6 +26,8 @@ import { ServicesItemRequestTrail } from "../ItemRequestTrail";
 import { ServicePaymentTerms } from "../PaymentTerms";
 import { ServicesInquiries } from "../inventory_management/Inquiries";
 import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
+import { FindApprovedRab } from "../../helper/HelperCanvassing";
+import { FindFilesPeople } from "../../helper/HelperPeople";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -95,6 +97,8 @@ export class HandlePurchaseOrder {
 
     if (existingData) {
       await PurchaseOrderRelation(existingData);
+
+      await FindApprovedRab(existingData, "purchase_order");
 
       return existingData;
     } else {
@@ -578,6 +582,12 @@ export class HandlePurchaseOrder {
     // }
 
     await PurchaseOrderRelation(read);
+
+    if (read.people) {
+      await FindFilesPeople(read.people);
+    }
+
+    await FindApprovedRab(read, "purchase_order");
 
     return {
       success: true,
