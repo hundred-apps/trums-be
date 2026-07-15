@@ -152,7 +152,7 @@ export const sendWhatsappNotification = async (category, data) => {
     let checkerResponse = null;
 
     // Pesan 2: khusus checker RAB, dikirim terpisah dengan teks berbeda
-    if (category === "pending_approval" && checker.length > 0) {
+    if (category === "pending_approval") {
       checker.push(phone.bu_nina, phone.bu_denia);
       let checkerPhoneNumber = checker;
 
