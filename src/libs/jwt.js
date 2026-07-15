@@ -190,7 +190,7 @@ export const VerifyToken = () => async (req, res, next) => {
         }
 
         // Update check based on unique_id
-        if (body.unique_id && cleanUrl.action === "create" && AllowChecker) {
+        if (body.unique_id && cleanUrl.action === "create" && !AllowChecker) {
           const exists = await LogModel.findFirst({ where: { reference_id: body.unique_id, reference: resource } });
 
           if (exists) {
