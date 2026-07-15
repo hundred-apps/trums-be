@@ -12,7 +12,7 @@ export const CekPermissions = async (user, resource, action, body, reference_id 
   };
 
   // handle checker
-  if (body.status_cek) {
+  if (body?.status_cek) {
     return user.user_permissions.some((e) =>
       ["canvassing-rab-checker"].some((perm) => e.permission.slug.includes(perm)),
     );
