@@ -1,7 +1,7 @@
 import ApprovalPermissionPic from "../models/ApprovalPermissionPicModel";
 import LogModel from "../models/LogModel";
 
-export const CekPermissions = async (user, resource, action, reference_id = false, isSuperuser = false) => {
+export const CekPermissions = async (user, resource, action, body, reference_id = false, isSuperuser = false) => {
   if (!user.user_permissions) return false;
 
   // Resource mapping
@@ -10,6 +10,13 @@ export const CekPermissions = async (user, resource, action, reference_id = fals
     location: "catalogues",
     menus: "menu",
   };
+
+  // handle checker
+  if (body.status_cek) {
+    return user.user_permissions.some((e) =>
+      ["canvassing-rab-checker"].some((perm) => e.permission.slug.includes(perm)),
+    );
+  }
 
   // Kasus khusus: catalogues + inventory
   if (resource === "catalogues" && action === "inventory") {

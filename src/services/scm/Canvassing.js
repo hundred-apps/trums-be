@@ -152,7 +152,7 @@ export class ServicesCanvassing {
     if (dataWithOutItem.expired_price) dataWithOutItem.expired_price = +dataWithOutItem.expired_price;
     if (dataWithOutItem.checked_at) dataWithOutItem.checked_at = +dataWithOutItem.checked_at;
 
-    if (dataWithOutItem?.status_cek === "completed") {
+    if (dataWithOutItem?.status_cek === "progress") {
       if (!dataWithOutItem.checked_at) dataWithOutItem.checked_at = await generateDate;
       if (!dataWithOutItem.checked_by) dataWithOutItem.checked_by = await dataWithOutItem.created_by;
     }
