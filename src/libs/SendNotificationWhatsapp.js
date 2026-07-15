@@ -28,7 +28,7 @@ export const sendWhatsappNotification = async (category, data) => {
   if (category === "pending_approval") {
     const findPermission = await PermissionModel.findFirst({
       where: {
-        slug: "checker-rab",
+        slug: "canvassing-rab-checker",
       },
       include: {
         approval_permission_pic: {
@@ -83,7 +83,7 @@ export const sendWhatsappNotification = async (category, data) => {
       break;
 
     case "pending_approval":
-      phone_number = [phone.pak_chairil, phone.bu_nina, phone.bu_denia, phone.sandy];
+      phone_number = [phone.pak_chairil, phone.sandy];
       media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
       break;
 
@@ -153,6 +153,7 @@ export const sendWhatsappNotification = async (category, data) => {
 
     // Pesan 2: khusus checker RAB, dikirim terpisah dengan teks berbeda
     if (category === "pending_approval" && checker.length > 0) {
+      checker.push(phone.bu_nina, phone.bu_denia);
       let checkerPhoneNumber = checker;
 
       if (ENV === "development") {
