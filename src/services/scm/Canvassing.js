@@ -152,6 +152,9 @@ export class ServicesCanvassing {
     if (dataWithOutItem.expired_price) dataWithOutItem.expired_price = +dataWithOutItem.expired_price;
     if (dataWithOutItem.checked_at) dataWithOutItem.checked_at = +dataWithOutItem.checked_at;
 
+    if (!dataWithOutItem.checked_at) dataWithOutItem.checked_at = await generateDate;
+    if (!dataWithOutItem.checked_by) dataWithOutItem.checked_by = await dataWithOutItem.created_by;
+
     // transaction
     // return ps.$transaction(async (tx) => {
     try {
@@ -292,6 +295,22 @@ export class ServicesCanvassing {
           throw new Error("pt tiyasa not found");
         }
 
+        const findPricetagExisting = await tx.pricetag.findFirst({
+          where: {
+            reference: "canvassing",
+            reference_id: result.reference,
+            reference_version: result.version,
+          },
+        });
+
+        console.log({
+          reference: "canvassing",
+          reference_id: result.unique_id,
+          reference_version: result.version,
+        });
+
+        console.log(findPricetagExisting);
+
         const DataPricetag = {
           reference: "canvassing",
           reference_id: result.unique_id,
@@ -377,6 +396,9 @@ export class ServicesCanvassing {
         }
 
         const UpsertPricetag = await new ServicePriceTag(DataPricetag).upsert(tx);
+
+        // console.log(UpsertPricetag);
+        throw new Error("stop");
 
         if (!UpsertPricetag.success) throw new Error(`Failed to generate pricetag from canvassing ${result.unique_id}`);
       }
