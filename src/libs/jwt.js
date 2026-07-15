@@ -176,8 +176,21 @@ export const VerifyToken = () => async (req, res, next) => {
           return res.status(403).json({ success: false, message: "Action not permitted" });
         }
 
+        let AllowChecker = false;
+        if (body?.status_cek) {
+          const ceker = user.user_permissions.some((e) =>
+            ["canvassing-rab-checker"].some((perm) => e.permission.slug.includes(perm)),
+          );
+
+          if (!ceker) {
+            return res.status(403).json({ success: false, message: "checker action not permitted" });
+          } else {
+            AllowChecker = true;
+          }
+        }
+
         // Update check based on unique_id
-        if (body.unique_id && cleanUrl.action === "create") {
+        if (body.unique_id && cleanUrl.action === "create" && AllowChecker) {
           const exists = await LogModel.findFirst({ where: { reference_id: body.unique_id, reference: resource } });
 
           if (exists) {
