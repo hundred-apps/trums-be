@@ -1,6 +1,8 @@
 import TableConfig from "../config/TableConfig";
 import { getInvoicePaymentDuration, UpsertContactPic } from "../helper/HelperContact";
+import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import cleanObject from "../libs/CleanObject";
+import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
@@ -36,6 +38,7 @@ export class ServiceContact {
   created_by = "";
   address = [];
   children = [];
+  files = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -68,6 +71,9 @@ export class ServiceContact {
       existingData.position = existingData?.people_internal?.position?.name || null;
       delete existingData?.people_internal;
 
+      const findFiles = await HelperGetFiles("contacts", existingData.unique_id);
+      existingData.files = findFiles;
+
       const paymentDuration = await getInvoicePaymentDuration(existingData);
     } else {
       return false;
@@ -94,6 +100,9 @@ export class ServiceContact {
 
     if (get?.length >= 1) {
       for (const e of get) {
+        const findFiles = await HelperGetFiles("contacts", e.unique_id);
+        e.files = findFiles;
+
         e.position = e.people_internal?.position?.name ?? null;
         delete e?.people_internal;
       }
@@ -111,105 +120,123 @@ export class ServiceContact {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    const { address, children, ...data } = this;
+    const { address, children, files, ...data } = this;
     data.version = +newVersion;
+    let savedFiles = [];
+    savedFiles = files;
 
-    if (!data.unique_id) {
-      const uid = await GenerateString();
-      data.unique_id = uid;
-    }
-
-    if (data.ownership) data.ownership = JSON.parse(data.ownership);
-    if (data.is_personal) data.is_personal = JSON.parse(data.is_personal);
-    if (data.is_company) data.is_company = JSON.parse(data.is_company);
-    if (data.is_vendor_new) data.is_vendor_new = JSON.parse(data.is_vendor_new);
-    if (data.is_customer_new) data.is_customer_new = JSON.parse(data.is_customer_new);
-    if (data.parent_version) data.parent_version = +data.parent_version;
-
-    // if (!data.unique_code && !existingData.unique_code) {
-    //   const Ucode = await generatePricetagCode(tx.contacts, `CNT/TMP`.toUpperCase());
-    //   data.unique_code = Ucode;
-    // }
-
-    if (!data.unique_code && !existingData.unique_code) {
-      const Ucode = await GenerateUniqueCode("CNT");
-      data.unique_code = Ucode;
-    }
-
-    // parent
-    if (!existingData && data.parent_id) {
-      const FindParent = await validateEntity(tx, "contacts", data.parent_id, "contact error : parent_id");
-      data.parent_version = data.parent_version ? +data.parent_version : FindParent.version;
-    }
-
-    // upsert
-    const result = await tx.contacts.upsert({
-      where: {
-        unique_id: data.unique_id,
-      },
-      update: {
-        ...data,
-        updated_at: generateDate,
-        created_by: undefined,
-      },
-      create: {
-        ...data,
-        created_at: generateDate,
-        updated_at: generateDate,
-      },
-    });
-
-    if (!result) {
-      throw new Error(`Failed to upsert  ${result}`);
-    }
-
-    // handle contact
-    if (address && address.length > 0) {
-      for (const element of address) {
-        element.contact_id = result.unique_id;
-        element.contact_name = result.name;
-        element.contact_version = result.version;
-        element.created_by = result.created_by;
-
-        const upsertAddress = await new ServiceAddress(element).upsert(tx);
+    try {
+      if (!data.unique_id) {
+        const uid = await GenerateString();
+        data.unique_id = uid;
       }
-    }
 
-    if (children && children.length > 0) {
-      for (const element of children) {
-        element.parent_id = result.unique_id;
-        if (!element.unique_id) element.created_by = data.created_by;
+      if (data.ownership) data.ownership = JSON.parse(data.ownership);
+      if (data.is_personal) data.is_personal = JSON.parse(data.is_personal);
+      if (data.is_company) data.is_company = JSON.parse(data.is_company);
+      if (data.is_vendor_new) data.is_vendor_new = JSON.parse(data.is_vendor_new);
+      if (data.is_customer_new) data.is_customer_new = JSON.parse(data.is_customer_new);
+      if (data.parent_version) data.parent_version = +data.parent_version;
 
-        const resultPic = await UpsertContactPic(tx, element);
+      // if (!data.unique_code && !existingData.unique_code) {
+      //   const Ucode = await generatePricetagCode(tx.contacts, `CNT/TMP`.toUpperCase());
+      //   data.unique_code = Ucode;
+      // }
 
-        if (!resultPic.success) throw new Error("upsert PIC error ");
+      if (!data.unique_code && !existingData.unique_code) {
+        const Ucode = await GenerateUniqueCode("CNT");
+        data.unique_code = Ucode;
       }
+
+      // parent
+      if (!existingData && data.parent_id) {
+        const FindParent = await validateEntity(tx, "contacts", data.parent_id, "contact error : parent_id");
+        data.parent_version = data.parent_version ? +data.parent_version : FindParent.version;
+      }
+
+      // upsert
+      const result = await tx.contacts.upsert({
+        where: {
+          unique_id: data.unique_id,
+        },
+        update: {
+          ...data,
+          updated_at: generateDate,
+          created_by: undefined,
+        },
+        create: {
+          ...data,
+          created_at: generateDate,
+          updated_at: generateDate,
+        },
+      });
+
+      if (!result) {
+        throw new Error(`Failed to upsert  ${result}`);
+      }
+
+      // handle contact
+      if (address && address.length > 0) {
+        for (const element of address) {
+          element.contact_id = result.unique_id;
+          element.contact_name = result.name;
+          element.contact_version = result.version;
+          element.created_by = result.created_by;
+
+          const upsertAddress = await new ServiceAddress(element).upsert(tx);
+        }
+      }
+
+      if (children && children.length > 0) {
+        for (const element of children) {
+          element.parent_id = result.unique_id;
+          if (!element.unique_id) element.created_by = data.created_by;
+
+          const resultPic = await UpsertContactPic(tx, element);
+
+          if (!resultPic.success) throw new Error("upsert PIC error ");
+        }
+      }
+
+      if (files) {
+        for (const e of files) {
+          const createFiles = await HelperInsertFiles(tx, [e], result, "contacts", e.type);
+        }
+      }
+
+      // insert log
+      const dataLog = {
+        dataLog: data,
+        reference: "contacts",
+        reference_id: result.unique_id,
+        action: existingData ? "update" : "add",
+        created_by: data.created_by,
+        version: +newVersion,
+      };
+
+      const log = await new HandleLog(dataLog);
+
+      const insertLog = await log.create(tx.logs);
+
+      if (!insertLog.success) {
+        throw new Error(insertLog.message);
+      }
+
+      const find = await tx.contacts.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
+
+      return {
+        success: true,
+        message: find,
+      };
+    } catch (error) {
+      if (savedFiles && savedFiles?.length >= 1) {
+        for (const filePath of savedFiles) {
+          await DeleteFiles(filePath.filename);
+        }
+      }
+
+      throw new Error(`contact error : Failed to upsert  ${error}`);
     }
-
-    // insert log
-    const dataLog = {
-      dataLog: data,
-      reference: "contacts",
-      reference_id: result.unique_id,
-      action: existingData ? "update" : "add",
-      created_by: data.created_by,
-      version: +newVersion,
-    };
-
-    const log = await new HandleLog(dataLog);
-
-    const insertLog = await log.create(tx.logs);
-
-    if (!insertLog.success) {
-      throw new Error(insertLog.message);
-    }
-
-    const find = await tx.contacts.findUnique({ where: { unique_id: result.unique_id }, include: config.includes });
-
-    return {
-      success: true,
-      message: find,
-    };
   }
 
   async save() {

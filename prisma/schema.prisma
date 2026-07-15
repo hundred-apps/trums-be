@@ -397,6 +397,7 @@ enum reference_files {
   inventory_movement_item
   transaction_items
   comments
+  contacts
 }
 
 model documents {

@@ -6,6 +6,7 @@ import ps from "../models/PrismaModel";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
 import { ServiceComments } from "../services/Comments";
+import { DeleteFiles } from "../libs/DeleteFiles";
 
 const CommentControllers = express.Router();
 
@@ -48,6 +49,12 @@ CommentControllers.post(`/comments-create`, UploadFile.any("files"), VerifyToken
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
+    if (savedFiles && savedFiles?.length >= 1) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+    }
+
     res.status(500).json({
       success: false,
       error: error.message,

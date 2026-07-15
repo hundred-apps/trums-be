@@ -9,18 +9,51 @@ import InvoicesModel from "../models/finance_management/InvoicesModel";
 import LogModel from "../models/LogModel";
 import { getInvoicePaymentDuration } from "../helper/HelperContact";
 import { syncToElastic } from "../helper/SycnElasticSearch";
+import { DeleteFiles } from "../libs/DeleteFiles";
+import UploadFile from "../libs/HandleUpload";
 
 const ContactControllers = express.Router();
 
 const model = ContactModel;
 
 // create
-ContactControllers.post(`/contact-create`, VerifyToken(), async (req, res) => {
+ContactControllers.post(`/contact-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
+  const files = req.files || [];
+
+  let savedFiles = files;
+
   try {
     var data = await req.body;
     const { result_token } = await req;
 
     data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+
+    const rootFiles = [];
+
+    for (const f of files) {
+      let m;
+
+      if (f.fieldname === "files") {
+        rootFiles.push({
+          ...f,
+          type: req.body.files?.[index]?.type || null,
+        });
+        continue;
+      }
+
+      m = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (m) {
+        const index = Number(m[1]);
+
+        rootFiles[index] = {
+          ...f,
+          type: req.body.files?.[index]?.type || null,
+        };
+        continue;
+      }
+    }
+
+    data.files = rootFiles;
 
     const contact = await new ServiceContact(data);
 
@@ -32,6 +65,12 @@ ContactControllers.post(`/contact-create`, VerifyToken(), async (req, res) => {
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
   } catch (error) {
+    if (savedFiles && savedFiles?.length >= 1) {
+      for (const filePath of savedFiles) {
+        await DeleteFiles(filePath.filename);
+      }
+    }
+
     res.status(500).json({
       success: false,
       error: error.message,

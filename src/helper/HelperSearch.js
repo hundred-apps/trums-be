@@ -45,6 +45,7 @@ const file = [
   "inventory_movement_item",
   "transaction_items",
   "comments",
+  "contacts",
 ];
 
 export const HelperFilter = async (input) => {
