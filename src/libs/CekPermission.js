@@ -29,6 +29,10 @@ export const CekPermissions = async (user, resource, action, body, reference_id 
     return user.user_permissions.some((e) => ["canvassing-read"].some((perm) => e.permission.slug.includes(perm)));
   } else if (resource === "item-request" && action === "read") {
     return user.user_permissions.some((e) => ["inquiries-read"].some((perm) => e.permission.slug.includes(perm)));
+  } else if (resource === "import" && action === "penawaran") {
+    return user.user_permissions.some((e) =>
+      ["pricetag-create", "pricetag-update"].some((perm) => e.permission.slug.includes(perm)),
+    );
   }
 
   if (resource === "statistic") {
