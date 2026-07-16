@@ -1,6 +1,9 @@
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import LogModel from "../models/LogModel";
 import PaymentTermsModel from "../models/PaymentTerms";
+import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
+import PurchaseOrder from "../models/PurchaseOrderModel";
+import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 import { HelperGetFiles } from "./HelperFiles";
 import { GetPaymentTerms } from "./HelperPaymentTerms";
 import { FindFilesPeople } from "./HelperPeople";
@@ -10,14 +13,19 @@ export const CanvassingRelation = async (existingData) => {
   await GetInquirySource(existingData);
 
   await GetPaymentTerms(existingData, "rab");
+  await GetReferenceCanvassing(existingData);
 
   if (existingData.canvassing_item && existingData.canvassing_item.length > 0) {
     for (const element of existingData.canvassing_item) {
       const findFiles = await HelperGetFiles("canvassing_item", element.unique_id);
       element.files = findFiles;
 
+      await GetReferenceCanvassing(element);
+
       if (element.canvassing_vendor && element.canvassing_vendor.length > 0) {
         for (const vendor of element.canvassing_vendor) {
+          await GetReferenceCanvassing(vendor);
+
           const findVendorFiles = await HelperGetFiles("canvassing_vendor", vendor.unique_id);
           vendor.files = findVendorFiles;
         }
@@ -85,13 +93,13 @@ export const FindRequestRab = async (existingData) => {
   }
 };
 
-export const FindApprovedRab = async (existingData) => {
+export const FindApprovedRab = async (existingData, reference = "canvassing") => {
   existingData.approved_by = null;
 
   if (existingData.status === "done") {
     const findApproved = await LogModel.findFirst({
       where: {
-        reference: "canvassing",
+        reference: reference,
         reference_id: existingData.unique_id,
         key: "status",
         value: "done",
@@ -109,6 +117,45 @@ export const FindApprovedRab = async (existingData) => {
       const FilesPeople = await FindFilesPeople(findApproved.people);
 
       existingData.approved_by = findApproved.people;
+    }
+  }
+};
+
+export const GetReferenceCanvassing = async (existingData) => {
+  existingData.reference_data = null;
+
+  if (existingData.reference && existingData.reference_id) {
+    if (existingData.reference === "so") {
+      const findReference = await PurchaseOrder.findUnique({
+        where: {
+          unique_id: existingData.reference_id,
+          type: "so",
+        },
+      });
+
+      if (findReference) {
+        existingData.reference_data = findReference;
+      }
+    } else if (existingData.reference === "so_item") {
+      const findReference = await PurchaseOrderItemModel.findUnique({
+        where: {
+          unique_id: existingData.reference_id,
+        },
+      });
+
+      if (findReference) {
+        existingData.reference_data = findReference;
+      }
+    } else if (existingData.reference === "canvassing_vendor") {
+      const findReference = await CanvassingVendorModel.findUnique({
+        where: {
+          unique_id: existingData.reference_id,
+        },
+      });
+
+      if (findReference) {
+        existingData.reference_data = findReference;
+      }
     }
   }
 };

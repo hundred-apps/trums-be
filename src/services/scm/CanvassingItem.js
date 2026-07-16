@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { GetReferenceCanvassing } from "../../helper/HelperCanvassing";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
@@ -34,6 +35,10 @@ export class ServicesCanvassingItem {
   total_selling_price = 0;
   type_item = "";
   equivalent_id = "";
+
+  reference = "";
+  reference_id = "";
+
   created_by = "";
   canvassing_vendor = [];
   reference_transaction = [];
@@ -72,6 +77,8 @@ export class ServicesCanvassingItem {
       const findFiles = await HelperGetFiles("canvassing_item", existingData.unique_id);
       existingData.files = findFiles;
       await HelperGetTransactionRef("canvassing_item", existingData);
+      await GetReferenceCanvassing(existingData);
+
       return existingData;
     } else {
       return false;
@@ -181,6 +188,13 @@ export class ServicesCanvassingItem {
             data.item_request_trail_version = data.item_request_trail_version
               ? +data.item_request_trail_version
               : FindItemRequestTrail.version;
+        }
+
+        // handle reference
+        if (data.reference) {
+          if (data.reference_id) {
+            const findReference = await validateEntity(tx, "purchase_order_item", data.reference_id, "so item");
+          }
         }
       }
 

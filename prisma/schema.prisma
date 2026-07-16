@@ -1462,10 +1462,14 @@ enum status_purchase_request {
 // }
 
 model canvassing {
-  id              Int                      @id @default(autoincrement())
-  unique_id       String                   @unique @db.VarChar(255)
-  unique_code     String?                  @unique @db.VarChar(255)
+  id              Int     @id @default(autoincrement())
+  unique_id       String  @unique @db.VarChar(255)
+  unique_code     String? @unique @db.VarChar(255)
   source_document String?
+
+  reference    reference_canvassing?
+  reference_id String?
+
   description     String?                  @db.Text
   status          status_canvassing?       @default(draft)
   address_id      String?
@@ -1490,6 +1494,10 @@ model canvassing {
   canvasing_item_vendor_summery canvasing_item_vendor_summery[]
 }
 
+enum reference_canvassing {
+  so
+}
+
 enum status_cek_canvassing {
   pending
   progress
@@ -1510,9 +1518,9 @@ enum tempo_unit_canvassing {
 }
 
 model canvassing_item {
-  id                         Int                   @id @default(autoincrement())
-  unique_id                  String                @unique @db.VarChar(255)
-  unit_selling_price         Float?                @db.Double
+  id                         Int                        @id @default(autoincrement())
+  unique_id                  String                     @unique @db.VarChar(255)
+  unit_selling_price         Float?                     @db.Double
   canvassing_id              String?
   canvassing_version         Int?
   item_request_trail_id      String?
@@ -1523,15 +1531,17 @@ model canvassing_item {
   unit_id                    String?
   unit_name                  String?
   unit_version               Int?
-  quantity                   Float?                @db.Double
+  quantity                   Float?                     @db.Double
   type_item                  type_item_canvassing?
   equivalent_id              String?
-  total_selling_price        Float?                @db.Double
+  total_selling_price        Float?                     @db.Double
+  reference                  reference_canvassing_item?
+  reference_id               String?
   created_at                 Int
   created_by                 String
   updated_at                 Int
-  version                    Int                   @default(1)
-  is_deleted                 Boolean?              @default(false)
+  version                    Int                        @default(1)
+  is_deleted                 Boolean?                   @default(false)
 
   people                       people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing                   canvassing?         @relation(fields: [canvassing_id], references: [unique_id], onDelete: Cascade)
@@ -1542,6 +1552,10 @@ model canvassing_item {
   canvassing_vendor            canvassing_vendor[]
   canvassing_item_equivalent   canvassing_item[]   @relation("equivalent")
   canvassing_vendor_equivalent canvassing_vendor[] @relation("equivalent")
+}
+
+enum reference_canvassing_item {
+  so_item
 }
 
 enum type_item_canvassing {
@@ -1602,6 +1616,9 @@ model canvassing_vendor {
   version       Int                   @default(1)
   is_deleted    Boolean?              @default(false)
 
+  reference    reference_canvassing_vendor?
+  reference_id String?
+
   people          people           @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   canvassing_item canvassing_item? @relation(fields: [canvassing_item_id], references: [unique_id], onDelete: Cascade)
   vendor          contacts?        @relation(fields: [vendor_id], references: [unique_id], onDelete: Cascade)
@@ -1611,6 +1628,10 @@ model canvassing_vendor {
   equivalent      canvassing_item? @relation("equivalent", fields: [equivalent_id], references: [unique_id], onDelete: Cascade)
 
   canvassing_vendor_tax canvassing_vendor_tax[]
+}
+
+enum reference_canvassing_vendor {
+  canvassing_vendor
 }
 
 enum profit_canvassing_vendor {

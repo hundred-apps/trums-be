@@ -1,5 +1,12 @@
 import TableConfig from "../../config/TableConfig";
-import { CanvassingRelation, FindApprovedRab, FindRequestRab, GetInquirySource } from "../../helper/HelperCanvassing";
+import {
+  CanvassingRelation,
+  FindApprovedRab,
+  FindRequestRab,
+  GetInquirySource,
+  GetReferenceCanvassing,
+} from "../../helper/HelperCanvassing";
+import { HelperDelete } from "../../helper/HelperDelete";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { FindFilesPeople } from "../../helper/HelperPeople";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
@@ -27,6 +34,9 @@ export class ServicesCanvassing {
   unique_id = "";
   unique_code = "";
   source_document = "";
+  reference = "";
+  reference_id = "";
+
   description = "";
   status = "";
   payment_term = "";
@@ -76,7 +86,6 @@ export class ServicesCanvassing {
 
     if (existingData) {
       await CanvassingRelation(existingData);
-
       await FindRequestRab(existingData);
       await FindApprovedRab(existingData);
 
@@ -174,6 +183,13 @@ export class ServicesCanvassing {
             : findAddress.version;
       }
 
+      // handle reference
+      if (dataWithOutItem.reference && !existingData) {
+        if (dataWithOutItem.reference_id) {
+          const findReference = await validateEntity(tx, "purchase_order", dataWithOutItem.reference_id, "so");
+        }
+      }
+
       const result = await tx.canvassing.upsert({
         where: { unique_id: dataWithOutItem.unique_id },
         update: { ...dataWithOutItem, updated_at: generateDate, version: +newVersion, created_by: undefined },
@@ -268,6 +284,29 @@ export class ServicesCanvassing {
       // generate penawaran
       const finalStatus = dataWithOutItem.status ?? existingData.status;
 
+      // if (dataWithOutItem.status === "cancel") {
+      //   const findPricetagExisting = await tx.pricetag.findFirst({
+      //     where: {
+      //       reference: "canvassing",
+      //       reference_id: existingData.reference,
+      //       reference_version: existingData.version,
+      //     },
+      //   });
+
+      //   console.log({
+      //     reference: "canvassing",
+      //     reference_id: existingData.unique_id,
+      //     reference_version: existingData.version,
+      //   });
+
+      //   if (findPricetagExisting) {
+      //     const hapusData = { unique_id: findPricetagExisting.unique_id, created_by: dataWithOutItem.created_by };
+      //     const hapus = await HelperDelete(tx, "pricetag", hapusData, ["pricetag_item"]);
+
+      //     console.log("TERHAPUS ", hapus);
+      //   }
+      // }
+
       // hanya saat berubah jadi done
       if (finalStatus === "done" && existingData.status !== "done") {
         const findInq = await tx.inquiries.findFirst({
@@ -296,22 +335,6 @@ export class ServicesCanvassing {
         if (!findTiyasa) {
           throw new Error("pt tiyasa not found");
         }
-
-        // const findPricetagExisting = await tx.pricetag.findFirst({
-        //   where: {
-        //     reference: "canvassing",
-        //     reference_id: result.reference,
-        //     reference_version: result.version,
-        //   },
-        // });
-
-        // console.log({
-        //   reference: "canvassing",
-        //   reference_id: result.unique_id,
-        //   reference_version: result.version,
-        // });
-
-        // console.log(findPricetagExisting);
 
         const DataPricetag = {
           reference: "canvassing",
@@ -400,7 +423,6 @@ export class ServicesCanvassing {
         const UpsertPricetag = await new ServicePriceTag(DataPricetag).upsert(tx);
 
         // console.log(UpsertPricetag);
-        // throw new Error("stop");
 
         if (!UpsertPricetag.success) throw new Error(`Failed to generate pricetag from canvassing ${result.unique_id}`);
       }
