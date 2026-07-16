@@ -187,76 +187,75 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
         orConditions = keyword;
       }
 
-      // ─── Search: ES dulu, fallback Prisma ─────────────────────────────────
+      // ─── Search: Prisma dulu, fallback ES ─────────────────────────────────
       let items = [];
       let totalData = 0;
       let usedElastic = false;
 
-      // try {
-      //   const { items: esItems, total: esTotal } = await searchPricetagItemFromElastic(
-      //     Elastic,
-      //     data.keyword,
-      //     limitNumber,
-      //     parseInt(skip),
-      //   );
-
-      //   console.log(esItems);
-
-      //   if (esItems.length > 0) {
-      //     items = esItems;
-      //     totalData = esTotal;
-      //     usedElastic = true;
-      //   }
-      // } catch (err) {
-      //   console.error("[ES] pricetag_item search failed, falling back to Prisma:", err.message);
-      // }
-
-      if (!usedElastic) {
-        items = await PriceTagItemModel.findMany({
-          where: {
-            pricetag: {
-              type: {
-                in: ["in"],
+      items = await PriceTagItemModel.findMany({
+        where: {
+          pricetag: {
+            type: {
+              in: ["in"],
+            },
+          },
+          catalogue: {
+            OR: [
+              {
+                name: {
+                  contains: data.keyword,
+                },
               },
-            },
-            catalogue: {
-              OR: [
-                {
-                  name: {
-                    contains: data.keyword,
-                  },
+              {
+                sn: {
+                  contains: data.keyword,
                 },
-                {
-                  sn: {
-                    contains: data.keyword,
-                  },
-                },
-              ],
-            },
+              },
+            ],
           },
-          include: config.includes,
-          take: limitNumber,
-          skip: parseInt(skip),
-        });
+        },
+        include: config.includes,
+        take: limitNumber,
+        skip: parseInt(skip),
+      });
 
-        totalData = await PriceTagItemModel.count({
-          where: {
-            catalogue: {
-              OR: [
-                {
-                  name: {
-                    contains: data.keyword,
-                  },
+      totalData = await PriceTagItemModel.count({
+        where: {
+          catalogue: {
+            OR: [
+              {
+                name: {
+                  contains: data.keyword,
                 },
-                {
-                  sn: {
-                    contains: data.keyword,
-                  },
+              },
+              {
+                sn: {
+                  contains: data.keyword,
                 },
-              ],
-            },
+              },
+            ],
           },
-        });
+        },
+      });
+
+      // Kalau Prisma ga nemu, baru coba ES
+      if (items.length === 0) {
+        try {
+          const { items: esItems, total: esTotal } = await searchPricetagItemFromElastic(
+            Elastic,
+            data.keyword,
+            limitNumber,
+            parseInt(skip),
+          );
+
+          if (esItems.length > 0) {
+            items = esItems;
+            totalData = esTotal;
+            usedElastic = true;
+          }
+        } catch (err) {
+          console.error("[ES] pricetag_item search failed:", err.message);
+        }
       }
 
       // Enrich hanya kalau dari Prisma (ES sudah denormalized)
