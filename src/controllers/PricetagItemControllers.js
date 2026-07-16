@@ -192,24 +192,24 @@ PricetagItemControllers.post(`/pricetag-item-read/:uid?`, VerifyToken(), async (
       let totalData = 0;
       let usedElastic = false;
 
-      try {
-        const { items: esItems, total: esTotal } = await searchPricetagItemFromElastic(
-          Elastic,
-          data.keyword,
-          limitNumber,
-          parseInt(skip),
-        );
+      // try {
+      //   const { items: esItems, total: esTotal } = await searchPricetagItemFromElastic(
+      //     Elastic,
+      //     data.keyword,
+      //     limitNumber,
+      //     parseInt(skip),
+      //   );
 
-        // console.log(esItems);
+      //   console.log(esItems);
 
-        if (esItems.length > 0) {
-          items = esItems;
-          totalData = esTotal;
-          usedElastic = true;
-        }
-      } catch (err) {
-        console.error("[ES] pricetag_item search failed, falling back to Prisma:", err.message);
-      }
+      //   if (esItems.length > 0) {
+      //     items = esItems;
+      //     totalData = esTotal;
+      //     usedElastic = true;
+      //   }
+      // } catch (err) {
+      //   console.error("[ES] pricetag_item search failed, falling back to Prisma:", err.message);
+      // }
 
       if (!usedElastic) {
         items = await PriceTagItemModel.findMany({
