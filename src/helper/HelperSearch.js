@@ -154,6 +154,12 @@ export const HelperRelation = async (data, table, reference) => {
         if (item.canvassing) {
           await CanvassingRelation(item.canvassing);
         }
+
+        if (item?.canvassing_vendor && item?.canvassing_vendor.length > 0) {
+          for (const vendor of item.canvassing_vendor) {
+            await CanvassingRelation(vendor);
+          }
+        }
       }
     } else if (table === "inquiries") {
       for (const item of data) {
