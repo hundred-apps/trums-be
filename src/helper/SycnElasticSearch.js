@@ -1,4 +1,5 @@
 import Elastic from "../config/ElasticSearch";
+import CanvassingModel from "../models/scm/CanvassingModel";
 
 const ENTITY_REGISTRY = {
   catalogues: {
@@ -643,7 +644,54 @@ async function syncSingleDocument(index, action, data, context) {
     if (action === "add" || action === "update") {
       const document = entity.transform(data, context);
 
-      // console.log(document);
+      if (index === "inquiries") {
+        const dataSource = {
+          unique_id: document.unique_id,
+          unique_code: document.unique_code,
+          request_to: document.request_to
+            ? {
+                unique_id: document.request_to.unique_id,
+                unique_code: document.request_to.unique_code,
+                name: document.request_to.name,
+                email: document.request_to.email,
+                phone: document.request_to.phone,
+                website: document.request_to.website,
+              }
+            : null,
+          request_by: document.request_by
+            ? {
+                unique_id: document.request_by.unique_id,
+                unique_code: document.request_by.unique_code,
+                name: document.request_by.name,
+                email: document.request_by.email,
+                phone: document.request_by.phone,
+                website: document.request_by.website,
+              }
+            : null,
+        };
+
+        const canvassingForSource = await CanvassingModel.findMany({
+          where: {
+            source_document: document.unique_code,
+          },
+          select: { id: true }, // asumsi ini juga id ES-nya, sesuaikan sama idField canvassing
+        });
+
+        if (canvassingForSource.length > 0) {
+          await Promise.all(
+            canvassingForSource.map((canvassing) =>
+              Elastic.update({
+                index: "canvassing",
+                id: canvassing.id, // ganti sesuai idField canvassing (id/unique_id)
+                doc: {
+                  source: dataSource,
+                },
+                // JANGAN pakai doc_as_upsert di sini
+              }),
+            ),
+          );
+        }
+      }
 
       await Elastic.update({
         index,
