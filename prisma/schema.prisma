@@ -509,12 +509,13 @@ model contacts {
   inquiries_request_to          inquiries[]                     @relation("request_to")
   inspection_item               inspection_item[]
 
-  parent       contacts?      @relation("parent", fields: [parent_id], references: [unique_id])
-  children     contacts[]     @relation("parent")
-  pricetag_to  pricetag[]     @relation("pricetag_to")
-  pricetag_pic pricetag[]     @relation("pricetag_pic")
-  maintenances maintenances[]
-  inspections  inspections[]
+  parent              contacts?            @relation("parent", fields: [parent_id], references: [unique_id])
+  children            contacts[]           @relation("parent")
+  pricetag_to         pricetag[]           @relation("pricetag_to")
+  pricetag_pic        pricetag[]           @relation("pricetag_pic")
+  maintenances        maintenances[]
+  inspections         inspections[]
+  inventory_movements inventory_movement[]
 }
 
 model units {
@@ -1961,6 +1962,9 @@ model inventory_movement {
   to_name        String?                          @default("")
   to_version     Int?
 
+  pic_id      String?
+  pic_version Int?    @default(0)
+
   status          status_inventories_movement? @default(draft)
   address_id      String?
   address_version Int?
@@ -1977,6 +1981,7 @@ model inventory_movement {
   people   people      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   address  address?    @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
   delivery deliveries? @relation(fields: [delivery_id], references: [unique_id], onDelete: Cascade)
+  pic      contacts?   @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
 
   inventory_movement_item inventory_movement_item[]
   files                   files_inventory_movement[]

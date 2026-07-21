@@ -337,7 +337,7 @@ InventoryMovementControllers.post(`/inventory-movement-delete`, VerifyToken(), a
 
         const hapus = await HelperDelete(tx, "inventory_movement", hapusData, ["inventory_movement_item"]);
 
-        if (hapus.message.status === "done" && hapus.message.inventory_movement_item.length > 0) {
+        if (["done", "delivery"].includes(hapus.message.status) && hapus.message.inventory_movement_item.length > 0) {
           for (const e of hapus.message.inventory_movement_item) {
             if (e.inventory_id) {
               var quantity = 0;

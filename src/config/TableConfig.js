@@ -1150,6 +1150,7 @@ const TableConfig = {
     includes: {
       address: true,
       delivery: true,
+      pic: true,
       inventory_movement_item: {
         include: {
           inventory: {

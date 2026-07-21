@@ -33,6 +33,8 @@ export class ServicesInventoryMovement {
   to = "";
   to_name = "";
   to_version = "";
+  pic_id = "";
+  pic_version = 0;
   status = ""; //enum
   address_id = "";
   address_version = "";
@@ -121,6 +123,7 @@ export class ServicesInventoryMovement {
     if (data.to_version) data.to_version = +data.to_version;
     if (data.address_version) data.address_version = +data.address_version;
     if (data.schedule_date) data.schedule_date = +data.schedule_date;
+    if (data.pic_version) data.pic_version = +data.pic_version;
 
     if (!data.unique_id) {
       const generateId = await GenerateString();
@@ -152,6 +155,11 @@ export class ServicesInventoryMovement {
           if (data.address_id && !existingData) {
             const find = await validateEntity(tx, "address", data.address_id, "address");
             data.address_version = data.address_version ?? find.version;
+          }
+
+          if (data.pic_id && !existingData) {
+            const find = await validateEntity(tx, "contacts", data.pic_id, "pic");
+            data.pic_version = data.pic_version ?? find.version;
           }
 
           let UpsertUnit = await HelperUnit(tx, data);
