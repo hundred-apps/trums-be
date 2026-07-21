@@ -96,13 +96,15 @@ export const FindRequestRab = async (existingData) => {
 export const FindApprovedRab = async (existingData, reference = "canvassing") => {
   existingData.approved_by = null;
 
-  if (existingData.status === "done") {
+  if (existingData.status === "done" || existingData.status === "approve") {
     const findApproved = await LogModel.findFirst({
       where: {
         reference: reference,
         reference_id: existingData.unique_id,
         key: "status",
-        value: "done",
+        value: {
+          in: ["done", "approve"],
+        },
       },
       include: {
         people: {
