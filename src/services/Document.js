@@ -65,13 +65,13 @@ export class ServicesDocument {
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
 
-    if (!this.reference) throw new Error("reference is required");
-
     const ref = ["po", "so", "do", "rr", "invoice", "bill", "scm_memo", "inquiry"];
 
     const enums = await ValidateEnum(this.reference, ref);
 
     if (!existingData) {
+      if (!this.reference) throw new Error("reference is required");
+
       if (this.reference === "po") {
         const find = await validateEntity(tx, "purchase_order", this.reference_id, "po");
       } else if (this.reference === "so") {
@@ -83,8 +83,20 @@ export class ServicesDocument {
       } else if (this.reference === "bill") {
         const find = await validateEntity(tx, "bills", this.reference_id, "bill");
       } else if (this.reference === "do") {
-        const find = await validateEntity(tx, "deliveries", this.reference_id, "do");
+        const find = await validateEntity(tx, "inventory_movement", this.reference_id, "do");
       }
+    }
+
+    // cek Documents
+    const findDocuments = await tx.documents.findFirst({
+      where: {
+        reference: this?.reference,
+        reference_id: this?.reference_id,
+      },
+    });
+
+    if (findDocuments) {
+      return { success: true, message: findDocuments };
     }
 
     if (!this.unique_id) {
