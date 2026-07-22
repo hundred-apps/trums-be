@@ -52,7 +52,7 @@ export const generatePricetagCode = async (model, reference = "QUO") => {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const year = now.getFullYear();
 
-  const prefix = `${reference}/${month}/${year}/`;
+  const prefix = `${reference}/${year}/${month}/`;
 
   const lastData = await model.findFirst({
     where: {
