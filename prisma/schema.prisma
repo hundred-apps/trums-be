@@ -2569,6 +2569,7 @@ enum status_invoice {
   unpaid
   received
   release
+  booked
 }
 
 enum type_invoice {
