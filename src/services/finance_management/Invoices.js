@@ -2,6 +2,7 @@ import TableConfig from "../../config/TableConfig";
 import { HelperContacts } from "../../helper/HelperCatalogues";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelpeInvoiceRelation, HelperInvoiceRefence } from "../../helper/HelperInvoice";
+import { FindFilesPeople } from "../../helper/HelperPeople";
 import { HelperGetTransactionRef, HelperRefrenceTransaction } from "../../helper/HelperRefrenceTransaction";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -105,6 +106,8 @@ export class ServiceInvoices {
 
     if (existingData) {
       await HelpeInvoiceRelation(existingData);
+
+      const FilesPeople = await FindFilesPeople(existingData.people);
 
       return existingData;
     } else {
