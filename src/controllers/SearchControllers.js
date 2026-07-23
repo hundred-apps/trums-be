@@ -310,10 +310,17 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
 
 SearchControllers.post("/search-v2", async (req, res) => {
   try {
-    let { q, page = 1, limit = 10, table } = await req.body;
+    let { q, page = 1, limit = 10, table, column, offset = 1 } = await req.body;
 
     page = Number(page);
-    limit = Number(limit);
+    if (limit === null) {
+      throw new Error("limit is required");
+    } else {
+      if (+limit) {
+      } else {
+        throw new Error("limit is number");
+      }
+    }
 
     if (!table) {
       return res.status(404).json({
@@ -327,6 +334,9 @@ SearchControllers.post("/search-v2", async (req, res) => {
     const query = buildSearchV2Query({
       table,
       q,
+      page: offset,
+      limit,
+      column,
     });
 
     if (!query.success) {

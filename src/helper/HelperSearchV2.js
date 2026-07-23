@@ -1521,10 +1521,9 @@ export const buildSearchV2Query = ({ table, q, column }) => {
           // NEW: wrapper style "is" -> { is: { subField: { in: [...] } } }
           if (value.is && typeof value.is === "object") {
             for (const [subField, subValue] of Object.entries(value.is)) {
-              if (subValue && Array.isArray(subValue.in) && subValue.in.length) {
-                filters.push({ terms: { [`${mappedField}.${subField}`]: subValue.in } });
-              } else if (Array.isArray(subValue) && subValue.length) {
-                filters.push({ terms: { [`${mappedField}.${subField}`]: subValue } });
+              const values = Array.isArray(subValue?.in) ? subValue.in : Array.isArray(subValue) ? subValue : null;
+              if (values && values.length) {
+                filters.push({ terms: { [`${mappedField}.${subField}.keyword`]: values } });
               }
             }
             continue;
