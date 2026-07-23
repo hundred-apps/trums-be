@@ -186,19 +186,27 @@ export const sendWhatsappNotification = async (category, data) => {
 export const generateWhatsappMessage = async (category, data, isChecker = false) => {
   switch (category) {
     case "create_inquiry": {
+      const items = data.item_request || [];
+      const MAX_SHOW = 20;
+
       const itemNames =
-        data.item_request?.map((item, index) => `${index + 1}. ${item.catalogue_name}`).join("\n") || "-";
+        items
+          .slice(0, MAX_SHOW)
+          .map((item, index) => `${index + 1}. ${item.catalogue_name}`)
+          .join("\n") || "-";
+
+      const moreNote = items.length > MAX_SHOW ? `\n_+${items.length - MAX_SHOW} item lainnya_` : "";
 
       return `🎉 *Inquiry Baru*
 
 *No Inquiry* : ${data.unique_code}
 *Customer* : ${data.request_to?.name || "-"}
 *PIC* : ${data.request_by?.name || "-"}
-*Total Item* : ${data.item_request?.length || 0}
+*Total Item* : ${items.length}
 *Ditambahkan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 *Daftar Item* :
-${itemNames}
+${itemNames}${moreNote}
 
 Detail inquiry:
 https://erp.trumecs.com/sales/inquiry/${data.unique_id}`;
