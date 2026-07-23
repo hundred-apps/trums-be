@@ -152,5 +152,7 @@ export const GetStatusInvoiceInvMove = async (existingData) => {
 
   const invoiced = existingData.inventory_movement_item.filter((item) => item.invoice_items?.length > 0).length;
 
-  existingData.status_invoice = `${invoiced}/${total}`;
+  // existingData.total_item =  `${invoiced}/${total}`;
+  existingData.total_item = total;
+  existingData.total_invoice = invoiced;
 };

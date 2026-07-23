@@ -97,34 +97,52 @@ const processValue = (value) => {
 };
 
 // build
-const buildCondition = (key, value, isRelation = false, oneToMany = [], oneToOne = []) => {
-  value = processValue(value);
+const buildCondition = (key, value, isRelation = false, oneToMany = [], oneToOne = [], parentPath = "") => {
+  const fullPath = parentPath ? `${parentPath}.${key}` : key;
 
-  const isOneToMany = Array.isArray(oneToMany) && oneToMany.includes(key);
-  const isOneToOne = Array.isArray(oneToOne) && oneToOne.includes(key);
+  const isOneToMany = Array.isArray(oneToMany) && oneToMany.includes(fullPath);
+  const isOneToOne = Array.isArray(oneToOne) && oneToOne.includes(fullPath);
+
+  // NEW: handle nested relation object, contoh:
+  // { inventory_movement_item: { invoice_items: ["not null"] } }
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    const nestedWhere = {};
+
+    for (const subKey of Object.keys(value)) {
+      const subCondition = buildCondition(
+        subKey,
+        value[subKey],
+        false,
+        oneToMany,
+        oneToOne,
+        fullPath, // path saat ini jadi parent buat level berikutnya
+      );
+
+      if (subCondition === null) continue;
+      Object.assign(nestedWhere, subCondition);
+    }
+
+    if (isOneToMany) {
+      return { [key]: { some: nestedWhere } };
+    }
+    if (isOneToOne) {
+      return { [key]: { is: nestedWhere } };
+    }
+    return { [key]: nestedWhere };
+  }
+
+  value = processValue(value);
 
   // Handle explicit "not null" keyword
   if (value === "not null") {
-    if (isOneToMany) {
-      return { [key]: { some: {} } };
-    }
-
-    if (isOneToOne) {
-      return { [key]: { isNot: null } };
-    }
-
+    if (isOneToMany) return { [key]: { some: {} } };
+    if (isOneToOne) return { [key]: { isNot: null } };
     return { [key]: { not: null } };
   }
 
   if (value === null) {
-    if (isOneToMany) {
-      return { [key]: { none: {} } };
-    }
-
-    if (isOneToOne) {
-      return { [key]: null };
-    }
-
+    if (isOneToMany) return { [key]: { none: {} } };
+    if (isOneToOne) return { [key]: null };
     return null;
   }
 
@@ -148,23 +166,14 @@ const buildCondition = (key, value, isRelation = false, oneToMany = [], oneToOne
     const conditions = [];
 
     if (hasNotNull) {
-      if (isOneToMany) {
-        conditions.push({ [key]: { some: {} } });
-      } else if (isOneToOne) {
-        conditions.push({ [key]: { isNot: null } });
-      } else {
-        conditions.push({ [key]: { not: null } });
-      }
+      if (isOneToMany) conditions.push({ [key]: { some: {} } });
+      else if (isOneToOne) conditions.push({ [key]: { isNot: null } });
+      else conditions.push({ [key]: { not: null } });
     }
 
     if (hasNull) {
-      if (isOneToMany) {
-        conditions.push({ [key]: { none: {} } });
-      } else if (isOneToOne) {
-        conditions.push({ [key]: null });
-      } else {
-        conditions.push({ [key]: null });
-      }
+      if (isOneToMany) conditions.push({ [key]: { none: {} } });
+      else conditions.push({ [key]: null }); // oneToOne & field biasa sama
     }
 
     if (nonNullValues.length > 0 && !hasNull && !hasNotNull) {
@@ -172,7 +181,6 @@ const buildCondition = (key, value, isRelation = false, oneToMany = [], oneToOne
     }
 
     if (conditions.length === 1) return conditions[0];
-
     return { OR: conditions };
   }
 
@@ -181,7 +189,7 @@ const buildCondition = (key, value, isRelation = false, oneToMany = [], oneToOne
 
 // build end
 
-export const handleColumn2 = (table, column, oneToMany = [], oneToOne = []) => {
+export const handleColumn2 = (table, column, oneToMany = [], oneToOne = [], parentPath = "") => {
   if (!Array.isArray(column) || column.length === 0) return false;
 
   const skippedKeys = SKIP_KEYS_BY_TABLE[table] || [];
@@ -191,14 +199,20 @@ export const handleColumn2 = (table, column, oneToMany = [], oneToOne = []) => {
     const newCondition = {};
 
     for (const key in condition) {
-      // ✅ Skip key berdasarkan config table
       if (skippedKeys.includes(key)) continue;
 
       const value = condition[key];
+      const fullPath = parentPath ? `${parentPath}.${key}` : key; // NEW
 
       // case 1: kolom langsung
       if (Array.isArray(value) || typeof value !== "object" || value === null) {
-        const conditionResult = buildCondition(key, value, false, oneToMany, oneToOne);
+        const conditionResult = buildCondition(
+          key,
+          value,
+          false,
+          oneToMany.includes(fullPath) ? [key] : oneToMany, // NEW
+          oneToOne.includes(fullPath) ? [key] : oneToOne, // NEW
+        );
 
         if (conditionResult) {
           Object.assign(newCondition, conditionResult);
@@ -211,14 +225,27 @@ export const handleColumn2 = (table, column, oneToMany = [], oneToOne = []) => {
 
         for (const relKey in value) {
           const relValue = value[relKey];
+          const relFullPath = `${fullPath}.${relKey}`; // NEW
 
           if (typeof relValue === "object" && !Array.isArray(relValue)) {
-            const nested = handleColumn2(table, [{ [relKey]: relValue }], oneToMany, oneToOne);
+            const nested = handleColumn2(
+              table,
+              [{ [relKey]: relValue }],
+              oneToMany,
+              oneToOne,
+              fullPath, // NEW: teruskan path context
+            );
             if (nested && nested.length > 0) {
               relationConditions[relKey] = nested[0][relKey];
             }
           } else {
-            const conditionResult = buildCondition(relKey, relValue, true, oneToMany, oneToOne);
+            const conditionResult = buildCondition(
+              relKey,
+              relValue,
+              true,
+              oneToMany.includes(relFullPath) ? [relKey] : oneToMany, // NEW
+              oneToOne.includes(relFullPath) ? [relKey] : oneToOne, // NEW
+            );
             if (conditionResult && conditionResult[relKey]) {
               relationConditions[relKey] = conditionResult[relKey];
             }
@@ -228,12 +255,14 @@ export const handleColumn2 = (table, column, oneToMany = [], oneToOne = []) => {
         if (Object.keys(relationConditions).length > 0) {
           if (key === "pricetag_condition") {
             newCondition[key] = { some: relationConditions };
+          } else if (oneToMany.includes(fullPath)) {
+            // CHANGED dari oneToMany.includes(key)
+            newCondition[key] = { some: relationConditions };
+          } else if (oneToOne.includes(fullPath)) {
+            // NEW
+            newCondition[key] = { is: relationConditions };
           } else {
-            if (oneToMany.includes(key)) {
-              newCondition[key] = { some: relationConditions };
-            } else {
-              newCondition[key] = relationConditions;
-            }
+            newCondition[key] = relationConditions;
           }
         }
       }

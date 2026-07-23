@@ -208,7 +208,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   //   }
   // }
 
-  const ColumnAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor"];
+  const ColumnAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor", "total_invoice"];
 
   if (sort !== null) {
     if (ColumnAllowedSortManual.includes(sort.column)) {

@@ -258,11 +258,19 @@ export const Sanitize = async (text) => {
     .trim();
 };
 
-const NotAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor"];
+const NotAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor", "total_invoice"];
 
 export const buildOrderBy = (sort) => {
   if (sort === null && !sort?.column) return {};
   if (sort.column === "total_canvassing_vendor") return {};
+
+  if (sort.column === "total_item") {
+    return {
+      inventory_movement_item: {
+        _count: sort.order?.toLowerCase() ?? "desc",
+      },
+    };
+  }
 
   const order = sort.order?.toLowerCase() ?? "desc";
   const path = sort.column.split(".");

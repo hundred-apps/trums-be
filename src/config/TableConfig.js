@@ -1143,7 +1143,7 @@ const TableConfig = {
     },
   },
   inventory_movement: {
-    oneToMany: ["inventory_movement_item"],
+    oneToMany: ["inventory_movement_item", "inventory_movement_item.invoice_items"],
     oneToOne: ["people", "address", "delivery"],
     searchFields: ["unique_id", "unique_code", "from_name", "to_name", "address.address_name"],
     model: InventoriyMovementModel,
