@@ -1166,6 +1166,7 @@ const TableConfig = {
               },
             },
           },
+          invoice_items: true,
         },
       },
       files: true,
@@ -1203,6 +1204,7 @@ const TableConfig = {
           },
         },
       },
+      invoice_items: true,
       people: {
         select: {
           name: true,

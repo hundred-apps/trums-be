@@ -20,6 +20,7 @@ import { findReferenceTransactionItemReference } from "./HelperTransactionItemRe
 import { RelationTransactionItem } from "./HelperTransactionItem";
 import { FindFilesPeople } from "./HelperPeople";
 import { getPurchaseOrderItemStatus } from "./HelperPurchaseOrderItem";
+import { GetStatusInvoiceInvMove } from "./HelperInventoryMovement";
 
 const file = [
   "people",
@@ -165,6 +166,10 @@ export const HelperRelation = async (data, table, reference) => {
       for (const item of data) {
         await RelationInquiries(item, reference);
         await InquiriesGetRelation(item, reference);
+      }
+    } else if (table === "inventory_movement") {
+      for (const item of data) {
+        await GetStatusInvoiceInvMove(item);
       }
     } else if (table === "inventory_movement_item") {
       for (const item of data) {

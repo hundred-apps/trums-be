@@ -61,6 +61,9 @@ export const RelationInventoryMovement = async (existingData) => {
 
   const findFiles = await HelperGetFiles("inventory_movement", existingData.unique_id);
   existingData.files = findFiles;
+
+  // handle status invoices
+  await GetStatusInvoiceInvMove(existingData);
 };
 
 export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveItem }) => {
@@ -142,4 +145,12 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
   // console.log("FINAL:", quantityAdjustment);
 
   return quantityAdjustment;
+};
+
+export const GetStatusInvoiceInvMove = async (existingData) => {
+  const total = existingData.inventory_movement_item.length;
+
+  const invoiced = existingData.inventory_movement_item.filter((item) => item.invoice_items?.length > 0).length;
+
+  existingData.status_invoice = `${invoiced}/${total}`;
 };
