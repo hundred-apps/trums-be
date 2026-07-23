@@ -1166,7 +1166,9 @@ const TableConfig = {
               },
             },
           },
-          invoice_items: true,
+          invoice_items: {
+            invoice: true,
+          },
         },
       },
       files: true,
