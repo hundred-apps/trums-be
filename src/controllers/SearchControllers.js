@@ -48,7 +48,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     let combinedData = HandleSearch.data || [];
     let totalData = HandleSearch.total || 0;
 
-    if (keyword || HandleSearch?.data?.length === 0) {
+    if (keyword && HandleSearch?.data?.length === 0) {
       try {
         const HandleSearchElastic = await SearchWithElastic({
           table,
