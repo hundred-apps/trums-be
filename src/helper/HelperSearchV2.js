@@ -1504,7 +1504,6 @@ export const buildSearchV2Query = ({ table, q, column }) => {
     for (const colObj of column) {
       for (const [field, value] of Object.entries(colObj)) {
         if (Array.isArray(value)) {
-          // field biasa, value-nya array -> pakai terms
           if (value.length) {
             filters.push({ terms: { [field]: value } });
           }
@@ -1516,7 +1515,19 @@ export const buildSearchV2Query = ({ table, q, column }) => {
             if (value.in.length) {
               filters.push({ terms: { [mappedField]: value.in } });
             }
-            continue; // atau lanjut ke iterasi berikutnya
+            continue;
+          }
+
+          // NEW: wrapper style "is" -> { is: { subField: { in: [...] } } }
+          if (value.is && typeof value.is === "object") {
+            for (const [subField, subValue] of Object.entries(value.is)) {
+              if (subValue && Array.isArray(subValue.in) && subValue.in.length) {
+                filters.push({ terms: { [`${mappedField}.${subField}`]: subValue.in } });
+              } else if (Array.isArray(subValue) && subValue.length) {
+                filters.push({ terms: { [`${mappedField}.${subField}`]: subValue } });
+              }
+            }
+            continue;
           }
 
           // nested relation style: { source: [...] }
