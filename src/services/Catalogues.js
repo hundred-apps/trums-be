@@ -5,6 +5,7 @@ import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
+import { validateEntity } from "../libs/ValidityEntity";
 import CataloguesModel from "../models/CataloguesModel";
 import { ServiceBrands } from "./Brands";
 import { ServiceCataloguesSubtitution } from "./CataloguesSubtitution";
@@ -23,6 +24,8 @@ export class CatalogueExample {
   year = "0";
   sn = "0";
   description = "";
+  document_id = "";
+  document_version = 0;
   berat = 0;
   length = 0;
   width = 0;
@@ -130,6 +133,7 @@ export class CatalogueExample {
     if (dataWithoutFiles.width) dataWithoutFiles.width = +dataWithoutFiles.width;
     if (dataWithoutFiles.height) dataWithoutFiles.height = +dataWithoutFiles.height;
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
+    if (dataWithoutFiles.document_version) dataWithoutFiles.document_version = +dataWithoutFiles.document_version;
 
     // if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
     //   const Ucode = await generatePricetagCode(prisma.catalogues, `CAT/TMP`);
@@ -140,6 +144,16 @@ export class CatalogueExample {
       const Ucode = await GenerateUniqueCode("CAT");
       dataWithoutFiles.unique_code = Ucode;
     }
+
+    if (dataWithoutFiles.document_id) {
+      const findDocument = await validateEntity(tx, "documents", dataWithoutFiles.document_id, "document");
+      if (findDocument) {
+        dataWithoutFiles.document_version = dataWithoutFiles.document_version
+          ? +dataWithoutFiles.document_version
+          : findDocument.version;
+      }
+    }
+
     try {
       // handle brand
       if (dataWithoutFiles.brand_name) {

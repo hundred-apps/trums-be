@@ -154,6 +154,7 @@ const TableConfig = {
       offers: true,
       maintenances: true,
       maintenance_item: true,
+      document: true,
       files: true,
       people: {
         select: {

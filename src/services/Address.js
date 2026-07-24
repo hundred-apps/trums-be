@@ -21,6 +21,7 @@ export class ServiceAddress {
   address_name = "";
   phone = "";
   street = "";
+  type = "";
   village_id = "";
   village = "";
   city = "";

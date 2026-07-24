@@ -136,15 +136,20 @@ model brands {
   catalogues   catalogues[]
 }
 
+enum type_address {
+  delivery
+  invoice
+}
+
 model address {
-  id              Int     @id @default(autoincrement())
-  unique_id       String  @unique
+  id              Int           @id @default(autoincrement())
+  unique_id       String        @unique
   contact_id      String?
   contact_name    String?
   contact_version Int?
   address_name    String?
   phone           String?
-  street          String? @db.Text()
+  street          String?       @db.Text()
   village_id      String?
   village         String?
   city            String?
@@ -152,10 +157,11 @@ model address {
   province        String?
   country         String?
   codepos         Int?
+  type            type_address?
   created_at      Int
   created_by      String
   updated_at      Int
-  version         Int     @default(1)
+  version         Int           @default(1)
 
   people                  people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   contact                 contacts?            @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
@@ -302,6 +308,8 @@ model catalogues {
   volume              Float?                @db.Double
   is_asset            Boolean?
   type                type_catalogue?
+  document_id         String?
+  document_version    Int?                  @default(0)
   version             Int                   @default(1)
   created_at          Int
   created_by          String? //relasi ke people
@@ -311,6 +319,7 @@ model catalogues {
 
   people                   people?                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   brand                    brands?                    @relation(fields: [brand_id], references: [unique_id])
+  document                 documents?                 @relation(fields: [document_id], references: [unique_id])
   inventories_catalogue    inventories[]              @relation("catalogue")
   inventories_location     inventories[]              @relation("location")
   item_request             item_request[]
@@ -410,7 +419,8 @@ model documents {
   updated_at   Int?
   version      Int?
 
-  people people? @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  people     people?      @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  catalogues catalogues[]
 }
 
 enum reference_document {
@@ -2992,6 +3002,7 @@ enum reference_payment {
 enum type_catalogue {
   place
   item
+  document
 }
 
 enum type_maintenances {
