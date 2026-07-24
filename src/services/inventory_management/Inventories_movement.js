@@ -1,7 +1,11 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
-import { calculateQuantityAdjustment, RelationInventoryMovement } from "../../helper/HelperInventoryMovement";
+import {
+  calculateQuantityAdjustment,
+  GetReferenceDataInventoryMove,
+  RelationInventoryMovement,
+} from "../../helper/HelperInventoryMovement";
 import { HelperUnit } from "../../helper/HelperUnits";
 import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
@@ -382,12 +386,21 @@ export class ServicesInventoryMovement {
 
       let notification = false;
 
-      if (existingData.status !== "done" && this.status === "done" && upsert.type === "out") {
-        const isDeliveryToDone = existingData.status === "delivery";
-        const hasInvoice = upsert.inventory_movement_item?.some((item) => item.invoice_items);
+      await GetReferenceDataInventoryMove(upsert);
 
-        if (!(isDeliveryToDone && hasInvoice)) {
+      if (upsert.type === "out" && upsert?.reference_data?.reference === "so") {
+        const isCreate = existingData === false;
+        const isDeliveryToDone = !isCreate && existingData.status === "delivery" && this.status === "done";
+
+        if (isCreate && (this.status === "done" || this.status === "delivery")) {
+          // record baru langsung done/delivery -> selalu notif
           notification = true;
+        } else if (isDeliveryToDone) {
+          // update dari delivery ke done
+          const hasInvoice = upsert.inventory_movement_item?.some((item) => item.invoice_items);
+          if (!hasInvoice) {
+            notification = true;
+          }
         }
       }
 
