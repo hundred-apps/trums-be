@@ -1941,7 +1941,11 @@ const TableConfig = {
         },
       },
       address: true,
-      vendor: true,
+      vendor: {
+        include: {
+          address: true,
+        },
+      },
       pic: true,
       bills: true,
       people: {
