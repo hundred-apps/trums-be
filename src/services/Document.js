@@ -96,7 +96,7 @@ export class ServicesDocument {
     });
 
     if (findDocuments) {
-      return { success: true, message: findDocuments };
+      return { success: true, message: findDocuments, create_catalogue: false };
     }
 
     if (!this.unique_id) {
@@ -130,7 +130,7 @@ export class ServicesDocument {
     const insertLog = await log.create(tx.logs);
     if (!insertLog.success) throw new Error(insertLog.message);
 
-    return { success: true, message: result };
+    return { success: true, message: result, create_catalogue: true };
   }
 
   async save() {

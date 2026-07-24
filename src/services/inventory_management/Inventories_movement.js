@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperCatalogue } from "../../helper/HelperCatalogues";
+import { CreateDocument } from "../../helper/HelperDocuments";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import {
   calculateQuantityAdjustment,
@@ -376,6 +377,8 @@ export class ServicesInventoryMovement {
 
           const findFiles = await HelperGetFiles("inventory_movement", find.unique_id, tx);
           find.files = findFiles;
+
+          await CreateDocument(tx, "do", data.unique_id, data.created_by);
 
           return find;
         },

@@ -1,5 +1,6 @@
 import TableConfig from "../../config/TableConfig";
 import { HelperContacts } from "../../helper/HelperCatalogues";
+import { CreateDocument } from "../../helper/HelperDocuments";
 import { HelperDeleteFiles, HelperGetFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { HelpeInvoiceRelation, HelperInvoiceRefence } from "../../helper/HelperInvoice";
 import { FindFilesPeople } from "../../helper/HelperPeople";
@@ -371,6 +372,8 @@ export class ServiceInvoices {
       if (!existingData) {
         notification = true;
       }
+
+      await CreateDocument(tx, "invoice", find.unique_id, data.created_by);
 
       return {
         success: true,

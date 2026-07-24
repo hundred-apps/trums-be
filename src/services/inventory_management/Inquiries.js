@@ -1,4 +1,5 @@
 import TableConfig from "../../config/TableConfig";
+import { CreateDocument } from "../../helper/HelperDocuments";
 import { HelperDeleteFiles, HelperInsertFiles } from "../../helper/HelperFiles";
 import { InquiriesGetRelation, RelationInquiries } from "../../helper/HelperInquiries";
 import cleanObject from "../../libs/CleanObject";
@@ -294,6 +295,10 @@ export class ServicesInquiries {
         where: { unique_id: result.unique_id },
         include: includes,
       });
+
+      if (find.status === "rab") {
+        await CreateDocument(tx, "scm_memo", result.unique_id, dataInquiries.created_by);
+      }
 
       return {
         success: true,

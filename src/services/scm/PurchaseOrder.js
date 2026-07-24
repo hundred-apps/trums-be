@@ -28,6 +28,7 @@ import { ServicesInquiries } from "../inventory_management/Inquiries";
 import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { FindApprovedRab } from "../../helper/HelperCanvassing";
 import { FindFilesPeople } from "../../helper/HelperPeople";
+import { CreateDocument } from "../../helper/HelperDocuments";
 
 const model = PurchaseOrder;
 const modelLog = LogModel;
@@ -346,6 +347,8 @@ export class HandlePurchaseOrder {
 
         //   console.log(send);
         // }
+
+        await CreateDocument(tx, find.type, data.unique_id, data.created_by);
 
         return find;
       });

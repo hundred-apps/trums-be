@@ -53,7 +53,7 @@ export class ServicePaymentTerms {
       },
     });
 
-    await HelperRefPaymentTerms(existingData);
+    if (existingData) await HelperRefPaymentTerms(existingData);
 
     return existingData;
   }
@@ -119,10 +119,11 @@ export class ServicePaymentTerms {
       this.unique_id = generateId;
     }
 
-    if (!this.unique_code && !existingData.unique_code) {
+    if (!this.unique_code && !existingData?.unique_code) {
       const Ucode = await GenerateUniqueCode("PAYMENT_TERMS");
       this.unique_code = Ucode;
     }
+
     if (this.reference) {
       const refValidate = ValidateEnum(this.reference, ["rab", "po", "offer"], "reference");
     }
