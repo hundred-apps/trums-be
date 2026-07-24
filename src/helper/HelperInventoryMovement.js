@@ -5,6 +5,7 @@ import { CatalogueExample } from "../services/Catalogues";
 import { ServiceContact } from "../services/Contact";
 import { HelperDeliveries } from "./HelperDeliveries";
 import { HelperGetFiles } from "./HelperFiles";
+import { InquiriesGetRelation } from "./HelperInquiries";
 import { ReferenceMoveItem } from "./HelperInventoryMoveItem";
 import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
 
@@ -147,7 +148,26 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
   return quantityAdjustment;
 };
 
+export const GetReferenceDataInventoryMove = async (existingData) => {
+  existingData.reference_data = null;
+  if (existingData.reference === "inquiry") {
+    if (existingData.reference_id) {
+      const findInq = await InquiriesModel.findUnique({
+        where: {
+          unique_id: existingData.reference_id,
+        },
+      });
+
+      if (findInq) {
+        await InquiriesGetRelation(findInq, existingData.reference);
+        existingData.reference_data = await findInq;
+      }
+    }
+  }
+};
 export const GetStatusInvoiceInvMove = async (existingData) => {
+  await GetReferenceDataInventoryMove(existingData);
+
   const total = existingData.inventory_movement_item.length;
 
   const invoiced = existingData.inventory_movement_item.filter((item) => item.invoice_items?.length > 0).length;

@@ -380,10 +380,15 @@ export class ServicesInventoryMovement {
         },
       );
 
-      var notification = false;
+      let notification = false;
 
       if (existingData.status !== "done" && this.status === "done" && upsert.type === "out") {
-        notification = true;
+        const isDeliveryToDone = existingData.status === "delivery";
+        const hasInvoice = upsert.inventory_movement_item?.some((item) => item.invoice_items);
+
+        if (!(isDeliveryToDone && hasInvoice)) {
+          notification = true;
+        }
       }
 
       return {

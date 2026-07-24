@@ -368,11 +368,7 @@ export class ServiceInvoices {
       // });
       var notification = false;
 
-      if (
-        !["release", "done"].includes(existingData.status) &&
-        ["release", "done"].includes(this.status) &&
-        find.type === "out"
-      ) {
+      if (!existingData) {
         notification = true;
       }
 
