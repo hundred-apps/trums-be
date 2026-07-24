@@ -33,6 +33,12 @@ export const CekPermissions = async (user, resource, action, body, reference_id 
     return user.user_permissions.some((e) =>
       ["pricetag-create", "pricetag-update"].some((perm) => e.permission.slug.includes(perm)),
     );
+  } else if (resource === "documents" && action === "create") {
+    return user.user_permissions.some((e) =>
+      ["invoices-create", "invoices-update", "bills-create", "bills-update"].some((perm) =>
+        e.permission.slug.includes(perm),
+      ),
+    );
   }
 
   if (resource === "statistic") {
