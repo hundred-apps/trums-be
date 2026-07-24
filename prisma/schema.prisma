@@ -571,6 +571,7 @@ model item_request {
   approved_qty      Float?   @default(0) @db.Double
   rejected_qty      Float?   @default(0) @db.Double
   remaining_qty     Float?   @default(0) @db.Double
+  note              String?  @db.Text
   created_at        Int
   created_by        String? //relasi ke people
   updated_at        Int

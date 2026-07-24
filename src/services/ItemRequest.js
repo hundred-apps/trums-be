@@ -36,6 +36,7 @@ export class ServicesItemRequest {
   quantity = 0;
   created_by = "";
   sn = "";
+  note = "";
   request_qty = 0;
   approved_qty = 0;
   rejected_qty = 0;
