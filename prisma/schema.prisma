@@ -157,7 +157,7 @@ model address {
   province        String?
   country         String?
   codepos         Int?
-  type            type_address?
+  type            type_address? @default(delivery)
   created_at      Int
   created_by      String
   updated_at      Int
