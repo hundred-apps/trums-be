@@ -268,11 +268,6 @@ export class ServicesInventoryMovement {
               };
 
               if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
-
-              if (data.status === "delivery" && data.type === "out") {
-                inventoryData.quantity = e.quantity;
-              }
-
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
               if (e.contact_version) inventoryData.contact_version = e.contact_version;
@@ -293,19 +288,20 @@ export class ServicesInventoryMovement {
                 findMoveItem,
               });
 
-              if (data.status === "delivery" && data.type === "out") {
+              if (
+                (data.type === "out" && (data.status === "delivery" || data.status === "done")) ||
+                (data.type === "in" && data.status === "done")
+              ) {
                 inventoryData.quantity = quantityAdjustment;
-              } else if (data.status === "done" && data.type === "in") {
-                inventoryData.quantity = quantityAdjustment;
+
+                const Inventories = await new ServicesInventories(inventoryData);
+                const updateInventories = await Inventories.upsert(tx, inventoryType);
+
+                if (!updateInventories) {
+                  throw new Error(`Failed to update inventories ${result}`);
+                }
               }
 
-              const Inventories = await new ServicesInventories(inventoryData);
-
-              const updateInventories = await Inventories.upsert(tx, inventoryType);
-
-              if (!updateInventories) {
-                throw new Error(`Failed to update inventories ${result}`);
-              }
               // }
               // }
 
