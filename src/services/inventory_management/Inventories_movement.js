@@ -20,6 +20,7 @@ import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
 import { ServicesInventoryMovementItem } from "./InventoryMovementItem";
+import { ServiceInventoryMovementPic } from "./InventoryMovementPic";
 
 const model = InventoriyMovementModel;
 const config = TableConfig["inventory_movement"];
@@ -48,6 +49,7 @@ export class ServicesInventoryMovement {
   source_document = "";
   created_by = "";
   movement_item = [];
+  movement_pic = [];
   files = [];
   type_file = "";
   note = "";
@@ -114,7 +116,7 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const { movement_item, files, type_file, description, ...data } = await this;
+    const { movement_item, movement_pic, files, type_file, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
     let savedFiles = files;
@@ -308,6 +310,17 @@ export class ServicesInventoryMovement {
               const upsert = await InvenMoveItem.upsert(tx);
 
               if (!upsert.success) throw new Error(`Failed to inventory movement item ${result}`);
+            }
+          }
+
+          if (movement_pic && movement_pic?.length > 0) {
+            for (const pic of movement_pic) {
+              pic.inventory_movement_id = result.unique_id;
+              pic.created_by = data.created_by;
+
+              const UpsertPic = await new ServiceInventoryMovementPic(pic).upsert(tx);
+
+              if (!UpsertPic.success) throw new Error(`movement pic error ${UpsertPic.message}`);
             }
           }
 

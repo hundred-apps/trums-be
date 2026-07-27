@@ -105,6 +105,7 @@ import CommentControllers from "./controllers/CommentControllers";
 import AccountRoleControllers from "./controllers/AccountRoleControllers";
 import AccountMappingControllers from "./controllers/AccountMappingControllers";
 import TransactionItemReferenceControllers from "./controllers/TransactionItemReferenceControllers";
+import InventoryMovementPicControllers from "./controllers/inventories_management/InventoryMovementPicControllers";
 
 LoadEnv();
 export const app = express();
@@ -226,6 +227,7 @@ app.use("/api", CommentControllers);
 app.use("/api", AccountRoleControllers);
 app.use("/api", AccountMappingControllers);
 app.use("/api", TransactionItemReferenceControllers);
+app.use("/api", InventoryMovementPicControllers);
 
 //LISTENER
 export const server = app.listen(PORT, "0.0.0.0", () => {

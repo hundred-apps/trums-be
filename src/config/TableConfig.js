@@ -1184,8 +1184,8 @@ const TableConfig = {
     },
   },
   inventory_movement_item: {
-    oneToMany: [],
-    oneToOne: ["unique_id", "people", "inventory", "inventory_movement", "contacts"],
+    oneToMany: ["invoice_items"],
+    oneToOne: ["unique_id", "people", "inventory", "inventory_movement", "contacts", "unit"],
     searchFields: [
       "quantity",
       "inventory_movement.from_name",
@@ -1218,6 +1218,30 @@ const TableConfig = {
       },
     },
   },
+
+  inventory_movement_pic: {
+    oneToMany: [],
+    oneToOne: ["people", "inventory_movement", "contacts"],
+    searchFields: [
+      "pic_id",
+      "inventory_movement_id",
+      "inventory_movement.from_name",
+      "inventory_movement.to_name",
+      "inventory_movement.address.some.address_name",
+    ],
+    model: InventoriyMovementItemModel,
+    includes: {
+      pic: true,
+      inventory_movement: true,
+      people: {
+        select: {
+          name: true,
+          phone: true,
+        },
+      },
+    },
+  },
+
   stok_opname: {
     oneToMany: ["stock_opname_item"],
     oneToOne: ["people", "location"],
@@ -1250,6 +1274,7 @@ const TableConfig = {
       },
     },
   },
+
   stok_opname_item: {
     oneToMany: [""],
     oneToOne: ["stok_opname", "inventories"],
