@@ -18,6 +18,7 @@ export class ServiceInventoryMovementPic {
   pic_version = 1;
   version = "";
   is_deleted = false;
+  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -65,22 +66,23 @@ export class ServiceInventoryMovementPic {
   async upsert(tx) {
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
-    this.version = +newVersion;
+    const { created_by, ...data } = this;
+    data.version = +newVersion;
 
-    if (!this.unique_id) {
+    if (!data.unique_id) {
       const uid = await GenerateString();
-      this.unique_id = uid;
+      data.unique_id = uid;
 
-      if (!this.inventory_movement_id) throw new Error("inventory_movement_id is required");
-      if (!this.pic_id) throw new Error("pic_id is required");
+      if (!data.inventory_movement_id) throw new Error("inventory_movement_id is required");
+      if (!data.pic_id) throw new Error("pic_id is required");
     }
 
-    if (this.inventory_movement_version) this.inventory_movement_version = +this.inventory_movement_version;
-    if (this.pic_version) this.pic_version = +this.pic_version;
+    if (data.inventory_movement_version) data.inventory_movement_version = +data.inventory_movement_version;
+    if (data.pic_version) data.pic_version = +data.pic_version;
 
     if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
     if (data.is_deleted && existingData) {
-      const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+      const hapusData = { unique_id: existingData.unique_id, created_by: created_by };
       const hapus = await HelperDelete(tx, "inventory_movement_pic", hapusData, true);
 
       if (hapus.success) {
@@ -93,39 +95,39 @@ export class ServiceInventoryMovementPic {
       }
     }
 
-    if (this.pic_id) {
-      const findPic = await validateEntity(tx, "contacts", this.pic_id, "pic");
-      if (findPic) this.pic_version = this.pic_version ? +this.pic_version : +findPic.version;
+    if (data.pic_id) {
+      const findPic = await validateEntity(tx, "contacts", data.pic_id, "pic");
+      if (findPic) data.pic_version = data.pic_version ? +data.pic_version : +findPic.version;
     }
 
-    if (this.inventory_movement_id) {
+    if (data.inventory_movement_id) {
       const findInvenMove = await validateEntity(
         tx,
         "inventory_movement",
-        this.inventory_movement_id,
+        data.inventory_movement_id,
         "inventory movement",
       );
       if (findInvenMove)
-        this.inventory_movement_version = this.inventory_movement_version
-          ? +this.inventory_movement_version
+        data.inventory_movement_version = data.inventory_movement_version
+          ? +data.inventory_movement_version
           : +findInvenMove.version;
     }
 
     const result = await tx.inventory_movement_pic.upsert({
-      where: { unique_id: this.unique_id },
+      where: { unique_id: data.unique_id },
       update: {
-        ...this,
+        ...data,
         version: +newVersion,
       },
       create: {
-        ...this,
+        ...data,
         version: +newVersion,
       },
     });
 
     if (!result) throw new Error(`Failed to upsert result`);
     const dataLog = {
-      dataLog: this,
+      dataLog: data,
       reference: "inventory_movement_pic",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",

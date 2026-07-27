@@ -12,9 +12,9 @@ const InventoryMovementPicControllers = express.Router();
 InventoryMovementPicControllers.post(`/inventory-movement-pic-create`, VerifyToken(), async (req, res) => {
   try {
     var data = await req.body;
-    // const { result_token } = await req;
+    const { result_token } = await req;
 
-    // data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
 
     const InventoryMovementPic = await new ServiceInventoryMovementPic(data);
 

@@ -318,6 +318,7 @@ export class ServicesInventoryMovement {
           if (movement_pic && movement_pic?.length > 0) {
             for (const pic of movement_pic) {
               pic.inventory_movement_id = result.unique_id;
+              pic.created_by = data.created_by;
 
               const UpsertPic = await new ServiceInventoryMovementPic(pic).upsert(tx);
 
@@ -328,6 +329,7 @@ export class ServicesInventoryMovement {
           if (movement_address && movement_address?.length > 0) {
             for (const address of movement_address) {
               address.inventory_movement_id = result.unique_id;
+              address.created_by = data.created_by;
 
               const UpsertAddress = await new ServiceInventoryMovementAddress(address).upsert(tx);
 
