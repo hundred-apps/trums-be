@@ -163,21 +163,22 @@ model address {
   updated_at      Int
   version         Int           @default(1)
 
-  people                  people               @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
-  contact                 contacts?            @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
-  villages                villages?            @relation(fields: [village_id], references: [id])
-  bills                   bills[]
-  deliveries              deliveries[]
-  purchase_order          purchase_order[]
-  inventory_movement      inventory_movement[]
-  coordinates             coordinates?
-  company_address         company_address[]
-  invoices                invoices[]
-  invoices_vendor_address invoices[]           @relation("vendor_address")
-  delivery_orders         orders[]             @relation("delivery_address")
-  billing_orders          orders[]             @relation("billing_address")
-  inquiries               inquiries[]
-  canvassing              canvassing[]
+  people                     people                       @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  contact                    contacts?                    @relation(fields: [contact_id], references: [unique_id], onDelete: Cascade)
+  villages                   villages?                    @relation(fields: [village_id], references: [id])
+  bills                      bills[]
+  deliveries                 deliveries[]
+  purchase_order             purchase_order[]
+  inventory_movement         inventory_movement[]
+  coordinates                coordinates?
+  company_address            company_address[]
+  invoices                   invoices[]
+  invoices_vendor_address    invoices[]                   @relation("vendor_address")
+  delivery_orders            orders[]                     @relation("delivery_address")
+  billing_orders             orders[]                     @relation("billing_address")
+  inquiries                  inquiries[]
+  canvassing                 canvassing[]
+  inventory_movement_address inventory_movement_address[]
 }
 
 model taxs {
@@ -1178,7 +1179,6 @@ model people {
   account_mapping                  account_mappings[]
   transactionItemReferences        transaction_item_reference[]
   canvassing_checked               canvassing[]                       @relation("checked")
-  inventory_movement_pic           inventory_movement_pic[]
 }
 
 model departements {
@@ -1975,6 +1975,7 @@ model inventory_movement {
   to             String?
   to_name        String?                          @default("")
   to_version     Int?
+  category       category_inventory_movement?     @default(goods)
 
   pic_id      String?
   pic_version Int?    @default(0)
@@ -1997,10 +1998,16 @@ model inventory_movement {
   delivery deliveries? @relation(fields: [delivery_id], references: [unique_id], onDelete: Cascade)
   pic      contacts?   @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
 
-  inventory_movement_item inventory_movement_item[]
-  files                   files_inventory_movement[]
-  transaction_recaps_item transaction_recaps_item[]
-  inventory_movement_pic  inventory_movement_pic[]
+  inventory_movement_item    inventory_movement_item[]
+  files                      files_inventory_movement[]
+  transaction_recaps_item    transaction_recaps_item[]
+  inventory_movement_pic     inventory_movement_pic[]
+  inventory_movement_address inventory_movement_address[]
+}
+
+enum category_inventory_movement {
+  goods
+  document
 }
 
 model inventory_movement_pic {
@@ -2010,14 +2017,29 @@ model inventory_movement_pic {
   pic_id                     String?
   pic_version                Int?    @default(1)
 
-  created_at Int
-  created_by String
-  updated_at Int?
-  version    Int    @default(1)
+  version Int @default(1)
 
-  people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   inventory_movement inventory_movement? @relation(fields: [inventory_movement_id], references: [unique_id], onDelete: Cascade)
   pic                contacts?           @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
+}
+
+model inventory_movement_address {
+  unique_id                  String                           @id @unique @db.VarChar(255)
+  inventory_movement_id      String?
+  inventory_movement_version Int?                             @default(1)
+  address_id                 String?
+  address_version            Int?                             @default(1)
+  type                       type_inventory_movement_address? @default(delivery)
+
+  version Int @default(1)
+
+  inventory_movement inventory_movement? @relation(fields: [inventory_movement_id], references: [unique_id], onDelete: Cascade)
+  address            address?            @relation(fields: [address_id], references: [unique_id], onDelete: Cascade)
+}
+
+enum type_inventory_movement_address {
+  delivery
+  warehouse
 }
 
 enum reference_to_inventory_movement {

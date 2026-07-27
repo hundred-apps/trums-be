@@ -1144,7 +1144,12 @@ const TableConfig = {
     },
   },
   inventory_movement: {
-    oneToMany: ["inventory_movement_item", "inventory_movement_item.invoice_items"],
+    oneToMany: [
+      "inventory_movement_item",
+      "inventory_movement_item.invoice_items",
+      "inventory_movement_pic",
+      "inventory_movement_address",
+    ],
     oneToOne: ["people", "address", "delivery"],
     searchFields: ["unique_id", "unique_code", "from_name", "to_name", "address.address_name"],
     model: InventoriyMovementModel,
@@ -1174,6 +1179,16 @@ const TableConfig = {
           },
         },
       },
+      inventory_movement_pic: {
+        include: {
+          pic: true,
+        },
+      },
+      inventory_movement_address: {
+        include: {
+          address: true,
+        },
+      },
       files: true,
       people: {
         select: {
@@ -1183,6 +1198,7 @@ const TableConfig = {
       },
     },
   },
+
   inventory_movement_item: {
     oneToMany: ["invoice_items"],
     oneToOne: ["unique_id", "people", "inventory", "inventory_movement", "contacts", "unit"],
@@ -1221,7 +1237,7 @@ const TableConfig = {
 
   inventory_movement_pic: {
     oneToMany: [],
-    oneToOne: ["people", "inventory_movement", "contacts"],
+    oneToOne: ["inventory_movement", "contacts"],
     searchFields: [
       "pic_id",
       "inventory_movement_id",
@@ -1233,12 +1249,23 @@ const TableConfig = {
     includes: {
       pic: true,
       inventory_movement: true,
-      people: {
-        select: {
-          name: true,
-          phone: true,
-        },
-      },
+    },
+  },
+
+  inventory_movement_address: {
+    oneToMany: [],
+    oneToOne: ["inventory_movement", "contacts"],
+    searchFields: [
+      "address",
+      "inventory_movement_id",
+      "inventory_movement.from_name",
+      "inventory_movement.to_name",
+      "inventory_movement.address.some.address_name",
+    ],
+    model: InventoriyMovementItemModel,
+    includes: {
+      address: true,
+      inventory_movement: true,
     },
   },
 

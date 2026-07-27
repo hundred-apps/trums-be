@@ -17,7 +17,6 @@ export class ServiceInventoryMovementPic {
   pic_id = "";
   pic_version = 1;
   version = "";
-  created_by = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -63,7 +62,6 @@ export class ServiceInventoryMovementPic {
   }
 
   async upsert(tx) {
-    const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
     this.version = +newVersion;
@@ -112,21 +110,15 @@ export class ServiceInventoryMovementPic {
           : +findInvenMove.version;
     }
 
-    console.log(this);
-
     const result = await tx.inventory_movement_pic.upsert({
       where: { unique_id: this.unique_id },
       update: {
         ...this,
         version: +newVersion,
-        updated_at: generateDate,
-        created_by: undefined,
       },
       create: {
         ...this,
         version: +newVersion,
-        created_at: generateDate,
-        updated_at: generateDate,
       },
     });
 
@@ -136,7 +128,7 @@ export class ServiceInventoryMovementPic {
       reference: "inventory_movement_pic",
       reference_id: result.unique_id,
       action: existingData ? "update" : "add",
-      created_by: this.created_by,
+      created_by: undefined,
       version: +newVersion,
     };
     const log = await new HandleLog(dataLog);

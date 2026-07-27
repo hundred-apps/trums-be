@@ -19,6 +19,7 @@ import { HandleLog } from "../Log";
 import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesInquiries } from "./Inquiries";
 import { ServicesInventories } from "./Inventories";
+import { ServiceInventoryMovementAddress } from "./InventoryMovementAddress";
 import { ServicesInventoryMovementItem } from "./InventoryMovementItem";
 import { ServiceInventoryMovementPic } from "./InventoryMovementPic";
 
@@ -50,6 +51,7 @@ export class ServicesInventoryMovement {
   created_by = "";
   movement_item = [];
   movement_pic = [];
+  movement_address = [];
   files = [];
   type_file = "";
   note = "";
@@ -116,7 +118,7 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const { movement_item, movement_pic, files, type_file, description, ...data } = await this;
+    const { movement_item, movement_pic, movement_address, files, type_file, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
     let savedFiles = files;
@@ -316,11 +318,20 @@ export class ServicesInventoryMovement {
           if (movement_pic && movement_pic?.length > 0) {
             for (const pic of movement_pic) {
               pic.inventory_movement_id = result.unique_id;
-              pic.created_by = data.created_by;
 
               const UpsertPic = await new ServiceInventoryMovementPic(pic).upsert(tx);
 
               if (!UpsertPic.success) throw new Error(`movement pic error ${UpsertPic.message}`);
+            }
+          }
+
+          if (movement_address && movement_address?.length > 0) {
+            for (const address of movement_address) {
+              address.inventory_movement_id = result.unique_id;
+
+              const UpsertAddress = await new ServiceInventoryMovementAddress(address).upsert(tx);
+
+              if (!UpsertAddress.success) throw new Error(`movement pic error ${UpsertAddress.message}`);
             }
           }
 
