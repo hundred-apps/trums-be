@@ -17,6 +17,7 @@ export class ServiceInventoryMovementPic {
   pic_id = "";
   pic_version = 1;
   version = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -77,20 +78,20 @@ export class ServiceInventoryMovementPic {
     if (this.inventory_movement_version) this.inventory_movement_version = +this.inventory_movement_version;
     if (this.pic_version) this.pic_version = +this.pic_version;
 
-    // if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
-    // if (data.is_deleted && existingData) {
-    //   const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
-    //   const hapus = await HelperDelete(tx, "inventory_movement_pic", hapusData, true);
+    if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
+    if (data.is_deleted && existingData) {
+      const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+      const hapus = await HelperDelete(tx, "inventory_movement_pic", hapusData, true);
 
-    //   if (hapus.success) {
-    //     return {
-    //       success: true,
-    //       message: hapus.message,
-    //     };
-    //   } else {
-    //     throw new Error(`error delete item : ${hapus.message}`);
-    //   }
-    // }
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
+    }
 
     if (this.pic_id) {
       const findPic = await validateEntity(tx, "contacts", this.pic_id, "pic");

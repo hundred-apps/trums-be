@@ -2011,11 +2011,12 @@ enum category_inventory_movement {
 }
 
 model inventory_movement_pic {
-  unique_id                  String  @id @unique @db.VarChar(255)
+  unique_id                  String   @id @unique @db.VarChar(255)
   inventory_movement_id      String?
-  inventory_movement_version Int?    @default(1)
+  inventory_movement_version Int?     @default(1)
   pic_id                     String?
-  pic_version                Int?    @default(1)
+  pic_version                Int?     @default(1)
+  is_deleted                 Boolean? @default(false)
 
   version Int @default(1)
 
@@ -2030,6 +2031,7 @@ model inventory_movement_address {
   address_id                 String?
   address_version            Int?                             @default(1)
   type                       type_inventory_movement_address? @default(delivery)
+  is_deleted                 Boolean?                         @default(false)
 
   version Int @default(1)
 
