@@ -49,7 +49,7 @@ InventoryMovementControllers.post(
         void sendWhatsappNotification("request_invoice", upsert.message);
       }
 
-      await BaseResponse(res, 201, req.result_token, upsert, "berhasil");
+      await BaseResponse(res, 201, req.result_token, upsert.message, "berhasil");
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {
         for (const filePath of savedFiles) {
