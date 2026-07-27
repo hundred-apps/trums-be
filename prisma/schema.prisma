@@ -338,6 +338,7 @@ model catalogues {
   canvassing_vendor        canvassing_vendor[]
   canvassing_item          canvassing_item[]
   catalogues_substitutions catalogues_substitutions[]
+  invoice_items            invoice_item[]
 }
 
 model catalogues_substitutions {
@@ -519,13 +520,14 @@ model contacts {
   inquiries_request_to          inquiries[]                     @relation("request_to")
   inspection_item               inspection_item[]
 
-  parent              contacts?            @relation("parent", fields: [parent_id], references: [unique_id])
-  children            contacts[]           @relation("parent")
-  pricetag_to         pricetag[]           @relation("pricetag_to")
-  pricetag_pic        pricetag[]           @relation("pricetag_pic")
-  maintenances        maintenances[]
-  inspections         inspections[]
-  inventory_movements inventory_movement[]
+  parent                 contacts?                @relation("parent", fields: [parent_id], references: [unique_id])
+  children               contacts[]               @relation("parent")
+  pricetag_to            pricetag[]               @relation("pricetag_to")
+  pricetag_pic           pricetag[]               @relation("pricetag_pic")
+  maintenances           maintenances[]
+  inspections            inspections[]
+  inventory_movements    inventory_movement[]
+  inventory_movement_pic inventory_movement_pic[]
 }
 
 model units {
@@ -1176,6 +1178,7 @@ model people {
   account_mapping                  account_mappings[]
   transactionItemReferences        transaction_item_reference[]
   canvassing_checked               canvassing[]                       @relation("checked")
+  inventory_movement_pic           inventory_movement_pic[]
 }
 
 model departements {
@@ -1997,6 +2000,24 @@ model inventory_movement {
   inventory_movement_item inventory_movement_item[]
   files                   files_inventory_movement[]
   transaction_recaps_item transaction_recaps_item[]
+  inventory_movement_pic  inventory_movement_pic[]
+}
+
+model inventory_movement_pic {
+  unique_id                  String  @id @unique @db.VarChar(255)
+  inventory_movement_id      String?
+  inventory_movement_version Int?    @default(1)
+  pic_id                     String?
+  pic_version                Int?    @default(1)
+
+  created_at Int
+  created_by String
+  updated_at Int?
+  version    Int    @default(1)
+
+  people             people              @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
+  inventory_movement inventory_movement? @relation(fields: [inventory_movement_id], references: [unique_id], onDelete: Cascade)
+  pic                contacts?           @relation(fields: [pic_id], references: [unique_id], onDelete: Cascade)
 }
 
 enum reference_to_inventory_movement {
@@ -2622,6 +2643,7 @@ model invoice_item {
   unit                    units?                   @relation(fields: [unit_id], references: [unique_id], onDelete: Cascade)
   invoice                 invoices?                @relation(fields: [invoice_id], references: [unique_id], onDelete: Cascade)
   inventory_movement_item inventory_movement_item? @relation(fields: [inventory_movement_item_id], references: [unique_id], onDelete: Cascade)
+  item                    catalogues?              @relation(fields: [item_id], references: [unique_id], onDelete: Cascade)
   invoice_tax             invoice_tax?
 }
 
