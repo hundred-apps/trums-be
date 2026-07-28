@@ -268,7 +268,10 @@ export const StatusInquiries = async (existingData) => {
     if (findPricetag) {
       finalStatus = "penawaran"; // PENAWARAN
       existingData.penawaran = findPricetag;
-      existingData.rab = (await findCavs.status) === "rab" || findCavs.status === "pending_approval" ? findCavs : null;
+      existingData.rab =
+        (await findCavs.status) === "rab" || findCavs.status === "pending_approval" || findCavs.status === "done"
+          ? findCavs
+          : null;
     }
 
     // Cek RAB (Prioritas 2)
