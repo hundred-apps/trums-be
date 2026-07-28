@@ -47,6 +47,7 @@ export class ServicesInventoryMovementItem {
   files = [];
   type_file = "";
   is_deleted = false;
+  category = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -107,7 +108,7 @@ export class ServicesInventoryMovementItem {
       const existingData = await this.get();
       const newVersion = await HandleVersion(existingData);
       let type;
-      const { item_request_trail, files, type_file, ...data } = this;
+      const { category, item_request_trail, files, type_file, ...data } = this;
       data.version = +newVersion;
       savedFiles = files;
 
@@ -176,8 +177,10 @@ export class ServicesInventoryMovementItem {
         if (FindInventory) {
           data.inventory_id = FindInventory.unique_id;
         } else {
-          const FindInvetories = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
-          data.inventory_id = FindInvetories.unique_id;
+          if (category === "goods") {
+            const FindInvetories = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
+            data.inventory_id = FindInvetories.unique_id;
+          }
         }
       }
 

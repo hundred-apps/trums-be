@@ -214,6 +214,7 @@ export class ServicesInventoryMovement {
             const isStatusUpdate = !movement_item && (data.status === "delivery" || data.status === "done");
 
             for (const e of itemsToProcess) {
+              e.category = data.category;
               e.movement_id = data.unique_id;
               e.created_by = data.created_by;
               e.quantity = e.quantity || 0;
@@ -311,11 +312,11 @@ export class ServicesInventoryMovement {
 
                 // }
                 // }
-
-                const upsert = await InvenMoveItem.upsert(tx);
-
-                if (!upsert.success) throw new Error(`Failed to inventory movement item ${result}`);
               }
+
+              const upsert = await InvenMoveItem.upsert(tx);
+
+              if (!upsert.success) throw new Error(`Failed to inventory movement item ${result}`);
             }
           }
 
