@@ -13,7 +13,7 @@ import PurchaseOrder from "../models/PurchaseOrderModel";
 import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import { ServicesMaintenances } from "../services/maintenances_management/Maintenances";
-import { CanvassingRelation } from "./HelperCanvassing";
+import { CanvassingRelation, GetInquirySource } from "./HelperCanvassing";
 import { HelperGetFiles } from "./HelperFiles";
 import { CountStokItemRequest } from "./HelperItemRequest";
 import { HelperRelationGetTrails } from "./HelperItemRequestTrail";
@@ -244,6 +244,10 @@ export const InquiriesGetRelation = async (existingData, reference) => {
 };
 
 export const StatusInquiries = async (existingData) => {
+  // existingData.canvassing = null;
+  existingData.rab = null;
+  existingData.penawaran = null;
+
   const findCavs = await CanvassingModel.findFirst({
     where: {
       source_document: existingData.unique_code,
@@ -263,14 +267,27 @@ export const StatusInquiries = async (existingData) => {
 
     if (findPricetag) {
       finalStatus = "penawaran"; // PENAWARAN
+      existingData.penawaran = findPricetag;
     }
+
     // Cek RAB (Prioritas 2)
     else if (findCavs.status === "rab" || findCavs.status === "pending_approval") {
       finalStatus = "rab"; // RAB
+
+      console.log(existingData.unique_code);
+      console.log("cav id ", findCavs.unique_id);
+      console.log("cav code ", findCavs.unique_code);
+
+      // await GetInquirySource(findCavs);
+
+      existingData.rab = (await findCavs.status) === "rab" || findCavs.status === "pending_approval" ? findCavs : null;
+      existingData.penawaran = findPricetag;
     }
     // CANVASSING BIASA (Prioritas 1)
     else {
       finalStatus = "canvassing"; // CANVASSING
+
+      // existingData.canvassing = findCavs;
     }
   }
 
