@@ -169,7 +169,11 @@ export class HandlePurchaseOrder {
 
       const upsert = await ps.$transaction(async (tx) => {
         if (!data.unique_code && !existingData.unique_code) {
-          const Ucode = await generatePricetagCode(tx.purchase_order, `PO/TMP`.toUpperCase());
+          if (data.type === "so") {
+            const Ucode = await generatePricetagCode(tx.purchase_order, `SO/TMP`.toUpperCase());
+          } else {
+            const Ucode = await generatePricetagCode(tx.purchase_order, `PO/TMP`.toUpperCase());
+          }
           data.unique_code = Ucode;
         }
 
