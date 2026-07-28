@@ -55,6 +55,7 @@ export class ServicesInventoryMovement {
   files = [];
   type_file = "";
   note = "";
+  category = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -213,9 +214,11 @@ export class ServicesInventoryMovement {
             const isStatusUpdate = !movement_item && (data.status === "delivery" || data.status === "done");
 
             for (const e of itemsToProcess) {
+              e.category = data.category;
               e.movement_id = data.unique_id;
               e.created_by = data.created_by;
               e.quantity = e.quantity || 0;
+
               if (!e.inventory_id && data.type === "in" && data.status === "done") {
                 e.location_id = data.to;
                 e.location_name = data.to_name;
