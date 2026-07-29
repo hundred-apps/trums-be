@@ -436,7 +436,7 @@ Pic     : ${data.pic_name || "-"}
 *Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silakan membuat Delivery Order melalui link berikut:
-https://erp.trumecs.com/inventory-management/inqueiries/${findInq.unique_id}
+${ENV === "development" ? "http:192.168.1.245:8000" : "https://erp.trumecs.com"}/inventory-management/inqueiries/${findInq.unique_id}
 
 Terima kasih.`;
     }
