@@ -5,6 +5,7 @@ import LoadEnv from "./LoadEnv";
 import PeopleModel from "../models/PeopleModel";
 import { RelationInventoryMovement } from "../helper/HelperInventoryMovement";
 import PermissionModel from "../models/PermissionModel";
+import InquiriesModel from "../models/inventory_management/InquiriesModel";
 
 var url = "https://wa.togu.co.id";
 
@@ -18,6 +19,7 @@ const phone = {
   bu_shientia: "6281517928516",
   bu_denia: "6281286312173",
   pak_remond: "6283115559495",
+  pak_vickry: "628567612112",
 };
 
 LoadEnv();
@@ -126,6 +128,10 @@ export const sendWhatsappNotification = async (category, data) => {
 
     case "request_invoice":
       phone_number = [phone.sandy, phone.bu_shientia]; // phone.bu_shientia
+      break;
+
+    case "create_do":
+      phone_number = [phone.sandy, phone.pak_vickry]; // phone.pak_vickry
       break;
 
     default:
@@ -408,6 +414,27 @@ https://erp.trumecs.com/inventory-management/checkin/${data.unique_id}
     https://erp.trumecs.com/invoice/${data.unique_id}
 
     Terima kasih.`;
+    }
+
+    case "create_do": {
+      const findInq = await InquiriesModel.findFirst({
+        where: {
+          reference: "so",
+          reference_id: data.unique_id,
+        },
+      });
+
+      return `📦 *Delivery Order Request*
+Sales Order berikut telah *disetujui* dan siap dibuatkan Delivery Order.
+
+No. SO  : ${data.unique_code}
+Vendor  : ${data.vendor_name || "-"}
+Pic     : ${data.pic_name || "-"}
+
+Silakan membuat Delivery Order melalui link berikut:
+https://erp.trumecs.com/inventory-management/inqueiries/${findInq.unique_id}
+
+Terima kasih.`;
     }
 
     default:

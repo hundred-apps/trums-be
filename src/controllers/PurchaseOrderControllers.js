@@ -10,6 +10,7 @@ import ps from "../models/PrismaModel";
 import { SendNotif } from "../libs/handleNotification";
 import { DeleteFiles } from "../libs/DeleteFiles";
 import { syncToElastic } from "../helper/SycnElasticSearch";
+import { sendWhatsappNotification } from "../libs/SendNotificationWhatsapp";
 
 const PurchaseOrderControllers = express.Router();
 
@@ -76,6 +77,12 @@ PurchaseOrderControllers.post(`/purchase-order-create`, UploadFile.any("files"),
     // if (!Notif.success) {
     //   throw new Error(`error notification  ${Notif.message}`);
     // }
+
+    if (upsert.success && upsert.notification) {
+      upsert.message.requester = data.created_by;
+
+      void sendWhatsappNotification("create_do", upsert.message);
+    }
 
     void syncToElastic("purchase_order", "update", upsert.message, {
       relatedItems: "purchase_order_item",

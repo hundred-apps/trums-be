@@ -169,11 +169,13 @@ export class HandlePurchaseOrder {
 
       const upsert = await ps.$transaction(async (tx) => {
         if (!data.unique_code && !existingData.unique_code) {
+          let Ucode;
           if (data.type === "so") {
-            const Ucode = await generatePricetagCode(tx.purchase_order, `SO/TMP`.toUpperCase());
+            Ucode = await generatePricetagCode(tx.purchase_order, `SO/TMP`.toUpperCase());
           } else {
-            const Ucode = await generatePricetagCode(tx.purchase_order, `PO/TMP`.toUpperCase());
+            Ucode = await generatePricetagCode(tx.purchase_order, `PO/TMP`.toUpperCase());
           }
+
           data.unique_code = Ucode;
         }
 
@@ -357,7 +359,13 @@ export class HandlePurchaseOrder {
         return find;
       });
 
-      return { success: true, message: upsert, action: existingData ? "update" : "add" };
+      let notification = false;
+
+      if (upsert.type === "so" && upsert.status === "approve") {
+        notification = true;
+      }
+
+      return { success: true, message: upsert, action: existingData ? "update" : "add", notification };
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {
         for (const filePath of savedFiles) {
