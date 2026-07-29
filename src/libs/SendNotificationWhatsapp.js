@@ -426,9 +426,9 @@ https://erp.trumecs.com/inventory-management/checkin/${data.unique_id}
 
       return `📦 *Delivery Order Request*
 
-No. SO  : ${data.unique_code}
-Vendor  : ${data.vendor_name || "-"}
-Pic     : ${data.pic_name || "-"}
+No. SO : ${data.unique_code}
+Vendor : ${data.vendor_name || "-"}
+Pic : ${data.pic_name || "-"}
 *Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silakan membuat Delivery Order melalui link berikut:
