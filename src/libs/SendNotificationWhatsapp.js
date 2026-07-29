@@ -144,12 +144,6 @@ export const sendWhatsappNotification = async (category, data) => {
   if (ENV === "development") {
     phone_number = [phone.sandy];
     url = "http://192.168.1.96:5678";
-
-    if (category === "create_do") {
-      phone_number = [phone.sandy, phone.pak_vickry];
-    } else {
-      phone_number = [phone.sandy];
-    }
   }
 
   try {
