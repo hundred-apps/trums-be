@@ -163,7 +163,11 @@ export const sendWhatsappNotification = async (category, data) => {
       let checkerPhoneNumber = checker;
 
       if (ENV === "development") {
-        checkerPhoneNumber = [phone.sandy];
+        if (category === "create_do") {
+          checkerPhoneNumber = [phone.sandy, phone.pak_vickry];
+        } else {
+          checkerPhoneNumber = [phone.sandy];
+        }
       }
 
       const checkerMessage = await generateWhatsappMessage(category, data, true);
@@ -425,11 +429,11 @@ https://erp.trumecs.com/inventory-management/checkin/${data.unique_id}
       });
 
       return `📦 *Delivery Order Request*
-Sales Order berikut telah *disetujui* dan siap dibuatkan Delivery Order.
 
 No. SO  : ${data.unique_code}
 Vendor  : ${data.vendor_name || "-"}
 Pic     : ${data.pic_name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Silakan membuat Delivery Order melalui link berikut:
 https://erp.trumecs.com/inventory-management/inqueiries/${findInq.unique_id}
