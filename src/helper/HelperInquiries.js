@@ -244,7 +244,7 @@ export const InquiriesGetRelation = async (existingData, reference) => {
 };
 
 export const StatusInquiries = async (existingData) => {
-  // existingData.canvassing = null;
+  existingData.so = null;
   existingData.rab = null;
   existingData.penawaran = null;
 
@@ -257,35 +257,51 @@ export const StatusInquiries = async (existingData) => {
   let finalStatus = null;
 
   if (findCavs) {
+    const cavsStatus = findCavs.status;
+    const isRabLike = cavsStatus === "rab" || cavsStatus === "pending_approval" || cavsStatus === "done";
+
     // Cek PENAWARAN (Prioritas 3)
     const findPricetag = await PriceTagModel.findFirst({
       where: {
         reference: "canvassing",
         reference_id: findCavs.unique_id,
       },
+      include: {
+        pricetag_item: true,
+      },
     });
 
     if (findPricetag) {
-      finalStatus = "penawaran"; // PENAWARAN
+      finalStatus = "penawaran";
       existingData.penawaran = findPricetag;
-      existingData.rab =
-        (await findCavs.status) === "rab" || findCavs.status === "pending_approval" || findCavs.status === "done"
-          ? findCavs
-          : null;
-    }
+      existingData.rab = isRabLike ? findCavs : null;
 
-    // Cek RAB (Prioritas 2)
-    else if (findCavs.status === "rab" || findCavs.status === "pending_approval" || findCavs.status === "done") {
-      finalStatus = "rab"; // RAB
+      if (findPricetag.pricetag_item.length > 0) {
+        const itemIds = findPricetag.pricetag_item.map((item) => item.unique_id);
 
-      existingData.rab = (await findCavs.status) === "rab" || findCavs.status === "pending_approval" ? findCavs : null;
-      existingData.penawaran = findPricetag;
-    }
-    // CANVASSING BIASA (Prioritas 1)
-    else {
-      finalStatus = "canvassing"; // CANVASSING
+        const purchaseOrderItems = await PurchaseOrderItemModel.findMany({
+          where: {
+            pricetag_item_id: { in: itemIds },
+          },
+          include: {
+            purchase_order: true,
+          },
+        });
 
-      // existingData.canvassing = findCavs;
+        // ambil PO terakhir yang ketemu (samain behavior sama loop asli)
+        for (const poItem of purchaseOrderItems) {
+          if (poItem.purchase_order) {
+            existingData.so = poItem.purchase_order;
+          }
+        }
+      }
+    } else if (isRabLike) {
+      // Cek RAB (Prioritas 2)
+      finalStatus = "rab";
+      existingData.rab = findCavs;
+    } else {
+      // CANVASSING BIASA (Prioritas 1)
+      finalStatus = "canvassing";
     }
   }
 
