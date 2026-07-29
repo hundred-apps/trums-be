@@ -144,6 +144,12 @@ export const sendWhatsappNotification = async (category, data) => {
   if (ENV === "development") {
     phone_number = [phone.sandy];
     url = "http://192.168.1.96:5678";
+
+    if (category === "create_do") {
+      phone_number = [phone.sandy, phone.pak_vickry];
+    } else {
+      phone_number = [phone.sandy];
+    }
   }
 
   try {
@@ -163,11 +169,7 @@ export const sendWhatsappNotification = async (category, data) => {
       let checkerPhoneNumber = checker;
 
       if (ENV === "development") {
-        if (category === "create_do") {
-          checkerPhoneNumber = [phone.sandy, phone.pak_vickry];
-        } else {
-          checkerPhoneNumber = [phone.sandy];
-        }
+        checkerPhoneNumber = [phone.sandy];
       }
 
       const checkerMessage = await generateWhatsappMessage(category, data, true);
