@@ -133,6 +133,9 @@ export const getPurchaseOrderItemStatus = async (item) => {
     return item;
   }
 
-  item.status = "Selesai";
+  const outStatusDone = outMovements.some((mi) => mi.inventory_movement?.status === "done");
+
+  item.status = outStatusDone ? "Selesai" : "Dalam Pengiriman";
+
   return item;
 };
