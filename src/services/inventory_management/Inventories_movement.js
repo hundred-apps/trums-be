@@ -426,9 +426,11 @@ export class ServicesInventoryMovement {
           // record baru langsung done/delivery -> selalu notif
           notification = true;
         } else if (isDeliveryToDone) {
-          // update dari delivery ke done
-          const hasInvoice = upsert.inventory_movement_item?.some((item) => item.invoice_items);
-          if (!hasInvoice) {
+          const hasItemWithoutInvoice = upsert.inventory_movement_item?.some(
+            (item) => !item.invoice_items || item.invoice_items.length === 0,
+          );
+
+          if (hasItemWithoutInvoice) {
             notification = true;
           }
         }
