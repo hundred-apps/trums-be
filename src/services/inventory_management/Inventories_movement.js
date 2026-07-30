@@ -420,7 +420,7 @@ export class ServicesInventoryMovement {
 
       if (upsert.type === "out" && upsert?.reference_data?.reference === "so") {
         const isCreate = existingData === false;
-        const isDeliveryToDone = !isCreate && existingData.status === "delivery" && this.status === "done";
+        const isDeliveryToDone = !isCreate && (this.status === "delivery" || this.status === "done");
 
         if (isCreate && (this.status === "done" || this.status === "delivery")) {
           // record baru langsung done/delivery -> selalu notif
