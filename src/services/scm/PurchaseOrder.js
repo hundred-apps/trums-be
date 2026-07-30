@@ -361,7 +361,7 @@ export class HandlePurchaseOrder {
 
       let notification = false;
 
-      if (upsert.type === "so" && upsert.status === "approve") {
+      if (upsert.type === "so" && upsert.status === "approve" && (!existingData || existingData.status !== "approve")) {
         notification = true;
       }
 
