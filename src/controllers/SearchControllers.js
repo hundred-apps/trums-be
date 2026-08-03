@@ -48,36 +48,33 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     let combinedData = HandleSearch.data || [];
     let totalData = HandleSearch.total || 0;
 
-    // if (keyword && HandleSearch?.data?.length === 0) {
-    //   try {
-    //     const HandleSearchElastic = await SearchWithElastic({
-    //       table,
-    //       q: keyword,
-    //       page: offset,
-    //       limit,
-    //       column: HandleSearch.column ?? column,
-    //     });
+    if (keyword && HandleSearch?.data?.length === 0) {
+      try {
+        const HandleSearchElastic = await SearchWithElastic({
+          table,
+          q: keyword,
+          page: offset,
+          limit,
+          column: HandleSearch.column ?? column,
+        });
 
-    //     console.log("woii ");
-    //     console.log(HandleSearchElastic);
+        if (HandleSearchElastic?.data?.length) {
+          const existingIds = new Set(combinedData.map((item) => item.unique_id));
 
-    //     if (HandleSearchElastic?.data?.length) {
-    //       const existingIds = new Set(combinedData.map((item) => item.unique_id));
+          combinedData.push(...HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id)));
 
-    //       combinedData.push(...HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id)));
-
-    //       if (totalData === 0) {
-    //         totalData += HandleSearchElastic.total || 0;
-    //       }
-    //     }
-    //   } catch (error) {
-    //     // console.error("[ELASTIC]", {
-    //     //   message: error.message,
-    //     //   table,
-    //     //   keyword,
-    //     // });
-    //   }
-    // }
+          if (totalData === 0) {
+            totalData += HandleSearchElastic.total || 0;
+          }
+        }
+      } catch (error) {
+        // console.error("[ELASTIC]", {
+        //   message: error.message,
+        //   table,
+        //   keyword,
+        // });
+      }
+    }
 
     const extra = {
       current_page: +offset,
