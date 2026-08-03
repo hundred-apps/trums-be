@@ -32,9 +32,15 @@ InvoiceControllers.post(`/invoice-create`, UploadFile.any("files"), VerifyToken(
     }));
 
     const invoice = await new ServiceInvoices(data);
-    const upsert = await ps.$transaction(async (tx) => {
-      return await invoice.upsert(tx);
-    });
+    const upsert = await ps.$transaction(
+      async (tx) => {
+        return await invoice.upsert(tx);
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000,
+      },
+    );
 
     if (upsert.success && upsert.notification) {
       upsert.message.requester = data.created_by;

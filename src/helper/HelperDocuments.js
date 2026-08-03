@@ -19,6 +19,6 @@ export const CreateDocument = async (tx, reference, reference_id, created_by) =>
     };
 
     const createCatalogue = await new CatalogueExample(dataCatalogue).upsert(tx);
-    if (!createCatalogue.success) throw new Error("error create document");
+    if (!createCatalogue.success) throw new Error("error create document ", createCatalogue.message);
   }
 };
