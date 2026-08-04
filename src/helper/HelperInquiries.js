@@ -30,39 +30,41 @@ export const RelationInquiries = async (existingData, reference) => {
       const findFiles = await HelperGetFiles("item_request", item.unique_id);
       item.files = findFiles;
 
-      if (item.catalogue) {
+      if (item?.catalogue) {
         const findFiles = await HelperGetFiles("catalogues", item.catalogue.unique_id);
         item.catalogue.files = findFiles;
       }
 
-      for (const element of item?.item_request_trail) {
-        await HelperRelationGetTrails(element);
+      if (item?.item_request_trail && item?.item_request_trail.length > 0) {
+        for (const element of item?.item_request_trail) {
+          await HelperRelationGetTrails(element);
 
-        const InqPo = await ItemRequestModel.findFirst({
-          where: {
-            catalogue_id: item.catalogue_id,
-            inquiry: {
-              reference: "po",
-              reference_id: element.reference_id,
-            },
-          },
-        });
-
-        if (InqPo) {
-          const findTrail = await ItemRequestTrailModel.findFirst({
+          const InqPo = await ItemRequestModel.findFirst({
             where: {
-              item_request_id: InqPo.unique_id,
+              catalogue_id: item.catalogue_id,
+              inquiry: {
+                reference: "po",
+                reference_id: element.reference_id,
+              },
             },
           });
 
-          if (findTrail) {
-            item?.item_request_trail.push(findTrail);
+          if (InqPo) {
+            const findTrail = await ItemRequestTrailModel.findFirst({
+              where: {
+                item_request_id: InqPo.unique_id,
+              },
+            });
+
+            if (findTrail) {
+              item?.item_request_trail.push(findTrail);
+            }
           }
         }
-      }
 
-      // urutkan created_at terbaru ke terlama
-      item?.item_request_trail.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        // urutkan created_at terbaru ke terlama
+        item?.item_request_trail.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      }
     }
   }
 

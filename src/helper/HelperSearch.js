@@ -88,166 +88,170 @@ export const HelperFilter = async (input) => {
 };
 
 export const HelperRelation = async (data, table, reference) => {
-  if (data.length > 0) {
-    if (file.includes(table)) {
-      for (const element of data) {
-        const findFiles = await HelperGetFiles(table, element.unique_id);
-        element.files = findFiles;
+  try {
+    if (data.length > 0) {
+      if (file.includes(table)) {
+        for (const element of data) {
+          const findFiles = await HelperGetFiles(table, element.unique_id);
+          element.files = findFiles;
+        }
       }
+
+      if (table === "pricetag") {
+        for (const e of data) {
+          if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
+          await PricetagRelation(e);
+
+          // await HelperRefrencePricetag(e);
+        }
+      } else if (table === "pricetag_item") {
+        for (const e of data) {
+          const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
+          e.files = findFiles;
+
+          if (e.pricetag) {
+            const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
+            e.pricetag.files = findFiles;
+
+            await HelperRefrencePricetag(e.pricetag);
+            await GetPaymentTerms(e.pricetag, "offer");
+          }
+
+          if (e.pricetag.pricetag_condition) {
+            e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
+          }
+
+          await getReferencePricetagItem(e);
+          await HelperGetTransactionRef("pricetag_item", e);
+        }
+      } else if (table === "inventories") {
+        for (const e of data) {
+          await HelperTrailQuantity(e.unique_id, e);
+        }
+      } else if (table === "purchase_request") {
+        for (const e of data) {
+          await HelperGetTrails("pr", e);
+        }
+      } else if (table === "item_request_trail") {
+        for (const e of data) {
+          await HelperRelationGetTrails(e);
+          await VendorTrails(e);
+        }
+      } else if (table === "reference_transaction_adjustment") {
+        for (const e of data) {
+          await GetRefTransaction(e);
+        }
+      } else if (table === "invoices") {
+        for (const item of data) {
+          const enrichedData = await HelperInvoiceRefence(item);
+        }
+      } else if (table === "canvassing") {
+        for (const item of data) {
+          await CanvassingRelation(item);
+        }
+      } else if (table === "canvassing_item") {
+        for (const item of data) {
+          await GetReferenceCanvassing(item);
+
+          if (item.canvassing) {
+            await CanvassingRelation(item.canvassing);
+          }
+
+          if (item?.canvassing_vendor && item?.canvassing_vendor.length > 0) {
+            for (const vendor of item.canvassing_vendor) {
+              await CanvassingRelation(vendor);
+            }
+          }
+        }
+      } else if (table === "inquiries") {
+        for (const item of data) {
+          await RelationInquiries(item, reference);
+          await InquiriesGetRelation(item, reference);
+        }
+      } else if (table === "inventory_movement") {
+        for (const item of data) {
+          await GetStatusInvoiceInvMove(item);
+        }
+      } else if (table === "inventory_movement_item") {
+        for (const item of data) {
+          await ReferenceMoveItem(item);
+        }
+      } else if (table === "payment_terms") {
+        for (const item of data) {
+          await HelperRefPaymentTerms(item);
+        }
+      } else if (table === "purchase_order") {
+        for (const item of data) {
+          await PurchaseOrderRelation(item);
+        }
+      } else if (table === "purchase_order_item") {
+        for (const item of data) {
+          const cekStatus = await getPurchaseOrderItemStatus(item);
+
+          if (item?.pricetag_item?.pricetag) {
+            await HelperRefrencePricetag(item?.pricetag_item?.pricetag);
+          }
+
+          if (item?.pricetag_item?.reference_id) {
+            await getReferencePricetagItem(item.pricetag_item);
+          }
+        }
+      } else if (table === "item_request") {
+        for (const item of data) {
+          await TotalCanvassingVendor(item);
+        }
+      } else if (table === "inspections") {
+        for (const item of data) {
+          if (item.inspection_item && item.inspection_item.length > 0) {
+            for (const inspectionItem of item.inspection_item) {
+              const findItemFiles = await HelperGetFiles("inspection_item", inspectionItem.unique_id);
+              inspectionItem.files = findItemFiles;
+            }
+          }
+        }
+      } else if (table === "maintenances") {
+        for (const item of data) {
+          await GetManyReferenceChecklist("maintenances", item);
+        }
+      } else if (table === "account_mappings") {
+        for (const item of data) {
+          await findReferenceAccountMapping(item);
+        }
+      } else if (table === "accounts") {
+        for (const item of data) {
+          if (item.account_mappings) {
+            for (const account_mapping of item.account_mappings) {
+              await findReferenceAccountMapping(account_mapping);
+            }
+          }
+        }
+      } else if (table === "transaction_item_reference") {
+        for (const item of data) {
+          await findReferenceTransactionItemReference(item);
+        }
+      } else if (table === "transaction_items") {
+        for (const item of data) {
+          await RelationTransactionItem(item);
+        }
+      } else if (table === "account_roles") {
+        for (const item of data) {
+          if (item.account_mappings.length > 0) {
+            for (const mapping of item.account_mappings) {
+              await findReferenceAccountMapping(mapping);
+            }
+          }
+        }
+      }
+      // else if (table === "people") {
+      //   for (const item of data) {
+      //     for (const existingData of item) {
+      //       await FindFilesPeople(existingData);
+      //     }
+      //   }
+      // }
     }
-
-    if (table === "pricetag") {
-      for (const e of data) {
-        if (e.pricetag_condition) e.pricetag_condition = await HelperPricetagCondition(e.pricetag_condition);
-        await PricetagRelation(e);
-
-        // await HelperRefrencePricetag(e);
-      }
-    } else if (table === "pricetag_item") {
-      for (const e of data) {
-        const findFiles = await HelperGetFiles("pricetag_item", e.unique_id);
-        e.files = findFiles;
-
-        if (e.pricetag) {
-          const findFiles = await HelperGetFiles("pricetag", e.pricetag.unique_id);
-          e.pricetag.files = findFiles;
-
-          await HelperRefrencePricetag(e.pricetag);
-          await GetPaymentTerms(e.pricetag, "offer");
-        }
-
-        if (e.pricetag.pricetag_condition) {
-          e.pricetag.pricetag_condition = await HelperPricetagCondition(e.pricetag.pricetag_condition);
-        }
-
-        await getReferencePricetagItem(e);
-        await HelperGetTransactionRef("pricetag_item", e);
-      }
-    } else if (table === "inventories") {
-      for (const e of data) {
-        await HelperTrailQuantity(e.unique_id, e);
-      }
-    } else if (table === "purchase_request") {
-      for (const e of data) {
-        await HelperGetTrails("pr", e);
-      }
-    } else if (table === "item_request_trail") {
-      for (const e of data) {
-        await HelperRelationGetTrails(e);
-        await VendorTrails(e);
-      }
-    } else if (table === "reference_transaction_adjustment") {
-      for (const e of data) {
-        await GetRefTransaction(e);
-      }
-    } else if (table === "invoices") {
-      for (const item of data) {
-        const enrichedData = await HelperInvoiceRefence(item);
-      }
-    } else if (table === "canvassing") {
-      for (const item of data) {
-        await CanvassingRelation(item);
-      }
-    } else if (table === "canvassing_item") {
-      for (const item of data) {
-        await GetReferenceCanvassing(item);
-
-        if (item.canvassing) {
-          await CanvassingRelation(item.canvassing);
-        }
-
-        if (item?.canvassing_vendor && item?.canvassing_vendor.length > 0) {
-          for (const vendor of item.canvassing_vendor) {
-            await CanvassingRelation(vendor);
-          }
-        }
-      }
-    } else if (table === "inquiries") {
-      for (const item of data) {
-        await RelationInquiries(item, reference);
-        await InquiriesGetRelation(item, reference);
-      }
-    } else if (table === "inventory_movement") {
-      for (const item of data) {
-        await GetStatusInvoiceInvMove(item);
-      }
-    } else if (table === "inventory_movement_item") {
-      for (const item of data) {
-        await ReferenceMoveItem(item);
-      }
-    } else if (table === "payment_terms") {
-      for (const item of data) {
-        await HelperRefPaymentTerms(item);
-      }
-    } else if (table === "purchase_order") {
-      for (const item of data) {
-        await PurchaseOrderRelation(item);
-      }
-    } else if (table === "purchase_order_item") {
-      for (const item of data) {
-        const cekStatus = await getPurchaseOrderItemStatus(item);
-
-        if (item?.pricetag_item?.pricetag) {
-          await HelperRefrencePricetag(item?.pricetag_item?.pricetag);
-        }
-
-        if (item?.pricetag_item?.reference_id) {
-          await getReferencePricetagItem(item.pricetag_item);
-        }
-      }
-    } else if (table === "item_request") {
-      for (const item of data) {
-        await TotalCanvassingVendor(item);
-      }
-    } else if (table === "inspections") {
-      for (const item of data) {
-        if (item.inspection_item && item.inspection_item.length > 0) {
-          for (const inspectionItem of item.inspection_item) {
-            const findItemFiles = await HelperGetFiles("inspection_item", inspectionItem.unique_id);
-            inspectionItem.files = findItemFiles;
-          }
-        }
-      }
-    } else if (table === "maintenances") {
-      for (const item of data) {
-        await GetManyReferenceChecklist("maintenances", item);
-      }
-    } else if (table === "account_mappings") {
-      for (const item of data) {
-        await findReferenceAccountMapping(item);
-      }
-    } else if (table === "accounts") {
-      for (const item of data) {
-        if (item.account_mappings) {
-          for (const account_mapping of item.account_mappings) {
-            await findReferenceAccountMapping(account_mapping);
-          }
-        }
-      }
-    } else if (table === "transaction_item_reference") {
-      for (const item of data) {
-        await findReferenceTransactionItemReference(item);
-      }
-    } else if (table === "transaction_items") {
-      for (const item of data) {
-        await RelationTransactionItem(item);
-      }
-    } else if (table === "account_roles") {
-      for (const item of data) {
-        if (item.account_mappings.length > 0) {
-          for (const mapping of item.account_mappings) {
-            await findReferenceAccountMapping(mapping);
-          }
-        }
-      }
-    }
-    // else if (table === "people") {
-    //   for (const item of data) {
-    //     for (const existingData of item) {
-    //       await FindFilesPeople(existingData);
-    //     }
-    //   }
-    // }
+  } catch (error) {
+    // console.log("ERROR ", error);
   }
 };
 
