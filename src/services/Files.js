@@ -17,6 +17,7 @@ export class ServicesFiles {
   mime_type = "";
   image_path = "";
   type = "";
+  is_deleted = "";
 
   constructor(data) {
     if (data !== null && data !== undefined) {

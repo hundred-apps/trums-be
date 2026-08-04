@@ -127,11 +127,11 @@ export const GetReferenceCanvassing = async (existingData) => {
   existingData.reference_data = null;
 
   if (existingData.reference && existingData.reference_id) {
-    if (existingData.reference === "so") {
+    if (existingData.reference === "so" || existingData.reference === "po") {
       const findReference = await PurchaseOrder.findUnique({
         where: {
           unique_id: existingData.reference_id,
-          type: "so",
+          type: existingData.reference,
         },
       });
 
@@ -150,6 +150,16 @@ export const GetReferenceCanvassing = async (existingData) => {
       }
     } else if (existingData.reference === "canvassing_vendor") {
       const findReference = await CanvassingVendorModel.findUnique({
+        where: {
+          unique_id: existingData.reference_id,
+        },
+      });
+
+      if (findReference) {
+        existingData.reference_data = findReference;
+      }
+    } else if (existingData.reference === "purchase_order_item") {
+      const findReference = await PurchaseOrderItemModel.findUnique({
         where: {
           unique_id: existingData.reference_id,
         },

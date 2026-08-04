@@ -9,15 +9,19 @@ export const HelperInsertFiles = async (tx, files, data, reference, type) => {
 
   if (files && files.length > 0) {
     for (const dataFIles of files) {
-      const dataInsert = {
-        reference: reference,
-        reference_id: data.unique_id,
-        filename: dataFIles.filename,
-        filename_original: dataFIles.originalname,
-        mime_type: dataFIles.mimetype,
-        type: type,
-        image_path: "/files",
-      };
+      const dataInsert = Object.fromEntries(
+        Object.entries({
+          unique_id: dataFIles.unique_id,
+          reference,
+          reference_id: data.unique_id,
+          filename: dataFIles.filename,
+          filename_original: dataFIles.originalname,
+          mime_type: dataFIles.mimetype,
+          type: type ?? dataFIles.type,
+          image_path: "/files",
+          is_deleted: dataFIles.is_deleted,
+        }).filter(([_, value]) => value != null), // hapus null dan undefined
+      );
 
       const FilesCreate = await new ServicesFiles(dataInsert).upsert(tx);
       result.push(FilesCreate);
@@ -38,6 +42,9 @@ export const HelperGetFiles = async (reference, reference_id, tx) => {
         },
         {
           reference_id: reference_id,
+        },
+        {
+          is_deleted: false,
         },
       ],
     },
@@ -103,22 +110,22 @@ export const HelperDeleteFiles = async (reference, reference_id) => {
   }
 };
 
-export const HelperSetupFiles = (files, body, itemPrefixes = []) => {
+export const HelperSetupFiles = (files = [], body = {}, itemPrefixes = []) => {
   const rootFiles = [];
-  // { [prefix]: [[files item 0], [files item 1], ...] }
+  // { [prefix]: [[file/meta item 0], [file/meta item 1], ...] }
   const itemFilesMap = {};
-
   const itemFileCount = {};
 
+  // subkey dibuat opsional: match "prefix[0][files]" ATAU "prefix[0][files][unique_id]" dst
   const itemPatterns = itemPrefixes.map((prefix) => ({
     prefix,
-    regex: new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\[(\\d+)\\]\\[files\\]$`),
+    regex: new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\[(\\d+)\\]\\[files\\](?:\\[(\\w+)\\])?$`),
   }));
 
+  // ===== 1. FILE FISIK (dari `files`, hasil multer) =====
   for (const f of files) {
     let m;
 
-    // ===== ROOT FILES =====
     if (f.fieldname === "files") {
       const index = rootFiles.length;
       rootFiles.push({ ...f, type: body.files?.[index]?.type || null });
@@ -132,7 +139,6 @@ export const HelperSetupFiles = (files, body, itemPrefixes = []) => {
       continue;
     }
 
-    // ===== DYNAMIC ITEM FILES =====
     let matched = false;
     for (const { prefix, regex } of itemPatterns) {
       m = f.fieldname.match(regex);
@@ -156,6 +162,37 @@ export const HelperSetupFiles = (files, body, itemPrefixes = []) => {
     }
 
     if (matched) continue;
+  }
+
+  // ===== 2. METADATA FILE LAMA (dari `body`, misal is_deleted / unique_id tanpa file baru) =====
+  for (const prefix of itemPrefixes) {
+    const items = body[prefix];
+    if (!Array.isArray(items)) continue;
+
+    items.forEach((item, idx) => {
+      const meta = item?.files;
+      if (!meta) return;
+
+      const metaList = Array.isArray(meta) ? meta : [meta];
+
+      metaList.forEach((m) => {
+        if (!m) return;
+
+        const isDeleted = m.is_deleted === "true" || m.is_deleted === true;
+
+        // hanya proses kalau memang delete flag-nya true
+        if (!isDeleted) return;
+
+        itemFilesMap[prefix] ??= [];
+        itemFilesMap[prefix][idx] ??= [];
+
+        itemFilesMap[prefix][idx].push({
+          isMeta: true,
+          unique_id: m.unique_id ?? null,
+          is_deleted: isDeleted,
+        });
+      });
+    });
   }
 
   return { rootFiles, itemFilesMap };

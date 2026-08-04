@@ -5,6 +5,7 @@ import { ServicesFiles } from "../services/Files";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
 import ps from "../models/PrismaModel";
+import { VerifyToken } from "../libs/jwt";
 
 const FilesControllers = express.Router();
 
@@ -119,6 +120,32 @@ FilesControllers.post(`/file-delete`, async (req, res) => {
         const hapus = await HelperDelete(tx, "files", hapusData, true);
       }
     });
+
+    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+// delete
+FilesControllers.get(`/files-schedule-delete`, VerifyToken(), async (req, res) => {
+  try {
+    var data = await req.body;
+    const { result_token } = await req;
+    const findFIles = await model.findMany({
+      where: {
+        is_deleted: true,
+      },
+    });
+
+    if (findFIles.length > 0) {
+      for (const e of findFIles) {
+        await new ServicesFiles({ unique_id: e.unique_id }).delete();
+      }
+    }
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
   } catch (error) {

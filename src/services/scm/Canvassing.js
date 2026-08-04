@@ -186,7 +186,12 @@ export class ServicesCanvassing {
       // handle reference
       if (dataWithOutItem.reference && !existingData) {
         if (dataWithOutItem.reference_id) {
-          const findReference = await validateEntity(tx, "purchase_order", dataWithOutItem.reference_id, "so");
+          const findReference = await validateEntity(
+            tx,
+            "purchase_order",
+            dataWithOutItem.reference_id,
+            dataWithOutItem.reference,
+          );
         }
       }
 

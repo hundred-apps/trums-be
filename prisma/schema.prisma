@@ -363,12 +363,14 @@ model files {
   unique_id         String           @id @unique
   reference         reference_files?
   reference_id      String?
-  filename          String
+  filename          String?
   filename_original String?
-  mime_type         String
-  image_path        String
+  mime_type         String?
+  image_path        String?
   type              type_files?
-  created_at        Int
+  is_deleted        Boolean?         @default(false)
+
+  created_at Int
 
   //relasi
   people       people?
@@ -1511,6 +1513,7 @@ model canvassing {
 
 enum reference_canvassing {
   so
+  po
 }
 
 enum status_cek_canvassing {
@@ -1647,6 +1650,7 @@ model canvassing_vendor {
 
 enum reference_canvassing_vendor {
   canvassing_vendor
+  purchase_order_item
 }
 
 enum profit_canvassing_vendor {

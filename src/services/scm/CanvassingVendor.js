@@ -283,8 +283,24 @@ export class ServicesCanvassingVendor {
 
         // handle reference
         if (data.reference) {
-          if (data.reference_id) {
-            const findReference = await validateEntity(tx, "canvassing_vendor", data.reference_id, "canvassing vendor");
+          if (data.reference === "canvassing_vendor") {
+            if (data.reference_id) {
+              const findReference = await validateEntity(
+                tx,
+                "canvassing_vendor",
+                data.reference_id,
+                "canvassing vendor",
+              );
+            }
+          } else if (data.reference === "purchase_order_item") {
+            if (data.reference_id) {
+              const findReference = await validateEntity(
+                tx,
+                "purchase_order_item",
+                data.reference_id,
+                "purchase_order_item",
+              );
+            }
           }
         }
       }
