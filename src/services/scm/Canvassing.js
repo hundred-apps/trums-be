@@ -36,6 +36,8 @@ export class ServicesCanvassing {
   source_document = "";
   reference = "";
   reference_id = "";
+  delivery_method = "";
+  delivery_description = "";
 
   description = "";
   status = "";

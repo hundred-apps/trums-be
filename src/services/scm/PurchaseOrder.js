@@ -45,6 +45,9 @@ export class HandlePurchaseOrder {
   pic_name = "";
   pic_version = 0;
 
+  delivery_method = "";
+  delivery_description = "";
+
   sourcing_document = "";
   total_price = 0;
 
