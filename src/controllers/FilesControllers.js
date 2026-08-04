@@ -147,7 +147,7 @@ FilesControllers.get(`/files-schedule-delete`, VerifyToken(), async (req, res) =
       }
     }
 
-    await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
+    await BaseResponse(res, 201, req.result_token, findFIles, "berhasil delete");
   } catch (error) {
     res.status(500).json({
       success: false,
