@@ -19,6 +19,7 @@ import { StatisticPenjualan } from "../statistic/StatisticPenjualan";
 import { buildSearchV2Query, SEARCH_QUERIES } from "../helper/HelperSearchV2";
 import Elastic from "../config/ElasticSearch";
 import { SearchWithElastic } from "../libs/ElasticSearch.service";
+import { HelperRelation } from "../helper/HelperSearch";
 
 const SearchControllers = express.Router();
 
@@ -59,6 +60,10 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
         });
 
         if (HandleSearchElastic?.data?.length) {
+          const { reference, ...Datarelation } = req.relation;
+
+          await HelperRelation(HandleSearchElastic.data, table, reference);
+
           const existingIds = new Set(combinedData.map((item) => item.unique_id));
 
           combinedData.push(...HandleSearchElastic.data.filter((item) => !existingIds.has(item.unique_id)));
