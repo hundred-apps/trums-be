@@ -155,7 +155,7 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
           } else if (status === "done") {
             await sendWhatsappNotification("rab_done", upsert.message);
           } else if (status === "cancel") {
-            await sendWhatsappNotification("rab_cancel", upsert.message);
+            await sendWhatsappNotification("rab_cancel", upsert.message, upsert.status_before);
           }
 
           void syncToElastic("canvassing", upsert.action, upsert.message, {

@@ -25,7 +25,7 @@ const phone = {
 LoadEnv();
 const ENV = process.env.NODE_ENV;
 
-export const sendWhatsappNotification = async (category, data) => {
+export const sendWhatsappNotification = async (category, data, status_before) => {
   let checker = [];
   if (category === "pending_approval") {
     const findPermission = await PermissionModel.findFirst({
@@ -73,7 +73,7 @@ export const sendWhatsappNotification = async (category, data) => {
 
   data.requester = findRequester;
 
-  const message = await generateWhatsappMessage(category, data);
+  const message = await generateWhatsappMessage(category, data, false, status_before);
 
   let phone_number = [];
   let media = null;
@@ -166,7 +166,7 @@ export const sendWhatsappNotification = async (category, data) => {
         checkerPhoneNumber = [phone.sandy];
       }
 
-      const checkerMessage = await generateWhatsappMessage(category, data, true);
+      const checkerMessage = await generateWhatsappMessage(category, data, true, status_before);
 
       checkerResponse = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
         phone_number: checkerPhoneNumber,
@@ -189,7 +189,7 @@ export const sendWhatsappNotification = async (category, data) => {
   }
 };
 
-export const generateWhatsappMessage = async (category, data, isChecker = false) => {
+export const generateWhatsappMessage = async (category, data, isChecker = false, status_before) => {
   switch (category) {
     case "create_inquiry": {
       const items = data.item_request || [];
@@ -335,12 +335,20 @@ Terima kasih.`;
         unique_id: data.unique_id,
       }).get();
 
-      return `❌ *RAB Di Tolak*
+      let status = "Tolak";
+
+      if (data.status === "cancel" && status_before === "pending_approval") {
+        status = "Tolak";
+      } else if (data.status === "cancel" && status_before === "done") {
+        status = "Batalkan";
+      }
+
+      return `❌ *RAB Di ${status}*
 
 *No RAB* : ${find.unique_code}
 *Customer* : ${find.source?.request_to?.name || "-"}
 *PIC* : ${find.source?.request_by?.name || "-"}
-*Ditolak Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
+*Di${status} Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 *Alasan* : ${find.note || "-"}
 
 Silakan lakukan pengecekan detail RAB melalui link berikut:
