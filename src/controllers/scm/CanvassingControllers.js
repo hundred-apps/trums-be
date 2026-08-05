@@ -122,7 +122,7 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
                 for (const vendor of item.canvassing_vendor) {
                   // hanya data baru yang ditambahkan user
 
-                  if (vendor.unique_id === "null") {
+                  if (vendor.unique_id === "null" || vendor.unique_id === "") {
                     const findVendor = await ContactModel.findUnique({
                       where: {
                         unique_id: vendor?.vendor_id,
