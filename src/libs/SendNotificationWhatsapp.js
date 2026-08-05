@@ -17,7 +17,6 @@ const phone = {
   sandy: "6281217333000",
   bu_nina: "6285117078792",
   bu_shientia: "6281517928516",
-  bu_denia: "6281286312173",
   pak_remond: "6283115559495",
   pak_vickry: "628567612112",
 };
@@ -90,7 +89,7 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
       break;
 
     case "rab_done":
-      phone_number = [phone.pak_bimo, phone.pak_andrian, phone.bu_nina, phone.bu_denia, phone.sandy];
+      phone_number = [phone.pak_bimo, phone.pak_andrian, phone.bu_nina, phone.sandy];
       media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
       break;
 
@@ -159,7 +158,7 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
 
     // Pesan 2: khusus checker RAB, dikirim terpisah dengan teks berbeda
     if (category === "pending_approval") {
-      checker.push(phone.bu_nina, phone.bu_denia);
+      checker.push(phone.bu_nina);
       let checkerPhoneNumber = checker;
 
       if (ENV === "development") {
