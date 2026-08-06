@@ -90,7 +90,7 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
       break;
 
     case "rab_done":
-      phone_number = [phone.pak_bimo, phone.pak_andrian, phone.bu_nina, phone.sandy];
+      phone_number = [phone.pak_bimo, phone.pak_andrian, phone.bu_nina, phone.bu_denia, phone.sandy];
       media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/RAB_s1phrn.mp4";
       break;
 
