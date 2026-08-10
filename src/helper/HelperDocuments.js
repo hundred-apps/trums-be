@@ -10,7 +10,7 @@ export const CreateDocument = async (tx, reference, reference_id, created_by) =>
 
   const createDocuments = await new ServicesDocument(data).upsert(tx);
 
-  if (!createDocuments.success) throw new Error("error create document");
+  if (!createDocuments.success) throw new Error(`error create document ${createDocuments.success} `);
 
   if (createDocuments.create_catalogue) {
     const dataCatalogue = {
@@ -21,4 +21,6 @@ export const CreateDocument = async (tx, reference, reference_id, created_by) =>
     const createCatalogue = await new CatalogueExample(dataCatalogue).upsert(tx);
     if (!createCatalogue.success) throw new Error("error create document ", createCatalogue.message);
   }
+
+  return true;
 };

@@ -357,7 +357,7 @@ export class HandlePurchaseOrder {
         //   console.log(send);
         // }
 
-        await CreateDocument(tx, find.type, data.unique_id, data.created_by);
+        const documentsUpsert = await CreateDocument(tx, find.type, data.unique_id, data.created_by);
 
         return find;
       });
