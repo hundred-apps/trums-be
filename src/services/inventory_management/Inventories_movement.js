@@ -434,6 +434,8 @@ export class ServicesInventoryMovement {
             notification = true;
           }
         }
+      } else if (upsert.type === "in" && upsert?.reference_data?.reference === "po" && upsert.status === "done") {
+        notification = "request_bill";
       }
 
       return {

@@ -46,7 +46,11 @@ InventoryMovementControllers.post(
       if (upsert.success && upsert.notification) {
         upsert.message.requester = data.created_by;
 
-        void sendWhatsappNotification("request_invoice", upsert.message);
+        if (upsert.notification === "request_bill") {
+          void sendWhatsappNotification("request_bill", upsert.message);
+        } else {
+          void sendWhatsappNotification("request_invoice", upsert.message);
+        }
       }
 
       await BaseResponse(res, 201, req.result_token, upsert.message, "berhasil");

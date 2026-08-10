@@ -6,6 +6,7 @@ import PeopleModel from "../models/PeopleModel";
 import { RelationInventoryMovement } from "../helper/HelperInventoryMovement";
 import PermissionModel from "../models/PermissionModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import InvoicesModel from "../models/finance_management/InvoicesModel";
 
 var url = "https://wa.togu.co.id";
 
@@ -127,6 +128,10 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
       break;
 
     case "request_invoice":
+      phone_number = [phone.sandy, phone.bu_shientia]; // phone.bu_shientia
+      break;
+
+    case "request_bill":
       phone_number = [phone.sandy, phone.bu_shientia]; // phone.bu_shientia
       break;
 
@@ -403,6 +408,33 @@ Mohon bantuan untuk melakukan pembuatan invoice atas transaksi tersebut.
 
 Silahkan lakukan pengecekan dan proses pembuatan invoice melalui link berikut:
 https://erp.trumecs.com/inventory-management/checkin/${data.unique_id}
+`;
+    }
+
+    case "request_bill": {
+      await RelationInventoryMovement(data);
+
+      const findBill = await InvoicesModel.findFirst({
+        where: {
+          reference: "purchase_order",
+          reference_id: data.data_reference?.reference_id,
+        },
+      });
+
+      if (!findBill) {
+        return false;
+      }
+
+      return `📄 *Permintaan Pembuatan Bill*
+
+*No Inquiry* : ${data.data_reference?.unique_code || "-"}
+*Customer* : ${data.to_name || "-"}
+*Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
+
+Mohon bantuan untuk melakukan pembuatan tagihan atas transaksi tersebut.
+
+Silahkan lakukan pengecekan dan proses pembuatan invoice melalui link berikut:
+https://erp.trumecs.com/finance-management/bill/${findBill.unique_id}
 `;
     }
 
