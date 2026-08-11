@@ -163,6 +163,17 @@ export const HelperRelation = async (data, table, reference) => {
             }
           }
         }
+      } else if (table === "canvassing_vendor") {
+        for (const item of data) {
+          await HelperGetTransactionRef("canvassing_vendor", item);
+          await GetReferenceCanvassing(item);
+
+          if (item.canvassing_item) {
+            if (item.canvassing_item.canvassing) {
+              await CanvassingRelation(item.canvassing_item.canvassing);
+            }
+          }
+        }
       } else if (table === "inquiries") {
         for (const item of data) {
           await RelationInquiries(item, reference);

@@ -1895,6 +1895,16 @@ const TableConfig = {
               tags: true,
             },
           },
+          catalogue: {
+            include: {
+              brand: {
+                select: {
+                  name: true,
+                },
+              },
+              document: true,
+            },
+          },
         },
       },
       item_request_trail: {
