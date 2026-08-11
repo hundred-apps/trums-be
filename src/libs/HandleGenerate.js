@@ -49,15 +49,20 @@ export const GenerateUniqueCode = async (tag) => `${tag}-${randomCode()}`;
 
 export const generatePricetagCode = async (model, reference = "QUO") => {
   const now = new Date();
+
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const year = now.getFullYear();
 
+  // Search berdasarkan tahun saja
+  const searchPrefix = `${reference}/${year}/`;
+
+  // Format kode tetap menggunakan bulan
   const prefix = `${reference}/${year}/${month}/`;
 
   const lastData = await model.findFirst({
     where: {
       unique_code: {
-        startsWith: prefix,
+        startsWith: searchPrefix,
       },
     },
     orderBy: {
@@ -69,6 +74,7 @@ export const generatePricetagCode = async (model, reference = "QUO") => {
 
   if (lastData?.unique_code) {
     const lastNumber = parseInt(lastData.unique_code.split("/").pop(), 10);
+
     nextNumber = lastNumber + 1;
   }
 
