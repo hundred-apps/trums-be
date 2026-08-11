@@ -49,7 +49,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
     let combinedData = HandleSearch.data || [];
     let totalData = HandleSearch.total || 0;
 
-    if (keyword && HandleSearch?.data?.length === 0) {
+    if ((keyword || HandleSearch.ess) && HandleSearch?.data?.length === 0) {
       try {
         const HandleSearchElastic = await SearchWithElastic({
           table,
@@ -62,7 +62,7 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
         if (HandleSearchElastic?.data?.length) {
           const { reference, ...Datarelation } = req.relation;
 
-          await HelperRelation(HandleSearchElastic.data, table, reference);
+          if (table !== "canvassing_vendor") await HelperRelation(HandleSearchElastic.data, table, reference);
 
           const existingIds = new Set(combinedData.map((item) => item.unique_id));
 
@@ -357,6 +357,8 @@ SearchControllers.post("/search-v2", async (req, res) => {
       size: limit,
       query: query.message,
     });
+
+    console.log(JSON.stringify(query.message, null, 2));
 
     const data = result.hits.hits.map((item) => ({
       id: item._id,

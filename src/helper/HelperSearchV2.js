@@ -1454,13 +1454,41 @@ export const SEARCH_INDICES = [
   // tambah index baru di sini saja
 ];
 
+function resolveNestedIn(obj, pathParts = []) {
+  const results = [];
+
+  // titik akhir: object punya `.in` array
+  if (Array.isArray(obj?.in)) {
+    results.push({
+      path: pathParts.join("."),
+      values: obj.in,
+      mode: obj.mode || "exact", // default exact kalau gak dispesifikasikan
+    });
+    return results;
+  }
+
+  // titik akhir: obj itu sendiri array
+  if (Array.isArray(obj)) {
+    results.push({
+      path: pathParts.join("."),
+      values: obj,
+      mode: "exact",
+    });
+    return results;
+  }
+
+  // masih object, turun lebih dalam
+  if (obj && typeof obj === "object") {
+    for (const [key, val] of Object.entries(obj)) {
+      results.push(...resolveNestedIn(val, [...pathParts, key]));
+    }
+  }
+
+  return results;
+}
+
 export const buildSearchV2Query = ({ table, q, column }) => {
-  const base = {
-    bool: {
-      should: [],
-      minimum_should_match: 1,
-    },
-  };
+  const base = { bool: {} };
 
   if (!SEARCH_QUERIES[table]) {
     return {
@@ -1472,16 +1500,13 @@ export const buildSearchV2Query = ({ table, q, column }) => {
   if (!q?.trim() && column?.length === 0) {
     return {
       success: true,
-      message: {
-        match_all: {},
-      },
+      message: { match_all: {} },
     };
   }
 
-  // ambil query dari function
+  // --- free text search (q) ---
   if (q) {
     const queries = SEARCH_QUERIES[table](q);
-
     const isNumeric = /^\d+$/.test(q);
 
     if (isNumeric && table === "address") {
@@ -1495,9 +1520,15 @@ export const buildSearchV2Query = ({ table, q, column }) => {
       });
     }
 
-    base.bool.should = queries;
+    // cuma set should + minimum_should_match kalau memang ada query-nya,
+    // supaya gak jadi "impossible match" waktu queries kosong
+    if (queries.length) {
+      base.bool.should = queries;
+      base.bool.minimum_should_match = 1;
+    }
   }
 
+  // --- structured column filters ---
   if (column?.length > 0) {
     const filters = [];
 
@@ -1507,7 +1538,10 @@ export const buildSearchV2Query = ({ table, q, column }) => {
           if (value.length) {
             filters.push({ terms: { [field]: value } });
           }
-        } else if (value && typeof value === "object") {
+          continue;
+        }
+
+        if (value && typeof value === "object") {
           const mappedField = table === "canvassing" && field === "inquiries" ? "source" : field;
 
           // operator style: { in: [...] }
@@ -1518,12 +1552,26 @@ export const buildSearchV2Query = ({ table, q, column }) => {
             continue;
           }
 
-          // NEW: wrapper style "is" -> { is: { subField: { in: [...] } } }
+          // wrapper style "is" -> { is: { subField: { in: [...], mode? } } }
           if (value.is && typeof value.is === "object") {
-            for (const [subField, subValue] of Object.entries(value.is)) {
-              const values = Array.isArray(subValue?.in) ? subValue.in : Array.isArray(subValue) ? subValue : null;
-              if (values && values.length) {
-                filters.push({ terms: { [`${mappedField}.${subField}.keyword`]: values } });
+            const resolved = resolveNestedIn(value.is);
+
+            for (const { path, values, mode } of resolved) {
+              if (!values.length) continue;
+
+              const targetField = `${mappedField}.${path}`;
+
+              if (mode === "contains") {
+                // text field, cari yang mengandung kata (OR antar value)
+                filters.push({
+                  bool: {
+                    should: values.map((v) => ({ match: { [targetField]: v } })),
+                    minimum_should_match: 1,
+                  },
+                });
+              } else {
+                // exact match, pakai .keyword
+                filters.push({ terms: { [`${targetField}.keyword`]: values } });
               }
             }
             continue;
@@ -1543,8 +1591,6 @@ export const buildSearchV2Query = ({ table, q, column }) => {
       base.bool.filter = filters;
     }
   }
-
-  // console.log(JSON.stringify(base, null, 2));
 
   return {
     success: true,

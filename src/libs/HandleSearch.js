@@ -23,6 +23,20 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   const dataColumn = await handleColumn2(table, column, config.oneToMany, config.oneToOne);
   let orConditions = [];
 
+  const hasCanvassingSource = column.some(
+    (item) => item.canvassing?.source || item.canvassing_item?.canvassing?.source,
+  );
+
+  if (hasCanvassingSource) {
+    return {
+      data: [],
+      total: 0,
+      total_page: 0,
+      column: dataColumn,
+      ess: true,
+    };
+  }
+
   if (keyword) {
     orConditions = handleKeyword(config.searchFields, keyword);
   }
