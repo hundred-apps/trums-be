@@ -2469,6 +2469,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
