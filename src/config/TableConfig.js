@@ -159,6 +159,7 @@ const TableConfig = {
       files: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -175,6 +176,7 @@ const TableConfig = {
       account_mappings: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -192,6 +194,7 @@ const TableConfig = {
       account: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -278,6 +281,7 @@ const TableConfig = {
       children: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -292,6 +296,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -309,6 +314,7 @@ const TableConfig = {
       inventories: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -324,6 +330,7 @@ const TableConfig = {
       reference_transaction_adjustment: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -339,6 +346,7 @@ const TableConfig = {
       adjustments_transaction: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -386,6 +394,7 @@ const TableConfig = {
       item_request_trail: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -419,6 +428,7 @@ const TableConfig = {
       canvassing_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -456,6 +466,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -484,6 +495,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -552,6 +564,7 @@ const TableConfig = {
       location: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -578,6 +591,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -594,6 +608,7 @@ const TableConfig = {
       tax_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -609,6 +624,7 @@ const TableConfig = {
       parent_brand: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -650,6 +666,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -689,6 +706,7 @@ const TableConfig = {
       maintenance_checklist: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -747,6 +765,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -803,6 +822,7 @@ const TableConfig = {
       canvassing_vendor: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -839,6 +859,7 @@ const TableConfig = {
       bank_accounts: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -860,6 +881,7 @@ const TableConfig = {
       purchase_order_bank: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -874,6 +896,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -891,6 +914,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -906,6 +930,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -925,6 +950,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -950,6 +976,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -984,6 +1011,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1002,6 +1030,7 @@ const TableConfig = {
       approval_permission_pic: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1018,6 +1047,7 @@ const TableConfig = {
       position: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1032,6 +1062,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1050,6 +1081,7 @@ const TableConfig = {
       position: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1089,6 +1121,7 @@ const TableConfig = {
       location: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1146,6 +1179,7 @@ const TableConfig = {
       request_to: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1207,6 +1241,7 @@ const TableConfig = {
       files: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1244,6 +1279,7 @@ const TableConfig = {
       invoice_items: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1312,6 +1348,7 @@ const TableConfig = {
       location: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1412,6 +1449,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1426,6 +1464,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1441,6 +1480,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1455,6 +1495,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1508,6 +1549,7 @@ const TableConfig = {
       responsible: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1526,6 +1568,7 @@ const TableConfig = {
       maintenances: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1569,6 +1612,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1604,6 +1648,7 @@ const TableConfig = {
       unit: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1620,6 +1665,7 @@ const TableConfig = {
       maintenance_jobs: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1636,6 +1682,7 @@ const TableConfig = {
       maintenance_team: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1653,6 +1700,7 @@ const TableConfig = {
       team: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1674,6 +1722,7 @@ const TableConfig = {
       delivery_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1689,6 +1738,7 @@ const TableConfig = {
       deliveries: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1705,6 +1755,7 @@ const TableConfig = {
       receive_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1720,6 +1771,7 @@ const TableConfig = {
       receives: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1766,6 +1818,7 @@ const TableConfig = {
       requester: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1852,6 +1905,7 @@ const TableConfig = {
       checked: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1917,6 +1971,7 @@ const TableConfig = {
       canvassing_vendor_equivalent: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1960,6 +2015,7 @@ const TableConfig = {
       equivalent: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1976,6 +2032,7 @@ const TableConfig = {
       canvassing_vendor: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -1992,6 +2049,7 @@ const TableConfig = {
       vendor: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2039,6 +2097,7 @@ const TableConfig = {
       bills: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2092,6 +2151,7 @@ const TableConfig = {
       },
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2108,6 +2168,7 @@ const TableConfig = {
       taxs: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2123,6 +2184,7 @@ const TableConfig = {
       bank: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2167,6 +2229,7 @@ const TableConfig = {
       pricelist_contact: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2183,6 +2246,7 @@ const TableConfig = {
       pricelist: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2202,6 +2266,7 @@ const TableConfig = {
       pricelist_promo: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2224,6 +2289,7 @@ const TableConfig = {
       pricelist_variant_type: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2239,6 +2305,7 @@ const TableConfig = {
       pricelist_variant: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2254,6 +2321,7 @@ const TableConfig = {
       pricelist_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2281,6 +2349,7 @@ const TableConfig = {
       order_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2315,6 +2384,7 @@ const TableConfig = {
       pricelist_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2330,6 +2400,7 @@ const TableConfig = {
       taxs: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2346,6 +2417,7 @@ const TableConfig = {
       contracts: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2362,6 +2434,7 @@ const TableConfig = {
       client: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2389,6 +2462,7 @@ const TableConfig = {
       children: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2420,6 +2494,7 @@ const TableConfig = {
       bill_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2436,6 +2511,7 @@ const TableConfig = {
       purchase_order_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2506,6 +2582,7 @@ const TableConfig = {
       inventory_movement_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2522,6 +2599,7 @@ const TableConfig = {
       tax: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2537,6 +2615,7 @@ const TableConfig = {
       bank_accounts: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2551,6 +2630,7 @@ const TableConfig = {
     includes: {
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2585,6 +2665,7 @@ const TableConfig = {
       files: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2612,6 +2693,7 @@ const TableConfig = {
       account: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
@@ -2628,6 +2710,7 @@ const TableConfig = {
       transaction_item: true,
       people: {
         select: {
+          unique_id: true,
           name: true,
           phone: true,
         },
