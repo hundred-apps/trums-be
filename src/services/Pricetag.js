@@ -1,6 +1,7 @@
 import TableConfig from "../config/TableConfig";
 import { HelperGetFiles, HelperInsertFiles } from "../helper/HelperFiles";
 import { HelperRelationGetTrails } from "../helper/HelperItemRequestTrail";
+import { FindFilesPeople } from "../helper/HelperPeople";
 import { HelperPricetagCondition, HelperRefrencePricetag, PricetagRelation } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { DeleteFiles } from "../libs/DeleteFiles";
@@ -77,6 +78,8 @@ export class ServicePriceTag {
     if (!existingData) return false;
 
     await PricetagRelation(existingData);
+
+    const FilesPeople = await FindFilesPeople(existingData.people);
 
     return existingData;
   }
