@@ -8,6 +8,7 @@ import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionA
 import { validateEntity } from "../libs/ValidityEntity";
 import { GetRefTransaction } from "../helper/HelperRefrenceTransaction";
 import { ServiceAccountMapping } from "./AccountMapping";
+import { HelperDelete } from "../helper/HelperDelete";
 
 const model = ReferenceTransactionAdjustmentModel;
 const config = TableConfig["reference_transaction_adjustment"];
@@ -27,6 +28,7 @@ export class ServiceRefrenceTransaction {
   include = false;
   version = 0;
   created_by = "";
+  is_deleted = false;
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -102,10 +104,25 @@ export class ServiceRefrenceTransaction {
 
     data.version = +newVersion;
 
+    if (data.is_deleted) data.is_deleted = JSON.parse(data.is_deleted);
     if (data.value) data.value = +data.value;
     if (data.amount) data.amount = +data.amount;
     if (data.include) data.include = JSON.parse(data.include);
     if (data.adjustment_version) data.adjustment_version = +data.adjustment_version;
+
+    if (data.is_deleted && existingData) {
+      const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
+      const hapus = await HelperDelete(tx, "reference_transaction_adjustment", hapusData, true);
+
+      if (hapus.success) {
+        return {
+          success: true,
+          message: hapus.message,
+        };
+      } else {
+        throw new Error(`error delete item : ${hapus.message}`);
+      }
+    }
 
     if (!data.unique_id) {
       const uid = await GenerateString();

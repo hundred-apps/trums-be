@@ -98,9 +98,11 @@ model reference_transaction_adjustment {
   type               reference_trx_type?
   include            Boolean?            @default(false)
   description        String?             @db.Text()
-  created_by         String?
-  created_at         Int?
-  updated_at         Int?
+  is_deleted         Boolean?            @default(false)
+
+  created_by String?
+  created_at Int?
+  updated_at Int?
 
   people                  people?                  @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   adjustments_transaction adjustments_transaction? @relation(fields: [adjustment_id], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
