@@ -367,7 +367,7 @@ Terima kasih.`;
 
 *No Invoice* : ${data.unique_code || "-"}
 *Customer* : ${data.customer?.name || "-"}
-*Total Invoice* : ${data.total_amount || 0}
+*Total Invoice* : ${data.paid_amount || 0}
 *Dibuat Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
 Mohon bantuan untuk melakukan upload faktur pajak atas invoice tersebut.
