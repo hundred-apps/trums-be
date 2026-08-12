@@ -41,7 +41,10 @@ export const HelperInvoiceRefence = async (existingData) => {
         break;
       case "purchase_order":
       case "sales":
-        relatedData = await PurchaseOrder.findUnique({ where: { unique_id: existingData.reference_id } });
+        relatedData = await PurchaseOrder.findUnique({
+          where: { unique_id: existingData.reference_id },
+          include: { purchase_order_item: true },
+        });
         if (relatedData) existingData.data_reference = relatedData;
 
         if (existingData.invoice_item) {
