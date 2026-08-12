@@ -164,7 +164,7 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
 
     // Pesan 2: khusus checker RAB, dikirim terpisah dengan teks berbeda
     if (category === "pending_approval") {
-      checker.push(phone.bu_nina, phone.bu_titi);
+      checker.push(phone.bu_nina, phone.bu_titi, phone.sandy);
       let checkerPhoneNumber = checker;
 
       if (ENV === "development") {
@@ -300,7 +300,7 @@ https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
 *PIC* : ${find.source?.request_by?.name || "-"}
 *Diajukan Oleh* : ${data.requester?.name || "-"} (https://wa.me/${data.requester?.phone || ""})
 
-Mohon bantuan untuk melakukan pengecekan RAB berikut sebelum diproses lebih lanjut:
+Mohon bantuan untuk melakukan pengecekan RAB berikut :
 https://erp.trumecs.com/sales/quotation/${find.unique_id}`;
       }
 
