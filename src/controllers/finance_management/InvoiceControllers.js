@@ -326,13 +326,16 @@ async function computeAllPOMetrics() {
   if (poItemIds.length > 0) {
     const sellingItems = await CanvassingItemModel.findMany({
       where: { reference: "so_item", reference_id: { in: poItemIds } },
-      select: { unique_id: true, reference_id: true, unit_selling_price: true },
+      select: { unique_id: true, reference_id: true, unit_selling_price: true, quantity: true },
     });
 
     for (const item of sellingItems) {
       const poId = poItemToPO.get(item.reference_id);
       if (!poId) continue;
-      hargaJualMap.set(poId, (hargaJualMap.get(poId) || 0) + (item.unit_selling_price || 0));
+      hargaJualMap.set(
+        poId,
+        (hargaJualMap.get(poId) || 0) + (item.unit_selling_price ? item.unit_selling_price * item.quantity : 0),
+      );
       canvassingItemToPO.set(item.unique_id, poId);
     }
 
@@ -340,13 +343,13 @@ async function computeAllPOMetrics() {
     if (canvassingItemIds.length > 0) {
       const buyingItems = await CanvassingVendorModel.findMany({
         where: { canvassing_item_id: { in: canvassingItemIds } },
-        select: { canvassing_item_id: true, unit_price: true },
+        select: { canvassing_item_id: true, unit_price: true, quantity: true },
       });
 
       for (const item of buyingItems) {
         const poId = canvassingItemToPO.get(item.canvassing_item_id);
         if (!poId) continue;
-        hargaBeliMap.set(poId, (hargaBeliMap.get(poId) || 0) + (item.unit_price || 0));
+        hargaBeliMap.set(poId, (hargaBeliMap.get(poId) || 0) + (item.unit_price ? item.unit_price * item.quantity : 0));
       }
     }
   }
