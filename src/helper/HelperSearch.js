@@ -49,7 +49,7 @@ const file = [
   "contacts",
 ];
 
-export const HelperFilter = async (input) => {
+export const HelperFilter = async (input, filterManual) => {
   const output = {};
 
   const castValue = (val) => {
@@ -60,6 +60,11 @@ export const HelperFilter = async (input) => {
   };
 
   for (const key in input) {
+    // Jangan masukkan filter manual
+    if (filterManual && filterManual.includes(key)) {
+      continue;
+    }
+
     const value = input[key];
 
     if (typeof value === "object" && value !== null) {
@@ -68,6 +73,7 @@ export const HelperFilter = async (input) => {
 
       if (hasMin || hasMax) {
         const result = {};
+
         if (hasMin) result.gte = castValue(value.min);
         if (hasMax) result.lte = castValue(value.max);
 
@@ -273,9 +279,7 @@ export const Sanitize = async (text) => {
     .trim();
 };
 
-const NotAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor", "total_invoice"];
-
-export const buildOrderBy = (sort) => {
+export const buildOrderBy = (sort, sortManual) => {
   if (sort === null && !sort?.column) return {};
   if (sort.column === "total_canvassing_vendor") return {};
 
@@ -291,9 +295,9 @@ export const buildOrderBy = (sort) => {
   const path = sort.column.split(".");
 
   // 🔹 kalau nested
-  if (path.length > 1) {
+  if (path.length >= 1) {
     // 🔥 handle khusus prefix source
-    if (NotAllowedSortManual.includes(path[0])) {
+    if (sortManual.includes(path[0])) {
       return {};
     }
 
@@ -311,10 +315,10 @@ const getValue = (obj, path) => {
   return columnPath.reduce((o, key) => o?.[key], obj);
 };
 
-export const dynamicSortForManual = (column, order = "asc") => {
+export const dynamicSortForManual = (column, order = "asc", sortManual) => {
   const path = column.includes(".") ? column.split(".") : [column];
 
-  if (NotAllowedSortManual.includes(path[0])) {
+  if (sortManual.includes(path[0])) {
     return (a, b) => {
       const valA = getValue(a, path);
       const valB = getValue(b, path);
@@ -334,6 +338,6 @@ export const dynamicSortForManual = (column, order = "asc") => {
     };
   }
 
-  // fallback kalau tidak termasuk NotAllowedSortManual
+  // fallback kalau tidak termasuk sortManual
   return () => 0;
 };

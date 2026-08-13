@@ -7,6 +7,21 @@ import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
 
 export const handleTableSearch = async (table, column, keyword, sort, skip, limit, filter, relation) => {
   const config = TableConfig[table];
+  const ColumnAllowedSortManual = [
+    "source",
+    "reference",
+    "reference_data",
+    "total_canvassing_vendor",
+    "total_invoice",
+    "total_po",
+    "total_harga_jual",
+    "total_harga_beli",
+    "biaya_lain_lain",
+    "ppn_masukan",
+    "ppn_keluaran",
+    "total_fee",
+    "profit",
+  ];
 
   // if (keyword) {
   //   var sanitasi = await Sanitize(keyword);
@@ -14,7 +29,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   //   keyword = sanitasi;
   // }
 
-  const order = buildOrderBy(sort);
+  const order = buildOrderBy(sort, ColumnAllowedSortManual);
 
   const InquiryCanvassing = [];
 
@@ -32,7 +47,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       data: [],
       total: 0,
       total_page: 0,
-      column: dataColumn,
+      column: order,
       ess: true,
     };
   }
@@ -89,7 +104,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
   }
 
   if (filter) {
-    const newFilter = await HelperFilter(filter);
+    const newFilter = await HelperFilter(filter, ColumnAllowedSortManual);
 
     if (Object.keys(newFilter).length > 0) {
       searchConditions.AND.push(newFilter);
@@ -199,34 +214,9 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
-  // UNTUK HANDLE RELATION NON LINK
-  // const skippedKeys = SKIP_KEYS_BY_TABLE[table] || [];
-  // let filteredData = [...data];
-  // let hasFiltered = false;
-
-  // for (const condition of column) {
-  //   for (const key in condition) {
-  //     if (skippedKeys.includes(key)) {
-  //       const value = condition[key];
-
-  //       // ❗ skip kalau kosong atau bukan array atau length 0
-  //       if (!Array.isArray(value) || value.length === 0) continue;
-
-  //       hasFiltered = true;
-
-  //       // ✅ filter disini
-  //       if (key === "status") {
-  //         filteredData = filteredData.filter((item) => value.includes(item.status));
-  //       }
-  //     }
-  //   }
-  // }
-
-  const ColumnAllowedSortManual = ["source", "reference", "reference_data", "total_canvassing_vendor", "total_invoice"];
-
   if (sort !== null) {
     if (ColumnAllowedSortManual.includes(sort.column)) {
-      data.sort(dynamicSortForManual(sort.column, sort.order));
+      data.sort(dynamicSortForManual(sort.column, sort.order, ColumnAllowedSortManual));
     }
   }
 
@@ -241,5 +231,6 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     total,
     total_page: Math.ceil(total / +limit),
     column: dataColumn,
+    sort: order,
   };
 };
