@@ -358,7 +358,7 @@ SearchControllers.post("/search-v2", async (req, res) => {
       query: query.message,
     });
 
-    console.log(JSON.stringify(query.message, null, 2));
+    // console.log(JSON.stringify(query.message, null, 2));
 
     const data = result.hits.hits.map((item) => ({
       id: item._id,

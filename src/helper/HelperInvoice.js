@@ -1,6 +1,7 @@
 import TransactionItemsModel from "../models/finance_management/TransactionItemsModel";
 import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
+import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
@@ -54,7 +55,21 @@ export const HelperInvoiceRefence = async (existingData) => {
             where: { reference: "so", reference_id: relatedData.unique_id },
           });
 
-          if (canvassingList) relatedData.canvassing = canvassingList;
+          if (canvassingList) {
+            const findAdj = await ReferenceTransactionAdjustmentModel.findMany({
+              where: {
+                reference: "canvassing",
+                reference_id: canvassingList.unique_id,
+              },
+              include: {
+                adjustments_transaction: true,
+              },
+            });
+
+            canvassingList.reference_transaction = findAdj;
+
+            relatedData.canvassing = canvassingList;
+          }
 
           existingData.data_reference = relatedData;
         }
