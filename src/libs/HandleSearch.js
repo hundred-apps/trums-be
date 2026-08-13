@@ -81,8 +81,6 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
       }
     }
 
-    // console.log(JSON.stringify(searchConditions, null, 2));
-
     searchConditions = { ...searchConditions, ...Object.assign({}, ...dataColumn) };
 
     const srcDocs = searchConditions.source_document?.in || [];

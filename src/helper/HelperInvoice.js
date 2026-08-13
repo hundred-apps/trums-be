@@ -1,6 +1,7 @@
 import TransactionItemsModel from "../models/finance_management/TransactionItemsModel";
 import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
+import CanvassingModel from "../models/scm/CanvassingModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
 import { CatalogueExample } from "../services/Catalogues";
@@ -45,7 +46,15 @@ export const HelperInvoiceRefence = async (existingData) => {
           where: { unique_id: existingData.reference_id },
           include: { purchase_order_item: true },
         });
-        if (relatedData) existingData.data_reference = relatedData;
+        if (relatedData) {
+          const canvassingList = await CanvassingModel.findFirst({
+            where: { reference: "so", reference_id: relatedData.unique_id },
+          });
+
+          if (canvassingList) relatedData.canvassing = canvassingList;
+
+          existingData.data_reference = relatedData;
+        }
 
         if (existingData.invoice_item) {
           for (const e of existingData.invoice_item) {
