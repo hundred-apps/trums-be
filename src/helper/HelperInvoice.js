@@ -26,7 +26,6 @@ export const HelpeInvoiceRelation = async (existingData) => {
 export const HelperInvoiceRefence = async (existingData) => {
   let relatedData = null;
   existingData.data_reference = null;
-  existingData.data_reference.canvassing = null;
 
   if (existingData?.reference && existingData?.reference_id) {
     switch (existingData.reference) {
@@ -47,6 +46,9 @@ export const HelperInvoiceRefence = async (existingData) => {
           where: { unique_id: existingData.reference_id },
           include: { purchase_order_item: true },
         });
+
+        relatedData.canvassing = null;
+
         if (relatedData) {
           const canvassingList = await CanvassingModel.findFirst({
             where: { reference: "so", reference_id: relatedData.unique_id },
