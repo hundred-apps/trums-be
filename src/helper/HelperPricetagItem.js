@@ -10,6 +10,7 @@ export const getReferencePricetagItem = async (existingData) => {
         const findRef = await CanvassingItemModel.findUnique({
           where: { unique_id: existingData.reference_id },
           include: {
+            canvassing: true,
             canvassing_vendor: {
               include: {
                 catalogue: {
