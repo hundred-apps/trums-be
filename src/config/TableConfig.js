@@ -123,7 +123,11 @@ const TableConfig = {
     model: CataloguesModel,
     includes: {
       brand: { select: { name: true } },
-      children: true,
+      children: {
+        include: {
+          brand: { select: { name: true } },
+        },
+      },
       order_item: true,
       purchase_order_item: true,
       tax_item: true,
