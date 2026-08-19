@@ -56,13 +56,15 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
           q: keyword,
           page: offset,
           limit,
-          column: HandleSearch.column ?? column,
+          column: HandleSearch.column,
         });
 
         if (HandleSearchElastic?.data?.length) {
           const { reference, ...Datarelation } = req.relation;
 
-          if (table !== "canvassing_vendor") await HelperRelation(HandleSearchElastic.data, table, reference);
+          if (table !== "canvassing_vendor") {
+            await HelperRelation(HandleSearchElastic.data, table, reference);
+          }
 
           const existingIds = new Set(combinedData.map((item) => item.unique_id));
 
@@ -357,8 +359,6 @@ SearchControllers.post("/search-v2", async (req, res) => {
       size: limit,
       query: query.message,
     });
-
-    // console.log(JSON.stringify(query.message, null, 2));
 
     const data = result.hits.hits.map((item) => ({
       id: item._id,

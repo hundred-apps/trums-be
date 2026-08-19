@@ -69,27 +69,67 @@ export const SEARCH_QUERIES = {
     },
   ],
   inquiries: (q) => [
+    // ==========================================
+    // EXACT IDENTIFIER MATCH
+    // ==========================================
+
     // Nomor inquiry exact
     {
       term: {
         "unique_code.keyword": {
           value: q,
-          boost: 20,
+          boost: 100,
         },
       },
     },
 
-    // Nomor inquiry prefix
+    // Nomor SO exact
+    {
+      term: {
+        "so.unique_code.keyword": {
+          value: q,
+          boost: 100,
+        },
+      },
+    },
+
+    // Nomor RAB exact
+    {
+      term: {
+        "rab.unique_code.keyword": {
+          value: q,
+          boost: 100,
+        },
+      },
+    },
+
+    // Nomor penawaran exact
+    {
+      term: {
+        "penawaran.unique_code.keyword": {
+          value: q,
+          boost: 100,
+        },
+      },
+    },
+
+    // ==========================================
+    // PREFIX
+    // ==========================================
+
     {
       match_phrase_prefix: {
         unique_code: {
           query: q,
-          boost: 15,
+          boost: 30,
         },
       },
     },
 
-    // Nama customer
+    // ==========================================
+    // TEXT SEARCH
+    // ==========================================
+
     {
       match: {
         "request_to.name": {
@@ -100,7 +140,6 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Nama barang
     {
       match: {
         "item_request.catalogue_name": {
@@ -111,7 +150,6 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // PIC customer
     {
       match: {
         "request_by.name": {
@@ -122,7 +160,6 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Contact person
     {
       match: {
         "people.name": {
@@ -133,7 +170,43 @@ export const SEARCH_QUERIES = {
       },
     },
 
-    // Fuzzy search
+    // SO
+    {
+      match: {
+        "so.unique_code": {
+          query: q,
+          operator: "and",
+          boost: 7,
+        },
+      },
+    },
+
+    // RAB
+    {
+      match: {
+        "rab.unique_code": {
+          query: q,
+          operator: "and",
+          boost: 7,
+        },
+      },
+    },
+
+    // PENAWARAN
+    {
+      match: {
+        "penawaran.unique_code": {
+          query: q,
+          operator: "and",
+          boost: 7,
+        },
+      },
+    },
+
+    // ==========================================
+    // FUZZY SEARCH
+    // ==========================================
+
     {
       multi_match: {
         query: q,
@@ -143,6 +216,11 @@ export const SEARCH_QUERIES = {
           "item_request.catalogue_name^6",
           "request_by.name^5",
           "people.name^5",
+
+          "so.unique_code^5",
+          "rab.unique_code^5",
+          "penawaran.unique_code^5",
+
           "request_to.phone^4",
           "request_by.phone^4",
           "people.phone^4",
@@ -1250,6 +1328,15 @@ export const SEARCH_QUERIES = {
     // Customer
     {
       match: {
+        "canvassing.source.request_to.unique_id": {
+          query: q,
+          operator: "and",
+          boost: 12,
+        },
+      },
+    },
+    {
+      match: {
         "canvassing.source.request_to.name": {
           query: q,
           operator: "and",
@@ -1259,6 +1346,16 @@ export const SEARCH_QUERIES = {
     },
 
     // PIC Customer
+    {
+      match: {
+        "canvassing.source.request_by.unique_id": {
+          query: q,
+          operator: "and",
+          boost: 10,
+        },
+      },
+    },
+
     {
       match: {
         "canvassing.source.request_by.name": {
@@ -1308,7 +1405,9 @@ export const SEARCH_QUERIES = {
           "catalogue_name^10",
           "canvassing.unique_code^9",
           "canvassing.source_document^8",
-          "canvassing.source.request_to.name^7",
+          "canvassing.source.request_to.unique_id^7",
+          "canvassing.source.request_to.name^6",
+          "canvassing.source.request_by.unique_id^7",
           "canvassing.source.request_by.name^6",
           "canvassing_vendor.vendor.name^6",
           "canvassing.status^4",
@@ -1487,6 +1586,28 @@ function resolveNestedIn(obj, pathParts = []) {
   return results;
 }
 
+function resolveDeepIn(value, path = []) {
+  const results = [];
+
+  if (Array.isArray(value)) {
+    if (value.length) results.push({ path: path.join("."), values: value });
+    return results;
+  }
+
+  if (value && typeof value === "object") {
+    if (Array.isArray(value.in)) {
+      if (value.in.length) results.push({ path: path.join("."), values: value.in, mode: value.mode });
+      return results;
+    }
+
+    for (const [key, subValue] of Object.entries(value)) {
+      results.push(...resolveDeepIn(subValue, [...path, key]));
+    }
+  }
+
+  return results;
+}
+
 export const buildSearchV2Query = ({ table, q, column }) => {
   const base = { bool: {} };
 
@@ -1577,10 +1698,22 @@ export const buildSearchV2Query = ({ table, q, column }) => {
             continue;
           }
 
-          // nested relation style: { source: [...] }
-          for (const [subField, subValue] of Object.entries(value)) {
-            if (Array.isArray(subValue) && subValue.length) {
-              filters.push({ terms: { [`${mappedField}.${subField}`]: subValue } });
+          // nested relation style (support arbitrary depth): { a: { b: { c: { in: [...] } } } }
+          const resolvedDeep = resolveDeepIn(value);
+          for (const { path, values, mode } of resolvedDeep) {
+            if (!values.length) continue;
+
+            const targetField = `${mappedField}.${path}`;
+
+            if (mode === "contains") {
+              filters.push({
+                bool: {
+                  should: values.map((v) => ({ match: { [targetField]: v } })),
+                  minimum_should_match: 1,
+                },
+              });
+            } else {
+              filters.push({ terms: { [`${targetField}.keyword`]: values } });
             }
           }
         }
