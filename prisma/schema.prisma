@@ -319,10 +319,14 @@ model catalogues {
   updated_at          Int
   purchase_order_item purchase_order_item[]
   files               file_catalogues[]
+  is_bundle           Boolean?              @default(false)
+  parent_id           String?
 
   people                   people?                    @relation(fields: [created_by], references: [unique_id], onDelete: Cascade)
   brand                    brands?                    @relation(fields: [brand_id], references: [unique_id])
   document                 documents?                 @relation(fields: [document_id], references: [unique_id])
+  parent                   catalogues?                @relation("parent", fields: [parent_id], references: [unique_id])
+  children                 catalogues[]               @relation("parent")
   inventories_catalogue    inventories[]              @relation("catalogue")
   inventories_location     inventories[]              @relation("location")
   item_request             item_request[]

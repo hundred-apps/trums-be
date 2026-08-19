@@ -40,6 +40,9 @@ export class CatalogueExample {
   brand_name = "";
   unit_name = "";
   catalogue_substitutions_id = "";
+  is_bundle = false;
+  parent_id = "";
+  children = [];
 
   constructor(data) {
     if (data !== null && data !== undefined) {
@@ -114,7 +117,7 @@ export class CatalogueExample {
     const cekData = await this.get();
     const newVersion = await HandleVersion(cekData);
     const generateDate = await GenerateDate();
-    const { files, type_file, catalogue_substitutions_id, ...dataWithoutFiles } = this;
+    const { files, type_file, catalogue_substitutions_id, children, ...dataWithoutFiles } = this;
 
     if (!cekData) {
       if (!dataWithoutFiles.name) throw new Error(`catalogue error : name harus di isi`);
@@ -134,6 +137,7 @@ export class CatalogueExample {
     if (dataWithoutFiles.height) dataWithoutFiles.height = +dataWithoutFiles.height;
     if (dataWithoutFiles.is_asset) dataWithoutFiles.is_asset = JSON.parse(dataWithoutFiles.is_asset);
     if (dataWithoutFiles.document_version) dataWithoutFiles.document_version = +dataWithoutFiles.document_version;
+    if (dataWithoutFiles.is_bundle) dataWithoutFiles.is_bundle = JSON.parse(dataWithoutFiles.is_bundle);
 
     // if (!dataWithoutFiles.unique_code && !cekData.unique_code) {
     //   const Ucode = await generatePricetagCode(prisma.catalogues, `CAT/TMP`);
@@ -210,6 +214,16 @@ export class CatalogueExample {
           catalogue_id: upsertResult.unique_id,
         };
         const upsert = await new ServiceCataloguesSubtitution(data).upsert(prisma);
+      }
+
+      // substitution handle
+      if (children && children?.length > 0) {
+        for (const e of children) {
+          e.parent_id = upsertResult.unique_id;
+          e.created_by = dataWithoutFiles.created_by;
+
+          const upsert = await new CatalogueExample(e).upsert(prisma);
+        }
       }
 
       // handle file

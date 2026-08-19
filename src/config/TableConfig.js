@@ -107,6 +107,7 @@ const TableConfig = {
       "offers_item_vendor",
       "order_item",
       "inquiries",
+      "children",
     ],
     oneToOne: ["people", "brand"],
     searchFields: [
@@ -122,6 +123,7 @@ const TableConfig = {
     model: CataloguesModel,
     includes: {
       brand: { select: { name: true } },
+      children: true,
       order_item: true,
       purchase_order_item: true,
       tax_item: true,
