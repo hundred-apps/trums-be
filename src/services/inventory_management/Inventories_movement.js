@@ -259,20 +259,22 @@ export class ServicesInventoryMovement {
 
                 if (findInventories) e.inventory_id = await findInventories.unique_id;
               } else {
-                const findInventories = await tx.inventories.findFirst({
-                  where: {
-                    AND: [
-                      {
-                        catalogue_id: e.catalogue_id,
-                      },
-                      {
-                        location_id: data.to,
-                      },
-                    ],
-                  },
-                });
+                if (e.catalogue_id && data.to) {
+                  const findInventories = await tx.inventories.findFirst({
+                    where: {
+                      AND: [
+                        {
+                          catalogue_id: e.catalogue_id,
+                        },
+                        {
+                          location_id: data.to,
+                        },
+                      ],
+                    },
+                  });
 
-                if (findInventories) e.inventory_id = await findInventories.unique_id;
+                  if (findInventories) e.inventory_id = await findInventories.unique_id;
+                }
               }
 
               // !findMoveItem || (findMoveItem && findMoveItem.quantity !== +e.quantity)
@@ -284,10 +286,9 @@ export class ServicesInventoryMovement {
                 created_by: data.created_by,
               };
 
-              console.log("E ", e.inventory_id);
-              console.log("InvenMoveItem ", InvenMoveItem.inventory_id);
+              // console.log("InvenMoveItem ", InvenMoveItem.inventory_id);
 
-              if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
+              // if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
               if (e.contact_version) inventoryData.contact_version = e.contact_version;
@@ -298,7 +299,7 @@ export class ServicesInventoryMovement {
                 if (data.to_name) inventoryData.location_name = data.to_name;
               }
 
-              if (e.inventory_id) inventoryData.unique_id = e.inventory_id || InvenMoveItem.inventory_id;
+              if (e.inventory_id) inventoryData.unique_id = InvenMoveItem.inventory_id || e.inventory_id;
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
 
               const quantityAdjustment = await calculateQuantityAdjustment({
@@ -318,12 +319,8 @@ export class ServicesInventoryMovement {
                 ) {
                   inventoryData.quantity = quantityAdjustment;
 
-                  console.log(inventoryData);
-
                   const Inventories = await new ServicesInventories(inventoryData);
                   const updateInventories = await Inventories.upsert(tx, inventoryType);
-
-                  console.log(updateInventories);
 
                   if (!updateInventories) {
                     throw new Error(`Failed to update inventories ${result}`);
@@ -424,8 +421,6 @@ export class ServicesInventoryMovement {
 
           const findFiles = await HelperGetFiles("inventory_movement", find.unique_id, tx);
           find.files = findFiles;
-
-          // throw new Error("stopp");
 
           await CreateDocument(tx, "do", data.unique_id, data.created_by);
 
