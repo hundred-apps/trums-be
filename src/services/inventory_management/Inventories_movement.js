@@ -284,6 +284,9 @@ export class ServicesInventoryMovement {
                 created_by: data.created_by,
               };
 
+              console.log("E ", e.inventory_id);
+              console.log("InvenMoveItem ", InvenMoveItem.inventory_id);
+
               if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
