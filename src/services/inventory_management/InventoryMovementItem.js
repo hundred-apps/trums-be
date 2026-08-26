@@ -178,8 +178,10 @@ export class ServicesInventoryMovementItem {
           data.inventory_id = FindInventory.unique_id;
         } else {
           if (category === "goods") {
-            const FindInvetories = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
-            data.inventory_id = FindInvetories.unique_id;
+            if (data.inventory_id) {
+              const FindInvetories = await validateEntity(tx, "inventories", data.inventory_id, "inventory");
+              data.inventory_id = FindInvetories.unique_id;
+            }
           }
         }
       }
