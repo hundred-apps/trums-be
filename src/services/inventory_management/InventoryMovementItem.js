@@ -237,22 +237,36 @@ export class ServicesInventoryMovementItem {
 
       const dataInventories = {
         unique_id: data.inventory_id ?? null,
-        catalogue_name: data.name,
-        location_name: data.location_name,
-        is_traceable: JSON.parse(data.is_traceable ?? "false"), // Default false jika undefined/null
-        sn: data.sn ?? null,
+        // catalogue_name: data.name,
+        // location_name: data.location_name,
+        // is_traceable: JSON.parse(data.is_traceable ?? "false"), // Default false jika undefined/null
+        // sn: data.sn ?? null,
         quantity: data.inventory_id ? data.quantity : 0, // Jika tidak ada, default 0 (bukan null)
-        cost: data.cost ?? 0,
-        selling_price: data.selling_price ?? 0,
-        unit_name: data.unit_name ?? null,
+        // cost: data.cost ?? 0,
+        // selling_price: data.selling_price ?? 0,
+        // unit_name: data.unit_name ?? null,
         created_by: data.created_by,
-        contact_id: data.contact_id ?? null, // Hanya null jika undefined/null
-        contact_name: data.contact_name ?? null,
-        contact_version: data.contact_version ?? null,
-        unit_id: data.unit_id ?? null,
-        catalogue_id: data.catalogue_id ?? null,
-        location_id: data.location_id ?? null,
+        // contact_id: data.contact_id ?? null, // Hanya null jika undefined/null
+        // contact_name: data.contact_name ?? null,
+        // contact_version: data.contact_version ?? null,
+        // unit_id: data.unit_id ?? null,
+        // catalogue_id: data.catalogue_id ?? null,
+        // location_id: data.location_id ?? null,
       };
+
+      if (data.catalogue_id) data.catalogue_id = data.catalogue_id;
+      if (data.location_id) data.location_id = data.location_id;
+      if (data.unit_id) data.unit_id = data.unit_id;
+      if (data.contact_version) data.contact_version = data.contact_version;
+      if (data.contact_name) data.contact_name = data.contact_name;
+      if (data.contact_id) data.contact_id = data.contact_id;
+      if (data.unit_name) data.unit_name = data.unit_name;
+      if (data.selling_price) data.selling_price = data.selling_price;
+      if (data.cost) data.cost = data.cost;
+      if (data.sn) data.sn = data.sn;
+      if (data.is_traceable) data.is_traceable = data.is_traceable;
+      if (data.location_name) data.location_name = data.location_name;
+      if (data.catalogue_name) data.catalogue_name = data.catalogue_name;
 
       const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
 
