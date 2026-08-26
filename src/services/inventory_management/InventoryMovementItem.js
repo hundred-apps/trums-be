@@ -254,23 +254,25 @@ export class ServicesInventoryMovementItem {
         // location_id: data.location_id ?? null,
       };
 
-      if (data.catalogue_id) data.catalogue_id = data.catalogue_id;
-      if (data.location_id) data.location_id = data.location_id;
-      if (data.unit_id) data.unit_id = data.unit_id;
-      if (data.contact_version) data.contact_version = data.contact_version;
-      if (data.contact_name) data.contact_name = data.contact_name;
-      if (data.contact_id) data.contact_id = data.contact_id;
-      if (data.unit_name) data.unit_name = data.unit_name;
-      if (data.selling_price) data.selling_price = data.selling_price;
-      if (data.cost) data.cost = data.cost;
-      if (data.sn) data.sn = data.sn;
-      if (data.is_traceable) data.is_traceable = data.is_traceable;
-      if (data.location_name) data.location_name = data.location_name;
-      if (data.catalogue_name) data.catalogue_name = data.catalogue_name;
+      if (data.catalogue_id) dataInventories.catalogue_id = data.catalogue_id;
+      if (data.location_id) dataInventories.location_id = data.location_id;
+      if (data.unit_id) dataInventories.unit_id = data.unit_id;
+      if (data.contact_version) dataInventories.contact_version = data.contact_version;
+      if (data.contact_name) dataInventories.contact_name = data.contact_name;
+      if (data.contact_id) dataInventories.contact_id = data.contact_id;
+      if (data.unit_name) dataInventories.unit_name = data.unit_name;
+      if (data.selling_price) dataInventories.selling_price = data.selling_price;
+      if (data.cost) data.cost = dataInventories.cost;
+      if (data.sn) data.sn = dataInventories.sn;
+      if (data.is_traceable) dataInventories.is_traceable = data.is_traceable;
+      if (data.location_name) dataInventories.location_name = data.location_name;
+      if (data.catalogue_name) dataInventories.catalogue_name = data.catalogue_name;
 
       const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
 
-      console.log("1", createInventories);
+      console.log("1", dataInventories);
+
+      // throw new Error("stop");
 
       data.inventory_id = createInventories.message.unique_id;
       // }
