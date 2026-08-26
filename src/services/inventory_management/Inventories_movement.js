@@ -315,8 +315,12 @@ export class ServicesInventoryMovement {
                 ) {
                   inventoryData.quantity = quantityAdjustment;
 
+                  console.log(inventoryData);
+
                   const Inventories = await new ServicesInventories(inventoryData);
                   const updateInventories = await Inventories.upsert(tx, inventoryType);
+
+                  console.log(updateInventories);
 
                   if (!updateInventories) {
                     throw new Error(`Failed to update inventories ${result}`);
@@ -417,6 +421,8 @@ export class ServicesInventoryMovement {
 
           const findFiles = await HelperGetFiles("inventory_movement", find.unique_id, tx);
           find.files = findFiles;
+
+          // throw new Error("stopp");
 
           await CreateDocument(tx, "do", data.unique_id, data.created_by);
 
