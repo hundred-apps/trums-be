@@ -254,6 +254,8 @@ export class ServicesInventoryMovement {
 
               // var cekInventory = false;
 
+              console.log("E ", e.inventory_id);
+
               if (e.inventory_id) {
                 const findInventories = await new ServicesInventories({ unique_id: e.inventory_id }).get();
 
