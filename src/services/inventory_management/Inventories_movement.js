@@ -289,17 +289,16 @@ export class ServicesInventoryMovement {
               // console.log("InvenMoveItem ", InvenMoveItem.inventory_id);
 
               // if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
-              inventoryData.contact_id = e.contact_id ?? existingData.contact_id;
-              inventoryData.contact_name = e.contact_name ?? existingData.contact_name;
-              inventoryData.contact_version = e.contact_version ?? existingData.contact_version;
-
-              inventoryData.catalogue_id = e.catalogue_id ?? existingData.catalogue_id;
-              inventoryData.catalogue_name = e.catalogue_name ?? existingData.catalogue_name;
-
+              if (e.contact_id) inventoryData.contact_id = e.contact_id;
+              if (e.contact_name) inventoryData.contact_name = e.contact_name;
+              if (e.contact_version) inventoryData.contact_version = e.contact_version;
+              if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
+              if (e.catalogue_name) inventoryData.catalogue_name = e.name;
               if (data.type === "in") {
-                inventoryData.location_id = data.to ?? existingData.location_id;
-                inventoryData.location_name = data.to_name ?? existingData.location_name;
+                if (data.to) inventoryData.location_id = data.to;
+                if (data.to_name) inventoryData.location_name = data.to_name;
               }
+
               if (e.inventory_id) inventoryData.unique_id = InvenMoveItem.inventory_id || e.inventory_id;
               const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
 
