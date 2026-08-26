@@ -322,6 +322,8 @@ export class ServicesInventoryMovement {
                   const Inventories = await new ServicesInventories(inventoryData);
                   const updateInventories = await Inventories.upsert(tx, inventoryType);
 
+                  console.log("2 ", updateInventories);
+
                   if (!updateInventories) {
                     throw new Error(`Failed to update inventories ${result}`);
                   }
