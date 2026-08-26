@@ -256,6 +256,8 @@ export class ServicesInventoryMovementItem {
 
       const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
 
+      console.log("MOVEMENT ITEM", createInventories);
+
       data.inventory_id = createInventories.message.unique_id;
       // }
 
