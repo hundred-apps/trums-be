@@ -119,7 +119,7 @@ export class ServicesInventoryMovement {
   async upsert() {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
-    const { movement_item, movement_pic, movement_address, files, type_file, description, ...data } = await this;
+    var { movement_item, movement_pic, movement_address, files, type_file, description, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
     data.version = +newVersion;
     let savedFiles = files;
@@ -208,6 +208,12 @@ export class ServicesInventoryMovement {
           // handle file
           await HelperInsertFiles(tx, files, result, "inventory_movement", type_file);
 
+          if (movement_item.length === 0) {
+            if (existingData && existingData.inventory_movement_item) {
+              movement_item = existingData.inventory_movement_item;
+            }
+          }
+
           // update inventory_movement_item dan quantity
           if (movement_item) {
             const itemsToProcess = movement_item || existingData.inventory_movement_item;
@@ -237,6 +243,10 @@ export class ServicesInventoryMovement {
               if (data.type === "out" && e.quantity === 0) {
                 throw new Error(`inventory movement item error : quantity harus lebih dari 0`);
               }
+
+              delete e.inventory;
+              delete e.invoice_items;
+              delete e.reference_data;
 
               const InvenMoveItem = await new ServicesInventoryMovementItem(e);
 
@@ -295,10 +305,13 @@ export class ServicesInventoryMovement {
                 findMoveItem,
               });
 
-              if (data.category === "goods") {
+              const effectiveCategory = data.category ?? existingData.category;
+              const effectiveType = data.type ?? existingData.type;
+
+              if (effectiveCategory === "goods") {
                 if (
-                  (data.type === "out" && (data.status === "delivery" || data.status === "done")) ||
-                  (data.type === "in" && data.status === "done")
+                  (effectiveType === "out" && (data.status === "delivery" || data.status === "done")) ||
+                  (effectiveType === "in" && data.status === "done")
                 ) {
                   inventoryData.quantity = quantityAdjustment;
 

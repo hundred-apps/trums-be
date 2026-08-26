@@ -76,6 +76,9 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
   const currentStatus = existingData?.status?.toLowerCase().trim();
   const newStatus = data?.status?.toLowerCase().trim();
 
+  // fallback ke existingData kalau data.type kosong
+  const type = (data?.type ?? existingData?.type)?.toLowerCase().trim();
+
   const isFromPending = pendingStatusList.includes(currentStatus);
   const isToPending = pendingStatusList.includes(newStatus);
 
@@ -83,20 +86,22 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
   const isToDone = doneStatusList.includes(newStatus);
 
   // console.log("STATUS:", currentStatus, "→", newStatus);
+  // console.log("TYPE:", type);
+  // console.log(e.quantity);
+  // console.log(isToDone, isFromDone);
 
   // =====================
   // CREATE
   // =====================
   if (!existingData) {
     if (isToDone) {
-      if (data.type === "in") {
+      if (type === "in") {
         quantityAdjustment = Number(e.quantity);
-      } else if (data.type === "out") {
+      } else if (type === "out") {
         quantityAdjustment = Number(e.quantity);
       }
     } else {
       quantityAdjustment = 0;
-      // quantityAdjustment = Number(e.quantity);
     }
   }
 
@@ -104,42 +109,39 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
   // UPDATE
   // =====================
   else {
-    // 🔥 DONE → PENDING (rollback)
+    // DONE → PENDING (rollback)
     if (isFromDone && isToPending) {
       quantityAdjustment = -Number(findMoveItem?.quantity || 0);
-      // console.log("ROLLBACK:", quantityAdjustment);
     }
 
-    // 🔥 PENDING → DONE (apply)
+    // PENDING → DONE (apply)
     else if (isFromPending && isToDone) {
-      if (data.type === "in") {
-        quantityAdjustment = -Number(e.quantity);
-      } else if (data.type === "out") {
+      if (type === "in") {
         quantityAdjustment = Number(e.quantity);
+      } else if (type === "out") {
+        quantityAdjustment = -Number(e.quantity);
       }
     }
 
-    // 🔥 DONE → DONE (adjust selisih)
+    // DONE → DONE (adjust selisih)
     else if (isFromDone && isToDone) {
       const oldQty = Number(findMoveItem?.quantity || 0);
       const newQty = Number(e.quantity);
 
       if (oldQty !== newQty) {
-        if (data.type === "in") {
+        if (type === "in") {
           quantityAdjustment = oldQty - newQty;
-        } else if (data.type === "out") {
+        } else if (type === "out") {
           quantityAdjustment = newQty - oldQty;
         }
       } else {
         quantityAdjustment = 0;
-        // quantityAdjustment = Number(e.quantity);
       }
     }
 
-    // 🔥 PENDING → PENDING
+    // PENDING → PENDING
     else {
       quantityAdjustment = 0;
-      // quantityAdjustment = Number(e.quantity);
     }
   }
 
