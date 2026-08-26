@@ -254,8 +254,6 @@ export class ServicesInventoryMovement {
 
               // var cekInventory = false;
 
-              console.log("E ", e);
-
               if (e.inventory_id) {
                 const findInventories = await new ServicesInventories({ unique_id: e.inventory_id }).get();
 
@@ -322,12 +320,8 @@ export class ServicesInventoryMovement {
                 ) {
                   inventoryData.quantity = quantityAdjustment;
 
-                  console.log("DATA INVENTORY ", inventoryData);
-
                   const Inventories = await new ServicesInventories(inventoryData);
                   const updateInventories = await Inventories.upsert(tx, inventoryType);
-
-                  console.log("UPDATEEEE ", updateInventories);
 
                   if (!updateInventories) {
                     throw new Error(`Failed to update inventories ${result}`);
@@ -338,7 +332,11 @@ export class ServicesInventoryMovement {
                 // }
               }
 
-              const upsert = await InvenMoveItem.upsert(tx);
+              const CreateInvenMoveItem = await new ServicesInventoryMovementItem(e);
+
+              const upsert = await CreateInvenMoveItem.upsert(tx);
+
+              // throw new Error("stopp");
 
               if (!upsert.success) throw new Error(`Failed to inventory movement item ${result}`);
             }

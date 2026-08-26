@@ -232,31 +232,32 @@ export class ServicesInventoryMovementItem {
       let UpsertUnit = await HelperUnit(tx, data);
 
       // handle inventory
-      if (data.is_traceable === "true") {
-        data.is_traceable = JSON.parse(data.is_traceable);
-        const dataInventories = {
-          unique_id: data.inventory_id ?? null,
-          catalogue_name: data.name,
-          location_name: data.location_name,
-          is_traceable: JSON.parse(data.is_traceable ?? "false"), // Default false jika undefined/null
-          sn: data.sn ?? null,
-          quantity: data.quantity ?? 0, // Jika tidak ada, default 0 (bukan null)
-          cost: data.cost ?? 0,
-          selling_price: data.selling_price ?? 0,
-          unit_name: data.unit_name ?? null,
-          created_by: data.created_by,
-          contact_id: data.contact_id ?? null, // Hanya null jika undefined/null
-          contact_name: data.contact_name ?? null,
-          contact_version: data.contact_version ?? null,
-          unit_id: data.unit_id ?? null,
-          catalogue_id: data.catalogue_id ?? null,
-          location_id: data.location_id ?? null,
-        };
+      // if (data.is_traceable === "true") {
+      if (data.is_traceable) data.is_traceable = JSON.parse(data.is_traceable);
 
-        const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
+      const dataInventories = {
+        unique_id: data.inventory_id ?? null,
+        catalogue_name: data.name,
+        location_name: data.location_name,
+        is_traceable: JSON.parse(data.is_traceable ?? "false"), // Default false jika undefined/null
+        sn: data.sn ?? null,
+        quantity: data.inventory_id ? data.quantity : 0, // Jika tidak ada, default 0 (bukan null)
+        cost: data.cost ?? 0,
+        selling_price: data.selling_price ?? 0,
+        unit_name: data.unit_name ?? null,
+        created_by: data.created_by,
+        contact_id: data.contact_id ?? null, // Hanya null jika undefined/null
+        contact_name: data.contact_name ?? null,
+        contact_version: data.contact_version ?? null,
+        unit_id: data.unit_id ?? null,
+        catalogue_id: data.catalogue_id ?? null,
+        location_id: data.location_id ?? null,
+      };
 
-        data.inventory_id = createInventories.message.unique_id;
-      }
+      const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
+
+      data.inventory_id = createInventories.message.unique_id;
+      // }
 
       delete data.is_traceable;
       delete data.name;
