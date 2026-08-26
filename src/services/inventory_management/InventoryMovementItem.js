@@ -220,13 +220,20 @@ export class ServicesInventoryMovementItem {
         data.contact_version = data.contact_version ?? UpsertContact.version;
       }
 
+      const dataLocation = {
+        catalogue_id: data.location_id,
+        catalogue_name: data.location_name,
+      };
+
       // location
-      let UpsertLocation = await HelperCatalogue(tx, data, "place");
+      let UpsertLocation = await HelperCatalogue(tx, dataLocation, "place");
       delete data.location_version;
 
       if (UpsertLocation) {
         data.location_name = data.location_name ?? UpsertLocation.name;
       }
+
+      // console.log("BERUBAHHH ? ", data.location_id);
 
       // unit
       let UpsertUnit = await HelperUnit(tx, data);
@@ -251,7 +258,8 @@ export class ServicesInventoryMovementItem {
         // contact_version: data.contact_version ?? null,
         // unit_id: data.unit_id ?? null,
         // catalogue_id: data.catalogue_id ?? null,
-        // location_id: data.location_id ?? null,
+        // location_id:
+        //  data.location_id ?? null,
       };
 
       if (data.catalogue_id) dataInventories.catalogue_id = data.catalogue_id;
@@ -270,7 +278,7 @@ export class ServicesInventoryMovementItem {
 
       const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
 
-      console.log("1", dataInventories);
+      // console.log("3", createInventories.location_id);
 
       // throw new Error("stop");
 

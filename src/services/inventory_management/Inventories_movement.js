@@ -225,7 +225,7 @@ export class ServicesInventoryMovement {
               e.created_by = data.created_by;
               e.quantity = e.quantity || 0;
 
-              if (!e.inventory_id && data.type === "in" && data.status === "done") {
+              if (!e.inventory_id && data.type === "in") {
                 e.location_id = data.to;
                 e.location_name = data.to_name;
               }
@@ -318,8 +318,6 @@ export class ServicesInventoryMovement {
                   (effectiveType === "in" && data.status === "done")
                 ) {
                   inventoryData.quantity = quantityAdjustment;
-
-                  console.log("2 ", inventoryData);
 
                   const Inventories = await new ServicesInventories(inventoryData);
                   const updateInventories = await Inventories.upsert(tx, inventoryType);
