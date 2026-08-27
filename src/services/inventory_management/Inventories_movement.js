@@ -286,8 +286,6 @@ export class ServicesInventoryMovement {
                 created_by: data.created_by,
               };
 
-              // console.log("InvenMoveItem ", InvenMoveItem.inventory_id);
-
               // if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
@@ -300,7 +298,7 @@ export class ServicesInventoryMovement {
               }
 
               if (e.inventory_id) inventoryData.unique_id = InvenMoveItem.inventory_id || e.inventory_id;
-              const inventoryType = isStatusUpdate ? data.type || existingData.type : data.type;
+              const inventoryType = data.type ?? existingData.type;
 
               const quantityAdjustment = await calculateQuantityAdjustment({
                 existingData,
@@ -312,23 +310,42 @@ export class ServicesInventoryMovement {
               const effectiveCategory = data.category ?? existingData.category;
               const effectiveType = data.type ?? existingData.type;
 
+              const doneStatusList = ["done", "delivery"];
+              const pendingStatusList = ["draft", "waiting", "ready"];
+
+              const currentStatus = existingData?.status?.toLowerCase().trim();
+              const newStatus = data?.status?.toLowerCase().trim();
+
+              e.update_inventory =
+                currentStatus !== newStatus &&
+                ((!doneStatusList.includes(currentStatus) && doneStatusList.includes(newStatus)) ||
+                  (doneStatusList.includes(currentStatus) && !doneStatusList.includes(newStatus)));
+
               if (effectiveCategory === "goods") {
                 if (
-                  (effectiveType === "out" && (data.status === "delivery" || data.status === "done")) ||
-                  (effectiveType === "in" && data.status === "done")
+                  // (effectiveType === "out" && (data.status === "delivery" || data.status === "done")) ||
+                  // (effectiveType === "in" && data.status === "done")
+                  e.update_inventory
                 ) {
                   inventoryData.quantity = quantityAdjustment;
+                  inventoryData.type = inventoryType;
 
                   const Inventories = await new ServicesInventories(inventoryData);
                   const updateInventories = await Inventories.upsert(tx, inventoryType);
 
                   if (!updateInventories) {
                     throw new Error(`Failed to update inventories ${result}`);
+                  } else {
+                    e.update_inventory = false;
                   }
+                } else {
+                  e.update_inventory = false;
                 }
 
                 // }
                 // }
+              } else {
+                e.update_inventory = false;
               }
 
               const CreateInvenMoveItem = await new ServicesInventoryMovementItem(e);
@@ -427,6 +444,8 @@ export class ServicesInventoryMovement {
           find.files = findFiles;
 
           await CreateDocument(tx, "do", data.unique_id, data.created_by);
+
+          // throw new Error("stop");
 
           return find;
         },

@@ -272,7 +272,7 @@ export class ServicesInventories {
           if (!existingData) throw new Error("inventory not found");
 
           // type === "out" validation
-          if (+existingData.quantity === 0) {
+          if (+existingData.quantity === 0 && data.quantity > 0) {
             throw new Error("Stok kosong");
           }
 

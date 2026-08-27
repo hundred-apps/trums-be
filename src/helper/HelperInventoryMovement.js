@@ -119,7 +119,7 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
       if (type === "in") {
         quantityAdjustment = Number(e.quantity);
       } else if (type === "out") {
-        quantityAdjustment = -Number(e.quantity);
+        quantityAdjustment = Number(e.quantity);
       }
     }
 
@@ -130,7 +130,8 @@ export const calculateQuantityAdjustment = ({ existingData, data, e, findMoveIte
 
       if (oldQty !== newQty) {
         if (type === "in") {
-          quantityAdjustment = oldQty - newQty;
+          // quantityAdjustment = oldQty - newQty;
+          quantityAdjustment = newQty - oldQty;
         } else if (type === "out") {
           quantityAdjustment = newQty - oldQty;
         }
