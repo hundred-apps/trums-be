@@ -1904,6 +1904,7 @@ model inventories {
   unique_id         String?  @unique @db.VarChar(255)
   unique_code       String?  @unique @db.VarChar(255)
   catalogue_id      String?
+  catalogue_name    String?
   catalogue_version Int?     @default(1)
   location_id       String?
   location_version  Int?     @default(1)

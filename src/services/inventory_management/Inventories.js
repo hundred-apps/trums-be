@@ -23,6 +23,7 @@ export class ServicesInventories {
   unique_code = "";
   catalogue_id = "";
   catalogue_name = "";
+  catalogue_version = 1;
   location_id = "";
   location_name = "";
   location_version = 0;
