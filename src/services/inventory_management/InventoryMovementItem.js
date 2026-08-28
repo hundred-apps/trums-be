@@ -240,6 +240,9 @@ export class ServicesInventoryMovementItem {
       // handle inventory
       if (data.is_traceable) data.is_traceable = JSON.parse(data.is_traceable);
 
+      // console.log(data);
+      // console.log(existingData.reference_data);
+
       if (update_inventory) {
         const dataInventories = {
           unique_id: data.inventory_id ?? null,
@@ -276,6 +279,8 @@ export class ServicesInventoryMovementItem {
         if (data.catalogue_name) dataInventories.catalogue_name = data.catalogue_name;
 
         const createInventories = await new ServicesInventories(dataInventories).upsert(tx);
+
+        // console.log(createInventories);
 
         data.inventory_id = createInventories.message.unique_id;
       }

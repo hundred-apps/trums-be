@@ -289,13 +289,26 @@ export class ServicesInventoryMovement {
               // if (e.inventory_id) inventoryData.unique_id = e.inventory_id;
               if (e.contact_id) inventoryData.contact_id = e.contact_id;
               if (e.contact_name) inventoryData.contact_name = e.contact_name;
-              if (e.contact_version) inventoryData.contact_version = e.contact_version;
+              if (e.contact_version) inventoryData.contact_version = +e.contact_version;
+
+              if (e.unit_id) inventoryData.unit_id = e.unit_id;
+              if (e.unit_name) inventoryData.unit_name = e.unit_name;
+              if (e.unit_version) inventoryData.unit_version = +e.unit_version;
+
               if (e.catalogue_id) inventoryData.catalogue_id = e.catalogue_id;
               if (e.catalogue_name) inventoryData.catalogue_name = e.name;
               if (data.type === "in") {
                 if (data.to) inventoryData.location_id = data.to;
                 if (data.to_name) inventoryData.location_name = data.to_name;
               }
+
+              // console.log(data);
+
+              // if (data.reference_from === "contact") {
+              //   if (data.from) inventoryData.contact_id = data.from;
+              //   if (data.from_name) inventoryData.contact_name = data.from_name;
+              //   if (data.from_version) inventoryData.contact_version = data.from_version;
+              // }
 
               if (e.inventory_id) inventoryData.unique_id = InvenMoveItem.inventory_id || e.inventory_id;
               const inventoryType = data.type ?? existingData.type;
@@ -322,37 +335,41 @@ export class ServicesInventoryMovement {
                   (doneStatusList.includes(currentStatus) && !doneStatusList.includes(newStatus)));
 
               if (effectiveCategory === "goods") {
-                if (
-                  // (effectiveType === "out" && (data.status === "delivery" || data.status === "done")) ||
-                  // (effectiveType === "in" && data.status === "done")
-                  e.update_inventory
-                ) {
-                  inventoryData.quantity = quantityAdjustment;
-                  inventoryData.type = inventoryType;
+                // if (
+                //   // (effectiveType === "out" && (data.status === "delivery" || data.status === "done")) ||
+                //   // (effectiveType === "in" && data.status === "done")
+                //   // e.update_inventory
+                // ) {
+                inventoryData.quantity = quantityAdjustment;
+                inventoryData.type = inventoryType;
 
-                  const Inventories = await new ServicesInventories(inventoryData);
-                  const updateInventories = await Inventories.upsert(tx, inventoryType);
+                // console.log("movement : ", data);
+                // console.log("movement item : ", e);
+                // console.log("inventory : ", inventoryData);
 
-                  if (!updateInventories) {
-                    throw new Error(`Failed to update inventories ${result}`);
-                  } else {
-                    e.update_inventory = false;
-                  }
+                const Inventories = await new ServicesInventories(inventoryData);
+                const updateInventories = await Inventories.upsert(tx, inventoryType);
+
+                if (!updateInventories) {
+                  throw new Error(`Failed to update inventories ${result}`);
                 } else {
                   e.update_inventory = false;
                 }
-
-                // }
-                // }
               } else {
                 e.update_inventory = false;
               }
+
+              // }
+              // }
+              // } else {
+              //   e.update_inventory = false;
+              // }
 
               const CreateInvenMoveItem = await new ServicesInventoryMovementItem(e);
 
               const upsert = await CreateInvenMoveItem.upsert(tx);
 
-              // throw new Error("stopp");
+              throw new Error("stopp");
 
               if (!upsert.success) throw new Error(`Failed to inventory movement item ${result}`);
             }
