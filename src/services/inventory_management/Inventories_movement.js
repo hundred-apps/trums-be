@@ -369,7 +369,7 @@ export class ServicesInventoryMovement {
 
               const upsert = await CreateInvenMoveItem.upsert(tx);
 
-              throw new Error("stopp");
+              // throw new Error("stopp");
 
               if (!upsert.success) throw new Error(`Failed to inventory movement item ${result}`);
             }
