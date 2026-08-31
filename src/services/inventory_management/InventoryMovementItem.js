@@ -23,6 +23,7 @@ const config = TableConfig["inventory_movement_item"];
 export class ServicesInventoryMovementItem {
   unique_id = "";
   name = ""; // untuk catalogue name
+  display_name = "";
   catalogue_id = "";
   unit_id = ""; //untuk unit di inventory
   unit_name = ""; //untuk unit di inventory
