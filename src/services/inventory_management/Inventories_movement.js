@@ -30,6 +30,7 @@ export class ServicesInventoryMovement {
   unique_id = "";
   unique_code = "";
   type = ""; //enum
+  display_name = ""; //enum
   reference = ""; //enum
   reference_id = "";
   reference_from = ""; //enum

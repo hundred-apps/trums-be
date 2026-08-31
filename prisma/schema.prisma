@@ -1986,6 +1986,7 @@ model inventory_movement {
   unique_id      String?                          @unique @db.VarChar(255)
   unique_code    String?                          @unique @db.VarChar(255)
   type           type_movement?
+  display_name   String?
   reference      reference_inventory_movement?
   reference_id   String?
   reference_from reference_to_inventory_movement?
