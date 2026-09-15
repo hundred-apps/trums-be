@@ -153,45 +153,58 @@ export const RelationInquiries = async (existingData, reference) => {
 };
 
 export const GetCanvassingInquiries = async (existingData, reference) => {
+  if (!reference?.canvassing) return;
+
   const findCanvassing = await CanvassingModel.findFirst({
-    where: { source_document: existingData.unique_code },
+    where: {
+      source_document: existingData.unique_code,
+    },
     include: configCanvassing.includes,
   });
 
-  if (findCanvassing && reference?.canvassing) {
-    existingData.canvassing = null;
-    existingData.pricetag = [];
-    existingData.purchase_order = [];
+  // Pertahankan perilaku awal jika canvassing tidak ditemukan.
+  if (!findCanvassing) return;
 
-    await CanvassingRelation(findCanvassing);
-    existingData.canvassing = findCanvassing;
+  existingData.canvassing = null;
+  existingData.pricetag = [];
+  existingData.purchase_order = [];
 
-    const findPricetag = await PriceTagModel.findMany({
-      where: { reference: "canvassing", reference_id: findCanvassing.unique_id },
-      include: configPricetag.includes,
-    });
+  await CanvassingRelation(findCanvassing);
+  existingData.canvassing = findCanvassing;
 
-    if (findPricetag && findPricetag.length > 0) {
-      for (const element of findPricetag) {
-        await PricetagRelation(element);
-        existingData.pricetag.push(element);
+  const pricetags = await PriceTagModel.findMany({
+    where: {
+      reference: "canvassing",
+      reference_id: findCanvassing.unique_id,
+    },
+    include: configPricetag.includes,
+  });
 
-        if (element.to_id === null) continue;
+  const vendorIds = new Set();
 
-        const findPurchaseOrder = await PurchaseOrder.findMany({
-          where: { vendor_id: element.to_id },
-          include: configPo.includes,
-        });
+  for (const pricetag of pricetags) {
+    await PricetagRelation(pricetag);
+    existingData.pricetag.push(pricetag);
 
-        if (findPurchaseOrder && findPurchaseOrder.length > 0) {
-          for (const value of findPurchaseOrder) {
-            await PurchaseOrderRelation(value);
-
-            existingData.purchase_order.push(value);
-          }
-        }
-      }
+    if (pricetag.to_id != null) {
+      vendorIds.add(pricetag.to_id);
     }
+  }
+
+  if (vendorIds.size === 0) return;
+
+  const purchaseOrders = await PurchaseOrder.findMany({
+    where: {
+      vendor_id: {
+        in: [...vendorIds],
+      },
+    },
+    include: configPo.includes,
+  });
+
+  for (const purchaseOrder of purchaseOrders) {
+    await PurchaseOrderRelation(purchaseOrder);
+    existingData.purchase_order.push(purchaseOrder);
   }
 };
 
