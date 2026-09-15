@@ -133,7 +133,7 @@ export const RelationInquiries = async (existingData, reference) => {
     }
   }
 
-  // progress
+  // progress;
   const { canvassing, pricetag } = await getReferenceForInquiry(existingData);
 
   const {
@@ -155,48 +155,55 @@ export const RelationInquiries = async (existingData, reference) => {
 export const GetCanvassingInquiries = async (existingData, reference) => {
   if (!reference?.canvassing) return;
 
-  const findCanvassing = await CanvassingModel.findFirst({
+  const canvassing = await CanvassingModel.findFirst({
     where: {
       source_document: existingData.unique_code,
     },
     include: configCanvassing.includes,
   });
 
-  // Pertahankan perilaku awal jika canvassing tidak ditemukan.
-  if (!findCanvassing) return;
+  if (!canvassing) return;
 
   existingData.canvassing = null;
   existingData.pricetag = [];
   existingData.purchase_order = [];
 
-  await CanvassingRelation(findCanvassing);
-  existingData.canvassing = findCanvassing;
+  await CanvassingRelation(canvassing);
+  existingData.canvassing = canvassing;
 
   const pricetags = await PriceTagModel.findMany({
     where: {
       reference: "canvassing",
-      reference_id: findCanvassing.unique_id,
+      reference_id: canvassing.unique_id,
     },
     include: configPricetag.includes,
   });
 
-  const vendorIds = new Set();
-
   for (const pricetag of pricetags) {
     await PricetagRelation(pricetag);
     existingData.pricetag.push(pricetag);
-
-    if (pricetag.to_id != null) {
-      vendorIds.add(pricetag.to_id);
-    }
   }
 
-  if (vendorIds.size === 0) return;
+  if (pricetags.length === 0) return;
+
+  const pricetagIds = [...new Set(pricetags.map((pricetag) => pricetag.unique_id))];
 
   const purchaseOrders = await PurchaseOrder.findMany({
     where: {
-      vendor_id: {
-        in: [...vendorIds],
+      purchase_order_item: {
+        some: {
+          pricetag_item: {
+            is: {
+              pricetag: {
+                is: {
+                  unique_id: {
+                    in: pricetagIds,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
     include: configPo.includes,
