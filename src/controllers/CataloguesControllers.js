@@ -13,84 +13,37 @@ import { HelperGetFiles } from "../helper/HelperFiles";
 import { HelperDelete } from "../helper/HelperDelete";
 import { DeleteFiles } from "../libs/DeleteFiles";
 
+// Fallback created_by ketika tidak ada user dari token (mis. request tanpa user terautentikasi)
+const DEFAULT_CREATED_BY = "52c4608c2f126708211b9e0a60eaf050";
+
 const CataloguesControllers = express.Router();
 
 // create
 CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), VerifyToken(), async (req, res) => {
   const files = req.files || [];
 
-  let savedFiles = files;
-
   try {
-    let data = await req.body;
-    const { result_token } = await req;
+    const { result_token } = req;
 
-    data = { ...data, created_by: result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050" };
+    const data = {
+      ...req.body,
+      created_by: result_token?.unique_id || DEFAULT_CREATED_BY,
+    };
 
-    // if (!data.unique_id && data.name) {
-    //   const name = data.name.trim();
-    //   const sn = data.sn?.trim();
+    const getFileType = (index) => req.body.files?.[index]?.type || null;
 
-    //   let whereCondition = {
-    //     name: {
-    //       equals: name,
-    //     },
-    //   };
-
-    //   // kalau SN ada → cek name + sn
-    //   if (sn) {
-    //     whereCondition.sn = sn;
-    //   } else {
-    //     // kalau SN kosong → cek yang SN nya juga kosong/null
-    //     whereCondition.sn = null;
-    //   }
-
-    //   const cekData = await CataloguesModel.findFirst({
-    //     where: whereCondition,
-    //   });
-
-    //   if (cekData) {
-    //     await BaseResponse(res, 200, req.result_token, cekData, "berhasil");
-    //     return;
-    //   }
-
-    //   const generateId = await GenerateString();
-    //   data = { ...data, unique_id: generateId };
-    // }
-
-    const rootFiles = []; // files[i]
-    // const itemFiles = []; // files[i]
+    const rootFiles = [];
     for (const f of files) {
-      const index = rootFiles.length;
-
-      let m;
-
       if (f.fieldname === "files") {
-        rootFiles.push({
-          ...f,
-          type: req.body.files?.[index]?.type || null,
-        });
+        rootFiles.push({ ...f, type: getFileType(rootFiles.length) });
         continue;
       }
 
-      m = f.fieldname.match(/^files\[(\d+)\]$/);
-      if (m) {
-        const index = Number(m[1]);
-
-        rootFiles[index] = {
-          ...f,
-          type: req.body.files?.[index]?.type || null,
-        };
-        continue;
+      const match = f.fieldname.match(/^files\[(\d+)\]$/);
+      if (match) {
+        const fileIndex = Number(match[1]);
+        rootFiles[fileIndex] = { ...f, type: getFileType(fileIndex) };
       }
-
-      // ✅ inspection_item[i][files]
-      // m = f.fieldname.match(/^inspection_item\[(\d+)\]\[files\]$/);
-      // if (m) {
-      //   (itemFiles[m[1]] ??= []).push(f);
-
-      //   continue;
-      // }
     }
 
     data.files = rootFiles;
@@ -107,10 +60,10 @@ CataloguesControllers.post(`/catalogues-create`, UploadFile.any("files"), Verify
       });
     }
 
-    await BaseResponse(res, 201, req.result_token, upsert.message, "berhasil");
+    await BaseResponse(res, 201, result_token, upsert.message, "berhasil");
   } catch (error) {
-    if (savedFiles && savedFiles?.length >= 1) {
-      for (const filePath of savedFiles) {
+    if (files.length > 0) {
+      for (const filePath of files) {
         await DeleteFiles(filePath.filename);
       }
     }
