@@ -67,7 +67,8 @@ export const VerifyToken = () => async (req, res, next) => {
       (cleanUrl.resource === "check" && cleanUrl.action === "permission") ||
       (cleanUrl.resource === "search" && cleanUrl.action === "indonesia") ||
       (cleanUrl.resource === "people" && cleanUrl.action === "logout") ||
-      (cleanUrl.resource === "people" && cleanUrl.action === "refresh")
+      (cleanUrl.resource === "people" && cleanUrl.action === "refresh") ||
+      (cleanUrl.resource === "documents" && cleanUrl.action === "create")
         ? "form"
         : "list";
 
