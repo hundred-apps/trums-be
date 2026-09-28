@@ -179,7 +179,11 @@ export class ServiceInvoices {
       // const upsert = await ps.$transaction(async (tx) => {
       // handle unique_code
 
-      if (!existingData || existingData?.is_performa === false) {
+      // invoice performa yang diubah jadi invoice biasa -> prefix wajib di regenerate
+      const isPerformaOff = data.is_performa === false || data.is_performa === null;
+      const isPerformaToInvoice = !!existingData?.is_performa && isPerformaOff;
+
+      if (!existingData || !existingData?.is_performa || isPerformaToInvoice) {
         const statusPrefixMap = {
           draft: "DRAFT-INV/TMP",
           // performa: "PERFM-INV/TMP",
