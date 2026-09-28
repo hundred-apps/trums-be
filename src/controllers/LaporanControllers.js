@@ -422,6 +422,239 @@ LaporanControllers.post(`/laporan-umur-piutang`, VerifyToken(), async (req, res)
   }
 });
 
+// Detail piutang per faktur untuk template D-U-N-S. Tanggal input dapat berupa
+// Unix seconds atau YYYY-MM-DD (tanggal kalender Asia/Jakarta).
+LaporanControllers.post(`/laporan-piutang-duns`, VerifyToken(), async (req, res) => {
+  const parseDate = (value, endOfDay = false) => {
+    if (value === undefined || value === null || value === "") return null;
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const time = endOfDay ? "23:59:59" : "00:00:00";
+      const parsed = Date.parse(`${value}T${time}+07:00`);
+      if (Number.isNaN(parsed) || new Date(parsed + 7 * 3600 * 1000).toISOString().slice(0, 10) !== value) return NaN;
+      return Math.floor(parsed / 1000);
+    }
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : NaN;
+  };
+  const toCents = (value) => Math.round(Number(value ?? 0) * 100);
+  const fromCents = (value) => value / 100;
+  const dayNumber = (seconds) => Math.floor((seconds + 7 * 3600) / 86400);
+  const emptyBuckets = () => ({
+    lancar: 0,
+    keterlambatan_1_30: 0,
+    keterlambatan_31_60: 0,
+    keterlambatan_61_90: 0,
+    keterlambatan_91_180: 0,
+    keterlambatan_lebih_180: 0,
+    pembayaran_tanpa_jatuh_tempo: 0,
+  });
+
+  try {
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 10);
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 500) {
+      return res.status(400).json({ success: false, message: "page harus positif dan limit harus 1–500" });
+    }
+
+    const asOf = parseDate(req.body?.as_of_date, true) ?? Math.floor(Date.now() / 1000);
+    const defaultStart = new Date((asOf + 7 * 3600) * 1000);
+    defaultStart.setUTCFullYear(defaultStart.getUTCFullYear() - 2);
+    defaultStart.setUTCHours(0, 0, 0, 0);
+    const startDate = parseDate(req.body?.start_date) ?? Math.floor(defaultStart.getTime() / 1000) - 7 * 3600;
+    const endDate = parseDate(req.body?.end_date, true) ?? asOf;
+    if (![asOf, startDate, endDate].every(Number.isSafeInteger) || startDate > endDate || endDate > asOf) {
+      return res.status(400).json({
+        success: false,
+        message: "Tanggal tidak valid; pastikan start_date <= end_date <= as_of_date",
+      });
+    }
+
+    const invoices = await InvoicesModel.findMany({
+      where: {
+        type: "out",
+        status: { in: ["received", "paid"] },
+        invoice_date: { gte: startDate, lte: endDate },
+        created_at: { lte: asOf },
+      },
+      select: {
+        unique_id: true,
+        unique_code: true,
+        reference_number: true,
+        customer_id: true,
+        customer_name: true,
+        invoice_date: true,
+        due_date: true,
+        total_amount: true,
+        billing_address: {
+          select: { street: true, city: true, regency: true, province: true, country: true, codepos: true },
+        },
+        customer: {
+          select: {
+            unique_code: true,
+            name: true,
+            email: true,
+            address: {
+              where: { type: "invoice" },
+              take: 1,
+              select: { street: true, city: true, regency: true, province: true, country: true, codepos: true },
+            },
+          },
+        },
+      },
+      orderBy: [{ invoice_date: "asc" }, { id: "asc" }],
+    });
+
+    const invoiceIds = invoices.map((invoice) => invoice.unique_id).filter(Boolean);
+    const paymentsByInvoice = new Map();
+    // Query berkelompok agar daftar ID tidak menjadi satu query yang terlalu besar.
+    for (let offset = 0; offset < invoiceIds.length; offset += 500) {
+      const paymentItems = await TransactionItemsModel.findMany({
+        where: {
+          reference: "invoice",
+          reference_id: { in: invoiceIds.slice(offset, offset + 500) },
+          OR: [{ is_deleted: false }, { is_deleted: null }],
+        },
+        select: {
+          reference_id: true,
+          amount: true,
+          transaction: { select: { type: true, date: true } },
+        },
+      });
+      for (const item of paymentItems) {
+        if (!paymentsByInvoice.has(item.reference_id)) paymentsByInvoice.set(item.reference_id, []);
+        paymentsByInvoice.get(item.reference_id).push(item);
+      }
+    }
+
+    const grandTotalCents = {
+      nilai_total_invoice: 0,
+      total_pembayaran: 0,
+      sisa_piutang: 0,
+      ...emptyBuckets(),
+    };
+    const rows = invoices.map((invoice) => {
+      const amount = toCents(invoice.total_amount);
+      const dueDate = invoice.due_date;
+      const buckets = emptyBuckets();
+      const issues = [];
+      if (invoice.total_amount == null) issues.push("nilai_total_invoice_kosong");
+      let paid = 0;
+      for (const item of paymentsByInvoice.get(invoice.unique_id) ?? []) {
+        if (!item.transaction) {
+          issues.push("transaksi_pembayaran_tidak_ditemukan");
+          continue;
+        }
+        if (item.transaction.type !== "income") continue;
+        const paymentDate = item.transaction.date;
+        if (!Number.isSafeInteger(paymentDate) || paymentDate <= 0) {
+          issues.push("tanggal_pembayaran_kosong");
+          continue;
+        }
+        if (paymentDate > asOf) continue;
+        if (item.amount == null) issues.push("nilai_pembayaran_kosong");
+        const value = toCents(item.amount);
+        paid += value;
+        if (!Number.isSafeInteger(dueDate) || dueDate <= 0) {
+          buckets.pembayaran_tanpa_jatuh_tempo += value;
+          continue;
+        }
+        const lateDays = dayNumber(paymentDate) - dayNumber(dueDate);
+        const key =
+          lateDays <= 0
+            ? "lancar"
+            : lateDays <= 30
+              ? "keterlambatan_1_30"
+              : lateDays <= 60
+                ? "keterlambatan_31_60"
+                : lateDays <= 90
+                  ? "keterlambatan_61_90"
+                  : lateDays <= 180
+                    ? "keterlambatan_91_180"
+                    : "keterlambatan_lebih_180";
+        buckets[key] += value;
+      }
+      const outstanding = amount - paid;
+      if (outstanding < 0) issues.push("pembayaran_melebihi_nilai_faktur");
+      if (!Number.isSafeInteger(dueDate) || dueDate <= 0) issues.push("tanggal_jatuh_tempo_kosong");
+      const address = invoice.billing_address ?? invoice.customer?.address?.[0] ?? null;
+      const row = {
+        invoice_id: invoice.unique_id,
+        kode_klien: invoice.customer?.unique_code ?? invoice.customer_id,
+        nama_perusahaan: invoice.customer_name ?? invoice.customer?.name,
+        alamat: address?.street ?? null,
+        kota: address?.city ?? address?.regency ?? null,
+        provinsi: address?.province ?? null,
+        kode_pos: address?.codepos != null ? String(address.codepos) : null,
+        negara: address?.country ?? null,
+        email: invoice.customer?.email ?? null,
+        tanggal_invoice: invoice.invoice_date,
+        tipe_dokumen: "Invoice",
+        no_invoice: invoice.unique_code ?? invoice.reference_number ?? invoice.unique_id,
+        tanggal_jatuh_tempo: dueDate,
+        nilai_total_invoice: fromCents(amount),
+        kredit_hari:
+          Number.isSafeInteger(dueDate) && dueDate > 0 && Number.isSafeInteger(invoice.invoice_date)
+            ? dayNumber(dueDate) - dayNumber(invoice.invoice_date)
+            : null,
+        mata_uang: "IDR",
+        ...Object.fromEntries(Object.entries(buckets).map(([key, value]) => [key, fromCents(value)])),
+        total_pembayaran: fromCents(paid),
+        sisa_piutang: fromCents(outstanding),
+        umur_piutang_hari:
+          !Number.isSafeInteger(dueDate) || dueDate <= 0
+            ? null
+            : outstanding > 0
+              ? Math.max(0, dayNumber(asOf) - dayNumber(dueDate))
+              : 0,
+        keterangan: outstanding > 0 ? "Belum lunas" : outstanding === 0 ? "Lunas" : "Pembayaran lebih",
+        masalah_data: [...new Set(issues)],
+      };
+      grandTotalCents.nilai_total_invoice += amount;
+      grandTotalCents.total_pembayaran += paid;
+      grandTotalCents.sisa_piutang += outstanding;
+      for (const [key, value] of Object.entries(buckets)) grandTotalCents[key] += value;
+      return row;
+    });
+
+    const allowedSort = [
+      "tanggal_invoice",
+      "nama_perusahaan",
+      "nilai_total_invoice",
+      "total_pembayaran",
+      "sisa_piutang",
+      ...Object.keys(emptyBuckets()),
+    ];
+    const sortColumn = allowedSort.includes(req.body?.sort?.column) ? req.body.sort.column : null;
+    const sortOrder = req.body?.sort?.order === "desc" ? -1 : 1;
+    if (sortColumn) {
+      rows.sort((a, b) => {
+        const first = a[sortColumn];
+        const second = b[sortColumn];
+        const comparison = typeof first === "string" ? first.localeCompare(second ?? "") : (first ?? 0) - (second ?? 0);
+        return comparison * sortOrder;
+      });
+    }
+
+    const grandTotal = Object.fromEntries(
+      Object.entries(grandTotalCents).map(([key, value]) => [key, fromCents(value)]),
+    );
+    const query = {
+      periode: { start_date: startDate, end_date: endDate, as_of_date: asOf },
+      asumsi_mata_uang: "IDR (schema invoices belum menyimpan mata uang)",
+      rincian_piutang: rows.slice((page - 1) * limit, page * limit),
+      grand_total: grandTotal,
+    };
+    const extra = {
+      current_page: page,
+      total_page: Math.ceil(rows.length / limit),
+      total_data: rows.length,
+    };
+    await BaseResponse(res, 200, req.result_token, query, "berhasil", true, extra);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 LaporanControllers.post(`/laporan-umur-piutang-bulanan`, VerifyToken(), async (req, res) => {
   try {
     const { start_date, end_date } = await cleanObject(req.body);
