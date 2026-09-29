@@ -410,7 +410,7 @@ const TableConfig = {
   item_request_trail: {
     oneToMany: ["purchase_order_item", "pr_purchase_order_item", "canvassing_item"],
     oneToOne: ["people"],
-    searchFields: ["unique_id", "item_request_id", "reference_id"],
+    searchFields: ["unique_id", "item_request_id", "reference_id", "item_request.catalogue_name"],
     model: ItemRequestTrailModel,
     includes: {
       item_request: {

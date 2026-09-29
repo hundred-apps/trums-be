@@ -278,7 +278,7 @@ export const handleColumn2 = (table, column, oneToMany = [], oneToOne = [], pare
 
 // Helper: build nested object dari array keys
 // ['pricetag', 'owner', 'name'] → { pricetag: { owner: { name: { contains: keyword } } } }
-const buildNestedQuery = (keys, value) => {
+export const buildNestedQuery = (keys, value) => {
   if (keys.length === 1) return { [keys[0]]: value };
   return { [keys[0]]: buildNestedQuery(keys.slice(1), value) };
 };

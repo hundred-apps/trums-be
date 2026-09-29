@@ -1,6 +1,12 @@
 import { SKIP_KEYS_BY_TABLE } from "../config/SkipKeysTables";
 import TableConfig from "../config/TableConfig";
+import { MAX_SORT_CANDIDATES } from "../config/ManualRelationSearch";
 import { buildOrderBy, dynamicSortForManual, HelperFilter, HelperRelation, Sanitize } from "../helper/HelperSearch";
+import {
+  fetchPageSortedByManualReference,
+  getManualSortConfig,
+  searchManualReference,
+} from "../helper/HelperSearchReference";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import { BlockColumnSearch } from "./BlockColumnSearch";
 import { handleKeyword, handleColumn2 } from "./HandleColumnSearch";
@@ -21,6 +27,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     "ppn_keluaran",
     "total_fee",
     "profit",
+    "data_reference",
   ];
 
   // if (keyword) {
@@ -54,6 +61,13 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
 
   if (keyword) {
     orConditions = handleKeyword(config.searchFields, keyword);
+
+    // field yang relasinya manual (ex: data_reference) tidak bisa searched langsung di prisma
+    const manualReferenceConditions = await searchManualReference(table, keyword);
+
+    if (manualReferenceConditions.length > 0) {
+      orConditions = [...orConditions, ...manualReferenceConditions];
+    }
   }
 
   var searchConditions = {
@@ -146,7 +160,38 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     delete queryOptions.include;
   }
 
-  let data = await config.model.findMany(queryOptions);
+  // sort field manual (misal data_reference.id): bukan kolom prisma, jadi tidak bisa di orderBy.
+  // harus two-phase -> tentukan isi halaman dulu, baru ambil barisnya.
+  const manualSortConfig = getManualSortConfig(table, sort?.column);
+
+  let data = null;
+  let manualSortApplied = false;
+
+  if (manualSortConfig) {
+    try {
+      const result = await fetchPageSortedByManualReference({
+        model: config.model,
+        table,
+        sortConfig: manualSortConfig,
+        where: queryOptions.where,
+        include: queryOptions.include,
+        skip: +skip,
+        limit: +limit,
+        order: sort?.order,
+      });
+
+      if (result) {
+        data = result.data;
+        manualSortApplied = true;
+      }
+    } catch (error) {
+      console.error(`[MANUAL_SORT] ${table}:`, error.message);
+    }
+  }
+
+  if (!manualSortApplied) {
+    data = await config.model.findMany(queryOptions);
+  }
 
   if (table === "contacts") {
     const merged = [...findColumn, ...data];
@@ -212,7 +257,7 @@ export const handleTableSearch = async (table, column, keyword, sort, skip, limi
     });
   }
 
-  if (sort !== null) {
+  if (sort !== null && !manualSortApplied) {
     if (ColumnAllowedSortManual.includes(sort.column)) {
       data.sort(dynamicSortForManual(sort.column, sort.order, ColumnAllowedSortManual));
     }
