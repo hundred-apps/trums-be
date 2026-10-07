@@ -83,7 +83,7 @@ export const VerifyToken = () => async (req, res, next) => {
       resource = body.table;
       cleanUrl.action = "read";
 
-      if (resource === "item_request_trail") {
+      if (resource === "item_request_trail" || resource === "canvassing_vendor") {
         flag = "form";
       }
     }
