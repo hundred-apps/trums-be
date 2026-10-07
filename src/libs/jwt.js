@@ -59,7 +59,7 @@ export const VerifyToken = () => async (req, res, next) => {
     const cleanUrl = parseUrl(url);
     let resource = cleanUrl.resource?.replace(/-/g, "_");
 
-    const flag =
+    var flag =
       body.flag === "form" ||
       param.flag === "form" ||
       (cleanUrl.resource === "canvassing-pending" && cleanUrl.action === "approval") ||
@@ -82,6 +82,10 @@ export const VerifyToken = () => async (req, res, next) => {
     if (resource === "search") {
       resource = body.table;
       cleanUrl.action = "read";
+
+      if (resource === "item_request_trail") {
+        flag = "form";
+      }
     }
 
     const table = TableConfig[resource];
