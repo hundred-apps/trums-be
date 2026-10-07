@@ -96,6 +96,23 @@ export const menuPeople = async (existingData) => {
       delete e.permission?.menu;
     }
 
+    // 🔥 Jika ada permission slug diawali "purchase-order", tampilkan menu Sales & Supply Chain Management
+    const hasPurchaseOrder = existingData.user_permissions?.some((e) =>
+      e.permission?.slug?.startsWith("purchase-order"),
+    );
+
+    if (hasPurchaseOrder) {
+      const purchaseOrderMenus = await MenuModel.findMany({
+        where: {
+          route: {
+            in: ["/sales", "/sales/order", "/supply-chain-management", "/supply-chain-management/purchase/order"],
+          },
+        },
+      });
+
+      menu.push(...purchaseOrderMenus);
+    }
+
     // 🔥 Hapus menu duplikat berdasarkan unique_id
     if (menu.length > 0) {
       const dedup = new Map();
