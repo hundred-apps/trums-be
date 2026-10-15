@@ -895,9 +895,9 @@ PricetagItemControllers.post("/import-penawaran", VerifyToken(), UploadFile.any(
           ? String(row.getCell(headerMap["Part Number"]).value).trim()
           : null;
 
-        if (!partNumber || String(partNumber).trim() === "") {
-          throw new Error(`part number wajib di isi di ${worksheet.name}`);
-        }
+        // if (!partNumber || String(partNumber).trim() === "") {
+        //   throw new Error(`part number wajib di isi di ${worksheet.name}`);
+        // }
 
         const merk = row.getCell(headerMap["Merk"]).value ? String(row.getCell(headerMap["Merk"]).value).trim() : null;
 
