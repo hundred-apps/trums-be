@@ -21,6 +21,7 @@ const phone = {
   bu_titi: "628989096681",
   pak_remond: "6283115559495",
   pak_vickry: "628567612112",
+  trumecs: "6285176912338",
 };
 
 LoadEnv();
@@ -101,7 +102,7 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
       break;
 
     case "create_inquiry":
-      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy];
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy, phone.trumecs];
       // phone_number = Object.values(phone);
       media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/INQUIRY_tbfzw5.mp4";
       break;
@@ -114,7 +115,7 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
       break;
 
     case "create_canvassing":
-      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy];
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy, phone.trumecs];
       media = "https://res.cloudinary.com/sandwhy/video/upload/v1783678311/CANVASSING_pieyxl.mp4";
       break;
 
