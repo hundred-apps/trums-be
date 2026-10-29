@@ -14,6 +14,8 @@ import CanvassingModel from "../../models/scm/CanvassingModel";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import path from "path";
 import ExcelJS from "exceljs";
+import { ServicesCanvassing } from "../../services/scm/Canvassing";
+import { ServicesCanvassingItem } from "../../services/scm/CanvassingItem";
 
 const InquiriesControllers = express.Router();
 
@@ -415,6 +417,86 @@ InquiriesControllers.post("/import-inquiries", VerifyToken(), UploadFile.any(), 
     }
 
     res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+InquiriesControllers.get("/sync-canvassing", VerifyToken(), UploadFile.any(), async (req, res) => {
+  try {
+    const { result_token } = req;
+    const created_by = result_token?.unique_id || "52c4608c2f126708211b9e0a60eaf050";
+    const data = await req.body;
+
+    const inquiries = new ServicesInquiries({ unique_id: data.inquiry_id });
+    const find = await inquiries.get(req.relation);
+
+    const canvassing = new ServicesCanvassing({ unique_id: data.canvassing_id });
+
+    const findCanvassing = await canvassing.get();
+
+    let itemInq = [];
+    let itemCavs = [];
+
+    // console.log(find.item_request);
+
+    if (find) {
+      for (const e of find.item_request) {
+        itemInq.push({
+          catalogue_id: e.catalogue_id,
+          catalogue_name: e.catalogue_name,
+          catalogue_version: e.catalogue_version,
+          unit_id: e.unit_id,
+          unit_name: e.unit_name,
+          unit_version: e.unit_version,
+          request_qty: e.request_qty,
+        });
+      }
+    }
+
+    if (findCanvassing) {
+      for (const e of findCanvassing.canvassing_item) {
+        itemCavs.push({
+          catalogue_id: e.catalogue_id,
+        });
+      }
+    }
+
+    const canvassedIds = new Set(itemCavs.map((item) => item.catalogue_id));
+
+    const itemNotCanvassed = itemInq
+      .filter((item) => !canvassedIds.has(item.catalogue_id))
+      .map((item) => ({
+        canvassing_id: data.canvassing_id,
+        catalogue_id: item.catalogue_id,
+        catalogue_name: item.catalogue_name,
+        catalogue_version: item.catalogue_version,
+        unit_id: item.unit_id,
+        unit_name: item.unit_name,
+        unit_version: item.unit_version,
+        quantity: item.request_qty,
+        type_item: data.type_item ?? "request",
+        created_by: created_by,
+      }));
+
+    console.log(itemNotCanvassed);
+    console.log(itemNotCanvassed.length);
+
+    // if (itemNotCanvassed.length > 0) {
+    //   const upsert = await ps.$transaction(
+    //     async (tx) => {
+    //       for (const item of itemNotCanvassed) {
+    //         await new ServicesCanvassingItem(item).upsert(tx);
+    //       }
+    //     },
+    //     { timeout: 20000, maxWait: 30000 },
+    //   );
+    // }
+
+    await BaseResponse(res, 201, req.result_token, "berhasil", "berhasil");
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
   }
 });
 
