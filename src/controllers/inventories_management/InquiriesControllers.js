@@ -480,16 +480,25 @@ InquiriesControllers.get("/sync-canvassing", VerifyToken(), UploadFile.any(), as
     console.log(itemNotCanvassed);
     console.log(itemNotCanvassed.length);
 
-    // if (itemNotCanvassed.length > 0) {
-    //   const upsert = await ps.$transaction(
-    //     async (tx) => {
-    //       for (const item of itemNotCanvassed) {
-    //         await new ServicesCanvassingItem(item).upsert(tx);
-    //       }
-    //     },
-    //     { timeout: 20000, maxWait: 30000 },
-    //   );
-    // }
+    const BATCH_SIZE = 50;
+
+    if (itemNotCanvassed.length > 0) {
+      for (let i = 0; i < itemNotCanvassed.length; i += BATCH_SIZE) {
+        const batch = itemNotCanvassed.slice(i, i + BATCH_SIZE);
+
+        await ps.$transaction(
+          async (tx) => {
+            for (const item of batch) {
+              await new ServicesCanvassingItem(item).upsert(tx);
+            }
+          },
+          {
+            timeout: 20000,
+            maxWait: 10000,
+          },
+        );
+      }
+    }
 
     await BaseResponse(res, 201, req.result_token, "berhasil", "berhasil");
   } catch (error) {
