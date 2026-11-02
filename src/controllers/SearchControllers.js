@@ -9,6 +9,9 @@ import { StatisticInventoryMovement } from "../statistic/StatisticInventoryMovem
 import { StatisticCanvassing } from "../statistic/StatisticCanvassing";
 import { StatisticInquiries } from "../statistic/StatisticInquiries";
 import { StatisticRab } from "../statistic/StatisticRab";
+import { StatisticInquiryNoPrice } from "../statistic/StatisticInquiryNoPrice";
+import { StatisticInquiryOnProgress } from "../statistic/StatisticInquiryOnProgress";
+import { StatisticRabPendingApproval } from "../statistic/StatisticRabPendingApproval";
 import { StatisticPricetag } from "../statistic/StatisticPricetag";
 import { StatisticPurchaseOrder } from "../statistic/StatisticPurchaseOrder";
 import { StatisticPurchaseRequest } from "../statistic/StatisticPurchaseRequest";
@@ -307,6 +310,59 @@ SearchControllers.post(`/statistic`, VerifyToken(), async (req, res) => {
     }
 
     return await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+SearchControllers.post(`/statistic/inquiry-no-price`, VerifyToken(), async (req, res) => {
+  try {
+    const data = cleanObject(req.body);
+
+    const { current_page, total_page, total_data, ...result } = await StatisticInquiryNoPrice(data);
+
+    return await BaseResponse(res, 200, req.result_token, result, "berhasil", true, {
+      current_page,
+      total_page,
+      total_data,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+SearchControllers.post(`/statistic/inquiry-on-progress`, VerifyToken(), async (req, res) => {
+  try {
+    const data = cleanObject(req.body);
+
+    const result = await StatisticInquiryOnProgress(data);
+
+    return await BaseResponse(res, 200, req.result_token, result, "berhasil", true);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
+SearchControllers.post(`/statistic/rab-pending-approval`, VerifyToken(), async (req, res) => {
+  try {
+    const data = cleanObject(req.body);
+
+    const { current_page, total_page, total_data, ...result } = await StatisticRabPendingApproval(data);
+
+    return await BaseResponse(res, 200, req.result_token, result, "berhasil", true, {
+      current_page,
+      total_page,
+      total_data,
+    });
   } catch (error) {
     res.status(500).json({
       success: false,
