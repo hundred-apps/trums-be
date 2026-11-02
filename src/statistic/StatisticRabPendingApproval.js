@@ -1,14 +1,6 @@
-import ApprovalPermissionPicModel from "../models/ApprovalPermissionPicModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import InquiriesModel from "../models/inventory_management/InquiriesModel";
 import { buildCreatedAtWhere } from "../helper/HelperInquiryStatistic";
-
-const statusByStep = {
-  1: "pending_approval_rab",
-  2: "pending_approval",
-};
-
-const allStatuses = Object.values(statusByStep);
 
 const select = {
   unique_id: true,
@@ -99,36 +91,15 @@ const select = {
 };
 
 export const StatisticRabPendingApproval = async (data = {}) => {
-  const { start_date, end_date, approver_id } = data;
+  const { start_date, end_date } = data;
   const parsedOffset = Number.parseInt(data?.offset, 10);
   const parsedLimit = Number.parseInt(data?.limit, 10);
 
   const offset = Number.isNaN(parsedOffset) || parsedOffset < 1 ? 1 : parsedOffset;
   const limit = Number.isNaN(parsedLimit) || parsedLimit < 1 ? 10 : parsedLimit;
 
-  let steps = [1, 2];
-
-  if (approver_id) {
-    const approvals = await ApprovalPermissionPicModel.findMany({
-      where: {
-        pic_id: approver_id,
-        permission: {
-          slug: "canvassing-approve",
-        },
-      },
-      select: {
-        step: true,
-      },
-    });
-
-    steps = [...new Set(approvals.map((approval) => approval.step))].filter(Boolean).sort((a, b) => a - b);
-  }
-
-  const statuses = approver_id ? steps.map((step) => statusByStep[step]).filter(Boolean) : allStatuses;
-
   const result = {
     total_rab: 0,
-    total_pending_approval_rab: 0,
     total_pending_approval: 0,
     current_page: offset,
     total_page: 0,
@@ -136,25 +107,15 @@ export const StatisticRabPendingApproval = async (data = {}) => {
     rab: [],
   };
 
-  if (statuses.length === 0) return result;
-
   const where = {
-    status: {
-      in: statuses,
-    },
+    status: "pending_approval",
     ...buildCreatedAtWhere(start_date, end_date),
   };
 
   const skip = (offset - 1) * limit;
 
-  const [grouped, canvassings] = await Promise.all([
-    CanvassingModel.groupBy({
-      by: ["status"],
-      where,
-      _count: {
-        _all: true,
-      },
-    }),
+  const [totalData, canvassings] = await Promise.all([
+    CanvassingModel.count({ where }),
     CanvassingModel.findMany({
       where,
       orderBy: [{ created_at: "desc" }, { id: "desc" }],
@@ -164,17 +125,10 @@ export const StatisticRabPendingApproval = async (data = {}) => {
     }),
   ]);
 
-  grouped.forEach(({ status, _count }) => {
-    const count = _count._all;
-
-    result.total_rab += count;
-
-    if (status === "pending_approval_rab") result.total_pending_approval_rab = count;
-    if (status === "pending_approval") result.total_pending_approval = count;
-  });
-
-  result.total_data = result.total_rab;
-  result.total_page = Math.ceil(result.total_rab / limit);
+  result.total_rab = totalData;
+  result.total_pending_approval = totalData;
+  result.total_data = totalData;
+  result.total_page = Math.ceil(totalData / limit);
 
   const sourceDocuments = [...new Set(canvassings.map((canvassing) => canvassing.source_document).filter(Boolean))];
 

@@ -10,7 +10,12 @@ export const StatisticInquiryOnProgress = async (data) => {
   const coverage = await getInquiryCanvassingCoverage(data);
 
   const onProgressInquiries = coverage
-    .filter((inquiry) => inquiry.unique_id && inquiry.canvassed_item > 0)
+    .filter(
+      (inquiry) =>
+        inquiry.unique_id &&
+        inquiry.canvassed_item > 0 &&
+        inquiry.canvassing_status === "pending_approval_rab",
+    )
     .sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
 
   const total_inquiry = onProgressInquiries.length;
@@ -26,6 +31,7 @@ export const StatisticInquiryOnProgress = async (data) => {
 
     return {
       ...(detail || { unique_id: inquiry.unique_id, unique_code: inquiry.unique_code }),
+      canvassing_status: inquiry.canvassing_status,
       total_item: inquiry.total_item,
       canvassed_item: inquiry.canvassed_item,
       item_request: (detail?.item_request || []).map((item) => ({

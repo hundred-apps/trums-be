@@ -50,6 +50,7 @@ export const getInquiryCanvassingCoverage = async ({ start_date, end_date }) => 
     orderBy: [{ created_at: "desc" }, { id: "desc" }],
     select: {
       source_document: true,
+      status: true,
       canvassing_item: {
         select: {
           catalogue_id: true,
@@ -82,6 +83,7 @@ export const getInquiryCanvassingCoverage = async ({ start_date, end_date }) => 
       unique_id: inquiry.unique_id,
       unique_code: inquiry.unique_code,
       created_at: inquiry.created_at,
+      canvassing_status: canvassing?.status ?? null,
       total_item: inquiry.item_ids.length,
       canvassed_item: inquiry.item_ids.filter((catalogueId) => canvassedCatalogueIds.has(catalogueId)).length,
       canvassed_catalogue_ids: [...canvassedCatalogueIds],
