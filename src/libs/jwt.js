@@ -12,6 +12,7 @@ import PeopleDevicesModel from "../models/PeopleDevicesModel";
 import { InsertPeopleDevices } from "../helper/HelperPeopleDevices";
 import ps from "../models/PrismaModel";
 import { ServicesPeopleDevices } from "../services/PeopleDevices";
+import CanvassingModel from "../models/scm/CanvassingModel";
 
 LoadEnv();
 
@@ -210,16 +211,33 @@ export const VerifyToken = () => async (req, res, next) => {
             const action = statusMap[body.status];
 
             if (action) {
-              // console.log("test ", action);
-
               const result = await CekPermissions(cekUser, resource.replace(/_/g, "-"), action, body.unique_id);
+              let cekStatus = false;
 
-              // console.log("result ", result);
+              if (body.unique_id && resource === "canvassing") {
+                const find = await CanvassingModel.findUnique({
+                  where: {
+                    unique_id: body.unique_id,
+                  },
+                  select: {
+                    status: true,
+                  },
+                });
 
-              // if (result !== true) {
-              //   await cleanupFiles(files);
-              //   return res.status(403).json({ success: false, message: result });
-              // }
+                if (find && body.status === "done" && find.status !== "done") {
+                  cekStatus = true;
+                }
+              }
+
+              // Handle permission approval
+              if (body.unique_id && cekStatus && result !== true) {
+                await cleanupFiles(files);
+
+                return res.status(403).json({
+                  success: false,
+                  message: "Anda tidak memiliki permission untuk approve canvassing",
+                });
+              }
             }
           }
         }
