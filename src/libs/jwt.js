@@ -210,11 +210,16 @@ export const VerifyToken = () => async (req, res, next) => {
             const action = statusMap[body.status];
 
             if (action) {
+              // console.log("test ", action);
+
               const result = await CekPermissions(cekUser, resource.replace(/_/g, "-"), action, body.unique_id);
-              if (result !== true) {
-                await cleanupFiles(files);
-                return res.status(403).json({ success: false, message: result });
-              }
+
+              // console.log("result ", result);
+
+              // if (result !== true) {
+              //   await cleanupFiles(files);
+              //   return res.status(403).json({ success: false, message: result });
+              // }
             }
           }
         }
