@@ -68,8 +68,8 @@ export class ServicesInventories {
       return false;
     }
 
-    if (this.catalogue_id) {
-      where = { catalogue_id: this.catalogue_id };
+    if (this.catalogue_id && this.location_id) {
+      where = { catalogue_id: this.catalogue_id, location_id: this.location_id };
     }
 
     if (this.unique_id) {
@@ -211,6 +211,7 @@ export class ServicesInventories {
             ],
           },
         });
+
         if (find) {
           data.unique_id = find.unique_id;
           data.unique_code = find.unique_code;
@@ -221,6 +222,8 @@ export class ServicesInventories {
           }
         }
       }
+
+      // throw new Error("stop");
 
       delete data.type;
 
