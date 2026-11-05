@@ -153,6 +153,12 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
   }
 
   try {
+    if (!message) {
+      return {
+        status: false,
+      };
+    }
+
     // Pesan 1: pesan utama (approval, dsb) - selalu terkirim ke phone_number
     const response = await axios.post(`${url}/webhook/9b214fd3-4023-43ca-8188-acbbb4bf90e9`, {
       phone_number,
