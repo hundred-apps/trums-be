@@ -2,12 +2,14 @@ import TransactionItemsModel from "../models/finance_management/TransactionItems
 import PurchaseOrderItemModel from "../models/PurchaseOrderItemModel";
 import PurchaseOrder from "../models/PurchaseOrderModel";
 import ReferenceTransactionAdjustmentModel from "../models/ReferenceTransactionAdjustmentModel";
+import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import TransactionRecapsItemsModels from "../models/TransactionRecapsItemModel";
 import TransactionRecaps from "../models/TransactionRecapsModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { HelperGetFiles } from "./HelperFiles";
 import { RelationPoOrderbank } from "./HelperPoOrderBank";
+import { getReferencePricetagItem } from "./HelperPricetagItem";
 import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
@@ -45,10 +47,36 @@ export const HelperInvoiceRefence = async (existingData) => {
       case "sales":
         relatedData = await PurchaseOrder.findUnique({
           where: { unique_id: existingData.reference_id },
-          include: { purchase_order_item: true },
+          include: {
+            purchase_order_item: {
+              include: {
+                pricetag_item: true,
+              },
+            },
+          },
         });
 
         if (relatedData) {
+          if (relatedData.purchase_order_item.length > 0) {
+            for (const element of relatedData.purchase_order_item) {
+              if (element.pricetag_item) {
+                // getReferencePricetagItem(element.pricetag_item);
+                const findRef = await CanvassingItemModel.findUnique({
+                  where: { unique_id: element.pricetag_item.reference_id },
+                  include: {
+                    canvassing: {
+                      select: {
+                        unique_id: true,
+                        source_document: true,
+                      },
+                    },
+                  },
+                });
+
+                if (findRef) element.pricetag_item.data_reference = findRef;
+              }
+            }
+          }
           relatedData.canvassing = null;
 
           const canvassingList = await CanvassingModel.findFirst({
