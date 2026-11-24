@@ -477,8 +477,8 @@ InquiriesControllers.get("/sync-canvassing", VerifyToken(), UploadFile.any(), as
         created_by: created_by,
       }));
 
-    console.log(itemNotCanvassed);
-    console.log(itemNotCanvassed.length);
+    // console.log(itemNotCanvassed);
+    // console.log(itemNotCanvassed.length);
 
     const BATCH_SIZE = 50;
 

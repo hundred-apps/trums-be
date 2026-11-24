@@ -214,6 +214,9 @@ export class ServicesInventoryMovement {
             }
           }
 
+          // console.log("movement : ", data);
+          // console.log("movement item : ", movement_item);
+
           // update inventory_movement_item dan quantity
           if (movement_item) {
             const itemsToProcess = movement_item || existingData.inventory_movement_item;
@@ -349,6 +352,8 @@ export class ServicesInventoryMovement {
 
                 const Inventories = await new ServicesInventories(inventoryData);
                 const updateInventories = await Inventories.upsert(tx, inventoryType);
+
+                // console.log("inventory : ", updateInventories);
 
                 if (!updateInventories) {
                   throw new Error(`Failed to update inventories ${result}`);

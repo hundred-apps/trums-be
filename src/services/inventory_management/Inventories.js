@@ -61,7 +61,8 @@ export class ServicesInventories {
     Object.assign(this, data); // Salin properti dari data ke instance
   }
 
-  async get() {
+  async get(tx) {
+    const db = tx ? tx.inventories : model;
     var where;
 
     if (!this.unique_id && !this.catalogue_id) {
@@ -84,7 +85,7 @@ export class ServicesInventories {
     //   };
     // }
 
-    const existingData = await model.findFirst({
+    const existingData = await db.findFirst({
       where: where,
       include: config.includes,
     });
@@ -93,16 +94,16 @@ export class ServicesInventories {
       return false;
     }
 
-    if (existingData) {
+    if (existingData && !tx) {
       // langsung attach trail quantities
       await HelperTrailQuantity(existingData.unique_id, existingData);
       await GetManyReferenceChecklist("inventories", existingData);
 
       const findFiles = await HelperGetFiles("inventories", existingData.unique_id);
       existingData.files = findFiles;
-
-      return existingData;
     }
+
+    return existingData;
   }
 
   async getAll() {
@@ -143,7 +144,7 @@ export class ServicesInventories {
 
     try {
       const generateDate = await GenerateDate();
-      const existingData = await this.get();
+      const existingData = await this.get(tx);
       const newVersion = await HandleVersion(existingData);
       const { files, type_file, ...data } = this;
 
