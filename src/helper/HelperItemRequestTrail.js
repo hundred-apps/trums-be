@@ -18,6 +18,10 @@ export const HelperItemRequestTrail = async (tx, trails, reference, parentData) 
       e.reference_version = parentData.version;
       e.created_by = parentData.created_by;
 
+      if (parentData.status === "approved") {
+        e.status = "done";
+      }
+
       const upsert = await new ServicesItemRequestTrail(e).upsert(tx);
       result.push(upsert);
     }
