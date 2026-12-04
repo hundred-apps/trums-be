@@ -1,13 +1,34 @@
 import express from "express";
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
 import { ServicePurchaseRequest } from "../../services/scm/PurchaseRequest";
+import { getPurchaseRequestExport } from "../../services/scm/PurchaseRequestExport";
 import { VerifyToken } from "../../libs/jwt";
 import ps from "../../models/PrismaModel";
-import UploadFile from "../../libs/HandleUpload";
+import UploadFile, { uploadDir } from "../../libs/HandleUpload";
 import { BaseResponse } from "../../libs/BaseRespon";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import { GenerateString } from "../../libs/HandleGenerate";
 
 const PurchaseRequestControllers = express.Router();
+
+PurchaseRequestControllers.get(`/purchase-request-export/:uid?`, async (req, res) => {
+  try {
+    const file = await getPurchaseRequestExport(req.params.uid);
+    if (!file) {
+      return await BaseResponse(res, 404, req.result_token, null, "Data tidak ditemukan", false);
+    }
+
+    const filename = `purchase-request-${await GenerateString()}.xlsx`;
+    await writeFile(path.join(uploadDir, filename), file);
+
+    res.set("Cache-Control", "no-store");
+    return res.json({ success: true, filename, download_url: `/files/${filename}` });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
 
 // create
 PurchaseRequestControllers.post(

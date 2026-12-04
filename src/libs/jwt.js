@@ -178,12 +178,10 @@ export const VerifyToken = ({ permissionAction } = {}) => async (req, res, next)
 
       // ==== CHECK PERMISSION ACTION ====
       if (flag === "list" && !hasMaster) {
-        const baseAllowed = await CekPermissions(
-          cekUser,
-          resource.replace(/_/g, "-"),
-          permissionAction || cleanUrl.action,
-          permissionAction ? undefined : body,
-        );
+        const permissionResource = resource.replace(/_/g, "-");
+        const baseAllowed = permissionAction
+          ? cekUser.user_permissions.some(({ permission }) => permission?.slug === `${permissionResource}-${permissionAction}`)
+          : await CekPermissions(cekUser, permissionResource, cleanUrl.action, body);
 
         if (!baseAllowed) {
           await cleanupFiles(files);
