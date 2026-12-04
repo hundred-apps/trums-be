@@ -1,7 +1,11 @@
 import express from "express";
+import ExcelJS from "exceljs";
+import path from "path";
 import { ServicesCanvassing } from "../../services/scm/Canvassing";
+import { ServicesCanvassingVendor } from "../../services/scm/CanvassingVendor";
 import { VerifyToken } from "../../libs/jwt";
-import UploadFile from "../../libs/HandleUpload";
+import UploadFile, { uploadDir } from "../../libs/HandleUpload";
+import { GenerateString } from "../../libs/HandleGenerate";
 import { BaseResponse } from "../../libs/BaseRespon";
 import CanvassingModel from "../../models/scm/CanvassingModel";
 import { CekPermissions } from "../../libs/CekPermission";
@@ -217,6 +221,29 @@ CanvassingControllers.get(`/canvassing-read/:uid?`, VerifyToken(), async (req, r
       success: false,
       message: error.message,
     });
+  }
+});
+
+CanvassingControllers.get(`/canvassing-export`, async (req, res) => {
+  try {
+    const rows = await ServicesCanvassingVendor.getExportRows();
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Canvassing");
+    sheet.columns = [
+      { header: "pt vendor", key: "vendorName", width: 32 },
+      { header: "kontak", key: "contact", width: 32 },
+      { header: "nama barang", key: "itemName", width: 48 },
+      { header: "harga", key: "price", width: 20 },
+    ];
+    sheet.addRows(rows);
+
+    const filename = `canvassing-${await GenerateString()}.xlsx`;
+    await workbook.xlsx.writeFile(path.join(uploadDir, filename));
+
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, filename, download_url: `/files/${filename}` });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 });
 

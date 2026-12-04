@@ -52,12 +52,12 @@ const cleanupFiles = async (files) => {
   }
 };
 
-export const VerifyToken = () => async (req, res, next) => {
+export const VerifyToken = ({ permissionAction } = {}) => async (req, res, next) => {
   try {
     const { url, body, headers, files } = req;
     const param = req.query;
     const authHeader = headers.authorization;
-    const cleanUrl = parseUrl(url);
+    const cleanUrl = parseUrl(permissionAction ? req.path : url);
     let resource = cleanUrl.resource?.replace(/-/g, "_");
 
     var flag =
@@ -73,6 +73,8 @@ export const VerifyToken = () => async (req, res, next) => {
       (cleanUrl.resource === "documents" && cleanUrl.action === "create")
         ? "form"
         : "list";
+
+    if (permissionAction) flag = "list";
 
     if (!authHeader) {
       await cleanupFiles(files);
@@ -176,7 +178,12 @@ export const VerifyToken = () => async (req, res, next) => {
 
       // ==== CHECK PERMISSION ACTION ====
       if (flag === "list" && !hasMaster) {
-        const baseAllowed = await CekPermissions(cekUser, resource.replace(/_/g, "-"), cleanUrl.action, body);
+        const baseAllowed = await CekPermissions(
+          cekUser,
+          resource.replace(/_/g, "-"),
+          permissionAction || cleanUrl.action,
+          permissionAction ? undefined : body,
+        );
 
         if (!baseAllowed) {
           await cleanupFiles(files);

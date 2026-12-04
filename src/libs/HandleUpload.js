@@ -4,7 +4,7 @@ import { GenerateString } from "./HandleGenerate";
 import fs from "fs";
 
 // Path ke folder public/files
-const uploadDir = path.join(__dirname, `../../public/files`);
+export const uploadDir = path.join(__dirname, `../../public/files`);
 
 // Fungsi untuk memastikan folder ada, jika tidak akan dibuat
 if (!fs.existsSync(uploadDir)) {

@@ -146,6 +146,32 @@ export class ServicesCanvassingVendor {
     };
   }
 
+  static async getExportRows() {
+    const activeRecord = { OR: [{ is_deleted: false }, { is_deleted: null }] };
+    const catalogueFields = { select: { name: true } };
+    const contactFields = { name: true, phone: true, email: true };
+    const offers = await model.findMany({
+      where: {
+        ...activeRecord,
+        canvassing_item: { is: { ...activeRecord, canvassing: { isNot: null } } },
+      },
+      orderBy: { id: "desc" },
+      select: {
+        unit_price: true,
+        vendor: { select: { ...contactFields, parent: { select: contactFields } } },
+        catalogue: catalogueFields,
+        canvassing_item: { select: { catalogue_name: true, catalogue: catalogueFields } },
+      },
+    });
+
+    return offers.map(({ vendor, catalogue, canvassing_item, unit_price }) => ({
+      vendorName: vendor?.parent?.name || vendor?.name || "",
+      contact: vendor?.phone || vendor?.email || vendor?.parent?.phone || vendor?.parent?.email || "",
+      itemName: catalogue?.name || canvassing_item.catalogue_name || canvassing_item.catalogue?.name || "",
+      price: unit_price,
+    }));
+  }
+
   async checkOnlyUniqueAndStatus(data) {
     if (!data) return false;
 
