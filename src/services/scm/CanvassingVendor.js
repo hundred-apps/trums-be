@@ -148,7 +148,7 @@ export class ServicesCanvassingVendor {
 
   static async getExportRows() {
     const activeRecord = { OR: [{ is_deleted: false }, { is_deleted: null }] };
-    const catalogueFields = { select: { name: true } };
+    const catalogueFields = { select: { name: true, brand: { select: { name: true } } } };
     const contactFields = { name: true, phone: true, email: true };
     const offers = await model.findMany({
       where: {
@@ -168,6 +168,7 @@ export class ServicesCanvassingVendor {
       vendorName: vendor?.parent?.name || vendor?.name || "",
       contact: vendor?.phone || vendor?.email || vendor?.parent?.phone || vendor?.parent?.email || "",
       itemName: catalogue?.name || canvassing_item.catalogue_name || canvassing_item.catalogue?.name || "",
+      brandName: (catalogue ?? canvassing_item.catalogue)?.brand?.name ?? "",
       price: unit_price,
     }));
   }

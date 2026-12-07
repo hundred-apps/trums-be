@@ -233,6 +233,7 @@ CanvassingControllers.get(`/canvassing-export`, async (req, res) => {
       { header: "pt vendor", key: "vendorName", width: 32 },
       { header: "kontak", key: "contact", width: 32 },
       { header: "nama barang", key: "itemName", width: 48 },
+      { header: "merk", key: "brandName", width: 24 },
       { header: "harga", key: "price", width: 20 },
     ];
     sheet.addRows(rows);
