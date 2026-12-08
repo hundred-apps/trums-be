@@ -11,7 +11,6 @@ import InvoicesModel from "../models/finance_management/InvoicesModel";
 var url = "https://wa.togu.co.id";
 
 const phone = {
-  agung: "6285183038602",
   pak_chairil: "6281218888797",
   pak_bimo: "6285729744121",
   pak_andrian: "6282119040648",
@@ -102,13 +101,13 @@ export const sendWhatsappNotification = async (category, data, status_before) =>
       break;
 
     case "create_inquiry":
-      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy, phone.trumecs];
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy, phone.trumecs];
       // phone_number = Object.values(phone);
       media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/INQUIRY_tbfzw5.mp4";
       break;
 
     case "edit_inquiry":
-      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.agung, phone.sandy];
+      phone_number = [phone.pak_chairil, phone.pak_andrian, phone.pak_bimo, phone.sandy];
       // phone_number = Object.values(phone);
       media = "https://res.cloudinary.com/sandwhy/video/upload/v1783925235/INQUIRY_tbfzw5.mp4";
 
