@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const PaymentTermsModel = new PrismaClient().payment_terms;
+const PaymentTermsModel = ps.payment_terms;
 
 export default PaymentTermsModel;

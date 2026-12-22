@@ -2,7 +2,6 @@ import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import BankAccountsModel from "../models/BankAccountsModel";
-import BanksModel from "../models/BankModel";
 import { ServiceBanks } from "./Banks";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
@@ -100,7 +99,7 @@ export class ServiceBankAccounts {
     // Handle banks insertion
     if (!this.bank_id) {
       if (this.bank_name) {
-        const banks = await this.handleBanks(this.bank_name, this.created_by);
+        const banks = await this.handleBanks(this.bank_name, this.created_by, tx);
 
         this.bank_id = await banks.unique_id;
       }
@@ -160,8 +159,8 @@ export class ServiceBankAccounts {
   }
 
   // handle banks
-  async handleBanks(bankName, createdBy) {
-    const find = await BanksModel.findMany();
+  async handleBanks(bankName, createdBy, tx) {
+    const find = await tx.banks.findMany();
     const existingCatalogue = find.find((e) => e.bank_name?.trim().toLowerCase() === bankName?.trim().toLowerCase());
 
     if (existingCatalogue) {
@@ -173,7 +172,7 @@ export class ServiceBankAccounts {
       };
 
       const banks = new ServiceBanks(dataBanks);
-      const upsert = await banks.upsert();
+      const upsert = await banks.upsert(tx);
 
       return upsert.message;
     }

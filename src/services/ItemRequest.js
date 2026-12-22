@@ -7,7 +7,6 @@ import { DeleteFiles } from "../libs/DeleteFiles";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
-import CataloguesModel from "../models/CataloguesModel";
 import ItemRequestModel from "../models/ItemRequestModel";
 import UnitsModel from "../models/UnitsModel";
 import { CatalogueExample } from "./Catalogues";
@@ -308,7 +307,7 @@ export class ServicesItemRequest {
       dataCatalogue = { ...dataCatalogue, sn };
 
       if (catalogueName) {
-        const findItem = await CataloguesModel.findFirst({
+        const findItem = await tx.catalogues.findFirst({
           where: {
             AND: [
               {
@@ -326,7 +325,7 @@ export class ServicesItemRequest {
         }
       }
     } else {
-      const findItem = await CataloguesModel.findFirst({
+      const findItem = await tx.catalogues.findFirst({
         where: {
           AND: [
             {
@@ -453,7 +452,7 @@ export class ServicesItemRequest {
       },
     });
 
-    const DeleteFiles = await HelperDeleteFiles("item_request", find.unique_id);
+    const DeleteFiles = await HelperDeleteFiles("item_request", find.unique_id, tx);
 
     return {
       success: true,

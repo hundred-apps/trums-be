@@ -3,7 +3,7 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateMd5, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import PositionModel from "../../models/PositionModel";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 
 const model = PositionModel;
@@ -52,7 +52,7 @@ export class ServicesPosition {
     return get;
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -68,9 +68,9 @@ export class ServicesPosition {
       this.unique_code = generateUniqueCode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       // insert position
-      const result = await model.upsert({
+      const result = await tx.positions.upsert({
         where: {
           unique_id: this.unique_id,
         },

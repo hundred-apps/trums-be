@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const MenuModel = new PrismaClient().menus;
+const MenuModel = ps.menus;
 
 export default MenuModel;

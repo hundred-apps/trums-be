@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const TemplateChecklistItemModel = new PrismaClient().template_checklist_item;
+const TemplateChecklistItemModel = ps.template_checklist_item;
 
 export default TemplateChecklistItemModel;

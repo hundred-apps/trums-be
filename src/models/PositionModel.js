@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const PositionModel = new PrismaClient().positions;
+const PositionModel = ps.positions;
 
 export default PositionModel;

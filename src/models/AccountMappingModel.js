@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const AccountMappingModel = new PrismaClient().account_mappings;
+const AccountMappingModel = ps.account_mappings;
 
 export default AccountMappingModel;

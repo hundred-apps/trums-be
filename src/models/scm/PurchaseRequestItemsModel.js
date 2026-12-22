@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const PurchaseRequestItemsModel = new PrismaClient().purchase_request_items;
+const PurchaseRequestItemsModel = ps.purchase_request_items;
 
 export default PurchaseRequestItemsModel;

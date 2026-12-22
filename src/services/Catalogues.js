@@ -150,7 +150,7 @@ export class CatalogueExample {
     }
 
     if (dataWithoutFiles.document_id) {
-      const findDocument = await validateEntity(tx, "documents", dataWithoutFiles.document_id, "document");
+      const findDocument = await validateEntity(prisma, "documents", dataWithoutFiles.document_id, "document");
       if (findDocument) {
         dataWithoutFiles.document_version = dataWithoutFiles.document_version
           ? +dataWithoutFiles.document_version
@@ -326,7 +326,7 @@ export class CatalogueExample {
       },
     });
 
-    const DeleteFiles = await HelperDeleteFiles("catalogues", find.unique_id);
+    const DeleteFiles = await HelperDeleteFiles("catalogues", find.unique_id, tx);
 
     // insert log
     const dataLog = {

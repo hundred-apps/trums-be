@@ -3,7 +3,7 @@ import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import DepartementsModel from "../../models/DepartementsModel";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 
 const model = DepartementsModel;
@@ -53,7 +53,7 @@ export class ServicesDepartements {
     return get;
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -69,7 +69,7 @@ export class ServicesDepartements {
       this.unique_code = Ucode;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       // insert departemets
       const result = await tx.departements.upsert({
         where: {

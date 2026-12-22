@@ -4,7 +4,7 @@ import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import MaintenancesModel from "../../models/maintenances/Maintenances";
 import MaintenanceTeamModel from "../../models/maintenances/MaintenanceTeamModel";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 import { ServicesMaintenancesTeamMember } from "./MaintenancesTeamMember";
 
@@ -56,7 +56,7 @@ export class ServicesMaintenancesTeam {
     return get;
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -68,7 +68,7 @@ export class ServicesMaintenancesTeam {
       dataTeam.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       // upsert
       const result = await tx.maintenance_team.upsert({
         where: {

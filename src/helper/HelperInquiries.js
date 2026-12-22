@@ -102,7 +102,7 @@ export const RelationInquiries = async (existingData, reference) => {
           },
         });
 
-        if (findItem?.pricetag_item) {
+        if (findItem?.pricetag_item?.reference_id?.trim()) {
           // 4. cek pricetag_item dari include
           if (findItem.pricetag_item.reference === "canvassing_item") {
             // 5. cek canvassing_item

@@ -3,7 +3,7 @@ import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import MaintenanceChecklistModel from "../models/MaintenanceChecklistModel";
-import ps from "../models/PrismaModel";
+import { withTransaction } from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 import { ServiceMaintenanceOptions } from "./MaintenanceOptions";
 
@@ -61,7 +61,7 @@ export class ServiceMaintenanceChecklist {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const existingData = await this.get();
     const { maintenance_option, ...data } = await this;
     const newVersion = await HandleVersion(existingData);
@@ -74,7 +74,7 @@ export class ServiceMaintenanceChecklist {
       data.unique_id = uid;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       if (!existingData) {
         const create = await tx.maintenance_checklist.create({
           data: { ...data },

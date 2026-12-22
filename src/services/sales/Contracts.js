@@ -1,7 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import ContractsModel from "../../models/sales/ContractsModel";
 import { HandleLog } from "../Log";
 
@@ -82,7 +82,7 @@ export class ServicesContacts {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -93,7 +93,7 @@ export class ServicesContacts {
       this.unique_id = uid;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       if (!this.unique_code && !existingData.unique_code) {
         const Ucode = await generatePricetagCode(tx.contracts, `CONTRACT/TMP`.toUpperCase());
         this.unique_code = Ucode;

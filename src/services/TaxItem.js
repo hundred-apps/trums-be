@@ -2,7 +2,6 @@ import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
 import ps from "../models/PrismaModel";
 import TaxItemModel from "../models/TaxItemModel";
-import TaxsModel from "../models/TaxsModel";
 import { ServiceTaxs } from "./Taxs";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
@@ -107,7 +106,7 @@ export class ServiceTaxsItem {
 
     if (!this.tax_id) {
       if (this.tax_value) {
-        var taxs = await this.handleTaxs(this.tax_value, this.created_by);
+        var taxs = await this.handleTaxs(this.tax_value, this.created_by, tx);
 
         this.tax_id = taxs.unique_id;
       }
@@ -172,8 +171,8 @@ export class ServiceTaxsItem {
   }
 
   // handle taxs
-  async handleTaxs(tax_value, createdBy) {
-    const find = await TaxsModel.findMany();
+  async handleTaxs(tax_value, createdBy, tx) {
+    const find = await tx.taxs.findMany();
     const existingCatalogue = find.find((e) => e.tax_value?.trim().toLowerCase() === tax_value?.trim().toLowerCase());
 
     if (existingCatalogue) {
@@ -185,7 +184,7 @@ export class ServiceTaxsItem {
       };
 
       const taxs = new ServiceTaxs(dataTaxs);
-      const upsert = await taxs.upsert();
+      const upsert = await taxs.upsert(tx);
 
       return upsert.message;
     }

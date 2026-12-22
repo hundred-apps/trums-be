@@ -2,8 +2,6 @@ import { HelperPricetagCondition } from "../helper/HelperPricetag";
 import cleanObject from "../libs/CleanObject";
 import { GenerateString } from "../libs/HandleGenerate";
 import PricetagConditionModel from "../models/PricetagConditionModel";
-import { CatalogueExample } from "./Catalogues";
-import { ServiceContact } from "./Contact";
 import { HandleLog } from "./Log";
 import { ServicePricetagVariable } from "./PricetagVariable";
 
@@ -44,17 +42,7 @@ export class ServicePricetagCondition {
 
     if (!existingData) return false;
 
-    if (existingData) existingData = await HelperPricetagCondition(existingData);
-
-    if (existingData.variable_pricetag.name === "contact") {
-      const findContact = await new ServiceContact({ unique_id: existingData.value }).get();
-      existingData.value_data = findContact ? findContact : null;
-    } else if (existingData.variable_pricetag.name === "location") {
-      const findLocation = await new CatalogueExample({ unique_id: existingData.value }).get();
-      existingData.value_data = findLocation ? findLocation : null;
-    }
-
-    return existingData;
+    return HelperPricetagCondition(existingData);
   }
 
   async getAll() {
@@ -68,11 +56,7 @@ export class ServicePricetagCondition {
       include: { operation_pricetag: true, variable_pricetag: true },
     });
 
-    if (get.length > 0) {
-      get.forEach(async (e) => {
-        e = await HelperPricetagCondition(e);
-      });
-    }
+    await HelperPricetagCondition(get);
 
     return {
       currentPage: parseInt(page),

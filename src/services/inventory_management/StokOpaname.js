@@ -4,7 +4,7 @@ import { HandleCatalogue } from "../../libs/HandleCatalogue";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
 import StokOpnameModel from "../../models/inventory_management/StokOpnameModel";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { CatalogueExample } from "../Catalogues";
 import { HandleLog } from "../Log";
 import { ServiceStokOpnameItem } from "./StokOpanameItem";
@@ -62,7 +62,7 @@ export class ServiceStokOpname {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const { stok_opname_item, ...data } = this;
     const generateDate = await GenerateDate();
     const existingData = await this.get();
@@ -80,7 +80,7 @@ export class ServiceStokOpname {
       if (!data.date) throw new Error(`date harus di isi`);
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       if (!data.unique_code && !existingData.unique_code) {
         const Ucode = await generatePricetagCode(tx.stok_opname, `STOK_OPNAME/TMP`.toUpperCase());
         data.unique_code = Ucode;

@@ -15,7 +15,10 @@ const PurchaseRequestControllers = express.Router();
 
 PurchaseRequestControllers.get(`/purchase-request-export/:uid?`, async (req, res) => {
   try {
-    const file = await getPurchaseRequestExport(req.params.uid);
+    const forwardedProtocol = req.get("x-forwarded-proto")?.split(",")[0].trim();
+    const protocol = forwardedProtocol === "https" ? "https" : req.protocol;
+    const fileOrigin = `${protocol}://${req.get("host")}`;
+    const file = await getPurchaseRequestExport(req.params.uid, fileOrigin);
     if (!file) {
       return await BaseResponse(res, 404, req.result_token, null, "Data tidak ditemukan", false);
     }

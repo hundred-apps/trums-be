@@ -8,7 +8,7 @@ import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import ChecklistModel from "../../models/ChecklistModel";
 import InspectionModel from "../../models/maintenances/InspectionModel";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { ServiceChecklist } from "../Checklist";
 import { ServicesPeople } from "../human_capital/People";
 import { HandleLog } from "../Log";
@@ -119,7 +119,7 @@ export class ServicesInspection {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     let savedFiles = [];
 
     try {
@@ -143,7 +143,7 @@ export class ServicesInspection {
 
       savedFiles = files;
 
-      const upsert = await ps.$transaction(async (tx) => {
+      const upsert = await withTransaction(transaction, async (tx) => {
         if (!existingData) {
           if (dataWithOutInspectionItem.inventory_id) {
             const findInven = await validateEntity(

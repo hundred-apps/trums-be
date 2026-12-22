@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const DistrictModel = new PrismaClient().districts;
+const DistrictModel = ps.districts;
 
 export default DistrictModel;

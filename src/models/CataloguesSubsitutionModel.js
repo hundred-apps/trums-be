@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const CataloguesSubtitution = new PrismaClient().catalogues_substitutions;
+const CataloguesSubtitution = ps.catalogues_substitutions;
 
 export default CataloguesSubtitution;

@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const PositionPermissionModel = new PrismaClient().position_permissions;
+const PositionPermissionModel = ps.position_permissions;
 
 export default PositionPermissionModel;

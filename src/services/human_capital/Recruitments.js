@@ -3,7 +3,7 @@ import cleanObject from "../../libs/CleanObject";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import RecruitmentsModel from "../../models/RecruitmentsModel";
 import { FileHandler } from "../File";
 import { HandleLog } from "../Log";
@@ -80,7 +80,7 @@ export class ServiceRecuirtments {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -94,7 +94,7 @@ export class ServiceRecuirtments {
 
     let uploadedFileId = null;
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       try {
         if (!dataWithoutFile.unique_code && !existingData.unique_code) {
           const Ucode = await generatePricetagCode(tx.recruitments, `REC/TMP`.toUpperCase());

@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const PricetagConditionModel = new PrismaClient().pricetag_condition;
+const PricetagConditionModel = ps.pricetag_condition;
 
 export default PricetagConditionModel;

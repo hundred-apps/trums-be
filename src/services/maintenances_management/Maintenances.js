@@ -8,7 +8,7 @@ import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode 
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import MaintenancesModel from "../../models/maintenances/Maintenances";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { ServiceChecklist } from "../Checklist";
 import { HandleLog } from "../Log";
 import { ServicesInspectionItem } from "./InspectionItem";
@@ -119,7 +119,7 @@ export class ServicesMaintenances {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     let savedFiles = [];
     try {
       const generateDate = await GenerateDate();
@@ -142,7 +142,7 @@ export class ServicesMaintenances {
         dataMaintenances.unique_id = uid;
       }
 
-      const upsert = await ps.$transaction(async (tx) => {
+      const upsert = await withTransaction(transaction, async (tx) => {
         if (!existingData) {
           // handle inspection item
           if (dataMaintenances.inspection_item_id) {

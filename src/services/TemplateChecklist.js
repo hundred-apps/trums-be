@@ -2,7 +2,7 @@ import TableConfig from "../config/TableConfig";
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
-import ps from "../models/PrismaModel";
+import { withTransaction } from "../models/PrismaModel";
 import TemplateChecklistModel from "../models/TemplateChecklistModel";
 import { HandleLog } from "./Log";
 import { ServiceTemplateChecklistInventory } from "./TemplateChecklistInventory";
@@ -65,7 +65,7 @@ export class ServiceTemplateChecklist {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -98,7 +98,7 @@ export class ServiceTemplateChecklist {
       }
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       const result = await tx.template_checklist.upsert({
         where: { unique_id: data.unique_id },
         update: { ...data, updated_at: generateDate, created_by: undefined },

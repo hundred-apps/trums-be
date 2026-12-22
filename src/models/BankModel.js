@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const BanksModel = new PrismaClient().banks;
+const BanksModel = ps.banks;
 
 export default BanksModel;

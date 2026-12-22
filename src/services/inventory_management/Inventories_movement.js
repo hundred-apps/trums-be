@@ -14,7 +14,7 @@ import { GenerateDate, generatePricetagCode, GenerateString, GenerateUniqueCode 
 import { HandleVersion } from "../../libs/HandleVersion";
 import { validateEntity } from "../../libs/ValidityEntity";
 import InventoriyMovementModel from "../../models/inventory_management/InventoriesMovementModel";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { HandleLog } from "../Log";
 import { ServicesDeliveries } from "../scm/Deliveries";
 import { ServicesInquiries } from "./Inquiries";
@@ -116,7 +116,7 @@ export class ServicesInventoryMovement {
     return get;
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     var { movement_item, movement_pic, movement_address, files, type_file, description, ...data } = await this;
@@ -141,7 +141,8 @@ export class ServicesInventoryMovement {
     }
 
     try {
-      const upsert = await ps.$transaction(
+      const upsert = await withTransaction(
+        transaction,
         async (tx) => {
           if (!data.unique_code && !existingData.unique_code) {
             const Ucode = await generatePricetagCode(tx.inventory_movement, `INV_MVN/TMP`.toUpperCase());
@@ -258,7 +259,7 @@ export class ServicesInventoryMovement {
               // var cekInventory = false;
 
               if (e.inventory_id) {
-                const findInventories = await new ServicesInventories({ unique_id: e.inventory_id }).get();
+                const findInventories = await new ServicesInventories({ unique_id: e.inventory_id }).get(tx);
 
                 if (findInventories) e.inventory_id = await findInventories.unique_id;
               } else {

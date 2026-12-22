@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const FilesModel = new PrismaClient().files;
+const FilesModel = ps.files;
 
 export default FilesModel;

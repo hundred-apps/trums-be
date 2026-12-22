@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const StokOpnameItemModel = new PrismaClient().stok_opname_item;
+const StokOpnameItemModel = ps.stok_opname_item;
 
 export default StokOpnameItemModel;

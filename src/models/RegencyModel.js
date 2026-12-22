@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const RegencyModel = new PrismaClient().regencies;
+const RegencyModel = ps.regencies;
 
 export default RegencyModel;

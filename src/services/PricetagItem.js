@@ -264,11 +264,11 @@ export class ServicePricetagItem {
   }
 
   async delete(tx) {
-    const modelItem = tx ? tx.item_request : model;
+    const modelItem = tx ? tx.pricetag_item : model;
 
     const find = await this.get();
     if (!find) return { success: false, message: "data tidak ditemukan" };
-    const hapus = await model.delete({ where: { unique_id: this.unique_id } });
+    const hapus = await modelItem.delete({ where: { unique_id: this.unique_id } });
     return { success: true, message: "berhasil hapus" };
   }
 }

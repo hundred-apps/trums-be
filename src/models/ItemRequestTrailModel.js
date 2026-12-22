@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const ItemRequestTrailModel = new PrismaClient().item_request_trail;
+const ItemRequestTrailModel = ps.item_request_trail;
 
 export default ItemRequestTrailModel;

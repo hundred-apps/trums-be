@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const ContactModel = new PrismaClient().contacts;
+const ContactModel = ps.contacts;
 
 export default ContactModel;

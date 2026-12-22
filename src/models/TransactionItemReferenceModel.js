@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const TransactionItemReferenceModel = new PrismaClient().transaction_item_reference;
+const TransactionItemReferenceModel = ps.transaction_item_reference;
 
 export default TransactionItemReferenceModel;

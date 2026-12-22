@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const DeliveriesModel = new PrismaClient().deliveries;
+const DeliveriesModel = ps.deliveries;
 
 export default DeliveriesModel;

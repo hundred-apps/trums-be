@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const CanvassingItemModel = new PrismaClient().canvassing_item;
+const CanvassingItemModel = ps.canvassing_item;
 
 export default CanvassingItemModel;

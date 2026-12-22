@@ -1,7 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import PricelistVariantTypeModel from "../../models/sales/PricelistVariantTypeModel";
 import { HandleLog } from "../Log";
 import { ServicesPricelistVariant } from "./PricelistVariant";
@@ -75,7 +75,7 @@ export class ServicesPricelistVariantType {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -92,7 +92,7 @@ export class ServicesPricelistVariantType {
       dataVariantType.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       // upsert
       const result = await tx.pricelist_variant_type.upsert({
         where: {

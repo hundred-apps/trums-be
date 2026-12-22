@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const PurchaseOrderBankModel = new PrismaClient().purchase_order_bank;
+const PurchaseOrderBankModel = ps.purchase_order_bank;
 
 export default PurchaseOrderBankModel;

@@ -6,7 +6,6 @@ import { HandleVersion } from "../libs/HandleVersion";
 import { validateEntity } from "../libs/ValidityEntity";
 import AccountRoleModel from "../models/AccountRoleModel";
 import AddressModel from "../models/AddressModel";
-import ContactModel from "../models/ContactModel";
 import ps from "../models/PrismaModel";
 import TransactionItemReferenceModel from "../models/TransactionItemReferenceModel";
 import { ServiceContact } from "./Contact";
@@ -162,7 +161,7 @@ export class ServiceTransactionItemReference {
 
   // handle contact
   async handleContact(ContactName, createdBy, tx) {
-    const find = await ContactModel.findMany();
+    const find = await tx.contacts.findMany();
     const existingContact = find.find((e) => e.name?.trim().toLowerCase() === ContactName?.trim().toLowerCase());
 
     if (existingContact) {

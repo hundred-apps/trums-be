@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const CoordinatesModel = new PrismaClient().coordinates;
+const CoordinatesModel = ps.coordinates;
 
 export default CoordinatesModel;

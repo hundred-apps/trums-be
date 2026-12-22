@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const FileCatalogueModel = new PrismaClient().file_catalogues;
+const FileCatalogueModel = ps.file_catalogues;
 
 export default FileCatalogueModel;

@@ -53,8 +53,8 @@ export const HelperGetFiles = async (reference, reference_id, tx) => {
   return files;
 };
 
-export const HelperDeleteFiles = async (reference, reference_id) => {
-  const model = FilesModel;
+export const HelperDeleteFiles = async (reference, reference_id, tx) => {
+  const model = tx ? tx.files : FilesModel;
   if (reference === "peoples") {
     reference = "people";
   }

@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const PriceTagModel = new PrismaClient().pricetag;
+const PriceTagModel = ps.pricetag;
 
 export default PriceTagModel;

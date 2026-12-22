@@ -25,7 +25,6 @@ import { GetStatusInvoiceInvMove } from "./HelperInventoryMovement";
 const file = [
   "people",
   "recruitments",
-  "invoices",
   "transactions",
   "catalogues",
   "offers",
@@ -93,7 +92,27 @@ export const HelperFilter = async (input, filterManual) => {
   return output;
 };
 
+const loadInvoiceRelations = async (invoices) => {
+  for (const invoice of invoices) {
+    // Keep attachment failures independent of the order and the rest of the page.
+    try {
+      invoice.files = invoice.unique_id ? await HelperGetFiles("invoices", invoice.unique_id) : [];
+    } catch (error) {
+      invoice.files = [];
+      console.error("[invoice-search] files", invoice.unique_id, error.code || error.name);
+    }
+
+    try {
+      await HelperInvoiceRefence(invoice);
+    } catch (error) {
+      console.error("[invoice-search] reference", invoice.unique_id, invoice.reference_id, error.code || error.name);
+    }
+  }
+};
+
 export const HelperRelation = async (data, table, reference) => {
+  if (table === "invoices") return loadInvoiceRelations(data);
+
   try {
     if (data.length > 0) {
       if (file.includes(table)) {
@@ -146,10 +165,6 @@ export const HelperRelation = async (data, table, reference) => {
       } else if (table === "reference_transaction_adjustment") {
         for (const e of data) {
           await GetRefTransaction(e);
-        }
-      } else if (table === "invoices") {
-        for (const item of data) {
-          const enrichedData = await HelperInvoiceRefence(item);
         }
       } else if (table === "canvassing") {
         for (const item of data) {

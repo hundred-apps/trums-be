@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const UserPermissionModel = new PrismaClient().user_permissions;
+const UserPermissionModel = ps.user_permissions;
 
 export default UserPermissionModel;

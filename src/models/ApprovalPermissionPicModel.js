@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const ApprovalPermissionPic = new PrismaClient().approval_permission_pic;
+const ApprovalPermissionPic = ps.approval_permission_pic;
 
 export default ApprovalPermissionPic;

@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const AddressModel = new PrismaClient().address;
+const AddressModel = ps.address;
 
 export default AddressModel;

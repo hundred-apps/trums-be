@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const TaxsModel = new PrismaClient().taxs;
+const TaxsModel = ps.taxs;
 
 export default TaxsModel;

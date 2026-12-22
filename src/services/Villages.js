@@ -1,7 +1,7 @@
 import cleanObject from "../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
-import ps from "../models/PrismaModel";
+import { withTransaction } from "../models/PrismaModel";
 import VillageModel from "../models/VillageModel";
 import { HandleLog } from "./Log";
 
@@ -53,11 +53,11 @@ export class ServiceVillages {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       const result = await tx.villages.upsert({
         where: { id: this.id },
         update: { ...this },

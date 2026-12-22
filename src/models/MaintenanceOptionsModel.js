@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const MaintenanceOptionsModel = new PrismaClient().maintenance_options;
+const MaintenanceOptionsModel = ps.maintenance_options;
 
 export default MaintenanceOptionsModel;

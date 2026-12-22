@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const MaintenanceChecklistModel = new PrismaClient().maintenance_checklist;
+const MaintenanceChecklistModel = ps.maintenance_checklist;
 
 export default MaintenanceChecklistModel;

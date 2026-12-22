@@ -30,7 +30,7 @@ export const HelperDelete = async (tx, table, data, include = []) => {
     include: { ...includeOptions },
   });
 
-  const DeleteFiles = await HelperDeleteFiles(table, find.unique_id);
+  const DeleteFiles = await HelperDeleteFiles(table, find.unique_id, tx);
 
   // insert log
   const dataLog = {

@@ -93,7 +93,7 @@ export class ServiceAccounts {
     if (data.is_postable) data.is_postable = JSON.parse(data.is_postable);
 
     if (data.code) {
-      const findCode = await AccountsModel.findFirst({
+      const findCode = await tx.accounts.findFirst({
         where: {
           code: data.code,
         },
@@ -105,7 +105,7 @@ export class ServiceAccounts {
     }
 
     if (data.parent_id) {
-      const findParent = await AccountsModel.findFirst({
+      const findParent = await tx.accounts.findFirst({
         where: {
           code: data.parent_id,
         },

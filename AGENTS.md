@@ -15,7 +15,8 @@ Express 4 REST API (Babel ESM, plain JS, no TS) + Prisma 6 + MySQL. Monolith bac
 
 - Database-first workflow: `prisma/schema.prisma` is generated from MySQL with `prisma db pull`. There are **no migration files**. To change the schema: edit the DB and run `pull:dev`, or edit `schema.prisma` + `push:dev`. A raw dump lives at `backup.sql`.
 - Every table shares the same convention: string `unique_id` PK, `version` (bumped on each update), `created_by` (people.unique_id), and `created_at`/`updated_at` stored as **unix-seconds Int**, not Date.
-- Model wrappers in `src/models/*.js` are just `new PrismaClient().<table>` re-exports. `src/models/PrismaModel.js` exports the shared client singleton (`ps`).
+- Model wrappers under `src/models/` export `ps.<table>` using the single Prisma client (`ps`) from `src/models/PrismaModel.js`.
+- Pass `tx` through service and helper calls. For services that can start their own transaction, use `withTransaction(tx, callback, options)` from `PrismaModel.js`. It joins the current interactive transaction or opens one when needed. Model wrappers resolve the active transaction via AsyncLocalStorage. Await all database work before leaving the callback.
 
 ## Architecture
 
@@ -31,6 +32,8 @@ Express 4 REST API (Babel ESM, plain JS, no TS) + Prisma 6 + MySQL. Monolith bac
 - Quirk: `.env.production` itself sets `NODE_ENV="development"`, so a production start will still log `NODE_ENV=development`.
 
 ## Testing
+
+- `npx jest --runInBand --runTestsByPath tests/prisma-transactions.test.js` checks transaction routing with a mock client and does not require MySQL.
 
 - `src/server.test.js` is an integration test that boots the real app (supertest) and **writes real rows to the dev MySQL DB** using fixed ids (`unique_id: "testing"`, `gid: 110391210`). It requires a running DB with the `people` seed data and does not clean up after itself. Most cases are commented out; a failed case aborts the run (`--runInBand`).
 - After touching controllers/services, expect test impact only if the touched routes are covered.

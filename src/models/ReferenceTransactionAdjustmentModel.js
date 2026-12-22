@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const ReferenceTransactionAdjustmentModel = new PrismaClient().reference_transaction_adjustment;
+const ReferenceTransactionAdjustmentModel = ps.reference_transaction_adjustment;
 
 export default ReferenceTransactionAdjustmentModel;

@@ -99,7 +99,7 @@ export class ServicesInventories {
       await HelperTrailQuantity(existingData.unique_id, existingData);
       await GetManyReferenceChecklist("inventories", existingData);
 
-      const findFiles = await HelperGetFiles("inventories", existingData.unique_id);
+      const findFiles = await HelperGetFiles("inventories", existingData.unique_id, tx);
       existingData.files = findFiles;
     }
 
@@ -381,7 +381,7 @@ export class ServicesInventories {
 
     // Prepare data
     const generateDate = await GenerateDate();
-    const existingData = await this.get();
+    const existingData = await this.get(tx);
     const newVersion = await HandleVersion(existingData);
 
     if (!this.unique_id && !existingData) {

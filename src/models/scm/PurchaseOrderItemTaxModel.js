@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const PurchaseOrderItemTaxModel = new PrismaClient().purchase_order_item_tax;
+const PurchaseOrderItemTaxModel = ps.purchase_order_item_tax;
 
 export default PurchaseOrderItemTaxModel;

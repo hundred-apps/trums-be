@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const CommentsModel = new PrismaClient().comments;
+const CommentsModel = ps.comments;
 
 export default CommentsModel;

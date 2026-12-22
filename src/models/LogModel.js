@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const LogModel = new PrismaClient().logs;
+const LogModel = ps.logs;
 
 export default LogModel;

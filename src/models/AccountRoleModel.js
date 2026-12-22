@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const AccountRoleModel = new PrismaClient().account_roles;
+const AccountRoleModel = ps.account_roles;
 
 export default AccountRoleModel;

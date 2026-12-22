@@ -9,7 +9,6 @@ import TransactionRecaps from "../models/TransactionRecapsModel";
 import { CatalogueExample } from "../services/Catalogues";
 import { HelperGetFiles } from "./HelperFiles";
 import { RelationPoOrderbank } from "./HelperPoOrderBank";
-import { getReferencePricetagItem } from "./HelperPricetagItem";
 import { PurchaseOrderRelation } from "./HelperPurchaseOrder";
 import { HelperGetTransactionRef } from "./HelperRefrenceTransaction";
 
@@ -57,27 +56,23 @@ export const HelperInvoiceRefence = async (existingData) => {
         });
 
         if (relatedData) {
-          if (relatedData.purchase_order_item.length > 0) {
-            for (const element of relatedData.purchase_order_item) {
-              if (element.pricetag_item) {
-                // getReferencePricetagItem(element.pricetag_item);
-                const findRef = await CanvassingItemModel.findUnique({
-                  where: { unique_id: element.pricetag_item.reference_id },
-                  include: {
-                    canvassing: {
-                      select: {
-                        unique_id: true,
-                        source_document: true,
-                      },
-                    },
-                  },
-                });
-
-                if (findRef) element.pricetag_item.data_reference = findRef;
-              }
-            }
-          }
+          existingData.data_reference = relatedData;
           relatedData.canvassing = null;
+          for (const { pricetag_item } of relatedData.purchase_order_item) {
+            if (!pricetag_item) continue;
+
+            pricetag_item.data_reference = null;
+            if (!pricetag_item.reference_id?.trim()) continue;
+
+            pricetag_item.data_reference = await CanvassingItemModel.findUnique({
+              where: { unique_id: pricetag_item.reference_id },
+              include: {
+                canvassing: {
+                  select: { unique_id: true, source_document: true },
+                },
+              },
+            });
+          }
 
           const canvassingList = await CanvassingModel.findFirst({
             where: { reference: "so", reference_id: relatedData.unique_id },
@@ -98,8 +93,6 @@ export const HelperInvoiceRefence = async (existingData) => {
 
             relatedData.canvassing = canvassingList;
           }
-
-          existingData.data_reference = relatedData;
         }
 
         if (existingData.invoice_item) {
@@ -116,6 +109,11 @@ export const HelperInvoiceRefence = async (existingData) => {
         if (relatedData) existingData.catalogue = relatedData;
         break;
     }
+  }
+
+  if (!existingData.unique_id) {
+    existingData.history_payment = [];
+    return existingData;
   }
 
   const findHistory = await TransactionItemsModel.findMany({

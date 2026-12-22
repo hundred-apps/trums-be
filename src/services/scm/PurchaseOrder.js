@@ -9,7 +9,7 @@ import LogModel from "../../models/LogModel";
 import PurchaseOrder from "../../models/PurchaseOrderModel";
 import { HandleLog } from "../Log";
 import { HandlePurchaseOrderItem } from "./PurchaseOrderItem";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import { ServicesNotification } from "../../libs/handleNotification";
 import { HandleVersion } from "../../libs/HandleVersion";
 import { ServiceContact } from "../Contact";
@@ -144,7 +144,7 @@ export class HandlePurchaseOrder {
     return this.item.reduce((sum, item) => sum + item.quantity * item.unit_price, 0);
   }
 
-  async upsert() {
+  async upsert(transaction) {
     let savedFiles = [];
 
     try {
@@ -170,7 +170,7 @@ export class HandlePurchaseOrder {
 
       data.unique_id = data.unique_id || (await GenerateString());
 
-      const upsert = await ps.$transaction(async (tx) => {
+      const upsert = await withTransaction(transaction, async (tx) => {
         if (!data.unique_code && !existingData.unique_code) {
           let Ucode;
           if (data.type === "so") {

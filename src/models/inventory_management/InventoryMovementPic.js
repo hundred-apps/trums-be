@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const InventoryMovementPicModel = new PrismaClient().inventory_movement_pic;
+const InventoryMovementPicModel = ps.inventory_movement_pic;
 
 export default InventoryMovementPicModel;

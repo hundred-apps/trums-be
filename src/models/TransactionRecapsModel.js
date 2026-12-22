@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const TransactionRecaps = new PrismaClient().transaction_recaps;
+const TransactionRecaps = ps.transaction_recaps;
 
 export default TransactionRecaps;

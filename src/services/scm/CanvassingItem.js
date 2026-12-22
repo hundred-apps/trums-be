@@ -306,7 +306,7 @@ export class ServicesCanvassingItem {
       },
     });
 
-    const DeleteFiles = await HelperDeleteFiles("canvassing_item", find.unique_id);
+    const DeleteFiles = await HelperDeleteFiles("canvassing_item", find.unique_id, tx);
 
     return {
       success: true,

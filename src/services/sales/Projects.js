@@ -1,7 +1,7 @@
 import cleanObject from "../../libs/CleanObject";
 import { GenerateDate, GenerateString } from "../../libs/HandleGenerate";
 import { HandleVersion } from "../../libs/HandleVersion";
-import ps from "../../models/PrismaModel";
+import { withTransaction } from "../../models/PrismaModel";
 import ProjectsModel from "../../models/sales/ProjectsModel";
 import { HandleLog } from "../Log";
 
@@ -78,7 +78,7 @@ export class ServicesProjects {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -89,7 +89,7 @@ export class ServicesProjects {
       this.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       // upsert
       const result = await tx.projects.upsert({
         where: {

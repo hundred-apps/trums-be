@@ -296,7 +296,7 @@ export class ServicesPeople {
           // ambil 5 digit terakhir
           const last5 = cleanedPhone.slice(-6);
 
-          const cekPhone = await model.findFirst({
+          const cekPhone = await tx.people.findFirst({
             where: {
               phone: {
                 endsWith: last5,

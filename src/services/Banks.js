@@ -1,6 +1,6 @@
 import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleLog } from "./Log";
-import ps from "../models/PrismaModel";
+import { withTransaction } from "../models/PrismaModel";
 import BanksModel from "../models/BankModel";
 import { HandleVersion } from "../libs/HandleVersion";
 import cleanObject from "../libs/CleanObject";
@@ -70,7 +70,7 @@ export class ServiceBanks {
     };
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -82,7 +82,7 @@ export class ServiceBanks {
       data.unique_id = uid;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       // upsert
       const result = await tx.banks.upsert({
         where: {

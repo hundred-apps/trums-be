@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const PricelistPromoModel = new PrismaClient().pricelist_promo;
+const PricelistPromoModel = ps.pricelist_promo;
 
 export default PricelistPromoModel;

@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const PeopleDevicesModel = new PrismaClient().people_devices;
+const PeopleDevicesModel = ps.people_devices;
 
 export default PeopleDevicesModel;

@@ -3,7 +3,7 @@ import { GenerateDate, GenerateString } from "../libs/HandleGenerate";
 import { HandleVersion } from "../libs/HandleVersion";
 import PermissionModel from "../models/PermissionModel";
 import PositionPermissionModel from "../models/PositinPermissionModel";
-import ps from "../models/PrismaModel";
+import { withTransaction } from "../models/PrismaModel";
 import { HandleLog } from "./Log";
 
 const model = PositionPermissionModel;
@@ -55,7 +55,7 @@ export class ServicePositionPermissions {
     return get;
   }
 
-  async upsert() {
+  async upsert(transaction) {
     const generateDate = await GenerateDate();
     const existingData = await this.get();
     const newVersion = await HandleVersion(existingData);
@@ -66,7 +66,7 @@ export class ServicePositionPermissions {
       this.unique_id = generateId;
     }
 
-    const upsert = await ps.$transaction(async (tx) => {
+    const upsert = await withTransaction(transaction, async (tx) => {
       // upsert catalog
       const result = await tx.position_permissions.upsert({
         where: {

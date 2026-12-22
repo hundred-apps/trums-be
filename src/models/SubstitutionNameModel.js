@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "./PrismaModel";
 
-const SubstitutionNameModel = new PrismaClient().substitution_name;
+const SubstitutionNameModel = ps.substitution_name;
 
 export default SubstitutionNameModel;

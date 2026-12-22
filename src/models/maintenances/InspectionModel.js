@@ -1,5 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import ps from "../PrismaModel";
 
-const InspectionModel = new PrismaClient().inspections;
+const InspectionModel = ps.inspections;
 
 export default InspectionModel;
