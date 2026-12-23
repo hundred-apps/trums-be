@@ -1949,9 +1949,12 @@ const TableConfig = {
           vendor: {
             select: {
               unique_id: true,
+              unique_code: true,
               name: true,
               email: true,
               phone: true,
+              website: true,
+              is_company: true,
               tags: true,
             },
           },

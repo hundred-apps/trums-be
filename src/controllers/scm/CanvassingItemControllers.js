@@ -6,6 +6,8 @@ import { BaseResponse } from "../../libs/BaseRespon";
 import UploadFile from "../../libs/HandleUpload";
 import { HelperDelete } from "../../helper/HelperDelete";
 import { DeleteFiles } from "../../libs/DeleteFiles";
+import { GetInquirySource } from "../../helper/HelperCanvassing";
+import { syncToElastic } from "../../helper/SycnElasticSearch";
 
 const CanvassingItemControllers = express.Router();
 
@@ -55,6 +57,22 @@ CanvassingItemControllers.post(`/canvassing-item-create`, UploadFile.any("files"
     });
 
     await BaseResponse(res, 201, req.result_token, upsert.message);
+
+    if (upsert.success && upsert.action !== "delete") {
+      (async () => {
+        try {
+          if (upsert.message?.canvassing) {
+            await GetInquirySource(upsert.message.canvassing);
+          }
+
+          await syncToElastic("canvassing_item", upsert.action || "update", upsert.message, {
+            relatedItems: ["canvassing_vendor"],
+          });
+        } catch (err) {
+          console.error("[ES Sync] canvassing-item-create error:", err.message);
+        }
+      })();
+    }
   } catch (error) {
     if (savedFiles && savedFiles?.length >= 1) {
       for (const filePath of savedFiles) {
@@ -118,7 +136,7 @@ CanvassingItemControllers.post(`/canvassing-item-delete`, VerifyToken(), async (
     const upsert = await ps.$transaction(async (tx) => {
       for (const e of data) {
         const hapusData = { unique_id: e, created_by: result_token?.unique_id };
-        const hapus = await HelperDelete(tx, "canvassing_item", hapusData, true);
+        const hapus = await HelperDelete(tx, "canvassing_item", hapusData, ["canvassing_vendor"]);
       }
     });
 

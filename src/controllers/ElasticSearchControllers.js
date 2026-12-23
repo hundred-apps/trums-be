@@ -6,7 +6,7 @@ import { uploadFiles } from "../libs/UploadFiles";
 import ps from "../models/PrismaModel";
 import { BaseResponse } from "../libs/BaseRespon";
 import { HelperDelete } from "../helper/HelperDelete";
-import { syncToElastic } from "../helper/SycnElasticSearch";
+import { syncAllCanvassingToElastic, syncToElastic } from "../helper/SycnElasticSearch";
 
 const ElasticSearchControllers = express.Router();
 
@@ -77,6 +77,20 @@ ElasticSearchControllers.post(`/sync-elastic-pricetag-item`, VerifyToken(), asyn
       throw new Error("sync error ", sync.data);
     }
     await BaseResponse(res, 201, req.result_token, data);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+ElasticSearchControllers.post(`/sync-elastic-canvassing`, VerifyToken(), async (req, res) => {
+  try {
+    const batchSize = Number(req.body?.batchSize) || 100;
+    const result = await syncAllCanvassingToElastic({ batchSize });
+
+    await BaseResponse(res, 200, req.result_token, result);
   } catch (error) {
     res.status(500).json({
       success: false,

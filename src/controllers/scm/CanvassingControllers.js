@@ -116,7 +116,16 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
           upsert.message.requester = data.created_by;
 
           await GetInquirySource(upsert.message);
-          const status = data.status.trim();
+
+          try {
+            await syncToElastic("canvassing", upsert.action, upsert.message, {
+              relatedItems: [{ field: "canvassing_item", relatedItems: ["canvassing_vendor"] }],
+            });
+          } catch (esErr) {
+            console.error("[ES Sync] canvassing-create error:", esErr.message);
+          }
+
+          const status = data.status?.trim();
 
           if (status === "canvassing") {
             if (data.canvassing_items && data.canvassing_items.length > 0) {
@@ -161,10 +170,6 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
           } else if (status === "cancel") {
             await sendWhatsappNotification("rab_cancel", upsert.message, upsert.status_before);
           }
-
-          void syncToElastic("canvassing", upsert.action, upsert.message, {
-            relatedItems: "canvassing_item",
-          });
         }
       } catch (err) {
         // console.error(err);

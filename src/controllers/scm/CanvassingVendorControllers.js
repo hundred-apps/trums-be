@@ -13,6 +13,9 @@ import InquiriesModel from "../../models/inventory_management/InquiriesModel";
 import ItemRequestModel from "../../models/ItemRequestModel";
 import ItemRequestTrailModel from "../../models/ItemRequestTrailModel";
 import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
+import { DeleteFiles } from "../../libs/DeleteFiles";
+import { GetInquirySource } from "../../helper/HelperCanvassing";
+import { syncCanvassingItemByUniqueId, syncToElastic } from "../../helper/SycnElasticSearch";
 
 const CanvassingVendorControllers = express.Router();
 
@@ -64,6 +67,24 @@ CanvassingVendorControllers.post(
       });
 
       await BaseResponse(res, 201, req.result_token, upsert.message);
+
+      (async () => {
+        try {
+          if (upsert.success && upsert.action !== "delete") {
+            if (upsert.message?.canvassing_item?.canvassing) {
+              await GetInquirySource(upsert.message.canvassing_item.canvassing);
+            }
+
+            await syncToElastic("canvassing_vendor", upsert.action || "update", upsert.message);
+          }
+
+          if (upsert.message?.canvassing_item_id) {
+            await syncCanvassingItemByUniqueId(upsert.message.canvassing_item_id);
+          }
+        } catch (err) {
+          console.error("[ES Sync] canvassing-vendor-create error:", err.message);
+        }
+      })();
     } catch (error) {
       if (savedFiles && savedFiles?.length >= 1) {
         for (const filePath of savedFiles) {
@@ -142,6 +163,30 @@ CanvassingVendorControllers.put(`/canvassing-vendor-update-status`, VerifyToken(
     }
 
     await BaseResponse(res, 201, req.result_token, result, "berhasil");
+
+    (async () => {
+      try {
+        const itemIds = new Set();
+
+        for (const item of result) {
+          if (item?.canvassing_item?.canvassing) {
+            await GetInquirySource(item.canvassing_item.canvassing);
+          }
+
+          await syncToElastic("canvassing_vendor", "update", item);
+
+          if (item?.canvassing_item_id) {
+            itemIds.add(item.canvassing_item_id);
+          }
+        }
+
+        for (const itemId of itemIds) {
+          await syncCanvassingItemByUniqueId(itemId);
+        }
+      } catch (err) {
+        console.error("[ES Sync] canvassing-vendor-update-status error:", err.message);
+      }
+    })();
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -465,14 +510,29 @@ CanvassingVendorControllers.post(`/canvassing-vendor-delete`, VerifyToken(), asy
     var data = await req.body;
     const { result_token } = await req;
 
+    const itemIds = new Set();
+
     const upsert = await ps.$transaction(async (tx) => {
       for (const e of data) {
         const hapusData = { unique_id: e, created_by: result_token?.unique_id };
-        const hapus = await HelperDelete(tx, "canvassing_vendor", hapusData, true);
+        const hapus = await HelperDelete(tx, "canvassing_vendor", hapusData, []);
+        if (hapus?.message?.canvassing_item_id) {
+          itemIds.add(hapus.message.canvassing_item_id);
+        }
       }
     });
 
     await BaseResponse(res, 201, req.result_token, false, "berhasil delete");
+
+    (async () => {
+      try {
+        for (const itemId of itemIds) {
+          await syncCanvassingItemByUniqueId(itemId);
+        }
+      } catch (err) {
+        console.error("[ES Sync] canvassing-vendor-delete error:", err.message);
+      }
+    })();
   } catch (error) {
     res.status(500).json({
       success: false,

@@ -1,5 +1,72 @@
-import Elastic from "../config/ElasticSearch";
+import Elastic, { resolveElasticIndex } from "../config/ElasticSearch";
+import TableConfig from "../config/TableConfig";
+import InquiriesModel from "../models/inventory_management/InquiriesModel";
+import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
+import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
+import { GetInquirySource } from "./HelperCanvassing";
+
+const mapContactBrief = (contact) =>
+  contact
+    ? {
+        unique_id: contact.unique_id ?? null,
+        unique_code: contact.unique_code ?? null,
+        name: contact.name ?? null,
+        email: contact.email ?? null,
+        phone: contact.phone ?? null,
+        website: contact.website ?? null,
+      }
+    : null;
+
+const mapInquirySource = (source) =>
+  source
+    ? {
+        unique_id: source.unique_id ?? null,
+        unique_code: source.unique_code ?? null,
+        date: source.date ?? null,
+        type: source.type ?? null,
+        priority: source.priority ?? null,
+        status: source.status ?? null,
+        request_to: mapContactBrief(source.request_to),
+        request_by: mapContactBrief(source.request_by),
+        address: source.address
+          ? {
+              unique_id: source.address.unique_id ?? null,
+              address_name: source.address.address_name ?? null,
+              street: source.address.street ?? null,
+              village: source.address.village ?? null,
+              city: source.address.city ?? null,
+              regency: source.address.regency ?? null,
+              province: source.address.province ?? null,
+              country: source.address.country ?? null,
+            }
+          : null,
+      }
+    : null;
+
+const mapCatalogueForElastic = (catalogue) =>
+  catalogue
+    ? {
+        unique_id: catalogue.unique_id ?? null,
+        unique_code: catalogue.unique_code ?? null,
+        name: catalogue.name ?? null,
+        type: catalogue.type ?? null,
+        brand: catalogue.brand ? { name: catalogue.brand.name ?? null } : null,
+      }
+    : null;
+
+const mapVendorForElastic = (vendor) =>
+  vendor
+    ? {
+        unique_id: vendor.unique_id ?? null,
+        unique_code: vendor.unique_code ?? null,
+        name: vendor.name ?? null,
+        email: vendor.email ?? null,
+        phone: vendor.phone ?? null,
+        website: vendor.website ?? null,
+        is_company: vendor.is_company ?? null,
+      }
+    : null;
 
 const ENTITY_REGISTRY = {
   catalogues: {
@@ -253,37 +320,13 @@ const ENTITY_REGISTRY = {
       status_cek: data.status_cek,
       checked_at: data.checked_at,
       checked_by: data.checked_by,
+      expired_price: data.expired_price ?? null,
       address: data.address,
       created_at: data.created_at,
       created_by: data.created_by,
       updated_at: data.updated_at,
       version: data.version,
-      source: data.source
-        ? {
-            unique_id: data.source.unique_id,
-            unique_code: data.source.unique_code,
-            request_to: data.source.request_to
-              ? {
-                  unique_id: data.source.request_to.unique_id,
-                  unique_code: data.source.request_to.unique_code,
-                  name: data.source.request_to.name,
-                  email: data.source.request_to.email,
-                  phone: data.source.request_to.phone,
-                  website: data.source.request_to.website,
-                }
-              : null,
-            request_by: data.source.request_by
-              ? {
-                  unique_id: data.source.request_by.unique_id,
-                  unique_code: data.source.request_by.unique_code,
-                  name: data.source.request_by.name,
-                  email: data.source.request_by.email,
-                  phone: data.source.request_by.phone,
-                  website: data.source.request_by.website,
-                }
-              : null,
-          }
-        : null,
+      source: mapInquirySource(data.source),
       people: data.people
         ? {
             name: data.people.name,
@@ -295,53 +338,152 @@ const ENTITY_REGISTRY = {
 
   canvassing_item: {
     idField: "id",
-    transform: (data, context) => ({
-      id: data.id,
-      unique_id: data.unique_id,
-      catalogue_id: data.catalogue_id,
-      catalogue_name: data.catalogue_name,
-      catalogue_version: data.catalogue_version,
-      unit_id: data.unit_id,
-      unit_name: data.unit_name,
-      unit_version: data.unit_version,
-      quantity: data.quantity,
-      type_item: data.type_item,
-      unit_selling_price: data.unit_selling_price,
-      total_selling_price: data.total_selling_price,
+    transform: (data, context) => {
+      const canvassingData = context ?? data.canvassing ?? null;
 
-      canvassing: context
-        ? {
-            unique_id: context.unique_id,
-            unique_code: context.unique_code,
-            source_document: context.source_document,
-            status: context.status,
-          }
-        : null,
+      return {
+        id: data.id,
+        unique_id: data.unique_id,
+        catalogue_id: data.catalogue_id,
+        catalogue_name: data.catalogue_name,
+        catalogue_version: data.catalogue_version,
+        unit_id: data.unit_id,
+        unit_name: data.unit_name,
+        unit_version: data.unit_version,
+        quantity: data.quantity,
+        type_item: data.type_item,
+        unit_selling_price: data.unit_selling_price,
+        total_selling_price: data.total_selling_price,
 
-      canvassing_vendor:
-        data.canvassing_vendor?.map((vendor) => ({
-          canvassing_item_id: vendor.canvassing_item_id,
-          canvassing_item_version: vendor.canvassing_item_version,
-          quantity: vendor.quantity,
-          unit_id: vendor.unit_id,
-          unit_name: vendor.unit_name,
-          unit_price: vendor.unit_price,
-          unit_version: vendor.unit_version,
-          total_price: vendor.total_price,
-          total_selling_price: vendor.total_selling_price,
-          selling_price: vendor.selling_price,
-          status: vendor.status,
-          vendor: vendor.vendor
-            ? {
-                unique_id: vendor.vendor.unique_id,
-                name: vendor.vendor.name,
-                email: vendor.vendor.email,
-                phone: vendor.vendor.phone,
-                tags: vendor.vendor.tags,
-              }
-            : null,
-        })) ?? [],
-    }),
+        canvassing: canvassingData
+          ? {
+              unique_id: canvassingData.unique_id ?? null,
+              unique_code: canvassingData.unique_code ?? null,
+              source_document: canvassingData.source_document ?? null,
+              status: canvassingData.status ?? null,
+              expired_price: canvassingData.expired_price ?? null,
+              source: mapInquirySource(canvassingData.source),
+            }
+          : null,
+
+        canvassing_vendor:
+          data.canvassing_vendor?.map((vendor) => ({
+            canvassing_item_id: vendor.canvassing_item_id,
+            canvassing_item_version: vendor.canvassing_item_version,
+            catalogue_id: vendor.catalogue_id ?? null,
+            catalogue_version: vendor.catalogue_version ?? null,
+            quantity: vendor.quantity,
+            unit_id: vendor.unit_id,
+            unit_name: vendor.unit_name,
+            unit_price: vendor.unit_price,
+            unit_version: vendor.unit_version,
+            total_price: vendor.total_price,
+            total_selling_price: vendor.total_selling_price,
+            selling_price: vendor.selling_price,
+            status: vendor.status,
+            catalogue: mapCatalogueForElastic(vendor.catalogue),
+            vendor: vendor.vendor
+              ? {
+                  unique_id: vendor.vendor.unique_id ?? null,
+                  unique_code: vendor.vendor.unique_code ?? null,
+                  name: vendor.vendor.name ?? null,
+                  email: vendor.vendor.email ?? null,
+                  phone: vendor.vendor.phone ?? null,
+                  website: vendor.vendor.website ?? null,
+                  is_company: vendor.vendor.is_company ?? null,
+                  tags: vendor.vendor.tags ?? null,
+                }
+              : null,
+          })) ?? [],
+      };
+    },
+  },
+
+  canvassing_vendor: {
+    idField: "id",
+    transform: (data, context) => {
+      const itemData = context ?? data.canvassing_item ?? null;
+      const canvassingData = itemData?.canvassing ?? null;
+
+      return {
+        id: data.id,
+        unique_id: data.unique_id,
+        canvassing_item_id: data.canvassing_item_id ?? null,
+        canvassing_item_version: data.canvassing_item_version ?? null,
+        pricetag_item_id: data.pricetag_item_id ?? null,
+        pricetag_item_version: data.pricetag_item_version ?? null,
+        vendor_id: data.vendor_id ?? null,
+        vendor_version: data.vendor_version ?? null,
+        catalogue_id: data.catalogue_id ?? null,
+        catalogue_version: data.catalogue_version ?? null,
+        equivalent_id: data.equivalent_id ?? null,
+        type_item: data.type_item ?? null,
+        quantity: data.quantity ?? null,
+        unit_id: data.unit_id ?? null,
+        unit_name: data.unit_name ?? null,
+        unit_version: data.unit_version ?? null,
+        unit_price: data.unit_price ?? null,
+        total_price: data.total_price ?? null,
+        selling_price: data.selling_price ?? null,
+        total_selling_price: data.total_selling_price ?? null,
+        is_warranty: data.is_warranty ?? null,
+        warranty: data.warranty ?? null,
+        warranty_unit: data.warranty_unit ?? null,
+        discount: data.discount ?? null,
+        discount_unit: data.discount_unit ?? null,
+        delivery_time: data.delivery_time ?? null,
+        delivery_unit_time: data.delivery_unit_time ?? null,
+        delivery_cost: data.delivery_cost ?? null,
+        expected_delivery: data.expected_delivery ?? null,
+        sourcing_document: data.sourcing_document ?? null,
+        addtional_information: data.addtional_information ?? null,
+        profit: data.profit ?? null,
+        profit_unit: data.profit_unit ?? null,
+        profit_nominal: data.profit_nominal ?? null,
+        profit_percent: data.profit_percent ?? null,
+        fee: data.fee ?? null,
+        fee_unit: data.fee_unit ?? null,
+        fee_nominal: data.fee_nominal ?? null,
+        fee_percent: data.fee_percent ?? null,
+        ongkir: data.ongkir ?? null,
+        ongkir_unit: data.ongkir_unit ?? null,
+        status: data.status ?? null,
+        reference: data.reference ?? null,
+        reference_id: data.reference_id ?? null,
+        created_at: data.created_at ?? null,
+        created_by: data.created_by ?? null,
+        updated_at: data.updated_at ?? null,
+        version: data.version ?? null,
+        is_deleted: data.is_deleted ?? false,
+        vendor: mapVendorForElastic(data.vendor),
+        catalogue: mapCatalogueForElastic(data.catalogue),
+        canvassing_item: itemData
+          ? {
+              unique_id: itemData.unique_id ?? null,
+              catalogue_id: itemData.catalogue_id ?? null,
+              catalogue_name: itemData.catalogue_name ?? null,
+              catalogue_version: itemData.catalogue_version ?? null,
+              unit_id: itemData.unit_id ?? null,
+              unit_name: itemData.unit_name ?? null,
+              unit_version: itemData.unit_version ?? null,
+              quantity: itemData.quantity ?? null,
+              type_item: itemData.type_item ?? null,
+              unit_selling_price: itemData.unit_selling_price ?? null,
+              total_selling_price: itemData.total_selling_price ?? null,
+              canvassing: canvassingData
+                ? {
+                    unique_id: canvassingData.unique_id ?? null,
+                    unique_code: canvassingData.unique_code ?? null,
+                    source_document: canvassingData.source_document ?? null,
+                    status: canvassingData.status ?? null,
+                    expired_price: canvassingData.expired_price ?? null,
+                    source: mapInquirySource(canvassingData.source),
+                  }
+                : null,
+            }
+          : null,
+      };
+    },
   },
 
   pricetag: {
@@ -639,6 +781,7 @@ async function syncSingleDocument(index, action, data, context) {
   }
 
   const documentId = String(rawId);
+  const targetIndex = resolveElasticIndex(index);
 
   try {
     if (action === "add" || action === "update") {
@@ -681,8 +824,8 @@ async function syncSingleDocument(index, action, data, context) {
           await Promise.all(
             canvassingForSource.map((canvassing) =>
               Elastic.update({
-                index: "canvassing",
-                id: canvassing.id, // ganti sesuai idField canvassing (id/unique_id)
+                index: resolveElasticIndex("canvassing"),
+                id: String(canvassing.id), // ganti sesuai idField canvassing (id/unique_id)
                 doc: {
                   source: dataSource,
                 },
@@ -694,14 +837,14 @@ async function syncSingleDocument(index, action, data, context) {
       }
 
       await Elastic.update({
-        index,
+        index: targetIndex,
         id: documentId,
         doc: document,
         doc_as_upsert: true,
       });
     } else if (action === "delete") {
       await Elastic.delete({
-        index,
+        index: targetIndex,
         id: documentId,
       });
     } else {
@@ -717,10 +860,51 @@ async function syncSingleDocument(index, action, data, context) {
     }
 
     console.error(
-      `[ES Sync] Gagal sync index="${index}" id=${documentId} action="${action}":`,
+      `[ES Sync] Gagal sync index="${targetIndex}" id=${documentId} action="${action}":`,
       error?.meta?.body ?? error,
     );
     return false;
+  }
+}
+
+function normalizeRelatedItems(relatedItems) {
+  if (!relatedItems) return [];
+  const list = Array.isArray(relatedItems) ? relatedItems : [relatedItems];
+  return list
+    .map((entry) => {
+      if (typeof entry === "string") {
+        return { field: entry, relatedItems: [] };
+      }
+      if (entry && typeof entry === "object" && typeof entry.field === "string") {
+        return { field: entry.field, relatedItems: entry.relatedItems || [] };
+      }
+      return null;
+    })
+    .filter(Boolean);
+}
+
+async function syncRelatedTree(parentIndex, action, parentData, relatedItems, results) {
+  const entries = normalizeRelatedItems(relatedItems);
+
+  for (const { field, relatedItems: nestedRelated } of entries) {
+    const items = parentData?.[field];
+
+    if (Array.isArray(items) && items.length > 0) {
+      const relatedResults = await Promise.all(
+        items.map((item) => syncSingleDocument(field, action, item, parentData)),
+      );
+      results.push(...relatedResults);
+
+      const hasNested = Array.isArray(nestedRelated) ? nestedRelated.length > 0 : Boolean(nestedRelated);
+      if (hasNested) {
+        for (const item of items) {
+          const itemContext = { ...item, [parentIndex]: parentData };
+          await syncRelatedTree(field, action, itemContext, nestedRelated, results);
+        }
+      }
+    } else if (items !== undefined && !Array.isArray(items)) {
+      console.warn(`[ES Sync] options.relatedItems="${field}" ditemukan tapi bukan array, dilewati.`);
+    }
   }
 }
 
@@ -732,32 +916,218 @@ export async function syncToElastic(index, action, data, options = {}) {
   // Sync entity utama
   results.push(await syncSingleDocument(index, action, data));
 
-  // Normalisasi relatedItems jadi array, supaya string tunggal maupun
-  // array of string sama-sama bisa diproses dengan logic yang sama.
-  const relatedItemFields = relatedItems ? (Array.isArray(relatedItems) ? relatedItems : [relatedItems]) : [];
+  // Normalisasi relatedItems (string, array of string, atau object { field, relatedItems })
+  const relatedEntries = normalizeRelatedItems(relatedItems);
 
-  // Sync setiap related items field (kirim `data` utama sebagai context,
-  // supaya transform item bisa membangun field nested dari parent-nya)
-  for (const field of relatedItemFields) {
-    const items = data?.[field];
-
-    if (Array.isArray(items) && items.length > 0) {
-      const relatedResults = await Promise.all(items.map((item) => syncSingleDocument(field, action, item, data)));
-      results.push(...relatedResults);
-    } else if (items !== undefined && !Array.isArray(items)) {
-      console.warn(`[ES Sync] options.relatedItems="${field}" ditemukan tapi bukan array, dilewati.`);
-    }
-  }
+  await syncRelatedTree(index, action, data, relatedEntries, results);
 
   const allSuccess = results.every(Boolean);
 
   if (!allSuccess) {
+    const fieldNames = relatedEntries.map((entry) => entry.field);
     console.error(
       `[ES Sync] Sync gagal sebagian/seluruhnya untuk index="${index}" action="${action}"` +
-        (relatedItemFields.length ? ` (relatedItems=${JSON.stringify(relatedItemFields)})` : "") +
+        (fieldNames.length ? ` (relatedItems=${JSON.stringify(fieldNames)})` : "") +
         `. Total: ${results.length}, Gagal: ${results.filter((r) => !r).length}.`,
     );
   }
 
   return allSuccess;
+}
+
+export async function syncCanvassingItemByUniqueId(uniqueId) {
+  if (!uniqueId) return false;
+
+  try {
+    const item = await CanvassingItemModel.findUnique({
+      where: { unique_id: uniqueId },
+      include: TableConfig.canvassing_item.includes,
+    });
+
+    if (!item) {
+      return false;
+    }
+
+    if (item.canvassing) {
+      await GetInquirySource(item.canvassing);
+    }
+
+    return await syncToElastic("canvassing_item", "update", item);
+  } catch (error) {
+    console.error(`[ES Sync] Gagal sync canvassing_item unique_id=${uniqueId}:`, error?.meta?.body ?? error);
+    return false;
+  }
+}
+
+async function prefetchInquiriesByCode(sourceCodes) {
+  const uniqueCodes = [...new Set(sourceCodes.filter(Boolean))];
+  const map = new Map();
+
+  if (uniqueCodes.length === 0) {
+    return map;
+  }
+
+  const inquiries = await InquiriesModel.findMany({
+    where: { unique_code: { in: uniqueCodes } },
+    include: {
+      request_to: true,
+      request_by: true,
+      address: true,
+      item_request: true,
+    },
+  });
+
+  for (const inquiry of inquiries) {
+    if (inquiry.unique_code) {
+      map.set(inquiry.unique_code, inquiry);
+    }
+  }
+
+  return map;
+}
+
+async function bulkIndexTable({ table, model, includes, attachSources, batchSize, errors }) {
+  const entity = ENTITY_REGISTRY[table];
+  const targetIndex = resolveElasticIndex(table);
+  let lastId = null;
+  let totalSynced = 0;
+
+  while (true) {
+    const rows = await model.findMany({
+      ...(lastId !== null ? { where: { id: { gt: lastId } } } : {}),
+      orderBy: { id: "asc" },
+      take: batchSize,
+      include: includes,
+    });
+
+    if (!rows || rows.length === 0) {
+      break;
+    }
+
+    lastId = rows[rows.length - 1].id;
+
+    if (attachSources) {
+      await attachSources(rows);
+    }
+
+    const operations = [];
+    for (const row of rows) {
+      const rawId = row?.[entity.idField];
+      if (!rawId) {
+        errors.push({
+          index: targetIndex,
+          id: null,
+          status: 0,
+          error: `Field '${entity.idField}' tidak ditemukan`,
+        });
+        continue;
+      }
+
+      const doc = entity.transform(row);
+      operations.push({ update: { _index: targetIndex, _id: String(rawId) } });
+      operations.push({ doc, doc_as_upsert: true });
+    }
+
+    if (operations.length > 0) {
+      const response = await Elastic.bulk({ operations });
+      const items = response?.items || [];
+
+      if (response?.errors) {
+        for (const item of items) {
+          const opResult = item.update || item.index || item.delete;
+          if (opResult?.error) {
+            errors.push({
+              index: opResult._index ?? targetIndex,
+              id: opResult._id ?? null,
+              status: opResult.status ?? 0,
+              error: opResult.error,
+            });
+          } else {
+            totalSynced += 1;
+          }
+        }
+      } else {
+        totalSynced += operations.length / 2;
+      }
+    }
+
+    if (rows.length < batchSize) {
+      break;
+    }
+  }
+
+  return totalSynced;
+}
+
+export async function syncAllCanvassingToElastic({ batchSize = 100 } = {}) {
+  const safeBatchSize = Math.max(1, Number(batchSize) || 100);
+  const errors = [];
+  const counts = {
+    canvassing: 0,
+    canvassing_item: 0,
+    canvassing_vendor: 0,
+  };
+
+  counts.canvassing = await bulkIndexTable({
+    table: "canvassing",
+    model: CanvassingModel,
+    includes: TableConfig.canvassing.includes,
+    batchSize: safeBatchSize,
+    errors,
+    attachSources: async (rows) => {
+      const inquiryMap = await prefetchInquiriesByCode(rows.map((r) => r.source_document));
+      for (const row of rows) {
+        row.source = row.source_document ? inquiryMap.get(row.source_document) ?? null : null;
+      }
+    },
+  });
+
+  counts.canvassing_item = await bulkIndexTable({
+    table: "canvassing_item",
+    model: CanvassingItemModel,
+    includes: TableConfig.canvassing_item.includes,
+    batchSize: safeBatchSize,
+    errors,
+    attachSources: async (rows) => {
+      const inquiryMap = await prefetchInquiriesByCode(rows.map((r) => r.canvassing?.source_document));
+      for (const row of rows) {
+        if (row.canvassing) {
+          row.canvassing.source = row.canvassing.source_document
+            ? inquiryMap.get(row.canvassing.source_document) ?? null
+            : null;
+        }
+      }
+    },
+  });
+
+  counts.canvassing_vendor = await bulkIndexTable({
+    table: "canvassing_vendor",
+    model: CanvassingVendorModel,
+    includes: TableConfig.canvassing_vendor.includes,
+    batchSize: safeBatchSize,
+    errors,
+    attachSources: async (rows) => {
+      const inquiryMap = await prefetchInquiriesByCode(
+        rows.map((r) => r.canvassing_item?.canvassing?.source_document),
+      );
+      for (const row of rows) {
+        if (row.canvassing_item?.canvassing) {
+          row.canvassing_item.canvassing.source = row.canvassing_item.canvassing.source_document
+            ? inquiryMap.get(row.canvassing_item.canvassing.source_document) ?? null
+            : null;
+        }
+      }
+    },
+  });
+
+  return {
+    success: errors.length === 0,
+    indices: {
+      canvassing: resolveElasticIndex("canvassing"),
+      canvassing_item: resolveElasticIndex("canvassing_item"),
+      canvassing_vendor: resolveElasticIndex("canvassing_vendor"),
+    },
+    counts,
+    errors,
+  };
 }

@@ -4,12 +4,22 @@ import { syncToElastic } from "./SycnElasticSearch";
 // import { syncToElastic } from "./SycnElasticSearch";
 
 export const HelperDelete = async (tx, table, data, include = []) => {
-  var includeOptions = {};
+  const includeOptions = {};
 
-  if (include && include.length > 0) {
+  if (Array.isArray(include) && include.length > 0) {
     include.forEach((inc) => {
       includeOptions[inc] = true;
     });
+  }
+
+  if (table === "canvassing" && includeOptions.canvassing_item) {
+    includeOptions.canvassing_item = {
+      include: {
+        canvassing_vendor: true,
+      },
+    };
+  } else if (table === "canvassing_item") {
+    includeOptions.canvassing_vendor = true;
   }
 
   const find = await tx[table].findUnique({
@@ -55,6 +65,7 @@ export const HelperDelete = async (tx, table, data, include = []) => {
     "address",
     "canvassing",
     "canvassing_item",
+    "canvassing_vendor",
     "pricetag",
     "pricetag_item",
     "purchase_order",
@@ -62,7 +73,7 @@ export const HelperDelete = async (tx, table, data, include = []) => {
   ]);
 
   if (elasticTables.has(table)) {
-    var related = {};
+    let related = {};
     if (table === "purchase_order") {
       related = {
         relatedItems: "purchase_order_item",
@@ -73,7 +84,11 @@ export const HelperDelete = async (tx, table, data, include = []) => {
       };
     } else if (table === "canvassing") {
       related = {
-        relatedItems: "canvassing_item",
+        relatedItems: [{ field: "canvassing_item", relatedItems: ["canvassing_vendor"] }],
+      };
+    } else if (table === "canvassing_item") {
+      related = {
+        relatedItems: "canvassing_vendor",
       };
     } else if (table === "inquiries") {
       related = {

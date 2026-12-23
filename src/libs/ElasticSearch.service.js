@@ -1,4 +1,4 @@
-import Elastic from "../config/ElasticSearch";
+import Elastic, { resolveElasticIndex } from "../config/ElasticSearch";
 import { buildSearchV2Query } from "../helper/HelperSearchV2";
 
 // export const SearchWithElastic = async ({ table, q, page = 1, limit = 10 }) => {
@@ -59,7 +59,7 @@ export const SearchWithElastic = async ({ table, q, page = 1, limit = 10, column
 
     if (itemQuery.success) {
       const itemResult = await Elastic.search({
-        index: "purchase_order_item",
+        index: resolveElasticIndex("purchase_order_item"),
         size: 1000,
         query: itemQuery.message,
       });
@@ -82,7 +82,7 @@ export const SearchWithElastic = async ({ table, q, page = 1, limit = 10, column
   if (!mainQuery.success) return { success: false, message: mainQuery.message };
 
   const result = await Elastic.search({
-    index: table,
+    index: resolveElasticIndex(table),
     from,
     size: limit,
     query: mainQuery.message,

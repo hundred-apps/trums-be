@@ -130,11 +130,12 @@ export class ServicesCanvassingItem {
 
       if (data.is_deleted && existingData) {
         const hapusData = { unique_id: existingData.unique_id, created_by: data.created_by };
-        const hapus = await HelperDelete(tx, "canvassing_item", hapusData, true);
+        const hapus = await HelperDelete(tx, "canvassing_item", hapusData, ["canvassing_vendor"]);
 
         if (hapus.success) {
           return {
             success: true,
+            action: "delete",
             message: hapus.message,
           };
         } else {
@@ -266,6 +267,7 @@ export class ServicesCanvassingItem {
 
       return {
         success: true,
+        action: existingData ? "update" : "add",
         message: find,
       };
     } catch (error) {

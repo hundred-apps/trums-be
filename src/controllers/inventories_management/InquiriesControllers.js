@@ -498,6 +498,13 @@ InquiriesControllers.get("/sync-canvassing", VerifyToken(), UploadFile.any(), as
           },
         );
       }
+
+      const refreshedCanvassing = await new ServicesCanvassing({ unique_id: data.canvassing_id }).get();
+      if (refreshedCanvassing) {
+        void syncToElastic("canvassing", "update", refreshedCanvassing, {
+          relatedItems: [{ field: "canvassing_item", relatedItems: ["canvassing_vendor"] }],
+        });
+      }
     }
 
     await BaseResponse(res, 201, req.result_token, "berhasil", "berhasil");

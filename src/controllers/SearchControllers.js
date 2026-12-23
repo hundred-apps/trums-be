@@ -20,7 +20,7 @@ import { StatisticTransactions } from "../statistic/StatisticTransactions";
 import { StatisticInventories } from "../statistic/StatisticInventories";
 import { StatisticPenjualan } from "../statistic/StatisticPenjualan";
 import { buildSearchV2Query, SEARCH_QUERIES } from "../helper/HelperSearchV2";
-import Elastic from "../config/ElasticSearch";
+import Elastic, { resolveElasticIndex } from "../config/ElasticSearch";
 import { SearchWithElastic } from "../libs/ElasticSearch.service";
 import { HelperRelation } from "../helper/HelperSearch";
 
@@ -410,7 +410,7 @@ SearchControllers.post("/search-v2", async (req, res) => {
     }
 
     const result = await Elastic.search({
-      index: table,
+      index: resolveElasticIndex(table),
       from,
       size: limit,
       query: query.message,
@@ -474,7 +474,10 @@ SearchControllers.post("/global-search", async (req, res) => {
       });
     }
 
-    const body = valid.flatMap(({ table, query }) => [{ index: table }, { size: limit, query: query.message }]);
+    const body = valid.flatMap(({ table, query }) => [
+      { index: resolveElasticIndex(table) },
+      { size: limit, query: query.message },
+    ]);
 
     const { responses } = await Elastic.msearch({ body });
 
