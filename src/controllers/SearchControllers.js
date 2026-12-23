@@ -23,6 +23,7 @@ import { buildSearchV2Query, SEARCH_QUERIES } from "../helper/HelperSearchV2";
 import Elastic, { resolveElasticIndex } from "../config/ElasticSearch";
 import { SearchWithElastic } from "../libs/ElasticSearch.service";
 import { HelperRelation } from "../helper/HelperSearch";
+import { HelperAttachImages } from "../helper/HelperFiles";
 
 const SearchControllers = express.Router();
 
@@ -85,6 +86,8 @@ SearchControllers.post(`/search`, VerifyToken(), async (req, res) => {
         // });
       }
     }
+
+    await HelperAttachImages(combinedData, table);
 
     const extra = {
       current_page: +offset,
@@ -422,6 +425,8 @@ SearchControllers.post("/search-v2", async (req, res) => {
       ...item._source,
     }));
 
+    await HelperAttachImages(data, table);
+
     const total = result.hits.total.value;
 
     return res.status(200).json({
@@ -496,6 +501,8 @@ SearchControllers.post("/global-search", async (req, res) => {
         };
       })
       .filter(Boolean);
+
+    await Promise.all(data.map((group) => HelperAttachImages(group.data, group.table)));
 
     return res.status(200).json({
       success: true,

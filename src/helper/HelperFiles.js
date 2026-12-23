@@ -53,6 +53,153 @@ export const HelperGetFiles = async (reference, reference_id, tx) => {
   return files;
 };
 
+export const ALLOWED_FILE_REFERENCES = new Set([
+  "people",
+  "recruitments",
+  "catalogues",
+  "invoices",
+  "transactions",
+  "offers",
+  "inventory_movement",
+  "canvassing",
+  "purchase_request",
+  "inquiries",
+  "purchase_order",
+  "pricetag",
+  "pricetag_item",
+  "canvassing_item",
+  "canvassing_vendor",
+  "item_request",
+  "inspections",
+  "inspection_item",
+  "maintenances",
+  "maintenance_item",
+  "inventories",
+  "inventory_movement_item",
+  "transaction_items",
+  "comments",
+  "contacts",
+]);
+
+export const HelperGetFilesBatch = async (reference, referenceIds = [], tx) => {
+  const grouped = new Map();
+
+  if (!ALLOWED_FILE_REFERENCES.has(reference)) {
+    return grouped;
+  }
+
+  const ids = [...new Set((referenceIds || []).filter(Boolean))];
+  if (ids.length === 0) {
+    return grouped;
+  }
+
+  const model = tx ? tx.files : FilesModel;
+  const files = await model.findMany({
+    where: {
+      reference,
+      reference_id: { in: ids },
+      is_deleted: false,
+    },
+  });
+
+  for (const file of files) {
+    if (!file?.reference_id) continue;
+    if (!grouped.has(file.reference_id)) {
+      grouped.set(file.reference_id, []);
+    }
+    grouped.get(file.reference_id).push(file);
+  }
+
+  return grouped;
+};
+
+export const HelperAttachImages = async (records, table, tx) => {
+  if (!records) return records;
+  const list = Array.isArray(records) ? records : [records];
+  if (list.length === 0) return records;
+
+  try {
+    const uniqueIds = list.map((item) => item?.unique_id).filter(Boolean);
+    const directMap = ALLOWED_FILE_REFERENCES.has(table)
+      ? await HelperGetFilesBatch(table, uniqueIds, tx)
+      : new Map();
+
+    if (table === "canvassing_vendor") {
+      const canvassingItemIds = list
+        .map((item) => item?.canvassing_item_id || item?.canvassing_item?.unique_id)
+        .filter(Boolean);
+      const catalogueIds = list.map((item) => item?.catalogue_id || item?.catalogue?.unique_id).filter(Boolean);
+
+      const [itemFilesMap, catalogueFilesMap] = await Promise.all([
+        HelperGetFilesBatch("canvassing_item", canvassingItemIds, tx),
+        HelperGetFilesBatch("catalogues", catalogueIds, tx),
+      ]);
+
+      for (const item of list) {
+        const directFiles = directMap.get(item?.unique_id) || [];
+        const itemFiles = itemFilesMap.get(item?.canvassing_item_id || item?.canvassing_item?.unique_id) || [];
+        const catalogueFiles = catalogueFilesMap.get(item?.catalogue_id || item?.catalogue?.unique_id) || [];
+
+        if (item?.catalogue) {
+          const existingCatImages = Array.isArray(item.catalogue.images) ? item.catalogue.images : [];
+          item.catalogue.images = catalogueFiles.length > 0 ? catalogueFiles : existingCatImages;
+        }
+
+        if (directFiles.length > 0) {
+          item.images = directFiles;
+        } else if (itemFiles.length > 0) {
+          item.images = itemFiles;
+        } else if (catalogueFiles.length > 0) {
+          item.images = catalogueFiles;
+        } else {
+          item.images = Array.isArray(item?.images) ? item.images : [];
+        }
+      }
+
+      return records;
+    }
+
+    if (table === "canvassing_item") {
+      const catalogueIds = list.map((item) => item?.catalogue_id || item?.catalogue?.unique_id).filter(Boolean);
+      const catalogueFilesMap = await HelperGetFilesBatch("catalogues", catalogueIds, tx);
+
+      for (const item of list) {
+        const directFiles = directMap.get(item?.unique_id) || [];
+        const catalogueFiles = catalogueFilesMap.get(item?.catalogue_id || item?.catalogue?.unique_id) || [];
+
+        if (item?.catalogue) {
+          const existingCatImages = Array.isArray(item.catalogue.images) ? item.catalogue.images : [];
+          item.catalogue.images = catalogueFiles.length > 0 ? catalogueFiles : existingCatImages;
+        }
+
+        if (directFiles.length > 0) {
+          item.images = directFiles;
+        } else if (catalogueFiles.length > 0) {
+          item.images = catalogueFiles;
+        } else {
+          item.images = Array.isArray(item?.images) ? item.images : [];
+        }
+      }
+
+      return records;
+    }
+
+    for (const item of list) {
+      const directFiles = directMap.get(item?.unique_id) || [];
+      item.images = directFiles.length > 0 ? directFiles : Array.isArray(item?.images) ? item.images : [];
+    }
+  } catch (error) {
+    console.error(`[HelperAttachImages] table="${table}" error:`, error?.message || error);
+    for (const item of list) {
+      if (item && !Array.isArray(item.images)) {
+        item.images = [];
+      }
+    }
+  }
+
+  return records;
+};
+
 export const HelperDeleteFiles = async (reference, reference_id, tx) => {
   const model = tx ? tx.files : FilesModel;
   if (reference === "peoples") {

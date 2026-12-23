@@ -5,6 +5,23 @@ import CanvassingItemModel from "../models/scm/CanvassingItemModel";
 import CanvassingModel from "../models/scm/CanvassingModel";
 import CanvassingVendorModel from "../models/scm/CanvassingVendorModel";
 import { GetInquirySource } from "./HelperCanvassing";
+import { HelperAttachImages } from "./HelperFiles";
+
+const mapFilesForElastic = (files) =>
+  Array.isArray(files)
+    ? files.map((file) => ({
+        unique_id: file.unique_id ?? null,
+        reference: file.reference ?? null,
+        reference_id: file.reference_id ?? null,
+        filename: file.filename ?? null,
+        filename_original: file.filename_original ?? null,
+        mime_type: file.mime_type ?? null,
+        image_path: file.image_path ?? null,
+        type: file.type ?? null,
+        is_deleted: file.is_deleted ?? false,
+        created_at: file.created_at ?? null,
+      }))
+    : [];
 
 const mapContactBrief = (contact) =>
   contact
@@ -52,6 +69,7 @@ const mapCatalogueForElastic = (catalogue) =>
         name: catalogue.name ?? null,
         type: catalogue.type ?? null,
         brand: catalogue.brand ? { name: catalogue.brand.name ?? null } : null,
+        images: mapFilesForElastic(catalogue.images ?? catalogue.files),
       }
     : null;
 
@@ -327,6 +345,7 @@ const ENTITY_REGISTRY = {
       updated_at: data.updated_at,
       version: data.version,
       source: mapInquirySource(data.source),
+      images: mapFilesForElastic(data.images ?? data.files),
       people: data.people
         ? {
             name: data.people.name,
@@ -354,6 +373,7 @@ const ENTITY_REGISTRY = {
         type_item: data.type_item,
         unit_selling_price: data.unit_selling_price,
         total_selling_price: data.total_selling_price,
+        images: mapFilesForElastic(data.images ?? data.files),
 
         canvassing: canvassingData
           ? {
@@ -382,6 +402,7 @@ const ENTITY_REGISTRY = {
             selling_price: vendor.selling_price,
             status: vendor.status,
             catalogue: mapCatalogueForElastic(vendor.catalogue),
+            images: mapFilesForElastic(vendor.images ?? vendor.files),
             vendor: vendor.vendor
               ? {
                   unique_id: vendor.vendor.unique_id ?? null,
@@ -455,6 +476,7 @@ const ENTITY_REGISTRY = {
         updated_at: data.updated_at ?? null,
         version: data.version ?? null,
         is_deleted: data.is_deleted ?? false,
+        images: mapFilesForElastic(data.images ?? data.files),
         vendor: mapVendorForElastic(data.vendor),
         catalogue: mapCatalogueForElastic(data.catalogue),
         canvassing_item: itemData
@@ -952,6 +974,11 @@ export async function syncCanvassingItemByUniqueId(uniqueId) {
       await GetInquirySource(item.canvassing);
     }
 
+    await HelperAttachImages(item, "canvassing_item");
+    if (Array.isArray(item.canvassing_vendor) && item.canvassing_vendor.length > 0) {
+      await HelperAttachImages(item.canvassing_vendor, "canvassing_vendor");
+    }
+
     return await syncToElastic("canvassing_item", "update", item);
   } catch (error) {
     console.error(`[ES Sync] Gagal sync canvassing_item unique_id=${uniqueId}:`, error?.meta?.body ?? error);
@@ -1079,6 +1106,7 @@ export async function syncAllCanvassingToElastic({ batchSize = 100 } = {}) {
       for (const row of rows) {
         row.source = row.source_document ? inquiryMap.get(row.source_document) ?? null : null;
       }
+      await HelperAttachImages(rows, "canvassing");
     },
   });
 
@@ -1096,6 +1124,11 @@ export async function syncAllCanvassingToElastic({ batchSize = 100 } = {}) {
             ? inquiryMap.get(row.canvassing.source_document) ?? null
             : null;
         }
+      }
+      await HelperAttachImages(rows, "canvassing_item");
+      const allVendors = rows.flatMap((r) => r.canvassing_vendor || []);
+      if (allVendors.length > 0) {
+        await HelperAttachImages(allVendors, "canvassing_vendor");
       }
     },
   });
@@ -1117,6 +1150,7 @@ export async function syncAllCanvassingToElastic({ batchSize = 100 } = {}) {
             : null;
         }
       }
+      await HelperAttachImages(rows, "canvassing_vendor");
     },
   });
 

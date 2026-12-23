@@ -3,7 +3,9 @@ import CanvassingModel from "../src/models/scm/CanvassingModel";
 import CanvassingItemModel from "../src/models/scm/CanvassingItemModel";
 import CanvassingVendorModel from "../src/models/scm/CanvassingVendorModel";
 import InquiriesModel from "../src/models/inventory_management/InquiriesModel";
+import FilesModel from "../src/models/FilesModel";
 import { HelperDelete } from "../src/helper/HelperDelete";
+import { HelperAttachImages } from "../src/helper/HelperFiles";
 import { SearchWithElastic } from "../src/libs/ElasticSearch.service";
 import { syncAllCanvassingToElastic, syncToElastic } from "../src/helper/SycnElasticSearch";
 
@@ -60,9 +62,20 @@ jest.mock("../src/models/inventory_management/InquiriesModel", () => ({
   },
 }));
 
-jest.mock("../src/helper/HelperFiles", () => ({
-  HelperDeleteFiles: jest.fn(async () => true),
+jest.mock("../src/models/FilesModel", () => ({
+  __esModule: true,
+  default: {
+    findMany: jest.fn(),
+  },
 }));
+
+jest.mock("../src/helper/HelperFiles", () => {
+  const actual = jest.requireActual("../src/helper/HelperFiles");
+  return {
+    ...actual,
+    HelperDeleteFiles: jest.fn(async () => true),
+  };
+});
 
 jest.mock("../src/services/Log", () => ({
   HandleLog: jest.fn().mockImplementation(() => ({
@@ -202,6 +215,7 @@ beforeEach(() => {
   Elastic.delete.mockResolvedValue({ result: "deleted" });
   Elastic.bulk.mockResolvedValue({ errors: false, items: [] });
   Elastic.search.mockResolvedValue({ hits: { total: { value: 0 }, hits: [] } });
+  FilesModel.findMany.mockResolvedValue([]);
 });
 
 test("syncToElastic cascades canvassing -> canvassing_item -> canvassing_vendor with item, price, vendor, and source", async () => {
@@ -228,6 +242,7 @@ test("syncToElastic cascades canvassing -> canvassing_item -> canvassing_vendor 
     name: "Filter Oli Komatsu",
     type: "item",
     brand: { name: "Komatsu" },
+    images: [],
   });
   expect(byIndex.trums_canvassing_item.doc.canvassing_vendor[0].vendor.name).toBe("Toko Maju Jaya");
   expect(byIndex.trums_canvassing_item.doc.canvassing_vendor[0].vendor.unique_code).toBe("CNT-VEND1");
@@ -428,4 +443,121 @@ test("SearchWithElastic resolves trums_* for canvassing tables and leaves other 
 
   await SearchWithElastic({ table: "contacts", q: "Maju" });
   expect(Elastic.search).toHaveBeenLastCalledWith(expect.objectContaining({ index: "contacts" }));
+});
+
+test("HelperAttachImages attaches direct files, falls back to canvassing_item/catalogues, and skips non-enum tables", async () => {
+  const directVendorFile = {
+    unique_id: "file-vendor-1",
+    reference: "canvassing_vendor",
+    reference_id: "cv-direct",
+    filename: "vendor.jpg",
+    filename_original: "vendor.jpg",
+    mime_type: "image/jpeg",
+    image_path: "/files",
+    type: null,
+    is_deleted: false,
+    created_at: 1796803000,
+  };
+  const itemFile = {
+    unique_id: "file-item-1",
+    reference: "canvassing_item",
+    reference_id: "ci-fallback",
+    filename: "item.jpg",
+    filename_original: "item.jpg",
+    mime_type: "image/jpeg",
+    image_path: "/files",
+    type: null,
+    is_deleted: false,
+    created_at: 1796803001,
+  };
+  const catalogueFile = {
+    unique_id: "file-cat-1",
+    reference: "catalogues",
+    reference_id: "cat-fallback",
+    filename: "catalogue.png",
+    filename_original: "catalogue.png",
+    mime_type: "image/png",
+    image_path: "/files",
+    type: null,
+    is_deleted: false,
+    created_at: 1796803002,
+  };
+
+  FilesModel.findMany.mockImplementation(async ({ where }) => {
+    if (where.reference === "canvassing_vendor") return [directVendorFile];
+    if (where.reference === "canvassing_item") return [itemFile];
+    if (where.reference === "catalogues") return [catalogueFile];
+    return [];
+  });
+
+  const rows = [
+    { unique_id: "cv-direct", canvassing_item_id: "ci-none", catalogue_id: "cat-none", catalogue: {} },
+    { unique_id: "cv-item", canvassing_item_id: "ci-fallback", catalogue_id: "cat-fallback", catalogue: {} },
+    { unique_id: "cv-cat", canvassing_item_id: "ci-empty", catalogue_id: "cat-fallback", catalogue: {} },
+    { unique_id: "cv-none", canvassing_item_id: "ci-empty", catalogue_id: "cat-empty" },
+  ];
+
+  await HelperAttachImages(rows, "canvassing_vendor");
+
+  expect(rows[0].images).toEqual([directVendorFile]);
+  expect(rows[1].images).toEqual([itemFile]);
+  expect(rows[1].catalogue.images).toEqual([catalogueFile]);
+  expect(rows[2].images).toEqual([catalogueFile]);
+  expect(rows[3].images).toEqual([]);
+
+  FilesModel.findMany.mockClear();
+  const addressRows = [{ unique_id: "addr-1" }];
+  await HelperAttachImages(addressRows, "address");
+  expect(FilesModel.findMany).not.toHaveBeenCalled();
+  expect(addressRows[0].images).toEqual([]);
+});
+
+test("syncToElastic and syncAllCanvassingToElastic persist images arrays to ES documents", async () => {
+  const fileRow = {
+    unique_id: "file-1",
+    reference: "canvassing_vendor",
+    reference_id: "cv-uid-1",
+    filename: "foto-barang.jpg",
+    filename_original: "foto-barang.jpg",
+    mime_type: "image/jpeg",
+    image_path: "/files",
+    type: null,
+    is_deleted: false,
+    created_at: 1796803000,
+  };
+
+  FilesModel.findMany.mockImplementation(async ({ where }) => {
+    if (where.reference === "canvassing_vendor") return [fileRow];
+    return [];
+  });
+
+  const canvassing = makeSampleCanvassing();
+  canvassing.images = [{ ...fileRow, reference: "canvassing", reference_id: "cvs-uid-1" }];
+  canvassing.canvassing_item[0].images = [{ ...fileRow, reference: "canvassing_item", reference_id: "ci-uid-1" }];
+  canvassing.canvassing_item[0].canvassing_vendor[0].images = [fileRow];
+
+  await syncToElastic("canvassing", "add", canvassing, {
+    relatedItems: [{ field: "canvassing_item", relatedItems: ["canvassing_vendor"] }],
+  });
+
+  const byIndex = Object.fromEntries(Elastic.update.mock.calls.map(([args]) => [args.index, args]));
+  expect(byIndex.trums_canvassing.doc.images[0].filename).toBe("foto-barang.jpg");
+  expect(byIndex.trums_canvassing_item.doc.images[0].filename).toBe("foto-barang.jpg");
+  expect(byIndex.trums_canvassing_item.doc.canvassing_vendor[0].images[0].filename).toBe("foto-barang.jpg");
+  expect(byIndex.trums_canvassing_vendor.doc.images[0].filename).toBe("foto-barang.jpg");
+
+  Elastic.bulk.mockClear();
+  const source = makeSampleSource();
+  const canvassingRow = { ...makeSampleCanvassing(), source: undefined };
+  const itemRow = { ...makeSampleItem(), canvassing: { ...canvassingRow, canvassing_item: undefined } };
+  const vendorRow = { ...makeSampleVendor(), canvassing_item: itemRow };
+
+  InquiriesModel.findMany.mockResolvedValue([source]);
+  CanvassingModel.findMany.mockResolvedValueOnce([canvassingRow]);
+  CanvassingItemModel.findMany.mockResolvedValueOnce([itemRow]);
+  CanvassingVendorModel.findMany.mockResolvedValueOnce([vendorRow]);
+
+  await syncAllCanvassingToElastic({ batchSize: 100 });
+  const vendorBulkOps = Elastic.bulk.mock.calls[2][0].operations;
+  expect(vendorBulkOps[1].doc.images).toEqual([fileRow]);
 });

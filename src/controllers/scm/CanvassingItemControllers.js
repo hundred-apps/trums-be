@@ -8,6 +8,7 @@ import { HelperDelete } from "../../helper/HelperDelete";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GetInquirySource } from "../../helper/HelperCanvassing";
 import { syncToElastic } from "../../helper/SycnElasticSearch";
+import { HelperAttachImages } from "../../helper/HelperFiles";
 
 const CanvassingItemControllers = express.Router();
 
@@ -63,6 +64,11 @@ CanvassingItemControllers.post(`/canvassing-item-create`, UploadFile.any("files"
         try {
           if (upsert.message?.canvassing) {
             await GetInquirySource(upsert.message.canvassing);
+          }
+
+          await HelperAttachImages(upsert.message, "canvassing_item");
+          if (Array.isArray(upsert.message?.canvassing_vendor) && upsert.message.canvassing_vendor.length > 0) {
+            await HelperAttachImages(upsert.message.canvassing_vendor, "canvassing_vendor");
           }
 
           await syncToElastic("canvassing_item", upsert.action || "update", upsert.message, {

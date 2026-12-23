@@ -18,6 +18,7 @@ import { sendWhatsappNotification } from "../../libs/SendNotificationWhatsapp";
 import { GetInquirySource } from "../../helper/HelperCanvassing";
 import ContactModel from "../../models/ContactModel";
 import { syncToElastic } from "../../helper/SycnElasticSearch";
+import { HelperAttachImages } from "../../helper/HelperFiles";
 
 const CanvassingControllers = express.Router();
 
@@ -118,6 +119,15 @@ CanvassingControllers.post(`/canvassing-create`, UploadFile.any("files"), Verify
           await GetInquirySource(upsert.message);
 
           try {
+            await HelperAttachImages(upsert.message, "canvassing");
+            if (Array.isArray(upsert.message.canvassing_item) && upsert.message.canvassing_item.length > 0) {
+              await HelperAttachImages(upsert.message.canvassing_item, "canvassing_item");
+              const allVendors = upsert.message.canvassing_item.flatMap((it) => it.canvassing_vendor || []);
+              if (allVendors.length > 0) {
+                await HelperAttachImages(allVendors, "canvassing_vendor");
+              }
+            }
+
             await syncToElastic("canvassing", upsert.action, upsert.message, {
               relatedItems: [{ field: "canvassing_item", relatedItems: ["canvassing_vendor"] }],
             });

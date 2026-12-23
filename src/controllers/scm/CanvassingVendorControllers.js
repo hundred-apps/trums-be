@@ -16,6 +16,7 @@ import PurchaseRequestModel from "../../models/scm/PurchaseRequestModel";
 import { DeleteFiles } from "../../libs/DeleteFiles";
 import { GetInquirySource } from "../../helper/HelperCanvassing";
 import { syncCanvassingItemByUniqueId, syncToElastic } from "../../helper/SycnElasticSearch";
+import { HelperAttachImages } from "../../helper/HelperFiles";
 
 const CanvassingVendorControllers = express.Router();
 
@@ -74,6 +75,8 @@ CanvassingVendorControllers.post(
             if (upsert.message?.canvassing_item?.canvassing) {
               await GetInquirySource(upsert.message.canvassing_item.canvassing);
             }
+
+            await HelperAttachImages(upsert.message, "canvassing_vendor");
 
             await syncToElastic("canvassing_vendor", upsert.action || "update", upsert.message);
           }
@@ -172,6 +175,8 @@ CanvassingVendorControllers.put(`/canvassing-vendor-update-status`, VerifyToken(
           if (item?.canvassing_item?.canvassing) {
             await GetInquirySource(item.canvassing_item.canvassing);
           }
+
+          await HelperAttachImages(item, "canvassing_vendor");
 
           await syncToElastic("canvassing_vendor", "update", item);
 
